@@ -16,3 +16,4 @@ dist
 .claude/settings.local.json
 .codex/config.toml
 tools/art/town.raw.glb
+tools/art/folk.raw.glb

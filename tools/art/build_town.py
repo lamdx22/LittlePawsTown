@@ -1280,4 +1280,5 @@ def run():
             "heaviest": sorted(tris.items(), key=lambda t: -t[1])[:14]}
 
 
-result = run()
+if globals().get("LPT_RUN", True):  # build_folk.py borrows the helpers above without rebuilding the town
+    result = run()

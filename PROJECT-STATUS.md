@@ -1,0 +1,81 @@
+# Little Paws Town: tình hình dự án
+
+Cập nhật: 23/12/2026
+
+## Tóm tắt
+
+Game đã dựng đủ nội dung: 8 chương, 10 cư dân và các hoạt động trồng trọt, nấu ăn, câu cá,
+bán hàng, trang trí. Chương 1 đã chơi thử trọn vẹn. Chương 2 đến 8 mới kiểm tra từng phần, và game chưa được thử trên
+điện thoại thật. Game chưa nộp duyệt trên Falcon.
+
+## Đã làm xong
+
+**Lối chơi**
+- Trồng, tưới và thu hoạch 4 loại cây: cà rốt, dâu, lúa mì, bí ngô.
+- Nấu 4 món (mứt, bánh cà rốt, súp cá, bánh bí ngô) và câu 3 loại cá, mỗi việc có mini game riêng.
+- Bày bán ở quầy, giao đơn hàng, trò chuyện và tặng quà để tăng tim với cư dân.
+- 3 nghề để chọn (nông dân, thợ bánh, người câu cá), 4 loại nâng cấp, 10 món trang trí.
+- Tự lưu tiến trình; có thể chơi lại chương từ đầu.
+
+**Hình ảnh**
+- Thị trấn 3D dựng bằng Blender, ánh sáng ban ngày.
+- Dàn nhân vật mới: mèo (người chơi) và 10 cư dân, mỗi con có dáng, màu mắt và trang phục riêng, biết chớp mắt; tất cả
+  trừ ếch có đuôi cử động.
+- Dàn nhân vật đầu tiên vẫn được giữ: thêm `?folk=old` vào địa chỉ để xem.
+
+**Kỹ thuật**
+- Đã nối Falcon SDK: lưu game và ghi nhận chơi / thắng / thua từng chương.
+- Đã sửa lỗi chạm vào cư dân phải ấn giữ mới nói chuyện được.
+
+## 8 chương
+
+| # | Tên | Nội dung chính |
+|---|---|---|
+| 1 | First sprouts | Thu hoạch cà rốt, bán ở quầy |
+| 2 | Open for business | Giao đơn hàng, trồng dâu |
+| 3 | The smell of jam | Mở bếp, nấu và bán món đã nấu |
+| 4 | By the pond | Câu cá, chọn nghề |
+| 5 | A place of my own | Trang trí, mua nâng cấp |
+| 6 | Good neighbours | Kết thân với cư dân, giao đơn |
+| 7 | Golden fields | Trồng bí ngô, làm bánh bí ngô |
+| 8 | The town fair | Hội chợ: bán hàng và giao đơn số lượng lớn |
+
+## Kết quả kiểm tra
+
+| Hạng mục | Kết quả |
+|---|---|
+| Chơi trọn chương 1 | Đạt (trước khi đổi nhân vật) |
+| Nấu ăn, câu cá, mua nâng cấp, chọn nghề, trang trí, giao đơn | Đạt khi thử riêng từng phần (trước khi đổi nhân vật) |
+| Chơi lại chương, lưu và mở lại game | Đạt (trước khi đổi nhân vật) |
+| Chạm để nói chuyện và mở cửa hàng (màn hình cảm ứng giả lập) | Đạt 7/7 trường hợp, với nhân vật mới |
+| Cư dân đi lại, đặt hàng ở chương 4 | Chạy đúng, không báo lỗi, với nhân vật mới |
+| Tốc độ | Khoảng 60 hình/giây trên máy tính phát triển |
+| Dung lượng bản build | 5,75 MB, khoảng 2,7 MB khi nén gzip |
+| Chơi liền mạch chương 2 đến 8 | **Chưa làm** |
+| Điện thoại thật | **Chưa làm** |
+
+## Việc còn lại
+
+1. Thử trên điện thoại thật: tốc độ, độ nóng máy, thao tác chạm, cả màn dọc lẫn màn ngang.
+2. Chơi liền mạch chương 2 đến 8 để chỉnh độ khó, giá cả và thời gian chờ.
+3. Đẩy lên GitHub các thay đổi sau bản đầu tiên: lỗi phải ấn giữ, dàn nhân vật mới và file này.
+4. Chạy bước chuẩn bị nộp trong Falcon IDE, rồi bấm Submit.
+
+**Chưa có trong game:** quảng cáo, cửa hàng nạp tiền, mạng chơi. Các phần này chỉ làm khi có yêu cầu.
+
+## Lưu ý
+
+- Bản build nặng thêm khoảng 1,4 MB vì chứa cả hai dàn nhân vật. Khi chốt dùng dàn mới, có thể bỏ dàn cũ khỏi bản phát
+  hành để giảm bớt, còn file gốc vẫn giữ.
+- Bản lưu trên Google Drive (`LitllePawsTown`) là bản chép tay, không tự đồng bộ với thư mục dự án.
+
+## Tìm ở đâu
+
+| Cần gì | Ở đâu |
+|---|---|
+| Chạy thử | `npm run dev`; thêm `?level=N` để vào thẳng một chương |
+| Bản build | `npm run build`, ra `dist/index.html` |
+| Chỉnh giá, cây trồng, lời thoại, mục tiêu chương | `src/data.ts` |
+| Nhân vật mới | `tools/art/build_folk.py`, `src/assets/folk.glb` |
+| Thị trấn và nhân vật cũ | `tools/art/build_town.py`, `src/assets/town.glb` |
+| Giải thích mã nguồn | `README.md` |

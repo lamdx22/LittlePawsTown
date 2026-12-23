@@ -1,12 +1,14 @@
-// Loads the models built by tools/art/build_town.py. Every model is plain geometry with painted vertex colours;
+// Loads the models built by tools/art/build_town.py and the animals of build_folk.py. Every model is plain geometry with painted vertex colours;
 // the parts named "glow" (windows, lamps, embers) are kept apart so they can light up at dusk.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import folkUrl from './assets/folk.glb?url&inline';
 import townUrl from './assets/town.glb?url&inline';
 
 export interface Model { paint?: THREE.BufferGeometry; glow?: THREE.BufferGeometry; pivot: THREE.Vector3 }
 const models = new Map<string, Model>();
+const newFolk = new Map<string, Model>();
 
 /** Shared clock of the swaying plants. */
 export const wind = { value: 0 };
@@ -69,8 +71,20 @@ function toFloat(src: THREE.BufferGeometry, m: THREE.Matrix4, pivot: THREE.Vecto
   return g;
 }
 
+/** `?folk=old` brings back the first cast, which is still in town.glb. */
+const FIRST_CAST = new URLSearchParams(location.search).get('folk') === 'old';
+
 export async function loadAssets(): Promise<void> {
-  const bin = atob(townUrl.slice(townUrl.indexOf(',') + 1));
+  await Promise.all([load(townUrl, models), load(folkUrl, newFolk)]);
+  const old = new Set([...models.keys()].filter((k) => k.endsWith('_body')).map((k) => k.slice(0, -5)));
+  for (const [key, m] of newFolk) {
+    const name = key.slice(2);      // the second cast is named n_<animal>_<part>
+    if (!FIRST_CAST || !old.has(name.split('_')[0])) models.set(name, m);
+  }
+}
+
+async function load(url: string, into: Map<string, Model>): Promise<void> {
+  const bin = atob(url.slice(url.indexOf(',') + 1));
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -88,17 +102,19 @@ export async function loadAssets(): Promise<void> {
     if (node === undefined) return;
     const { name, extras } = nodes[node];
     const pivot = new THREE.Vector3(...((extras?.pivot ?? [0, 0, 0]) as [number, number, number]));
-    const entry = models.get(name) ?? { pivot };
+    const entry = into.get(name) ?? { pivot };
     const geo = toFloat(o.geometry, o.matrixWorld, pivot);
     if ((o.material as THREE.Material).name.includes('glow')) entry.glow = geo;
     else entry.paint = geo;
-    models.set(name, entry);
+    into.set(name, entry);
   });
 }
 
+export const hasModel = (name: string): boolean => models.has(name);
+
 export function model(name: string): Model {
   const m = models.get(name);
-  if (!m) throw new Error(`No model named "${name}" in town.glb`);
+  if (!m) throw new Error(`No model named "${name}"`);
   return m;
 }
 

@@ -100,7 +100,12 @@ export function openPanel(heading: string, draw: (body: HTMLElement, redraw: () 
   const panel = el('div', { class: 'panel', role: 'dialog', 'aria-label': heading },
     el('header', {}, el('h1', {}, heading), !opts.fixed && el('button', { class: 'x', 'aria-label': 'Close', onclick: closePanel }, '✕')), body);
   veil = el('div', { class: 'veil' }, panel);
-  if (!opts.fixed) veil.addEventListener('click', (e) => { if (e.target === e.currentTarget) closePanel(); });
+  // The touch that opened the panel ends with a click, and that click lands on whatever is under the finger by then:
+  // ignore clicks until a press has begun on the panel itself (a click from the keyboard or a script has detail 0).
+  let pressed: EventTarget | null = null;
+  veil.addEventListener('pointerdown', (e) => { pressed = e.target; }, true);
+  veil.addEventListener('click', (e) => { if (!pressed && e.detail > 0) { e.stopPropagation(); e.preventDefault(); } }, true);
+  if (!opts.fixed) veil.addEventListener('click', (e) => { if (e.target === e.currentTarget && pressed === e.currentTarget) closePanel(); });
   hudLayer.append(veil);
   redraw();
   return redraw;

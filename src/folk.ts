@@ -17,7 +17,8 @@ export interface Folk { id: NpcId; a: Actor; mode: Mode; path: THREE.Vector3[]; 
 export const folk: Folk[] = [];
 
 const SPOTS: [number, number][] = [[-9.2, 1.3], [-4.4, 1.3], [0.8, 0.9], [2.6, -1.6], [0.8, -4.4], [8.4, 0.6], [12.6, 0.9], [-0.9, 7], [3.6, 7.2], [-8.6, -2.4], [7.2, -2.9], [-1.2, 4.6], [-7.6, 6.4], [10, 1.6], [16.5, 1.6], [-13.4, 1.6]];
-const START: Record<NpcId, [number, number]> = { bear: [0, 0], pig: [0, 0], bunny: [-4.4, 1.6], fox: [1.8, 0.4], mouse: [0.8, -4.4], dog: [9.6, 1.0] };
+const START: Record<NpcId, [number, number]> = { bear: [0, 0], pig: [0, 0], bunny: [-4.4, 1.6], fox: [1.8, 0.4], mouse: [0.8, -4.4], dog: [9.6, 1.0], sheep: [-8.6, -2.4], frog: [12.6, 0.9], raccoon: [-9.2, 1.3], duck: [3.6, 7.2] };
+const SIZE: Partial<Record<NpcId, number>> = { bear: 1.12, mouse: 0.86, frog: 0.9, duck: 0.88, sheep: 0.96 };
 
 const local = (lx: number, lz: number): THREE.Vector3 => {
   const c = Math.cos(STALL.r), s = Math.sin(STALL.r);
@@ -30,7 +31,7 @@ const shelf = new THREE.Group();
 export function initFolk(): void {
   for (const id of NPC_IDS) {
     const h = NPCS[id].home;
-    const a = new Actor(id, h ? h[0] : START[id][0], h ? h[1] : START[id][1], id === 'mouse' ? 0.86 : id === 'bear' ? 1.12 : 1);
+    const a = new Actor(id, h ? h[0] : START[id][0], h ? h[1] : START[id][1], SIZE[id] ?? 1);
     if (h) a.heading = a.g.rotation.y = h[2];
     folk.push({ id, a, mode: h ? 'keep' : 'wait', path: [], t: Math.random() * 3, slot: -1, bubble: null, sig: '', busy: false });
   }
@@ -100,7 +101,7 @@ function buy(f: Folk): void {
 function say(f: Folk, text: string): void {
   untag(f.bubble);
   f.sig = 'say';
-  f.bubble = tag(el('div', { class: 'bubble' }, el('p', { style: 'font-size:1em' }, text)), f.a.pos.clone().setY(1.75), 1.5);
+  f.bubble = tag(el('div', { class: 'bubble' }, el('p', { style: 'font-size:1em' }, text)), f.a.pos.clone().setY(f.a.pos.y + f.a.top + 0.15), 1.5);
 }
 
 function bubble(f: Folk): void {
@@ -113,7 +114,7 @@ function bubble(f: Folk): void {
     untag(f.bubble);
     f.bubble = o ? tag(el('div', { class: `bubble${ready ? ' ready' : ''}` }, icon(o.item), o.n > 1 && el('span', { class: 'n' }, `${o.n}`)), new THREE.Vector3()) : null;
   }
-  f.bubble?.at.set(f.a.pos.x, f.a.pos.y + (f.id === 'bunny' ? 2.15 : 1.75), f.a.pos.z);
+  f.bubble?.at.set(f.a.pos.x, f.a.pos.y + f.a.top + 0.15, f.a.pos.z);
 }
 
 export function resetFolk(): void {
@@ -129,7 +130,7 @@ export function resetFolk(): void {
   }
 }
 
-export function tickFolk(dt: number, now: number, player: THREE.Vector3): void {
+export function tickFolk(dt: number, now: number, player: THREE.Vector3, awaited: NpcId | null, still: boolean): void {
   // orders come in from the second chapter on
   orderT -= dt;
   const want = S.chapter < 1 ? 0 : S.chapter < 5 ? 2 : 3;
@@ -154,7 +155,7 @@ export function tickFolk(dt: number, now: number, player: THREE.Vector3): void {
     const a = f.a;
     f.t -= dt;
     a.speed = 0;
-    if (f.busy) a.face(player.x, player.z);
+    if (f.busy || f.id === awaited) a.face(player.x, player.z);
     else if (f.mode === 'keep') { if (a.pos.distanceTo(player) < 3) a.face(player.x, player.z); else a.heading = NPCS[f.id].home![2]; }
     else if (f.mode === 'wait') {
       if (a.pose === 'cheer' && a.t > 0.9) a.strike('none');
@@ -172,7 +173,9 @@ export function tickFolk(dt: number, now: number, player: THREE.Vector3): void {
     } else {
       if (a.pose === 'cheer') a.strike('none');
       const d = follow(f.path, a.pos, 0.25);
-      const near = Math.hypot(player.x - a.pos.x, player.z - a.pos.z) < 0.75;
+      // someone strolling stops for a player who stands next to them; a customer on the way to the stall does not
+      const gap = Math.hypot(player.x - a.pos.x, player.z - a.pos.z);
+      const near = gap < 0.75 || (still && f.mode === 'stroll' && gap < 1.6);
       if (d && f.t > -14) { if (!near) a.move(d[0], d[1], f.mode === 'toStall' ? 2.3 : 1.35, dt); }
       else if (f.mode === 'toStall') { f.mode = 'shop'; f.t = 0.9; a.strike('none'); }
       else { f.mode = 'wait'; f.t = 3 + Math.random() * 6; }

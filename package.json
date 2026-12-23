@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "art:pack": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/town.raw.glb src/assets/town.glb --level medium"
+    "art:pack": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/town.raw.glb src/assets/town.glb --level medium",
+    "art:pack-folk": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/folk.raw.glb src/assets/folk.glb --level medium"
   },
   "dependencies": {
     "@falcongames/game-client-sdk": "^2.1.0",

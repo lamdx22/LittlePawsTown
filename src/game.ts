@@ -2,7 +2,7 @@
 import FalconSDK from '@falcongames/game-client-sdk';
 import * as THREE from 'three';
 import { Actor } from './actors';
-import { cropMat, loadAssets, make, model, paint, wetMat, wind } from './assets';
+import { cropMat, hasModel, loadAssets, make, model, paint, wetMat, wind } from './assets';
 import { holdSound, setSound, sfx, tickMusic, unlock } from './audio';
 import { CAREER_FROM, CHAPTERS, CROPS, CROP_IDS, DECOR, ITEMS, ITEM_IDS, NPCS, NPC_IDS } from './data';
 import type { CropId, ItemId, NpcId, Place, Recipe } from './data';
@@ -71,7 +71,7 @@ function drawIcons(): void {
   };
   for (const i of ITEM_IDS) shot(i, [`item_${i}`], 0.35, 0.5);
   for (const k of Object.keys(DECOR)) shot(k, [k], 0.5, 0.35);
-  for (const n of NPC_IDS) shot(`face_${n}`, [`${n}_head`, `${n}_body`, `${n}_armL`, `${n}_armR`], 0.25, 0.08);
+  for (const n of NPC_IDS) shot(`face_${n}`, [`${n}_head`, `${n}_eyes`, `${n}_body`, `${n}_armL`, `${n}_armR`].filter(hasModel), 0.25, 0.08);
   shot('up_beds', ['bed'], 0.5, 0.7);
   shot('up_stall', ['stall'], 0.4, 0.35);
   shot('up_can', ['can'], 1.2, 0.35);
@@ -473,21 +473,32 @@ function lift(e: PointerEvent): void {
   if (!tapped || !playing || paused) return;
   ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), camera);
   if (!ray.ray.intersectPlane(flat, hit)) return;
-  goTo(hit.x, hit.z);
+  goTo(hit.x, hit.z, ray.ray);
 }
+/** How tall and how wide a thing is to a finger: people and stalls are tapped on their body, not on the ground they stand on. */
+const body = (key: string): [number, number] => (key.startsWith('npc') || key === 'shop' ? [1.5, 0.62] : key === 'stall' ? [2.2, 1.2] : key === 'stove' ? [1.5, 0.75] : [0.3, 1.15]);
+const foot = new THREE.Vector3();
+const top = new THREE.Vector3();
 canvas.addEventListener('pointerup', lift);
 canvas.addEventListener('pointercancel', lift);
 
 /** Walk to a tapped spot; when it is something to use, use it on arrival. */
-function goTo(x: number, z: number): void {
+function goTo(x: number, z: number, from?: THREE.Ray): void {
   if (placing) { path = findPath(me.pos, x, z); return; }
-  const target = allActs().filter((a) => !a.key.startsWith('decor')).map((a) => ({ a, d: Math.hypot(a.at.x - x, a.at.z - z) }))
-    .filter((q) => q.d < (q.a.key.startsWith('bed') ? 0.82 : 1.15)).sort((p, q) => p.d - q.d)[0]?.a;
+  const target = allActs().filter((a) => !a.key.startsWith('decor')).map((a) => {
+    const bed = a.key.startsWith('bed'), [h, w] = body(a.key);
+    const d = Math.hypot(a.at.x - x, a.at.z - z) / (bed ? 0.82 : 1.15);
+    if (bed || !from) return { a, d };
+    // an earlier share of the reach, so a neighbour standing on a bed wins over the bed
+    return { a, d: Math.min(d, (Math.sqrt(from.distanceSqToSegment(foot.copy(a.at), top.copy(a.at).setY(a.at.y + h))) / w) * 0.6) };
+  }).filter((q) => q.d < 1).sort((p, q) => p.d - q.d)[0]?.a;
   onArrive = target?.key ?? null;
   if (target && Math.hypot(target.at.x - me.pos.x, target.at.z - me.pos.z) < target.r * 0.85) { path = []; arrive(); return; }
   if (target?.key.startsWith('bed')) z = target.at.z + 0.72;
   path = findPath(me.pos, target && !target.key.startsWith('bed') ? target.at.x : x, target?.key.startsWith('bed') ? z : target ? target.at.z + 0.95 : z);
 }
+/** The neighbour the player is walking up to, who waits for them. */
+const awaited = (): NpcId | null => (onArrive?.startsWith('npc_') ? (onArrive.slice(4) as NpcId) : null);
 function arrive(): void {
   const k = onArrive;
   onArrive = null;
@@ -634,16 +645,18 @@ function drawHud(): void {
   if (mode === actSig) return;
   actSig = mode;
   actBox.replaceChildren();
+  const small = (cls: string, run: () => void, name: string, ...kids: (Node | string)[]): HTMLElement =>
+    el('button', { class: cls, 'aria-label': name, onpointerdown: (e: Event) => { e.preventDefault(); unlock(); if (!paused) run(); }, onclick: (e: MouseEvent) => { if (e.detail === 0 && !paused) run(); } }, ...kids);
   const go = (img: string, text: string, run: () => void, off = false): HTMLElement =>
-    el('button', { class: `go${off ? ' off' : ''}`, onpointerdown: (e: Event) => { e.preventDefault(); unlock(); if (paused) return; holding = true; run(); } }, el('span', { class: 'ic' }, icon(img)), text);
+    el('button', { class: `go${off ? ' off' : ''}`, onpointerdown: (e: Event) => { e.preventDefault(); unlock(); if (paused) return; holding = true; run(); }, onclick: (e: MouseEvent) => { if (e.detail === 0 && !paused) run(); } }, el('span', { class: 'ic' }, icon(img)), text);
   if (hidden) return;
   if (placing) {
     const { k, ok } = placing;
-    actBox.append(el('div', { class: 'row' }, el('button', { class: 'btn plain', onclick: () => { stopPlacing(); } }, 'Done'), el('button', { class: 'btn plain', onclick: () => { if (placing) placing.r = (placing.r + Math.PI / 4) % (Math.PI * 2); sfx('tap'); } }, 'Turn')), go(k, `Place, ${DECOR[k].price}`, setDown, !ok));
+    actBox.append(el('div', { class: 'row' }, small('btn plain', stopPlacing, 'Done', 'Done'), small('btn plain', () => { if (placing) placing.r = (placing.r + Math.PI / 4) % (Math.PI * 2); sfx('tap'); }, 'Turn', 'Turn')), go(k, `Place, ${DECOR[k].price}`, setDown, !ok));
   } else if (fishing) actBox.append(go('rod', fishing.t > fishing.bite ? 'Pull!' : 'Wait…', pull, fishing.t <= fishing.bite));
   else {
-    if (seeds.length > 1) actBox.append(el('div', { class: 'row seeds' }, ...seeds.map((c) => el('button', { class: `seed${c === S.seed ? ' sel' : ''}`, 'aria-label': `${ITEMS[c].name} seeds`, onclick: () => { S.seed = c; touch(); sfx('tap'); } }, icon(`seed_${c}`), el('span', { class: 'n' }, `${has(`seed_${c}`)}`)))));
-    if (acts[1]) actBox.append(el('button', { class: 'btn plain', onclick: () => acts[1].run() }, acts[1].text));
+    if (seeds.length > 1) actBox.append(el('div', { class: 'row seeds' }, ...seeds.map((c) => small(`seed${c === S.seed ? ' sel' : ''}`, () => { S.seed = c; touch(); sfx('tap'); }, `${ITEMS[c].name} seeds`, icon(`seed_${c}`), el('span', { class: 'n' }, `${has(`seed_${c}`)}`)))));
+    if (acts[1]) actBox.append(small('btn plain', () => acts[1].run(), acts[1].text, acts[1].text));
     if (acts[0]) actBox.append(go(acts[0].img, acts[0].text, primary, acts[0].off));
   }
 }
@@ -776,7 +789,7 @@ function frame(ms: number): void {
     setTime(day);
     tickBeds(dt);
     movePlayer(dt);
-    tickFolk(dt, clock, me.pos);
+    tickFolk(dt, clock, me.pos, awaited(), me.speed === 0);
     tickFishing(dt);
     tickMini(dt);
     tickGhost();
@@ -839,5 +852,6 @@ export const game: FalconGame = {
 
 if (import.meta.env.DEV || new URLSearchParams(location.search).has('mock')) {
   // for automated play tests
-  Object.assign(window, { __paws: { get S() { return S; }, get me() { return me; }, folk, goTo, primary, reach, info: () => renderer.info.render, setDay: (d: number) => { day = d; }, NPCS } });
+  Object.assign(window, { __paws: { get S() { return S; }, get me() { return me; }, folk, goTo, primary, reach, info: () => renderer.info.render, setDay: (d: number) => { day = d; }, NPCS,
+    screen: (id: NpcId, h: number) => { const q = folk.find((f) => f.id === id)!.a.pos.clone().setY(h).project(camera); return [((q.x + 1) / 2) * innerWidth, ((1 - q.y) / 2) * innerHeight]; } } });
 }

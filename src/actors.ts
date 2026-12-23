@@ -1,6 +1,6 @@
-// The townsfolk: six painted parts per animal, moved by hand-written motion (no skeleton needed).
+// The townsfolk: painted parts per animal, moved by hand-written motion (no skeleton needed).
 import * as THREE from 'three';
-import { make, model } from './assets';
+import { hasModel, make, model } from './assets';
 import { collide, floor, scene } from './world';
 
 export type Pose = 'none' | 'dig' | 'water' | 'fish' | 'cheer' | 'talk' | 'stir';
@@ -13,7 +13,10 @@ export class Actor {
   pose: Pose = 'none';
   /** seconds the pose has been held */
   t = 0;
+  /** top of the head and hat above the ground, where a bubble may float */
+  readonly top: number;
   private walk = 0;
+  private blink = 1 + Math.random() * 4;
   private seed = Math.random() * 9;
   private part: Record<string, THREE.Group> = {};
   private rest: Record<string, THREE.Vector3> = {};
@@ -26,6 +29,16 @@ export class Actor {
       this.rest[p] = o.position.clone();
       this.part[p] = o;
       this.g.add(o);
+    }
+    this.top = new THREE.Box3().setFromObject(this.g).max.y * scale;
+    // eyes ride on the head and the tail on the body; the first cast has neither as a part of its own
+    for (const [p, on] of [['eyes', 'head'], ['tail', 'body']] as const) {
+      const name = `${kind}_${p}`;
+      if (!hasModel(name)) continue;
+      const o = make(name, undefined, p === 'tail');
+      o.position.copy(model(name).pivot).sub(this.rest[on]);
+      this.part[p] = o;
+      this.part[on].add(o);
     }
     this.g.scale.setScalar(scale);
     this.pos.set(x, 0, z);
@@ -92,6 +105,16 @@ export class Actor {
     for (const [k, rot, spread, side] of [['armL', armL, spreadL, 1], ['armR', armR, spreadR, -1]] as const) {
       p[k].position.set(r[k].x, r[k].y + lift - drop * 0.8, r[k].z + lean * 0.85);
       p[k].rotation.set(rot, 0, side * spread);
+    }
+    if (p.eyes) {
+      this.blink -= dt;
+      if (this.blink < -0.14) this.blink = Math.random() < 0.2 ? 0.12 : 2 + Math.random() * 3.5;     // now and then twice
+      const shut = this.blink < 0 ? Math.sin((-this.blink / 0.14) * Math.PI) : 0;
+      p.eyes.scale.y = 1 - 0.92 * Math.min(1, shut * 1.4);
+    }
+    if (p.tail) {
+      const glad = this.pose === 'cheer' ? 1 : this.pose === 'talk' ? 0.6 : 0;
+      p.tail.rotation.set(Math.sin(now * 1.3 + this.seed) * 0.06, Math.sin(now * (glad ? 13 : 2.2 + go * 5) + this.seed) * (0.16 + 0.1 * go + 0.25 * glad), 0);
     }
     p.legL.rotation.x = s * 0.75 * go;
     p.legR.rotation.x = -s * 0.75 * go;

@@ -25,6 +25,10 @@ Toàn bộ model do một script Blender dựng: `tools/art/build_town.py`, tô 
 Chạy script trong Blender (`blender --background --python tools/art/build_town.py`), rồi `npm run art:pack` để nén
 kết quả thành `src/assets/town.glb`.
 
+Dàn nhân vật hiện tại (11 con vật, mắt và đuôi là phần rời để chớp mắt, vẫy đuôi) nằm ở `tools/art/build_folk.py`;
+nén bằng `npm run art:pack-folk` thành `src/assets/folk.glb`. Dàn nhân vật đầu tiên vẫn còn nguyên trong
+`build_town.py` và `town.glb`: mở game với `?folk=old` để xem lại.
+
 ## Code nằm ở đâu
 
 - `src/data.ts`: hàng hoá, giá, cây trồng, công thức, cư dân, nâng cấp và 8 chương. Cân bằng game ở đây.

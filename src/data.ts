@@ -6,7 +6,7 @@ export type ItemId =
   | 'sugar'
   | 'jam' | 'cake' | 'pie' | 'stew';
 export type CropId = 'carrot' | 'strawberry' | 'wheat' | 'pumpkin';
-export type NpcId = 'bunny' | 'fox' | 'bear' | 'pig' | 'mouse' | 'dog';
+export type NpcId = 'bunny' | 'fox' | 'bear' | 'pig' | 'mouse' | 'dog' | 'sheep' | 'frog' | 'raccoon' | 'duck';
 export type CareerId = 'farmer' | 'baker' | 'angler';
 export type UpgradeId = 'beds' | 'stall' | 'can' | 'boots';
 
@@ -72,6 +72,22 @@ export const NPCS: Record<NpcId, Npc> = {
   dog: {
     name: 'Biscuit', job: 'the ferryman', likes: ['stew', 'minnow', 'koi'],
     lines: ['Watch the bobber, not the water.', 'The big gold one lives under the lilies. I have only seen its tail.', 'My boat has a leak, but it is a friendly leak.'],
+  },
+  sheep: {
+    name: 'Clover', job: 'the weaver', likes: ['strawberry', 'pie', 'jam'],
+    lines: ['I knit when I think. I have eleven scarves about one question.', 'The wool is mine. I grew it myself.', 'Bring your elbows by, I will patch them.'],
+  },
+  frog: {
+    name: 'Puddle', job: 'looks after the lily pond', likes: ['minnow', 'stew', 'trout'],
+    lines: ['A coat in the sun? You never know. You really never know.', 'Three new lilies opened today. I said hello to each.', 'I hum at night. If it is too loud, hum back.'],
+  },
+  raccoon: {
+    name: 'Jasper', job: 'the postman', likes: ['cake', 'jam', 'carrot'],
+    lines: ['No letters for you today, but I walked past to say so.', 'Someone wrote to the clock tower. I left it on step one.', 'I know every gate in town by its squeak.'],
+  },
+  duck: {
+    name: 'Dilly', job: 'the painter', likes: ['wheat', 'strawberry', 'pumpkin'],
+    lines: ['Hold still. The light on your ears is perfect.', 'I ran out of blue, so today the sky is green.', 'I am painting the whole street, one door at a time.'],
   },
 };
 export const NPC_IDS = Object.keys(NPCS) as NpcId[];
