@@ -31,7 +31,5 @@ nén bằng `npm run art:pack-folk` thành `src/assets/folk.glb`. Dàn nhân v�
 
 ## Code nằm ở đâu
 
-- `src/data.ts`: hàng hoá, giá, cây trồng, công thức, cư dân, nâng cấp và 8 chương. Cân bằng game ở đây.
-- `src/game.ts`: vòng lặp, người chơi, điều khiển, HUD và hợp đồng `FalconGame`.
-- `src/folk.ts`: cư dân, đơn hàng, khách mua; `src/minigames.ts`: khuấy nồi và kéo cá; `src/panels.ts`: các bảng.
-- `src/world.ts`: mặt đất, bố cục, va chạm, ánh sáng; `src/state.ts`: dữ liệu lưu.
+Mỗi gameplay (trồng trọt, quầy hàng, câu cá…) là một module riêng trong `src/modules/`, chạy trên phần chung `src/core/` và
+`src/town/`. Cách thêm, sửa, bỏ một phần: xem [ARCHITECTURE.md](ARCHITECTURE.md).

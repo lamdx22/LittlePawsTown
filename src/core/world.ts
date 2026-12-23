@@ -15,8 +15,9 @@ const BOUNDS = { x0: -22, x1: 22, z0: -10.5, z1: 14.5 };
 
 type Block = { x: number; z: number; r: number } | { x: number; z: number; hx: number; hz: number; a: number };
 const blocks: Block[] = [];
-/** Decorations the player put down; game.ts keeps it in step. */
-export const decorBlocks: { x: number; z: number; r: number }[] = [];
+/** What modules put in the way, by module. Change it with `setObstacles` in path.ts, which also finds the ways again. */
+export interface Circle { x: number; z: number; r: number }
+export const obstacles = new Map<string, Circle[]>();
 
 export const scene = new THREE.Scene();
 export const hemi = new THREE.HemisphereLight('#e6f4ff', '#c4cf8e', 2.5);
@@ -57,7 +58,7 @@ export function onLand(x: number, z: number): boolean {
 /** Push a walker of radius `r` out of whatever it stands in. */
 export function collide(p: THREE.Vector3, r: number): void {
   for (let pass = 0; pass < 2; pass++) {
-    for (const list of [blocks, decorBlocks]) {
+    for (const list of [blocks, ...obstacles.values()]) {
       for (const b of list) {
         const dx = p.x - b.x, dz = p.z - b.z;
         if ('r' in b) {
@@ -90,7 +91,7 @@ export function collide(p: THREE.Vector3, r: number): void {
   }
 }
 
-/** Is a circle free of buildings, water, beds and other decorations? */
+/** Is a circle free of buildings, water, garden beds and what modules put there? */
 export function isFree(x: number, z: number, r: number): boolean {
   if (!onLand(x, z) || (Math.abs(x - DOCK.x) < 1.4 && z > 1.4)) return false;
   if (Math.abs(x - FARM.x) < 3.6 + r && Math.abs(z - FARM.z) < 3.6 + r) return false;
@@ -98,13 +99,6 @@ export function isFree(x: number, z: number, r: number): boolean {
   collide(p, r * 0.9);
   return Math.hypot(p.x - x, p.z - z) < 0.02;
 }
-
-export const bedPos = (i: number): THREE.Vector3 => {
-  // the first six beds are the middle two rows, then the garden grows around them
-  const order = [[0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2], [0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [0, 3], [1, 3], [2, 3], [3, 3]];
-  const [c, r] = order[i];
-  return new THREE.Vector3(FARM.x + (c - 1.5) * FARM.pitch, 0, FARM.z + (r - 1.5) * FARM.pitch);
-};
 
 // ───────────────────────── ground ─────────────────────────
 const GW = 150, GD = 120, GZ = -4;

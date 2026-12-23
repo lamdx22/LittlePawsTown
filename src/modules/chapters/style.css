@@ -1,0 +1,9 @@
+#ui .goals { margin-top: .5em; padding: .5em .7em .6em; border-radius: .8em; background: #fbf0d7f0; box-shadow: 0 3px 0 #0002; width: 100%; text-align: left; display: block; }
+.goals h2 { margin: 0 0 .25em; font: 800 .95em/1.2 Baloo, sans-serif; color: var(--plum); }
+.goal { display: grid; grid-template-columns: 1fr auto; gap: 0 .5em; font-size: .88em; padding: .12em 0; }
+.goal b { font-weight: 800; }
+.goal i { grid-column: 1/3; height: .32em; border-radius: 1em; background: #e2cba0; overflow: hidden; display: block; }
+.goal i::after { content: ''; display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: 1em; background: var(--leaf); transition: width .4s; }
+.goal.done { color: var(--leaf2); }
+.goal.lead > span::before { content: ''; display: inline-block; width: 0; height: 0; border: .32em solid transparent; border-left: .5em solid var(--red); margin-right: .1em; }
+.end .prize { font: 800 1.7em Baloo, sans-serif; display: inline-flex; align-items: center; gap: .3em; }

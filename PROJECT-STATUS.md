@@ -5,8 +5,8 @@ Cập nhật: 23/12/2026
 ## Tóm tắt
 
 Game đã dựng đủ nội dung: 8 chương, 10 cư dân và các hoạt động trồng trọt, nấu ăn, câu cá,
-bán hàng, trang trí. Chương 1 đã chơi thử trọn vẹn. Chương 2 đến 8 mới kiểm tra từng phần, và game chưa được thử trên
-điện thoại thật. Game chưa nộp duyệt trên Falcon.
+bán hàng, trang trí. Cả 8 chương đã được máy chơi thử tới lúc thắng. Người thật chưa chơi liền mạch, và game
+chưa được thử trên điện thoại thật. Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
@@ -26,6 +26,8 @@ bán hàng, trang trí. Chương 1 đã chơi thử trọn vẹn. Chương 2 đ�
 **Kỹ thuật**
 - Đã nối Falcon SDK: lưu game và ghi nhận chơi / thắng / thua từng chương.
 - Đã sửa lỗi chạm vào cư dân phải ấn giữ mới nói chuyện được.
+- Mã nguồn chia thành 13 module gameplay độc lập, có công cụ tự kiểm tra ranh giới (xem `ARCHITECTURE.md`).
+- Đã sửa lỗi khách không mua được khi người chơi đứng ngay trước quầy.
 
 ## 8 chương
 
@@ -44,21 +46,22 @@ bán hàng, trang trí. Chương 1 đã chơi thử trọn vẹn. Chương 2 đ�
 
 | Hạng mục | Kết quả |
 |---|---|
-| Chơi trọn chương 1 | Đạt (trước khi đổi nhân vật) |
-| Nấu ăn, câu cá, mua nâng cấp, chọn nghề, trang trí, giao đơn | Đạt khi thử riêng từng phần (trước khi đổi nhân vật) |
-| Chơi lại chương, lưu và mở lại game | Đạt (trước khi đổi nhân vật) |
-| Chạm để nói chuyện và mở cửa hàng (màn hình cảm ứng giả lập) | Đạt 7/7 trường hợp, với nhân vật mới |
-| Cư dân đi lại, đặt hàng ở chương 4 | Chạy đúng, không báo lỗi, với nhân vật mới |
+| 8 chương, máy tự chơi (tăng tốc cây lớn, thêm tiền và nguyên liệu) | Đạt, thắng được cả 8 |
+| Nấu ăn, câu cá, mua nâng cấp, chọn nghề, trang trí, giao đơn, tặng quà | Đạt |
+| Chơi lại chương, lưu và mở lại, đọc save của bản đầu | Đạt |
+| Tắt lần lượt từng module (trừ `chapters`), cố tình làm hỏng một module | Phần còn lại vẫn chạy |
+| Chạm để nói chuyện và mở cửa hàng (màn hình cảm ứng giả lập) | Đạt 7/7 trường hợp |
 | Tốc độ | Khoảng 60 hình/giây trên máy tính phát triển |
 | Dung lượng bản build | 5,75 MB, khoảng 2,7 MB khi nén gzip |
-| Chơi liền mạch chương 2 đến 8 | **Chưa làm** |
+| Người thật chơi liền mạch 8 chương | **Chưa làm** |
 | Điện thoại thật | **Chưa làm** |
 
 ## Việc còn lại
 
 1. Thử trên điện thoại thật: tốc độ, độ nóng máy, thao tác chạm, cả màn dọc lẫn màn ngang.
-2. Chơi liền mạch chương 2 đến 8 để chỉnh độ khó, giá cả và thời gian chờ.
-3. Đẩy lên GitHub các thay đổi sau bản đầu tiên: lỗi phải ấn giữ, dàn nhân vật mới và file này.
+2. Cho người thật chơi liền mạch 8 chương để chỉnh độ khó, giá cả và thời gian chờ.
+3. Đẩy lên GitHub các thay đổi sau bản đầu tiên: lỗi phải ấn giữ, dàn nhân vật mới, cấu trúc module và
+   file này.
 4. Chạy bước chuẩn bị nộp trong Falcon IDE, rồi bấm Submit.
 
 **Chưa có trong game:** quảng cáo, cửa hàng nạp tiền, mạng chơi. Các phần này chỉ làm khi có yêu cầu.
@@ -75,7 +78,7 @@ bán hàng, trang trí. Chương 1 đã chơi thử trọn vẹn. Chương 2 đ�
 |---|---|
 | Chạy thử | `npm run dev`; thêm `?level=N` để vào thẳng một chương |
 | Bản build | `npm run build`, ra `dist/index.html` |
-| Chỉnh giá, cây trồng, lời thoại, mục tiêu chương | `src/data.ts` |
+| Thêm, sửa gameplay và số liệu | `ARCHITECTURE.md` chỉ rõ từng file |
 | Nhân vật mới | `tools/art/build_folk.py`, `src/assets/folk.glb` |
 | Thị trấn và nhân vật cũ | `tools/art/build_town.py`, `src/assets/town.glb` |
 | Giải thích mã nguồn | `README.md` |

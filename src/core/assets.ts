@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import folkUrl from './assets/folk.glb?url&inline';
-import townUrl from './assets/town.glb?url&inline';
+import folkUrl from '../assets/folk.glb?url&inline';
+import townUrl from '../assets/town.glb?url&inline';
 
 export interface Model { paint?: THREE.BufferGeometry; glow?: THREE.BufferGeometry; pivot: THREE.Vector3 }
 const models = new Map<string, Model>();

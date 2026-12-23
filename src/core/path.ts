@@ -1,6 +1,7 @@
 // Finds a way around buildings and water: A* on a half-metre grid, then the corners are cut where the line is clear.
 import * as THREE from 'three';
-import { collide } from './world';
+import { collide, obstacles } from './world';
+import type { Circle } from './world';
 
 const X0 = -22.5, Z0 = -11, C = 0.5, W = 91, H = 53;
 const shut = new Uint8Array(W * H);
@@ -9,6 +10,11 @@ const blocked = (x: number, z: number): boolean => { p.set(x, 0, z); collide(p, 
 
 export function rebuildPaths(): void {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) shut[j * W + i] = blocked(X0 + i * C, Z0 + j * C) ? 1 : 0;
+}
+/** Tell the walkers about things a module has put down; an empty list takes them away again. */
+export function setObstacles(owner: string, list: Circle[]): void {
+  obstacles.set(owner, list);
+  rebuildPaths();
 }
 const cell = (x: number, z: number): number => {
   const ci = Math.min(W - 1, Math.max(0, Math.round((x - X0) / C))), cj = Math.min(H - 1, Math.max(0, Math.round((z - Z0) / C)));

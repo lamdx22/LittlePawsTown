@@ -1,0 +1,87 @@
+// The story, chapter by chapter. A chapter is a level to the Falcon SDK.
+
+/** `stat`: a counter (town/stats.ts), counted from the start of the chapter, or a gauge (town/slots.ts). */
+export interface Goal {
+  stat: string;
+  n: number;
+  text: string;
+  /** the place it sends the player to: a key of some module's `places`. The goal is left out while that module is off. */
+  at: string;
+  /** another place it depends on in the same way */
+  needs?: string;
+}
+export interface Chapter {
+  title: string;
+  intro: string;
+  goals: Goal[];
+  /** the prize */
+  coins: number;
+  /** put in the basket when the chapter begins for the first time */
+  gift?: Record<string, number>;
+  /** this many times as many customers */
+  crowd?: number;
+}
+export const CHAPTERS: Chapter[] = [
+  {
+    title: 'First sprouts', intro: 'Grandpa\'s garden is yours now. Start with carrots.', coins: 30,
+    gift: { seed_carrot: 6 },
+    goals: [
+      { stat: 'harvest', n: 4, text: 'Harvest carrots', at: 'farm' },
+      { stat: 'sold', n: 3, text: 'Sell at your stall', at: 'stall' },
+    ],
+  },
+  {
+    title: 'Open for business', intro: 'Neighbours with a bubble want something. Bring it to them.', coins: 40,
+    gift: { seed_strawberry: 3 },
+    goals: [
+      { stat: 'delivered', n: 2, text: 'Fill neighbours\' orders', at: 'town' },
+      { stat: 'harvest_strawberry', n: 4, text: 'Harvest strawberries', at: 'farm' },
+    ],
+  },
+  {
+    title: 'The smell of jam', intro: 'Truffle lends you the stove. Bruno sells the sugar.', coins: 60,
+    gift: { sugar: 2, seed_strawberry: 2 },
+    goals: [
+      { stat: 'cooked', n: 3, text: 'Cook at the kitchen', at: 'kitchen' },
+      { stat: 'sold_cooked', n: 3, text: 'Sell what you cooked', at: 'stall', needs: 'kitchen' },
+    ],
+  },
+  {
+    title: 'By the pond', intro: 'Biscuit left you a rod on the dock. Then choose your trade.', coins: 60,
+    goals: [
+      { stat: 'caught', n: 3, text: 'Catch fish', at: 'pond' },
+      { stat: 'career', n: 1, text: 'Choose a trade at the store', at: 'shop' },
+    ],
+  },
+  {
+    title: 'A place of my own', intro: 'Make the town yours. Pretty streets bring more customers.', coins: 90,
+    goals: [
+      { stat: 'placed', n: 3, text: 'Place decorations', at: 'home' },
+      { stat: 'upgrades', n: 1, text: 'Buy an upgrade', at: 'shop' },
+      { stat: 'earned', n: 250, text: 'Earn coins', at: 'stall' },
+    ],
+  },
+  {
+    title: 'Good neighbours', intro: 'Talk, bring gifts, remember what everyone likes.', coins: 120,
+    goals: [
+      { stat: 'friends', n: 2, text: 'Neighbours with 2 hearts', at: 'town' },
+      { stat: 'delivered', n: 4, text: 'Fill neighbours\' orders', at: 'town' },
+    ],
+  },
+  {
+    title: 'Golden fields', intro: 'Pumpkin season. The whole town is waiting for pie.', coins: 160,
+    gift: { seed_pumpkin: 3 },
+    goals: [
+      { stat: 'harvest_pumpkin', n: 5, text: 'Harvest pumpkins', at: 'farm' },
+      { stat: 'cooked_pie', n: 3, text: 'Bake pumpkin pies', at: 'kitchen' },
+    ],
+  },
+  {
+    title: 'The town fair', intro: 'Fill the stall. Everyone is coming to the square.', coins: 250, crowd: 1.6,
+    goals: [
+      { stat: 'sold', n: 20, text: 'Sell at your stall', at: 'stall' },
+      { stat: 'delivered', n: 4, text: 'Fill neighbours\' orders', at: 'town' },
+      { stat: 'earned', n: 800, text: 'Earn coins', at: 'stall' },
+    ],
+  },
+];

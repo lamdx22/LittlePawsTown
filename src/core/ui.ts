@@ -1,4 +1,4 @@
-// DOM helpers: the HUD, floating words over the 3D world, panels. What the panels say and do lives in panels.ts.
+// DOM helpers: the HUD, floating words over the 3D world, panels. What a panel says and does lives in the module that opens it.
 import * as THREE from 'three';
 import './ui.css';
 

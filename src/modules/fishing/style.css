@@ -1,0 +1,7 @@
+.reel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: .5em; margin-left: min(9em, 27vw); padding: .5em; border-radius: 1.2em; background: var(--wood); box-shadow: 0 4px 0 #0004; }
+.reel .lane { position: relative; width: 3em; height: min(17em, 46vh); border-radius: .8em; background: linear-gradient(#8fd6d3, #2f7f9f); overflow: hidden; }
+.reel .bar { position: absolute; left: .2em; right: .2em; border-radius: .6em; background: #b9e07acc; box-shadow: inset 0 0 0 .14em #f3ffd6; }
+.reel img { position: absolute; left: .25em; width: 2.5em; height: 2.5em; margin-top: -1.25em; }
+.reel .prog { width: .9em; border-radius: .6em; background: #4d2d18; position: relative; overflow: hidden; }
+.reel .prog i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#a6d65c, #f0b83e); }
+.hint { position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%); background: #fbf0d7f0; padding: .4em 1em; border-radius: 1.2em; font-weight: 800; white-space: nowrap; }

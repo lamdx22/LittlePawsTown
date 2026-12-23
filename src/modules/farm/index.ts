@@ -1,0 +1,174 @@
+// The garden: plant, water, wait, harvest.
+import * as THREE from 'three';
+import type { Act } from '../../core/acts';
+import { cropMat, make, paint, wetMat } from '../../core/assets';
+import { sfx } from '../../core/audio';
+import { bonus } from '../../core/bonus';
+import { flow } from '../../core/flow';
+import { burst } from '../../core/fx';
+import { quick, redrawActs } from '../../core/hud';
+import type { GameModule } from '../../core/module';
+import { me, work } from '../../core/player';
+import { slice, touch } from '../../core/save';
+import { el, fly, icon, icons, toast } from '../../core/ui';
+import { shot } from '../../core/view';
+import { FARM, scene } from '../../core/world';
+import { give, has, take, worth } from '../../town/bag';
+import { label, seedOf } from '../../town/items';
+import { level } from '../../town/levels';
+import { chapter } from '../../town/progress';
+import { makes, means, storeGoods, upgrades } from '../../town/slots';
+import { count } from '../../town/stats';
+import { BEDS, CROPS, CROP_IDS, LAYOUT } from './data';
+import type { CropId } from './data';
+import './style.css';
+
+/** `t`: seconds grown since it was watered. */
+interface Bed { crop: CropId; wet: boolean; t: number }
+const farm = slice('farm', () => ({ beds: [] as (Bed | null)[], seed: 'carrot' as CropId }));
+
+const bedCount = (): number => BEDS[level('beds')];
+const speed = (): number => bonus('growth', 1);
+const spot = (i: number): THREE.Vector3 => new THREE.Vector3(FARM.x + (LAYOUT[i][0] - 1.5) * FARM.pitch, 0, FARM.z + (LAYOUT[i][1] - 1.5) * FARM.pitch);
+const grown = (b: Bed | null | undefined): number => (b?.wet ? Math.min(1, b.t / CROPS[b.crop].grow) : 0);
+
+// ───────── what stands in the beds ─────────
+interface Plot { soil: THREE.Group; crop: THREE.Group | null; sig: string; pop: number }
+const plots: Plot[] = [];
+function drawBed(i: number, dt: number): void {
+  const b = farm.beds[i], g = grown(b);
+  let p = plots[i];
+  if (!p) {
+    p = plots[i] = { soil: make('bed'), crop: null, sig: '-', pop: 0 };
+    p.soil.position.copy(spot(i));
+    scene.add(p.soil);
+  }
+  const sig = !b ? '' : !b.wet ? 'seed' : g < 0.35 ? 'sprout' : `${b.crop}${g < 1 ? 1 : 2}`;
+  if (sig !== p.sig) {
+    p.sig = sig;
+    if (p.crop) scene.remove(p.crop);
+    p.crop = sig ? make(`crop_${sig}`, cropMat) : null;
+    if (p.crop) { p.crop.position.copy(p.soil.position); scene.add(p.crop); }
+    p.pop = 1;
+  }
+  (p.soil.children[0] as THREE.Mesh).material = b?.wet && g < 1 ? wetMat : paint;
+  if (!p.crop) return;
+  p.pop = Math.max(0, p.pop - dt * 2.6);
+  const k = 1 + Math.sin(p.pop * 9) * p.pop * 0.22 + (g >= 1 ? Math.sin(flow.now * 3 + i) * 0.025 : 0);
+  p.crop.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k));
+}
+function dropBed(p: Plot): void { scene.remove(p.soil); if (p.crop) scene.remove(p.crop); }
+
+// ───────── working them ─────────
+const ownSeeds = (): CropId[] => CROP_IDS.filter((c) => has(seedOf(c)));
+/** The chosen seed while there is some, otherwise any other. */
+const nextSeed = (): CropId | undefined => (has(seedOf(farm.seed)) ? farm.seed : ownSeeds()[0]);
+
+function plant(i: number, crop: CropId): void {
+  if (farm.beds[i] || !take(seedOf(crop))) return;
+  farm.beds[i] = { crop, wet: false, t: 0 };
+  farm.seed = crop;
+  touch();
+  burst(spot(i), ['#7d5238', '#94693f'], 9);
+  sfx('dig');
+}
+function water(i: number): void {
+  const at = spot(i);
+  for (let k = 0; k < bedCount(); k++) {
+    const b = farm.beds[k];
+    // the copper can reaches the beds around it too
+    if (!b || b.wet || (k !== i && (!level('can') || spot(k).distanceTo(at) > FARM.pitch * 1.5))) continue;
+    b.wet = true;
+    burst(spot(k), ['#8fd6ef', '#d8f3ff'], 10, { y: 0.9, up: 0.6, out: 0.9, size: 0.045, spread: 0.35 });
+  }
+  touch();
+  sfx('water');
+}
+function harvest(i: number, b: Bed): void {
+  if (farm.beds[i] !== b) return;
+  const [lo, hi] = CROPS[b.crop].yield, n = lo + Math.floor(Math.random() * (hi - lo + 1)), at = spot(i);
+  farm.beds[i] = null;
+  give(b.crop, n);
+  count('harvest', n);
+  count(`harvest_${b.crop}`, n);
+  fly(`+${n}`, at, b.crop);
+  burst(at, ['#86b444', '#4f8a35', '#7d5238'], 12);
+  sfx('pop');
+}
+
+/** Little packets over the action button, to choose what to plant. */
+function seedRow(own: CropId[], chosen: CropId): HTMLElement {
+  return el('div', { class: 'row seeds' }, ...own.map((c) => quick(`seed${c === chosen ? ' sel' : ''}`, label(seedOf(c)),
+    () => { farm.seed = c; touch(); sfx('tap'); }, icon(seedOf(c)), el('span', { class: 'n' }, `${has(seedOf(c))}`))));
+}
+
+function bedAct(i: number): Act {
+  const b = farm.beds[i], at = spot(i);
+  const act = { key: `bed${i}`, at, r: 1.05, tile: true } as const;
+  const doing = (pose: 'dig' | 'water', tool: string, seconds: number, done: () => void) => (): void => {
+    if (Math.hypot(at.x - me.pos.x, at.z - me.pos.z) > 0.2) me.face(at.x, at.z);
+    work(pose, tool, seconds, done);
+  };
+  if (!b) {
+    const c = nextSeed(), own = ownSeeds();
+    if (!c) return { ...act, img: 'seed_carrot', text: 'No seeds left', off: true, run: () => toast('Bruno sells seeds at the store with the red roof') };
+    return {
+      ...act, img: seedOf(c), text: 'Plant', run: doing('dig', '', 0.36, () => plant(i, c)),
+      extra: own.length > 1 ? { sig: c + own.map((q) => q + has(seedOf(q))).join(), draw: () => seedRow(own, c) } : undefined,
+    };
+  }
+  if (!b.wet) return { ...act, img: 'up_can', text: 'Water', run: doing('water', 'can', 0.5, () => water(i)) };
+  if (grown(b) < 1) return { ...act, img: b.crop, text: `Growing, ${Math.ceil((CROPS[b.crop].grow - b.t) / speed())}s`, off: true, run: () => {} };
+  return { ...act, img: b.crop, text: 'Harvest', run: doing('dig', '', 0.34, () => harvest(i, b)) };
+}
+
+/** Seed packets: the crop printed on paper. */
+function drawPacket(c: CropId): void {
+  const id = seedOf(c), img = new Image();
+  img.src = icons[id] = icons[c];
+  void img.decode().then(() => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 160;
+    const x = cv.getContext('2d')!;
+    x.translate(80, 80); x.rotate(-0.08); x.translate(-80, -80);
+    x.fillStyle = '#9a6238'; x.beginPath(); x.roundRect(27, 9, 106, 142, 10); x.fill();
+    x.fillStyle = '#fff3d6'; x.beginPath(); x.roundRect(32, 14, 96, 132, 7); x.fill();
+    x.fillStyle = '#5c8a3a'; x.fillRect(32, 30, 96, 13); x.fillRect(32, 126, 96, 8);
+    x.drawImage(img, 36, 44, 88, 80);
+    icons[id] = cv.toDataURL('image/png');
+    redrawActs();
+  });
+}
+
+export const farmModule: GameModule = {
+  id: 'farm',
+  places: { farm: { at: () => new THREE.Vector3(FARM.x - 0.8, 0, FARM.z), front: 0 } },
+  icons() {
+    CROP_IDS.forEach(drawPacket);
+    shot('up_beds', ['bed'], 0.5, 0.7);
+    shot('up_can', ['can'], 1.2, 0.35);
+  },
+  init() {
+    makes.add(CROP_IDS);
+    means.add(() => farm.beds.some(Boolean) || ownSeeds().length > 0);
+    storeGoods.add(() => CROP_IDS.filter((c) => CROPS[c].from <= chapter()).map((c) => {
+      const { seed, grow, yield: [lo, hi] } = CROPS[c];
+      return { id: seedOf(c), cost: seed, text: `Ripe in ${grow}s, ${lo}–${hi} per bed, sells for ${worth(c)}` };
+    }));
+    upgrades.add({ id: 'beds', name: 'More garden beds', text: BEDS.slice(1).map((n) => `${n} beds`), cost: [60, 160, 320], bought: (n) => toast(`Your garden has ${BEDS[n]} beds now`) }, 0);
+    upgrades.add({ id: 'can', name: 'Copper watering can', text: ['Waters the neighbouring beds too'], cost: [140] }, 20);
+  },
+  // what was watered kept growing while the player was away
+  away(seconds) { for (const b of farm.beds) if (b?.wet) b.t += seconds; },
+  tick(dt) {
+    const n = bedCount();
+    for (let i = 0; i < n; i++) {
+      const b = farm.beds[i];
+      if (b?.wet && grown(b) < 1) { b.t += dt * speed(); touch(); }
+      drawBed(i, dt);
+    }
+    // starting a chapter over can take beds away again
+    plots.splice(n).forEach(dropBed);
+  },
+  acts: () => Array.from({ length: bedCount() }, (_, i) => bedAct(i)),
+};

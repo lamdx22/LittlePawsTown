@@ -1,0 +1,44 @@
+// Bruno's store. What it sells, and its other tabs, come from the modules that need them sold.
+import { sfx } from '../../core/audio';
+import type { GameModule } from '../../core/module';
+import { button, coin, el, openPanel, price, toast } from '../../core/ui';
+import { bag, give, goods, has, pay } from '../../town/bag';
+import { row } from '../../town/cells';
+import { personOf } from '../../town/folk';
+import { label } from '../../town/items';
+import { means, storeGoods, storeTabs } from '../../town/slots';
+import type { Good, StoreTab } from '../../town/slots';
+
+const onSale = (): Good[] => storeGoods.all().flatMap((f) => f());
+
+const goodsTab: StoreTab = {
+  id: 'goods',
+  name: 'Goods',
+  draw(b, redraw) {
+    const buy = (g: Good, n: number): HTMLElement => button(el('span', {}, n > 1 ? `${n}× ` : '', coin(), ` ${g.cost * n}`),
+      () => { if (pay(g.cost * n)) { give(g.id, n); sfx('coin'); redraw(); } }, n > 1 ? 'plain' : '', bag.coins < g.cost * n);
+    b.append(el('div', { class: 'list' }, ...onSale().map((g) => row(g.id, `${label(g.id)}${has(g.id) ? ` (${has(g.id)})` : ''}`, g.text, buy(g, 1), buy(g, 5)))));
+  },
+};
+
+function openStore(): void {
+  // nobody gets stuck: Bruno helps out
+  if (bag.coins < Math.min(...onSale().map((g) => g.cost)) && !goods().length && !means.all().some((f) => f())) {
+    give('seed_carrot', 3);
+    toast('Bruno slips you three carrot seeds. "Pay me in carrots."');
+  }
+  const tabs = [goodsTab, ...storeTabs.all().filter((t) => t.shown?.() ?? true)];
+  let tab = tabs.find((t) => t.first?.()) ?? goodsTab;
+  openPanel('Bruno\'s store', (b, redraw) => {
+    if (tabs.length > 1) b.append(el('div', { class: 'tabs' }, ...tabs.map((t) => el('button', { class: t === tab ? 'sel' : '', onclick: () => { tab = t; sfx('tap'); redraw(); } }, t.name))));
+    b.append(el('p', {}, 'You have ', price(bag.coins)));
+    tab.draw(b, redraw);
+  });
+}
+
+const bruno = personOf.bind(null, 'bear');
+export const storeModule: GameModule = {
+  id: 'store',
+  places: { shop: { at: () => bruno().a.pos } },
+  acts: () => [{ key: 'shop', at: bruno().a.pos, r: 2.1, img: 'seed_carrot', text: 'Store', pair: 'npc_bear', body: [1.5, 0.62], run: openStore }],
+};

@@ -1,0 +1,59 @@
+// Truffle's stove: pick a recipe, stir well, get portions.
+import { sfx } from '../../core/audio';
+import { bonus } from '../../core/bonus';
+import { burst } from '../../core/fx';
+import type { GameModule } from '../../core/module';
+import { celebrate, me } from '../../core/player';
+import { button, closePanel, el, fly, openPanel } from '../../core/ui';
+import { STOVE } from '../../core/world';
+import { give, has, take, worth } from '../../town/bag';
+import { row } from '../../town/cells';
+import { ITEMS } from '../../town/items';
+import type { ItemId } from '../../town/items';
+import { chapter } from '../../town/progress';
+import { makes, storeGoods } from '../../town/slots';
+import { count } from '../../town/stats';
+import { OPENS, RECIPES } from './data';
+import type { Recipe } from './data';
+import { stirPot } from './stir';
+
+const isOpen = (): boolean => chapter() >= OPENS;
+const parts = (r: Recipe): [ItemId, number][] => Object.entries(r.need) as [ItemId, number][];
+const hasAll = (r: Recipe): boolean => parts(r).every(([i, n]) => has(i) >= n);
+
+function cook(r: Recipe): void {
+  if (!hasAll(r)) return;
+  for (const [i, n] of parts(r)) take(i, n);
+  me.face(STOVE.x, STOVE.z - 0.9);
+  me.strike('stir');
+  stirPot(ITEMS[r.out].name, r.out, r.broth, (portions) => {
+    const n = bonus('portions', portions);
+    give(r.out, n);
+    count('cooked', n);
+    count(`cooked_${r.out}`, n);
+    celebrate();
+    fly(`+${n}`, me.pos, r.out);
+    burst(STOVE, ['#fff6ea', '#f0b83e'], 14, { y: 1.2 });
+    sfx('good');
+  });
+}
+function openKitchen(): void {
+  openPanel('Truffle\'s stove', (b) => {
+    b.append(el('p', {}, 'The better you stir, the more portions you get.'), el('div', { class: 'list' }, ...RECIPES.filter((r) => r.from <= chapter()).map((r) =>
+      row(r.out, ITEMS[r.out].name, [parts(r).map(([i, n]) => `${ITEMS[i].name} ${Math.min(has(i), 99)}/${n}`).join(', '), `Sells for ${worth(r.out)}`],
+        button('Cook', () => { closePanel(); cook(r); }, 'red', !hasAll(r))))));
+  });
+}
+
+export const kitchenModule: GameModule = {
+  id: 'kitchen',
+  places: { kitchen: { at: () => STOVE } },
+  init() {
+    makes.add(RECIPES.map((r) => r.out));
+    storeGoods.add(() => (isOpen() ? [
+      { id: 'sugar', cost: ITEMS.sugar.price, text: 'For jam, cakes and pies' },
+      ...(['wheat', 'strawberry'] as const).map((id) => ({ id, cost: Math.round(ITEMS[id].price * 1.7), text: 'From the next valley, for busy cooks' })),
+    ] : []), 10);
+  },
+  acts: () => [{ key: 'stove', at: STOVE, r: 1.7, img: 'stew', text: isOpen() ? 'Cook' : `Opens in chapter ${OPENS + 1}`, off: !isOpen(), body: [1.5, 0.75], run: () => { if (isOpen()) openKitchen(); } }],
+};

@@ -1,0 +1,7 @@
+.play.pot { background: #2b16405c; }
+.pot .card { background: var(--paper); border: .38em solid var(--wood2); border-radius: 1.3em; padding: .8em 1.3em 1.1em; text-align: center; box-shadow: 0 0 0 .14em var(--wood), 0 .7em 1.6em #0006; }
+.pot canvas { width: min(17em, 62vw, 50vh); height: min(17em, 62vw, 50vh); display: block; margin: .3em auto; }
+.pot h1 { margin: 0; font: 800 1.35em Baloo, sans-serif; color: var(--plum); }
+.pips { display: flex; justify-content: center; gap: .4em; margin: .3em 0; }
+.pips i { width: 1.1em; height: 1.1em; border-radius: 50%; background: #e2cba0; }
+.pips .ok { background: var(--gold); } .pips .top { background: var(--leaf); } .pips .no { background: #b9a58a; }
