@@ -2,6 +2,7 @@
 // Modules borrow them: `sendOn` gives one something to do, `showBubble` and `say` speak for them.
 import { Actor } from '../core/actors';
 import { flow } from '../core/flow';
+import { STROLLS } from '../core/map';
 import type { GameModule } from '../core/module';
 import { findPath, follow } from '../core/path';
 import { awaited, me } from '../core/player';
@@ -34,8 +35,6 @@ export const folk: Folk[] = [];
 export const personOf = (id: NpcId): Folk => folk.find((f) => f.id === id)!;
 /** The act of talking to someone is always called this, so that they wait for a player who is on the way. */
 export const talkKey = (id: NpcId): string => `npc_${id}`;
-
-const SPOTS: [number, number][] = [[-9.2, 1.3], [-4.4, 1.3], [0.8, 0.9], [2.6, -1.6], [0.8, -4.4], [8.4, 0.6], [12.6, 0.9], [-0.9, 7], [3.6, 7.2], [-8.6, -2.4], [7.2, -2.9], [-1.2, 4.6], [-7.6, 6.4], [10, 1.6], [16.5, 1.6], [-13.4, 1.6]];
 
 /** Neighbours who have time: not keeping shop, not talking, not already sent somewhere. */
 export const idlers = (): Folk[] => folk.filter((f) => !NPCS[f.id].home && !f.busy && !f.task);
@@ -81,7 +80,7 @@ function idle(f: Folk, dt: number): void {
   if (a.pose === 'cheer' && a.t > 0.9) a.strike('none');
   if (far < 1.8) a.face(me.pos.x, me.pos.z);
   if (f.t > 0) return;
-  const [x, z] = SPOTS[(Math.random() * SPOTS.length) | 0];
+  const [x, z] = STROLLS[(Math.random() * STROLLS.length) | 0];
   f.path = findPath(a.pos, x + Math.random() - 0.5, z + Math.random() - 0.5);
   f.strolling = true;
   f.t = 24;

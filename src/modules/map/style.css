@@ -1,0 +1,6 @@
+.map { position: relative; border-radius: .9em; overflow: hidden; border: .22em solid #fffdf4; box-shadow: 0 2px 8px #2f5a4a40; cursor: pointer; pointer-events: auto; }
+.map img { width: 100%; height: auto; }
+#ui .map button { position: absolute; transform: translate(-50%, -50%); padding: .1em .55em; border-radius: 1em; background: #fffaeb; color: #2f6d74; font: 800 .82em/1.45 Baloo, sans-serif; white-space: nowrap; box-shadow: 0 1px 4px #2f5a4a66; }
+.map i { position: absolute; width: 1em; height: 1em; margin: -.5em; border-radius: 50%; background: var(--red); border: .2em solid #fff; box-shadow: 0 1px 5px #0006; animation: here 1.4s ease-in-out infinite; pointer-events: none; }
+@keyframes here { 50% { transform: scale(1.3); } }
+@media (max-width: 520px) { #ui .map button { font-size: .66em; padding: .1em .4em; } }

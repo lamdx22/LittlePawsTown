@@ -10,6 +10,14 @@ export interface Model { paint?: THREE.BufferGeometry; glow?: THREE.BufferGeomet
 const models = new Map<string, Model>();
 const newFolk = new Map<string, Model>();
 
+/** Where the player is, seen from the camera: trees in front of them turn see-through there. */
+export const hero = { value: new THREE.Vector3(0, 0, -20) };
+const PEEK = `
+  { vec3 at = -vViewPosition, h = uHero;
+    float gap = distance(at.xy / at.z, h.xy / h.z) * -h.z;
+    float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    if (at.z > h.z + 0.9 && grain > 0.12 + smoothstep(0.9, 2.1, gap)) discard; }`;
+
 /** Shared clock of the swaying plants. */
 export const wind = { value: 0 };
 
@@ -18,11 +26,17 @@ const RIM = `
     outgoingLight += diffuseColor.rgb * rim * vec3(0.55, 0.6, 0.75); }
   #include <opaque_fragment>`;
 
-function paintMaterial(sway: number): THREE.MeshLambertMaterial {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+/** `flat`: thin things seen from both sides, lit the same on both. */
+function paintMaterial(sway: number, flat = false, peek = false): THREE.MeshLambertMaterial {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: flat ? THREE.DoubleSide : THREE.FrontSide });
   m.onBeforeCompile = (s) => {
     s.uniforms.uWind = wind;
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', RIM);
+    if (peek) {
+      s.uniforms.uHero = hero;
+      s.fragmentShader = 'uniform vec3 uHero;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${PEEK}`);
+    }
+    if (flat) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
     if (sway) {
       s.vertexShader = 'uniform float uWind;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         { mat4 mm = modelMatrix;
@@ -35,12 +49,12 @@ function paintMaterial(sway: number): THREE.MeshLambertMaterial {
           transformed.z += bend * 0.6 * cos(uWind * 1.1 + ph); }`);
     }
   };
-  m.customProgramCacheKey = () => `paint${sway}`;
+  m.customProgramCacheKey = () => `paint${sway}${flat}${peek}`;
   return m;
 }
 export const paint = paintMaterial(0);
-export const treeMat = paintMaterial(0.007);
-export const grassMat = paintMaterial(0.9);
+export const treeMat = paintMaterial(0.007, false, true);
+export const grassMat = paintMaterial(0.9, true);
 export const cropMat = paintMaterial(0.12);
 /** Watered soil. */
 export const wetMat = paintMaterial(0);

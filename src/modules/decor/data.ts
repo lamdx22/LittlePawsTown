@@ -10,6 +10,12 @@ export const DECOR: Record<string, Decor> = {
   signpost: { name: 'Signpost', price: 30, r: 0.35 },
   barrel: { name: 'Apple barrel', price: 30, r: 0.4 },
   scarecrow: { name: 'Scarecrow', price: 55, r: 0.4 },
+  pinwheel: { name: 'Pinwheel', price: 20, r: 0.3 },
+  milestone: { name: 'Milestone', price: 25, r: 0.35 },
+  stump: { name: 'Stump seat', price: 35, r: 0.45 },
+  birdhouse: { name: 'Birdhouse', price: 50, r: 0.3 },
+  picnic: { name: 'Picnic', price: 90, r: 0.95 },
+  flowerarch: { name: 'Flower arch', price: 140, r: 1 },
   fountain: { name: 'Fountain', price: 220, r: 1.15 },
 };
 export const MAX_DECOR = 60;

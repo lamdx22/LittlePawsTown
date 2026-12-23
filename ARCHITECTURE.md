@@ -29,6 +29,7 @@ nếu một file gọi sai chiều hoặc một module gọi thẳng module khá
 | `upgrades` | thẻ nâng cấp (cần `store`) | module nào được nâng cấp thì khai ở đó |
 | `trade` | chọn nghề (cần `store`) | `trade/index.ts` |
 | `chapters` | 8 chương, mục tiêu, thắng / chơi lại | `chapters/data.ts` |
+| `map` | bản đồ, chạm để đi tới | `core/map.ts` |
 | `bag`, `menu` | túi đồ, menu | |
 
 ## Muốn thêm gì thì sửa ở đâu
@@ -39,6 +40,7 @@ nếu một file gọi sai chiều hoặc một module gọi thẳng module khá
 | Cây trồng | một dòng trong `farm/data.ts`, món hàng cùng tên, model `crop_<id>1` và `crop_<id>2` |
 | Món ăn | một dòng trong `kitchen/data.ts` và món hàng cùng tên |
 | Loại cá | một dòng trong `fishing/data.ts` và món hàng cùng tên |
+| Đất rộng hơn, lối đi, hồ, cây, mảng hoa, địa điểm có tên | `core/map.ts` (chỉ có số liệu; `world.ts` dựng theo đó) |
 | Đồ trang trí | một dòng trong `decor/data.ts` và model cùng tên |
 | Cư dân | một mục trong `town/people.ts` và bộ model `<id>_head`, `<id>_body`… |
 | Nghề | một mục trong `trade/index.ts` |

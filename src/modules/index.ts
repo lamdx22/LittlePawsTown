@@ -7,6 +7,7 @@ import { decorModule } from './decor';
 import { farmModule } from './farm';
 import { fishingModule } from './fishing';
 import { kitchenModule } from './kitchen';
+import { mapModule } from './map';
 import { menuModule } from './menu';
 import { neighboursModule } from './neighbours';
 import { ordersModule } from './orders';
@@ -28,5 +29,6 @@ export const MODULES: GameModule[] = [
   kitchenModule,
   fishingModule,
   decorModule,
+  mapModule,
   menuModule,
 ];

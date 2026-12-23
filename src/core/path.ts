@@ -1,9 +1,11 @@
 // Finds a way around buildings and water: A* on a half-metre grid, then the corners are cut where the line is clear.
 import * as THREE from 'three';
-import { collide, obstacles } from './world';
+import { BOUNDS } from './map';
+import { mowMeadow, collide, obstacles } from './world';
 import type { Circle } from './world';
 
-const X0 = -22.5, Z0 = -11, C = 0.5, W = 91, H = 53;
+const C = 0.5, X0 = BOUNDS.x0 - C, Z0 = BOUNDS.z0 - C;
+const W = Math.round((BOUNDS.x1 - BOUNDS.x0) / C) + 3, H = Math.round((BOUNDS.z1 - BOUNDS.z0) / C) + 3;
 const shut = new Uint8Array(W * H);
 const p = new THREE.Vector3();
 const blocked = (x: number, z: number): boolean => { p.set(x, 0, z); collide(p, 0.31); return Math.hypot(p.x - x, p.z - z) > 0.03; };
@@ -15,6 +17,7 @@ export function rebuildPaths(): void {
 export function setObstacles(owner: string, list: Circle[]): void {
   obstacles.set(owner, list);
   rebuildPaths();
+  mowMeadow();
 }
 const cell = (x: number, z: number): number => {
   const ci = Math.min(W - 1, Math.max(0, Math.round((x - X0) / C))), cj = Math.min(H - 1, Math.max(0, Math.round((z - Z0) / C)));
@@ -29,6 +32,11 @@ const cell = (x: number, z: number): number => {
 };
 const clear = (ax: number, az: number, bx: number, bz: number): boolean => {
   const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.25);
+  // a quick look at the grid first: most lines that are blocked are blocked by something big
+  for (let k = 2; k < n - 1; k += 2) {
+    const i = Math.round((ax + ((bx - ax) * k) / n - X0) / C), j = Math.round((az + ((bz - az) * k) / n - Z0) / C);
+    if (shut[j * W + i] && shut[j * W + i + 1] && shut[j * W + i - 1]) return false;
+  }
   for (let k = 1; k < n; k++) if (blocked(ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n)) return false;
   return true;
 };
@@ -41,14 +49,31 @@ export function findPath(from: THREE.Vector3, x: number, z: number): THREE.Vecto
   if (s < 0 || e < 0) return [goal];
   const g = new Float32Array(W * H).fill(1e9), prev = new Int32Array(W * H).fill(-1), done = new Uint8Array(W * H);
   const h = (k: number): number => Math.hypot((k % W) - (e % W), ((k / W) | 0) - ((e / W) | 0));
-  const open: number[] = [s];
+  // a heap of [cost so far + way to go, cell], cheapest on top
+  const open: [number, number][] = [];
+  const push = (cost: number, k: number): void => {
+    let i = open.push([cost, k]) - 1;
+    for (let up; i && open[(up = (i - 1) >> 1)][0] > cost; i = up) { open[i] = open[up]; open[up] = [cost, k]; }
+  };
+  const pop = (): number => {
+    const top = open[0][1], last = open.pop()!;
+    if (open.length) {
+      let i = 0;
+      for (;;) {
+        let c = 2 * i + 1;
+        if (c + 1 < open.length && open[c + 1][0] < open[c][0]) c++;
+        if (c >= open.length || open[c][0] >= last[0]) break;
+        open[i] = open[c];
+        i = c;
+      }
+      open[i] = last;
+    }
+    return top;
+  };
   g[s] = 0;
+  push(h(s), s);
   while (open.length) {
-    let bi = 0;
-    for (let i = 1; i < open.length; i++) if (g[open[i]] + h(open[i]) < g[open[bi]] + h(open[bi])) bi = i;
-    const k = open[bi];
-    open[bi] = open[open.length - 1];
-    open.pop();
+    const k = pop();
     if (k === e) break;
     if (done[k]) continue;
     done[k] = 1;
@@ -59,7 +84,7 @@ export function findPath(from: THREE.Vector3, x: number, z: number): THREE.Vecto
       const q = b * W + a;
       if (shut[q] || done[q] || (i && j && (shut[cj * W + a] || shut[b * W + ci]))) continue;
       const c = g[k] + (i && j ? 1.414 : 1);
-      if (c < g[q]) { g[q] = c; prev[q] = k; open.push(q); }
+      if (c < g[q]) { g[q] = c; prev[q] = k; push(c + h(q), q); }
     }
   }
   if (e !== s && prev[e] < 0) return [goal];
@@ -69,7 +94,7 @@ export function findPath(from: THREE.Vector3, x: number, z: number): THREE.Vecto
   let a = from, i = 0;
   while (i < raw.length) {
     let j = raw.length - 1;
-    while (j > i && !clear(a.x, a.z, raw[j].x, raw[j].z)) j--;
+    while (j > i && !clear(a.x, a.z, raw[j].x, raw[j].z)) j -= Math.max(1, (j - i) >> 3);
     out.push(raw[j]);
     a = raw[j];
     i = j + 1;

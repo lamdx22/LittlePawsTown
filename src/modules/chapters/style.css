@@ -1,4 +1,4 @@
-#ui .goals { margin-top: .5em; padding: .5em .7em .6em; border-radius: .8em; background: #fbf0d7f0; box-shadow: 0 3px 0 #0002; width: 100%; text-align: left; display: block; }
+#ui .goals { margin-top: .5em; padding: .5em .7em .6em; border-radius: .8em; background: #fffaebeb; box-shadow: 0 2px 8px #2f5a4a40; width: 100%; text-align: left; display: block; }
 .goals h2 { margin: 0 0 .25em; font: 800 .95em/1.2 Baloo, sans-serif; color: var(--plum); }
 .goal { display: grid; grid-template-columns: 1fr auto; gap: 0 .5em; font-size: .88em; padding: .12em 0; }
 .goal b { font-weight: 800; }

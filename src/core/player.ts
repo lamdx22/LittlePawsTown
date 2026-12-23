@@ -99,7 +99,8 @@ function walk(dt: number): void {
   if (dx || dz) { path = []; onArrive = null; }
   else if (path.length) {
     const d = follow(path, me.pos);
-    if (d) { [dx, dz] = d; speed = top; } else arrive();
+    // a long way is taken at a run
+    if (d) { [dx, dz] = d; speed = top * (path.length > 2 || Math.hypot(d[0], d[1]) > 9 ? 1.5 : 1); } else arrive();
   }
   if (!dx && !dz) return;
   const { x, z } = me.pos;

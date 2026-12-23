@@ -1,6 +1,6 @@
 # Little Paws Town: tình hình dự án
 
-Cập nhật: 23/12/2026
+Cập nhật: 24/12/2026
 
 ## Tóm tắt
 
@@ -14,11 +14,18 @@ chưa được thử trên điện thoại thật. Game chưa nộp duyệt trê
 - Trồng, tưới và thu hoạch 4 loại cây: cà rốt, dâu, lúa mì, bí ngô.
 - Nấu 4 món (mứt, bánh cà rốt, súp cá, bánh bí ngô) và câu 3 loại cá, mỗi việc có mini game riêng.
 - Bày bán ở quầy, giao đơn hàng, trò chuyện và tặng quà để tăng tim với cư dân.
-- 3 nghề để chọn (nông dân, thợ bánh, người câu cá), 4 loại nâng cấp, 10 món trang trí.
+- 3 nghề để chọn (nông dân, thợ bánh, người câu cá), 4 loại nâng cấp, 16 món trang trí.
+- Bản đồ: xem mình đang ở đâu, chạm vào một nơi để tự đi tới. Đường dài thì mèo chạy nhanh hơn.
 - Tự lưu tiến trình; có thể chơi lại chương từ đầu.
 
 **Hình ảnh**
 - Thị trấn 3D dựng bằng Blender, ánh sáng ban ngày.
+- Bản đồ rộng 84 × 46 m, có 5 vùng mới quanh thị trấn: vườn táo, đồng oải hương, đồi thả diều, hồ sen, trại rừng thông.
+  Các vùng này hiện để dạo chơi và đặt đồ trang trí, chưa có hoạt động riêng.
+- Tông tươi sáng kiểu đồng cỏ: cỏ dày, 6 loại hoa mọc thành mảng màu, lối đi lát đá, bướm và cánh hoa bay.
+- Nắng ấm và bóng xanh mát; mặt nước kiểu tranh vẽ với viền bọt trắng.
+- Đồ mới: 9 biển tên địa điểm, cổng hoa, picnic, gốc cây, nhà chim, cột mốc, chong chóng, 5 con diều, đá phủ rêu.
+- Góc màn hình màu kem, vòng hoa dưới tên chương.
 - Dàn nhân vật mới: mèo (người chơi) và 10 cư dân, mỗi con có dáng, màu mắt và trang phục riêng, biết chớp mắt; tất cả
   trừ ếch có đuôi cử động.
 - Dàn nhân vật đầu tiên vẫn được giữ: thêm `?folk=old` vào địa chỉ để xem.
@@ -26,7 +33,7 @@ chưa được thử trên điện thoại thật. Game chưa nộp duyệt trê
 **Kỹ thuật**
 - Đã nối Falcon SDK: lưu game và ghi nhận chơi / thắng / thua từng chương.
 - Đã sửa lỗi chạm vào cư dân phải ấn giữ mới nói chuyện được.
-- Mã nguồn chia thành 13 module gameplay độc lập, có công cụ tự kiểm tra ranh giới (xem `ARCHITECTURE.md`).
+- Mã nguồn chia thành 14 module gameplay độc lập, có công cụ tự kiểm tra ranh giới (xem `ARCHITECTURE.md`).
 - Đã sửa lỗi khách không mua được khi người chơi đứng ngay trước quầy.
 
 ## 8 chương
@@ -51,8 +58,8 @@ chưa được thử trên điện thoại thật. Game chưa nộp duyệt trê
 | Chơi lại chương, lưu và mở lại, đọc save của bản đầu | Đạt |
 | Tắt lần lượt từng module (trừ `chapters`), cố tình làm hỏng một module | Phần còn lại vẫn chạy |
 | Chạm để nói chuyện và mở cửa hàng (màn hình cảm ứng giả lập) | Đạt 7/7 trường hợp |
-| Tốc độ | Khoảng 60 hình/giây trên máy tính phát triển |
-| Dung lượng bản build | 5,75 MB, khoảng 2,7 MB khi nén gzip |
+| Tốc độ | Khoảng 60 hình/giây trên máy tính phát triển. Cảnh nặng nhất khoảng 1,06 triệu tam giác, vẽ mất khoảng 2 ms; máy yếu tự giảm độ nét và bớt cỏ hoa |
+| Dung lượng bản build | 6,2 MB, khoảng 2,9 MB khi nén gzip |
 | Người thật chơi liền mạch 8 chương | **Chưa làm** |
 | Điện thoại thật | **Chưa làm** |
 
@@ -60,8 +67,7 @@ chưa được thử trên điện thoại thật. Game chưa nộp duyệt trê
 
 1. Thử trên điện thoại thật: tốc độ, độ nóng máy, thao tác chạm, cả màn dọc lẫn màn ngang.
 2. Cho người thật chơi liền mạch 8 chương để chỉnh độ khó, giá cả và thời gian chờ.
-3. Đẩy lên GitHub các thay đổi sau bản đầu tiên: lỗi phải ấn giữ, dàn nhân vật mới, cấu trúc module và
-   file này.
+3. Nghĩ hoạt động cho các vùng mới (hái táo, câu cá ở hồ sen, hái oải hương).
 4. Chạy bước chuẩn bị nộp trong Falcon IDE, rồi bấm Submit.
 
 **Chưa có trong game:** quảng cáo, cửa hàng nạp tiền, mạng chơi. Các phần này chỉ làm khi có yêu cầu.
@@ -78,6 +84,7 @@ chưa được thử trên điện thoại thật. Game chưa nộp duyệt trê
 |---|---|
 | Chạy thử | `npm run dev`; thêm `?level=N` để vào thẳng một chương |
 | Bản build | `npm run build`, ra `dist/index.html` |
+| Bản chơi thử trên web | https://lamdx22.github.io/LittlePawsTown/ (nhánh `gh-pages`, chỉ chứa bản build) |
 | Thêm, sửa gameplay và số liệu | `ARCHITECTURE.md` chỉ rõ từng file |
 | Nhân vật mới | `tools/art/build_folk.py`, `src/assets/folk.glb` |
 | Thị trấn và nhân vật cũ | `tools/art/build_town.py`, `src/assets/town.glb` |

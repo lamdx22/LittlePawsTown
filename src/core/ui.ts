@@ -65,10 +65,21 @@ export function toast(text: string, ms = 2400): void {
   hudLayer.append(toastEl);
   toastTimer = window.setTimeout(() => toastEl?.remove(), ms);
 }
+/** A vine with flowers, drawn under the big title. */
+const GARLAND = ((): string => {
+  const flower = (x: number, y: number, r: number, c: string): string => Array.from({ length: 6 }, (_, i) => `<ellipse cx="${x}" cy="${y - r}" rx="${r * 0.52}" ry="${r * 0.8}" fill="${c}" transform="rotate(${i * 60} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${r * 0.55}" fill="#ffd34d"/>`;
+  const leaf = (x: number, y: number, a: number): string => `<path d="M0 0q8-9 17 0q-9 8-17 0" fill="#a8d65c" transform="translate(${x} ${y}) rotate(${a})"/>`;
+  const vine = 'M12 20C40 44 78 6 118 26S180 40 200 28S262 6 282 26S360 44 388 20';
+  return `<svg viewBox="0 0 400 56"><path d="${vine}" fill="none" stroke="#fffdf4" stroke-width="9" stroke-linecap="round"/><path d="${vine}" fill="none" stroke="#7bb23c" stroke-width="4" stroke-linecap="round"/>`
+    + [[52, 29, 40], [92, 18, -50], [150, 34, 50], [236, 24, -45], [300, 31, 40], [344, 32, -40]].map(([x, y, a]) => leaf(x, y, a)).join('')
+    + flower(200, 28, 15, '#ffffff') + flower(118, 26, 10, '#ff9fbd') + flower(282, 26, 10, '#ff9fbd') + flower(66, 25, 7, '#c3abff') + flower(334, 28, 7, '#c3abff') + '</svg>';
+})();
 let titleEl: HTMLElement | null = null;
 export function title(small: string, big: string, line: string): void {
   titleEl?.remove();
-  titleEl = el('div', { class: 'title' }, el('small', {}, small), el('strong', {}, big), el('span', {}, line));
+  const vine = el('i', { class: 'garland' });
+  vine.innerHTML = GARLAND;
+  titleEl = el('div', { class: 'title' }, el('small', {}, small), el('strong', {}, big), vine, el('span', {}, line));
   const e = titleEl;
   e.addEventListener('animationend', () => e.remove());
   hudLayer.append(e);
@@ -87,7 +98,7 @@ export function closePanel(): void {
   f?.();
 }
 /** `draw` fills the body and is called again by the returned function after something changes. */
-export function openPanel(heading: string, draw: (body: HTMLElement, redraw: () => void) => void, opts: { fixed?: boolean; onClose?: () => void } = {}): () => void {
+export function openPanel(heading: string, draw: (body: HTMLElement, redraw: () => void) => void, opts: { fixed?: boolean; wide?: boolean; onClose?: () => void } = {}): () => void {
   closePanel();
   closed = opts.onClose;
   const body = el('div', { class: 'body' });
@@ -97,7 +108,7 @@ export function openPanel(heading: string, draw: (body: HTMLElement, redraw: () 
     draw(body, redraw);
     body.scrollTop = y;
   };
-  const panel = el('div', { class: 'panel', role: 'dialog', 'aria-label': heading },
+  const panel = el('div', { class: opts.wide ? 'panel wide' : 'panel', role: 'dialog', 'aria-label': heading },
     el('header', {}, el('h1', {}, heading), !opts.fixed && el('button', { class: 'x', 'aria-label': 'Close', onclick: closePanel }, '✕')), body);
   veil = el('div', { class: 'veil' }, panel);
   // The touch that opened the panel ends with a click, and that click lands on whatever is under the finger by then:

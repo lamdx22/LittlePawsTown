@@ -18,14 +18,14 @@
 
 /* ── corner HUD ── */
 .hud { position: absolute; left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); width: min(17.5em, 58vw); }
-.purse { display: inline-flex; align-items: center; gap: .4em; height: 2.3em; padding: 0 .9em 0 .35em; border-radius: 1.2em; background: var(--wood); color: #fff3d2; font-weight: 800; font-size: 1.15em; box-shadow: inset 0 2px 0 #ffffff30, 0 3px 0 #0003; }
+.purse { display: inline-flex; align-items: center; gap: .4em; height: 2.3em; padding: 0 .9em 0 .35em; border-radius: 1.2em; background: #fffaebeb; color: var(--ink); font-weight: 800; font-size: 1.15em; box-shadow: 0 2px 8px #2f5a4a40; }
 .coin { width: 1.45em; height: 1.45em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe89a, #f0b83e 55%, #c98a1f); box-shadow: inset 0 0 0 .13em #ffdf80, 0 1px 2px #0005; position: relative; flex: none; display: inline-block; vertical-align: -.35em; }
 .coin::after { content: ''; position: absolute; inset: 30%; border-radius: 50% 50% 45% 45%; background: #b0741a; box-shadow: -.22em -.2em 0 -.12em #b0741a, .22em -.2em 0 -.12em #b0741a, 0 -.3em 0 -.12em #b0741a; }
 
 .tools { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); display: flex; gap: .5em; }
-.tool { width: 3em; height: 3em; border-radius: .9em !important; background: var(--wood) !important; box-shadow: inset 0 2px 0 #ffffff30, 0 3px 0 #0003; display: grid; place-items: center; transition: transform .1s; }
+.tool { width: 3em; height: 3em; border-radius: 50% !important; background: #fffaebeb !important; box-shadow: 0 2px 8px #2f5a4a40; display: grid; place-items: center; transition: transform .1s; }
 .tool:active { transform: translateY(2px); }
-.tool svg { width: 1.8em; height: 1.8em; fill: #fff3d2; }
+.tool svg { width: 1.8em; height: 1.8em; fill: var(--wood); }
 
 /* ── what you can do here ── */
 .act { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: .6em; }
@@ -54,11 +54,13 @@
 .title { position: absolute; left: 0; right: 0; top: 24%; text-align: center; color: #fff9e8; text-shadow: 0 .06em 0 var(--plum), 0 0 .5em #2b1640cc; animation: title 4.2s ease-in-out forwards; padding: 0 6vw; }
 .title small { font: 800 1.05em Baloo, sans-serif; }
 .title strong { display: block; font: 800 clamp(2.2em, 7vw, 3.6em)/1.05 Baloo, sans-serif; }
+.title .garland { display: block; width: min(15em, 56vw); margin: .15em auto .1em; filter: drop-shadow(0 .08em .1em #2b164066); }
 .title span { font-size: 1.1em; }
 
 /* ── panels ── */
 .veil { position: absolute; inset: 0; display: grid; place-items: center; background: #2b16405c; pointer-events: auto; padding: 12px; animation: fade .15s; }
 .panel { position: relative; width: min(34em, 100%); max-height: min(92%, 44em); display: flex; flex-direction: column; border-radius: 1.3em; background: var(--paper); border: .38em solid var(--wood2); box-shadow: 0 0 0 .14em var(--wood), 0 .7em 1.6em #0006; animation: in .18s ease-out; }
+.panel.wide { width: min(52em, 100%, 128vh); max-height: 96%; }
 .panel > header { display: flex; align-items: center; gap: .6em; padding: .6em .8em .5em 1em; }
 .panel > header h1 { margin: 0; font: 800 1.4em/1.1 Baloo, sans-serif; color: var(--plum); flex: 1; }
 .panel > .body { overflow-y: auto; padding: 0 1em 1em; overscroll-behavior: contain; }

@@ -61,7 +61,7 @@ function carry(k: string): void {
   let ok = false;
   const follow = (): void => {
     const d = 1.1 + r;
-    ghost.position.set(Math.round((me.pos.x + Math.sin(me.heading) * d) * 2) / 2, 0.02, Math.round((me.pos.z + Math.cos(me.heading) * d) * 2) / 2);
+    ghost.position.set(Math.round((me.pos.x + Math.sin(me.heading) * d) * 2) / 2, 0.25, Math.round((me.pos.z + Math.cos(me.heading) * d) * 2) / 2);
     ok = fits(k, ghost.position.x, ghost.position.z);
     ghost.traverse((o) => { if (o instanceof THREE.Mesh) o.material = ok ? okMat : noMat; });
   };
