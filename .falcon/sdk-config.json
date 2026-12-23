@@ -1,0 +1,4 @@
+{
+  "orientation": "auto",
+  "//orientation": "auto keeps the Preview as the device is; set landscape or portrait if the game only plays one way. Falcon IDE opens the Preview that way."
+}

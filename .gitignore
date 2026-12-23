@@ -1,0 +1,18 @@
+node_modules
+dist
+*.local
+*.log
+.DS_Store
+
+# Falcon IDE: publish runs and build cache (generated, per machine)
+.falcon-publish
+
+# Falcon IDE: automatic save points of this game (per machine)
+.falcon/checkpoints/
+
+# AI assistant: Falcon IDE's MCP servers (their URLs carry a per-machine secret) and
+# the assistant's approvals are per machine
+.mcp.json
+.claude/settings.local.json
+.codex/config.toml
+tools/art/town.raw.glb

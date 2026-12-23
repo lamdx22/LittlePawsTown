@@ -1,0 +1,24 @@
+{
+  "name": "little-paws-town",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Little Paws Town",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "art:pack": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/town.raw.glb src/assets/town.glb --level medium"
+  },
+  "dependencies": {
+    "@falcongames/game-client-sdk": "^2.1.0",
+    "@fontsource/baloo-2": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0",
+    "vite-plugin-singlefile": "^2.3.3"
+  }
+}

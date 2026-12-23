@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "name": "Little Paws Town",
+  "category": "CASUAL",
+  "pitch": "A cozy 3D village where a little cat farms, cooks, fishes and runs a market stall for its animal neighbours.",
+  "coreLoop": "Plant, water and harvest crops or catch fish, cook them into jam, cake and pie, then sell at your stall or deliver orders. Spend the coins on seeds, upgrades and decorations.",
+  "playerAction": "Walk the cat to a garden bed, stall, stove or neighbour and tap the action button to plant, harvest, cook, fish or sell",
+  "theme": "Bright storybook animal village by the sea, warm and unhurried",
+  "palette": ["#97bf62", "#6b4394", "#a8353b", "#3f7f86", "#f0b83e", "#fbf0d7"],
+  "icon": { "symbol": "a cat's face in a straw hat", "background": "#97bf62" }
+}
