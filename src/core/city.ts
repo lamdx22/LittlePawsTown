@@ -29,8 +29,10 @@ function set(name: string, x: number, z: number, r = 0, s = 1, room = 0.4, dye?:
   if (name === 'bench') for (const o of [-0.34, 0.34]) seat(o, 0.02, 0.47, r);
   if (name === 'terrace') for (const a of [0.4, 2.5, 4.6]) seat(0.88 * Math.cos(a), -0.88 * Math.sin(a), 0.47, r + Math.atan2(-Math.cos(a), Math.sin(a)));
 }
-/** Where one can sit down in the city: `y` is the height of the seat. */
-export interface Seat { x: number; z: number; y: number; heading: number; by: string }
+/** Where one can sit down in the city: `y` is the height of the seat. Whoever goes there takes it, so that nobody else does. */
+export interface Seat { x: number; z: number; y: number; heading: number; by: string; taken?: boolean }
+/** Where one stands before sitting down, and gets up again. */
+export const beforeSeat = (s: Seat): [number, number] => { const step = s.by === 'bench' ? 0.72 : -0.55; return [s.x + Math.sin(s.heading) * step, s.z + Math.cos(s.heading) * step]; };
 export const SEATS: Seat[] = [];
 
 /** Too low for a shadow that anybody would miss: it costs as much as drawing them once more. */

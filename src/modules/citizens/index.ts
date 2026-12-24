@@ -5,7 +5,7 @@ import { Actor } from '../../core/actors';
 import { day } from '../../core/app';
 import { hasModel, inOtherClothes } from '../../core/assets';
 import { sfx } from '../../core/audio';
-import { SEATS } from '../../core/city';
+import { SEATS, beforeSeat } from '../../core/city';
 import { DOOR, HOUSES, LANES, PLAZA, SIZE, STREETS } from '../../core/citymap';
 import { HOME_LOT, LOTS, TOWN_STREETS } from '../../core/map';
 import { flow } from '../../core/flow';
@@ -48,10 +48,7 @@ const spots: Spot[] = [...SPOTS];
 const NEXT_DOOR = 268;
 const SHOPS = ['bakery', 'cafe', 'bookshop', 'florist', 'fishhall', 'inn'];
 function findSpots(): void {
-  for (const s of SEATS) {
-    const step = s.by === 'bench' ? 0.72 : -0.55;
-    spots.push({ doing: s.by === 'bench' ? 'bench' : 'cafe', x: s.x, z: s.z, heading: s.heading, seat: s.y, from: [s.x + Math.sin(s.heading) * step, s.z + Math.cos(s.heading) * step], time: [18, 45] });
-  }
+  for (const s of SEATS) spots.push({ doing: s.by === 'bench' ? 'bench' : 'cafe', x: s.x, z: s.z, heading: s.heading, seat: s.y, on: s, from: beforeSeat(s), time: [18, 45] });
   for (const h of HOUSES) {
     const z = h.z + SIZE[h.m][1] + 1.1;
     if (SHOPS.includes(h.m)) for (const o of [-1.2, 0.4]) spots.push({ doing: 'shop', x: h.x + o, z, heading: Math.PI, time: [6, 14] });
@@ -75,7 +72,7 @@ function choose(who: Resident, x: number, z: number, reach: number, fits: (s: Sp
   const hour = Math.floor(((day.t % DAY_LENGTH) / DAY_LENGTH) * 4), at = new THREE.Vector3(x, 0, z);
   let sum = 0;
   const all = spots.flatMap((s) => {
-    if (taken.has(s) || (who.child ? !CHILDISH.includes(s.doing) : s.doing === 'play')) return [];
+    if (taken.has(s) || s.on?.taken || (who.child ? !CHILDISH.includes(s.doing) : s.doing === 'play')) return [];
     const d = near(s.x, s.z, at);
     if (d > reach || !fits(s)) return [];
     // many places to stroll to, few to fish from: what counts is what they feel like
@@ -88,6 +85,12 @@ function choose(who: Resident, x: number, z: number, reach: number, fits: (s: Sp
 }
 const MANY = {} as Record<Doing, number>;
 
+/** Nobody else may have it now, not even one of the ten neighbours. */
+function take(b: Body, s: Spot): void {
+  taken.add(s);
+  if (s.on) s.on.taken = true;
+  b.spot = s;
+}
 function settle(b: Body): void {
   const { a, spot: s } = b;
   if (!s) return;
@@ -102,6 +105,7 @@ function getUp(b: Body): void {
   const s = b.spot;
   if (!s) return;
   taken.delete(s);
+  if (s.on) s.on.taken = false;
   if (b.there && s.from) { b.a.pos.x = s.from[0]; b.a.pos.z = s.from[1]; }
   b.a.stand();
   b.a.tool('');
@@ -112,8 +116,7 @@ function plan(b: Body): void {
   getUp(b);
   const s = choose(b.who, b.a.pos.x, b.a.pos.z, 34);
   if (!s) { b.t = 3; b.there = true; return; }
-  taken.add(s);
-  b.spot = s;
+  take(b, s);
   b.path = findPath(b.a.pos, ...(s.from ?? [s.x, s.z] as [number, number]), true);
   b.t = 60;
 }
@@ -125,8 +128,8 @@ function appear(first: boolean): void {
   const who = all.map((r) => ({ r, w: Math.random() * (near(r.door[0], r.door[1], me.pos) < 45 ? 3 : 1) })).sort((p, q) => q.w - p.w)[0].r;
   const s = choose(who, me.pos.x, me.pos.z, GONE - 6, (q) => q.doing !== 'home' && (first || near(q.x, q.z, me.pos) > OUT_OF_SIGHT));
   if (!s) return;
-  taken.add(s);
-  const b: Body = { who, a: new Actor(who.kind, s.x, s.z, who.child ? 0.7 : 0.94, who.turn), spot: s, path: [], t: 0, there: false, busy: false, bubble: null, hello: Math.random() * 8, step: 0 };
+  const b: Body = { who, a: new Actor(who.kind, s.x, s.z, who.child ? 0.7 : 0.94, who.turn), spot: null, path: [], t: 0, there: false, busy: false, bubble: null, hello: Math.random() * 8, step: 0 };
+  take(b, s);
   settle(b);
   b.t *= Math.random();
   b.a.g.rotation.y = b.a.heading;

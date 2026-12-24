@@ -76,7 +76,7 @@ function gesture(l: Line): void {
   const id = l.img.slice(5) as Speaker;
   if (id === 'grandpa' || id === 'marigold') { elders.find((e) => e.id === id)!.a.strike('cheer'); return; }
   const f = personOf(id);
-  if (!f.task && !f.strolling && f.a.pos.distanceTo(me.pos) < 9) { f.a.strike('cheer'); f.a.t = 0.35; }
+  if (!f.task && !f.strolling && !f.a.perch && f.a.pos.distanceTo(me.pos) < 9) { f.a.strike('cheer'); f.a.t = 0.35; }
 }
 function play(): void {
   if (since < 2.4 || prologue.all().some((f) => f())) return;

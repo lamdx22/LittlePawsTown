@@ -14,10 +14,20 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Bắt đầu giữa thành phố** (đợt mới nhất)
-- Mở game là mèo đứng trong vườn nhà mình ở khu thành phố bên kia cầu: tiệm bánh và hiệu sách hai bên, công viên Daisy Green có đài phun nước
-  và đoàn tàu nhỏ trước cổng, tháp đồng hồ toà thị chính nhìn thấy qua mái nhà.
-- Cửa hàng Bruno, quầy hàng, quầy trà, bàn bánh, xe hoa, bếp, bảng tin và cây điều ước chuyển về quảng trường chợ, ngay sau cổng sau của nhà.
+**Phố hiện đại, khuôn viên khép kín, hàng xóm có việc hằng ngày** (đợt mới nhất)
+- Nhà của mèo là ngôi nhà mái cam, khung gỗ, cửa xanh, nằm trong khuôn viên nhỏ khép kín: rào trắng, cổng hoa hồng, hòm thư, viền hoa. Vườn nằm
+  bên trái nhà, sáu luống đầu ở cùng một phía.
+- Hai bên là nhà phố cao tầng và quán cà phê, không còn ruộng rau của nhà bên cạnh. Sau nhà là quảng trường nhỏ lát đá có ghế, cây, bàn cà phê.
+- Mười hàng xóm có việc riêng theo nghề và theo buổi: Bruno quét bậc cửa, Truffle khuấy nồi, Mochi tưới bồn hoa và xem xe hoa, Rusty đóng ghế ở bàn
+  thợ, Pip quét bậc toà thị chính và ngó đồng hồ, Biscuit câu cá bên sông, Clover ngồi đan khăn, Puddle vớt lá trong đài phun nước, Jasper đưa thư
+  từng nhà, Dilly vẽ tranh. Buổi tối nhiều người ngồi ghế đá, ngồi quán.
+- Bắt chuyện thì họ dừng tay, hay kể về việc đang làm, rồi làm tiếp. Hàng xóm không đi xuyên qua vườn nhà ai.
+- Lúc nấu ăn, mèo đứng cạnh nồi và nhìn vào nồi. Trước đây chỗ đứng lệch khỏi nồi gần một mét.
+
+**Bắt đầu giữa thành phố**
+- Mở game là mèo đứng trong vườn nhà mình ở khu thành phố bên kia cầu, công viên Daisy Green có đài phun nước và đoàn tàu nhỏ trước cổng,
+  tháp đồng hồ toà thị chính nhìn thấy qua mái nhà.
+- Cửa hàng Bruno, quầy hàng, quầy trà, bàn bánh, xe hoa, bếp, bảng tin và cây điều ước chuyển về quảng trường chợ, ngay sau nhà.
 - Quảng trường được bày lại: đài phun nước, bồn hoa, ghế, cờ, bàn ăn ngoài trời. Sau toà thị chính có thêm hai con phố, phía đông có bờ kè đi dạo.
 - Khu phố cũ bên kia cầu thành một ngôi làng yên tĩnh, có vườn, quán cà phê, tiệm hoa và hồ câu cá.
 - Đứng sau cửa hàng, toà nhà hay mái bếp vẫn nhìn thấy mèo. Hàng xóm đứng cạnh luống không còn che mất nút trồng cây.
@@ -114,7 +124,7 @@ Game chưa nộp duyệt trên Falcon.
 
 **Kỹ thuật**
 - Đã nối Falcon SDK: lưu game và ghi nhận chơi / thắng / thua từng chương.
-- Mã nguồn chia thành 32 module gameplay độc lập (xem `ARCHITECTURE.md`). Mỗi lần build đều tự kiểm tra ranh giới giữa các module và
+- Mã nguồn chia thành 33 module gameplay độc lập (xem `ARCHITECTURE.md`). Mỗi lần build đều tự kiểm tra ranh giới giữa các module và
   cho xe chạy thử nửa giờ.
 
 ## 12 chương
@@ -149,16 +159,18 @@ Game chưa nộp duyệt trên Falcon.
 | Bắt đầu trong vườn, vào nhà, ra lại | Đạt |
 | Trồng cây khi có 1, 2 hoặc 3 hàng xóm đứng sát luống | Đạt |
 | 10 giây đầu của người chơi mới, xem từng khung hình | Không còn khung hình trống |
-| Khuôn viên: cổng trước, cổng sau, 16 luống, cửa, ghế, mọi chỗ người dân tới | Đi tới được hết |
+| Khuôn viên: cổng, 16 luống, cửa, ghế, mọi chỗ người dân tới | Đi tới được hết |
+| Mười hàng xóm tự sinh hoạt vào sáng, trưa, chiều, tối (mỗi buổi 45 giây) | Ai cũng tới đúng chỗ, không ai kẹt; bắt chuyện rồi thì làm tiếp; quầy có hàng thì họ tới mua |
+| Đường đi của hàng xóm: 1.122 lối giữa các chỗ họ hay tới | Không lối nào cắt qua vườn |
 | Đoàn tàu nhỏ: rung chuông, lên, xuống, tự dừng khi mèo đứng trên ray | Đạt |
 | Xe cộ: 20 xe trong nửa giờ, và giờ cao điểm 38 xe | Không xe nào ra khỏi đường, không xe nào chạm nhau |
 | Làn xe: 13.101 điểm dọc mọi làn | Không có cây, đèn hay nhà nào chắn |
-| Tắt lần lượt 31 module (tất cả trừ `chapters`) | Phần còn lại vẫn chạy. Riêng chương 6 chỉ có mục tiêu với cư dân, nên tắt `neighbours` thì chương đó thắng ngay |
+| Tắt lần lượt 32 module (tất cả trừ `chapters`) | Phần còn lại vẫn chạy. Riêng chương 6 chỉ có mục tiêu với cư dân, nên tắt `neighbours` thì chương đó thắng ngay |
 | Chạm để nói chuyện và mở cửa hàng (màn hình cảm ứng giả lập) | Đạt 7/7 trường hợp |
 | Giả lập hai tuần chơi: nhận quà, bỏ lỡ ngày, qua nửa đêm lúc đang chơi, chỉnh lùi đồng hồ, chơi lại chương | Đạt |
 | Bộ kiểm tra của Falcon IDE, Preview, và lượt chạy thử của IDE | Đạt, không có lỗi |
 | Tốc độ | Vẽ một khung hình mất khoảng 4–8 mili giây trên máy tính phát triển, tuỳ chỗ đứng. Máy yếu tự giảm độ nét, bớt cỏ hoa và vẽ bóng thưa hơn |
-| Dung lượng bản build | 16,4 MB, khoảng 8,0 MB khi nén gzip (trước khi có các ca làm và đồ vật dựng lại: 10,4 MB và 5,0 MB) |
+| Dung lượng bản build | 16,8 MB, khoảng 8,1 MB khi nén gzip (trước khi có các ca làm và đồ vật dựng lại: 10,4 MB và 5,0 MB) |
 | Người thật chơi liền mạch 12 chương | **Chưa làm** |
 | Điện thoại thật | **Chưa làm** |
 
@@ -197,6 +209,7 @@ Game chưa nộp duyệt trên Falcon.
 | Thêm, sửa gameplay và số liệu | `ARCHITECTURE.md` chỉ rõ từng file |
 | Giá nhà, tiền thuê, cấp thành phố | `src/modules/city/data.ts` |
 | Cửa hàng, các quầy, bếp, chỗ hàng xóm đi dạo | `src/core/hub.ts` |
+| Việc hằng ngày của hàng xóm và câu họ nói | `src/modules/routines/data.ts` |
 | Đường phố, nhà, lô đất, ga tàu | `src/core/citymap.ts` |
 | Khuôn viên trong phố: chỗ, cây, luống | `LOTS` trong `src/core/map.ts`; kiểu bày chung ở `src/core/yards.ts` |
 | Đoàn tàu nhỏ | `src/modules/toytrain/index.ts` |

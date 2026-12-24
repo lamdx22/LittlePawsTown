@@ -1,4 +1,4 @@
-// Where everyday life takes place: the shops around the fountain on Market Square, a few steps from the player's back gate.
+// Where everyday life takes place: the shops around the fountain on Market Square, a few steps from the player's house.
 // One table for the world, the modules and the neighbours. Whoever moves a shop changes it here, and everything that belongs to it follows.
 
 /** Where something stands, and how far it is turned. */
@@ -20,7 +20,9 @@ export const HUB = {
 /** Bruno in front of his store, Truffle beside her kitchen, and the place at the stove outside. */
 export const STORE_STEP = by(HUB.store, 1.02, 3.1);
 export const KITCHEN_STEP = by(HUB.kitchen, 0.5, 3.1);
-export const STOVE_STEP = by(HUB.kitchen, 3.41, 1.88);
+export const STOVE_STEP = by(HUB.kitchen, 3.6, 1.95);
+/** The copper pot on that stove; it is a part of the kitchen's model. */
+export const POT = by(HUB.kitchen, 2.75, 1.5);
 /** Beside the player's stall: where Grandpa keeps an eye on it, and later his sister, too. */
 export const GRANDPA_SPOT = by(HUB.stall, 2.5, 0.9);
 export const SISTER_SPOT = by(HUB.stall, 3.8, 1.5);

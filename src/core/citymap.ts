@@ -94,7 +94,7 @@ export const CYCLES: Record<string, [number, number][]> = {
 /** Places to cross on white stripes: x, z, and the way one walks (true: along z). */
 /** One that leads over a single lane: `[…, 1]`. */
 export const ZEBRAS: [number, number, boolean, 1?][] = [[24.5, 0.6, false], [-17, -26, true], [8.7, -26, true], [-19.7, -48, true], [8.7, -48, true], [-7, -38.4, false], [24.5, -34, false], [-14.6, 23.1, true, 1], [-7.5, 35.3, true, 1], [-25.6, 23.1, true, 1], [68, 0.6, true], [87, 0.6, true], [97, 25.8, false], [97, 8.8, false], [60.4, 9.2, false],
-  // from the player's back gate to the square, and from the front gate to Daisy Green
+  // from the little square behind the player's house to the market, and from the front gate to Daisy Green
   [74.9, 17.7, true], [83.2, 17.7, true], [78.7, 38.2, true], [64.4, 38.2, true], [88.9, 38.2, true],
   [70, -14.5, true], [87.6, -14.5, true], [78, -32, true], [60.4, -7, false], [97, -7, false], [60.4, -23.4, false], [97, -23.4, false]];
 

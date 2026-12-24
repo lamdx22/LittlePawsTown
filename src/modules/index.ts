@@ -23,6 +23,7 @@ import { menuModule } from './menu';
 import { neighboursModule } from './neighbours';
 import { ordersModule } from './orders';
 import { reunionModule } from './reunion';
+import { routinesModule } from './routines';
 import { stallModule } from './stall';
 import { storeModule } from './store';
 import { storyModule } from './story';
@@ -40,6 +41,7 @@ export const MODULES: GameModule[] = [
   farmModule,
   stallModule,
   neighboursModule,
+  routinesModule,
   ordersModule,
   storeModule,
   upgradesModule,

@@ -834,6 +834,116 @@ def build_tray():
     m.finish(ground=False, ao=.1)
 
 
+# ─────────────────────────────── what the neighbours work with ───────────────────────────────
+def build_trades():
+    m = Mesh("broom")            # stands upright in the paw, its bristles just over the ground
+    m.tube([(0, 0, .66), (0, .004, .2), (0, 0, -.2)], [.017, .019, .018], WOOD_L, seg=9, smooth=3)
+    m.ball(.024, (0, 0, .665), CORAL, sub=2, grad=0)
+    m.tube([(0, 0, .5), (0, 0, .56)], .022, CORAL, seg=9, grad=0)
+    stack(m, [(-.45, .15, -.045, .045, .03), (-.3, .13, -.045, .045, .03), (-.21, .06, -.035, .035, .025), (-.15, .028, -.026, .026, .02)], "#e2b659", 3)
+    for i in range(22):
+        x = -.15 + .3 * i / 21
+        for y in (-.035, .035):
+            m.tube([(x * .42, y * .7, -.2), (x * .86, y * 1.1, -.33), (x * 1.08 + rnd.uniform(-.01, .01), y * 1.5, -.475 + rnd.uniform(-.012, .012))], [.007, .008, .004], ["#efc872", "#d6a548", "#e2b659"][i % 3], seg=4, grad=0)
+    for z, w in ((-.245, .088), (-.285, .112)):
+        m.tube([(-w, -.05, z), (0, -.06, z), (w, -.05, z), (w, .05, z), (0, .06, z), (-w, .05, z), (-w, -.05, z)], .007, CORAL, seg=5, grad=0)
+    m.finish(ground=False, ao=.2)
+
+    m = Mesh("hammer")           # the handle points forwards from the paw
+    m.tube([(0, .09, 0), (0, 0, 0), (0, -.27, 0)], [.021, .017, .014], WOOD_L, seg=9, smooth=3)
+    m.tube([(0, .1, 0), (0, .03, 0)], .023, TEAL, seg=9, grad=0)
+    m.box((.05, .062, .07), (0, -.27, 0), IRON, bevel=.012, seg=2)
+    m.cyl(.034, .036, .055, (0, -.27, -.085), "#5b6b6e", seg=14, bevel=.006)
+    m.poly([(-.02, 0), (.02, 0), (.014, .075), (-.014, .075)], .05, "#5b6b6e", (0, -.27, .03), bevel=.005)
+    m.finish(ground=False, ao=.2)
+
+    m = Mesh("brush")            # points forwards; its tip has just been in the blue
+    m.tube([(0, .1, -.012), (0, 0, 0), (0, -.13, .012)], [.007, .012, .009], CORAL, seg=8, smooth=3)
+    m.tube([(0, -.125, .011), (0, -.165, .015)], .0125, "#c9d2d6", seg=9, grad=0)
+    m.ball(.017, (0, -.187, .018), "#5a4636", scale=(1, 1.6, 1), sub=2, grad=0)
+    m.ball(.014, (0, -.211, .021), BLUE, scale=(1, 1.5, 1), sub=2, grad=0)
+    m.finish(ground=False, ao=0)
+
+    m = Mesh("knitting")         # held between two paws: needles, and a scarf that has become quite long
+    cx, y0 = .19, -.05
+    for s in (-1, 1):
+        m.tube([(cx - s * .16, y0 + .02 * s, -.035), (cx + s * .1, y0 - .02 * s, .085)], [.0085, .006], "#c98d55", seg=6, grad=0)
+        m.ball(.018, (cx - s * .165, y0 + .02 * s, -.038), [GOLD, CORAL][s > 0], sub=2, grad=0)
+    rows = [("#f2715c", 5), ("#fff4dc", 2), ("#4fa39b", 5), ("#fff4dc", 2), ("#f0b83e", 5)]
+    z, k = .035, 0
+    for color, n in rows:
+        for j in range(n):
+            y = y0 - .012 - .03 * sin(k * .22)
+            for i in range(9):
+                m.ball(.0125, (cx - .076 + i * .019, y + (.003 if i % 2 else 0), z), color, scale=(.86, .8, 1), sub=1, grad=0)
+            z -= .0205; k += 1
+    for i in range(6):
+        m.tube([(cx - .07 + i * .028, y0 - .02, z + .01), (cx - .07 + i * .028 + rnd.uniform(-.006, .006), y0 - .025, z - .045)], .005, "#f0b83e", seg=4, grad=0)
+    m.finish(ground=False, ao=.1)
+
+    m = Mesh("easel")            # the painter stands at -Y and paints the fountain
+    for s in (-1, 1):
+        m.tube([(s * .34, -.17, 0), (s * .06, .08, 1.42)], [.024, .019], WOOD_L, seg=8)
+        m.ball(.03, (s * .34, -.17, .02), WOOD, sub=2, grad=0)
+    m.tube([(0, .52, 0), (0, .09, 1.36)], [.024, .019], WOOD, seg=8)
+    m.ball(.032, (0, .085, 1.43), CORAL, sub=2, grad=0)
+    lean = -.17
+    at = lambda x, z, y=0.0: (x, -.055 + (z - .6) * .19 + y, z)
+    m.box((.78, .085, .035), at(0, .565, -.02), WOOD_L, rot=(lean, 0, 0), bevel=.01)
+    m.box((.7, .03, .56), at(0, .87), "#e9d9b8", rot=(lean, 0, 0), bevel=.008)
+    paint_ = lambda w, h, x, z, color, up=.0: m.box((w, .008, h), at(x, z, -.018 - up), color, rot=(lean, 0, 0), bevel=.003, seg=1, grad=0)
+    paint_(.64, .5, 0, .87, "#fffaf0"); paint_(.6, .27, 0, .97, "#bfe4f2", .004); paint_(.6, .19, 0, .74, "#b9d977", .004)
+    for x, z, r, c in ((-.2, 1.03, .05, WHITE), (-.14, 1.045, .04, WHITE), (.2, .87, .085, "#ff9fbd"), (.15, .84, .06, "#ffb3cc"), (.25, .84, .055, "#ffc3d3"), (-.02, .755, .1, "#d9cdb8"), (-.02, .775, .075, "#7cc8e4"), (-.02, .85, .035, "#7cc8e4"), (-.22, .73, .03, CORAL), (-.16, .715, .025, GOLD), (.17, .7, .028, CORAL)):
+        m.ball(r, at(x, z, -.026), c, scale=(1, .12, .8 if z < .8 and r > .06 else 1), rot=(lean, 0, 0), sub=2, grad=0)
+    m.box((.05, .012, .1), at(.2, .765, -.026), WOOD_D, rot=(lean, 0, 0), bevel=.003, seg=1, grad=0)
+    # paints on the ledge, and a jar with brushes on the ground
+    for i, c in enumerate((CORAL, GOLD, BLUE, "#6fb04a")):
+        m.cyl(.026, .026, .05, at(-.28 + i * .075, .583, -.045), c, seg=10, bevel=.006)
+    m.lathe([(.05, 0), (.062, .03), (.056, .12), (.062, .135)], "#cfe6ec", (.3, .16, 0), seg=16)
+    for i, c in enumerate((CORAL, PLUM, TEAL)):
+        m.tube([(.3, .16, .04), (.27 + i * .03, .15 + i * .015, .27)], .008, WOOD_L, seg=5, grad=0); m.ball(.015, (.27 + i * .03, .15 + i * .015, .285), c, scale=(1, 1, 1.5), sub=1, grad=0)
+    m.finish(ao=.3)
+
+    m = Mesh("workbench")        # the carpenter stands behind it, at +Y
+    for x in (-.66, .66):
+        for y in (-.22, .22):
+            m.box((.09, .09, .56), (x, y, .28), WOOD, rot=(0, 0, 0), bevel=.014)
+        m.box((.06, .42, .07), (x, 0, .16), WOOD_D, bevel=.01)
+    m.box((1.3, .06, .07), (0, 0, .16), WOOD_D, bevel=.01)
+    for i, y in enumerate((-.21, 0, .21)):
+        m.box((1.62, .2, .07), (0, y, .595), jitter(lin(PALE), .06), bevel=.014)
+    # a vice, a saw, nails in a tin, and curls of wood on the ground
+    m.box((.2, .07, .12), (-.6, -.345, .58), "#5b6b6e", bevel=.014); m.tube([(-.6, -.38, .57), (-.6, -.47, .57)], .016, IRON, seg=8); m.tube([(-.68, -.47, .57), (-.52, -.47, .57)], .011, WOOD_L, seg=7)
+    m.poly([(0, 0), (.44, .03), (.44, .06), (0, .13)], .008, "#cfd8df", (-.02, -.2, .637), rot=(-pi / 2 + .02, 0, .2)); m.box((.13, .13, .03), (-.08, -.15, .65), CORAL, rot=(0, 0, .2), bevel=.012)
+    m.lathe([(.045, 0), (.05, .005), (.05, .07), (.042, .07), (.042, .02)], "#9db7c9", (.62, .14, .63), seg=16)
+    for i in range(7):
+        a = i * .9; m.tube([(.62 + .02 * cos(a), .14 + .02 * sin(a), .66), (.62 + .035 * cos(a), .14 + .035 * sin(a), .73)], .005, IRON, seg=4, grad=0)
+    # a very small chair, nearly finished
+    c0 = Vector((.3, -.05, .63))
+    P = lambda x, y, z: tuple(c0 + Vector((x, y, z)))
+    for x in (-.1, .1):
+        for y in (-.09, .09): m.tube([P(x, y, 0), P(x, y, .17)], .013, WOOD_L, seg=7)
+        m.tube([P(x, .09, .17), P(x * .92, .115, .4)], .012, WOOD_L, seg=7)
+    m.box((.25, .23, .03), P(0, 0, .18), "#d79a5c", bevel=.01)
+    for z in (.28, .36): m.box((.2, .018, .045), P(0, .108, z), "#d79a5c", bevel=.007)
+    # planks leaning on the end, and shavings
+    for i in range(3):
+        m.box((.05, .17, 1.15), (.86 + i * .055, -.05 + i * .06, .56), jitter(lin(PALE), .1), rot=(0, -.14, 0), bevel=.01)
+    for i in range(16):
+        x, y, a = rnd.uniform(-.8, .8), rnd.uniform(-.62, .5), rnd.uniform(0, 6)
+        m.tube([(x + .035 * cos(a + t * 1.3) * (1 - t * .1), y + .035 * sin(a + t * 1.3), .012 + t * .006) for t in range(5)], .009, ["#f0cf9c", PALE][i % 2], seg=4, grad=0)
+    m.finish(ao=.4)
+
+    m = Mesh("woolbasket")
+    basket(m, .46, .36, .24, (0, 0, 0))
+    for x, y, z, r, c in ((-.1, -.04, .26, .11, CORAL), (.1, -.05, .255, .105, TEAL), (0, .08, .27, .1, GOLD), (.02, -.02, .36, .085, "#ff9fbd")):
+        m.ball(r, (x, y, z), c, sub=2)
+        for k in range(5):
+            hoop(m, (x, y, z), r * .98, .007, c, 'XYZ'[k % 3], 16, 4, a0=k)
+    m.tube([(.1, -.05, .15), (.3, -.16, .02), (.42, -.05, .012), (.52, -.16, .012)], .008, TEAL, seg=5, smooth=5, grad=0)
+    m.finish(ao=.3)
+
+
 def run():
     global scene
     import logging
@@ -847,7 +957,7 @@ def run():
             bpy.data.meshes.remove(d)
     if not bpy.app.background and bpy.context.window:
         bpy.context.window.scene = scene
-    build_counter(); build_tea(); build_flowers(); build_cakes(); build_places(); build_station(); build_more(); build_tray()
+    build_counter(); build_tea(); build_flowers(); build_cakes(); build_places(); build_station(); build_more(); build_tray(); build_trades()
     scene.view_layers[0].update()
     kw = dict(filepath=OUT, export_format='GLB', use_active_scene=True, export_yup=True, export_apply=False,
               export_texcoords=False, export_animations=False, export_skins=False, export_morph=False,

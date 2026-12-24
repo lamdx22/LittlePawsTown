@@ -2,6 +2,7 @@
 // Plug in from a module's `init`. (Numbers are changed through core/bonus.ts instead.)
 import type { Object3D } from 'three';
 import { slot } from '../core/slot';
+import type { Folk, Pastime } from './folk';
 import type { ItemId } from './items';
 import type { NpcId } from './people';
 
@@ -78,6 +79,9 @@ export interface TodayCard {
   run?(): void;
 }
 export const todayCards = slot<() => TodayCard | null>();
+
+/** What a neighbour does next, when nobody needs them; null when they would rather have a stroll. */
+export const pastimes = slot<(f: Folk) => Pastime | null>();
 
 /** Something a neighbour might say in a chat right now; null when nothing comes to mind. */
 export const smallTalk = slot<(id: NpcId) => string | null>();

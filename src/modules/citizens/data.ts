@@ -3,6 +3,7 @@ import { RIVER, STATIONS } from '../../core/citymap';
 import { SQUARE_BEDS } from '../../core/hub';
 import { GREEN, HOME_LOT, LOTS, OLD_GREEN } from '../../core/map';
 import type { Pose } from '../../core/actors';
+import type { Seat } from '../../core/city';
 import type { Resident } from '../../town/residents';
 
 /** What somebody can be doing. The four numbers say how much they feel like it in the morning, at noon, in the afternoon and in the evening. */
@@ -13,7 +14,7 @@ export const DAY: Record<Doing, [number, number, number, number]> = {
 /** Children play, sit and run about; the rest is for grown-ups. */
 export const CHILDISH: Doing[] = ['play', 'bench', 'stroll', 'home'];
 
-export interface Spot { doing: Doing; x: number; z: number; heading: number; /** how long it takes, in seconds */ time: [number, number]; pose?: Pose; tool?: string; /** a seat: its height, and where one stands up from it */ seat?: number; from?: [number, number]; /** run around it, so many metres away */ run?: number }
+export interface Spot { doing: Doing; x: number; z: number; heading: number; /** how long it takes, in seconds */ time: [number, number]; pose?: Pose; tool?: string; /** a seat: its height, and where one stands up from it */ seat?: number; from?: [number, number]; /** which one it is, as the ten neighbours sit there, too */ on?: Seat; /** run around it, so many metres away */ run?: number }
 
 const chats: [number, number][] = [[73.4, 9.6], [81.4, 11.6], [77.6, 15.4], [90.6, 10.1], [64.4, 15.6], [70.6, 19.8], [89.4, 19.8], [80.6, -1.4], [68.4, -11.4], [82, -16.6], [73.6, -34], [89, -29.9], [99.6, -21.2], [78, -26.4], [109.6, -7.4], [124.2, -8.2], [110.6, 8.9], [109, 25.4], [120.6, 36.6], [118, 48.2], [92.4, 63.6], [104, 74.6], [119.2, 62], [-7.5, 61], [12, 61.4], [-22, 56.4], [30, 67.4], [46, 73], [-20, 79]];
 const lawns: [number, number, number][] = [[74.6, 50.4, 1], [68.6, -26, 1.6], [88, -26.4, 1.6], [8.2, 73, 1.9], [-1, 59, 1.6], [113, 41, 1.8], [98.6, 62.4, 1.7], [28, 58.8, 1.5], [122, 16.6, 1.6], [117.6, 7.4, 1.2]];

@@ -29,6 +29,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | `fishing` | câu cá, mini game kéo cá | `fishing/data.ts` |
 | `decor` | trang trí thị trấn | `decor/data.ts` |
 | `neighbours` | trò chuyện, tặng quà | `town/people.ts` |
+| `routines` | việc hằng ngày của mười hàng xóm: ai làm gì, ở đâu, buổi nào; tối thì nghỉ trên ghế, ở quán | `routines/data.ts` |
 | `orders` | đơn hàng của cư dân (cần `neighbours`) | `orders/index.ts` |
 | `store` | cửa hàng của Bruno | mỗi module tự khai món mình bán |
 | `upgrades` | thẻ nâng cấp (cần `store`) | module nào được nâng cấp thì khai ở đó |
@@ -80,6 +81,8 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Một khu mới | `DISTRICTS`, đường, nhà và lô đất trong `core/citymap.ts`, rồi cho một cấp trong `RANKS` mở khu đó (`opens` là một danh sách, một cấp mở được nhiều khu) |
 | Xe, người đạp xe, thuyền, đàn vịt | một dòng trong `traffic/data.ts` (`beat`: chỉ chạy quanh những làn này); `npm run check` sẽ cho chạy thử |
 | Chỗ người dân hay tới, câu họ nói | `SPOTS`, `TALK` trong `citizens/data.ts`; câu riêng của chủ một cửa hàng là `line` trong `city/data.ts` |
+| Việc hằng ngày của một hàng xóm, câu họ nói về việc đó | một mục trong `HABITS` của `routines/data.ts` (bốn số `hours` là mức muốn làm vào sáng, trưa, chiều, tối) |
+| Một dáng làm việc mới (quét, đóng đinh, đan…) | tên trong `Pose` và một `case` trong `core/actors.ts`; dụng cụ cầm thẳng dù tay cử động thì khai trong `STEADY` ở đó |
 | Đồ trang trí | một dòng trong `decor/data.ts` và model cùng tên |
 | Cư dân | một mục trong `town/people.ts` và bộ model `<id>_head`, `<id>_body`… |
 | Nghề | một mục trong `trade/data.ts` và một màn làm thử trong `trade/morning.ts` |
@@ -106,7 +109,7 @@ Không import nhau, mà qua bốn chỗ chung:
 
 1. **Ổ cắm** (`town/slots.ts`): thêm một phần vào chỗ của module khác. Ví dụ `farm` cắm hạt giống vào `storeGoods`, cửa hàng
    tự hiện ra mà không cần biết `farm` là gì. Có ổ cho món bán, thẻ cửa hàng, nâng cấp, việc với cư dân, menu, trang "Today"
-   (`todayParts`), câu tán gẫu (`smallTalk`), trang cuối chương (`endNotes`), hình nhỏ trên bản đồ (`mapPins`), tàu và xe đang chạy trên bản đồ nhỏ (`mapMovers`)…
+   (`todayParts`), câu tán gẫu (`smallTalk`), trang cuối chương (`endNotes`), việc hằng ngày của hàng xóm (`pastimes`), hình nhỏ trên bản đồ (`mapPins`), tàu và xe đang chạy trên bản đồ nhỏ (`mapMovers`)…
    Căn phòng của mèo cũng chỉ là chỗ cắm: cuốn sổ trên bàn là của `daily`, kỷ vật trên kệ là của `finds`, tấm ảnh trên tường là của
    `memories`. Tắt module nào thì chỉ thứ đó biến mất.
    Người dân thành phố cũng vậy: ai có nhà cho họ ở thì thêm vào ổ `residents` (`town/residents.ts`).
@@ -263,6 +266,13 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 - `within` trong `core/acts.ts` chọn một hoặc hai nút cho những thứ quanh mèo, gần nhất đứng trước. Luống đất dưới chân luôn giữ một nút, dù có
   bao nhiêu người đứng cạnh.
 
+### Mười hàng xóm làm gì cả ngày
+
+- `town/folk.ts` lo phần chung: đi tới chỗ, làm việc, đứng dậy, dừng lại khi mèo bắt chuyện, bỏ dở khi quầy hàng gọi (`sendOn`). Nó không biết
+  việc đó là gì, chỉ hỏi ổ `pastimes` xem kế tiếp làm gì. Không ai trả lời thì họ đi dạo.
+- `modules/routines` trả lời câu hỏi đó. Tắt module này thì hàng xóm chỉ đi dạo như trước, mọi thứ khác vẫn chạy.
+- Ghế trong phố dùng chung với người dân: ai ngồi thì đặt `taken` của ghế (`SEATS` trong `core/city.ts`), nên không có hai người một chỗ.
+
 ### Bản đồ nhỏ
 
 - `map/plan.ts` vẽ cả thung lũng một lần từ số liệu trong `core/map.ts` và `core/citymap.ts`, và vẽ lại khi người chơi xây thêm nhà.
@@ -270,8 +280,11 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 
 ### Khuôn viên nhà
 
-- `core/yards.ts` là một bản thiết kế duy nhất: cổng ở giữa, lối đi tới cửa, luống hai bên, nhà ở cuối, cây hai bên nhà. Nhà của mèo,
-  nhà hàng xóm trong phố và nhà người chơi tự xây đều bày theo nó, chỉ khác bề rộng, màu và loại cây.
+- `core/yards.ts` là một bản thiết kế duy nhất: cổng ở giữa, lối đi tới cửa, luống hai bên, nhà ở cuối, cây hai bên nhà. Nhà ở phố cũ
+  và nhà người chơi tự xây đều bày theo nó, chỉ khác bề rộng, màu và loại cây.
+- Khuôn viên của mèo nằm giữa phố hiện đại nên nhỏ và khép kín (`closed`: không có cổng sau), vườn nằm bên trái nhà (`left` là bề rộng
+  phía đó). Chỗ của từng luống là `bedAt` trong `yards.ts`, thứ tự mở luống là `LAYOUT` trong `farm/data.ts`.
+- Sau nhà là quảng trường nhỏ (`pocket` trong `city.ts`): ghế, bồn hoa, bàn của quán cà phê, bàn thợ mộc của Rusty.
 - File này chỉ tính vị trí. `city.ts` đặt đồ cho nhà có sẵn, module `city` đặt cho nhà mới xây, module `farm` đặt các luống của mèo.
 - Đồ thấp sát đất (luống, viền hoa, chậu…) không đổ bóng để cảnh nhẹ hơn: danh sách `LOW` trong `city.ts`.
 

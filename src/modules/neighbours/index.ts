@@ -29,10 +29,12 @@ function talk(f: Folk): void {
   const { id, a } = f, n = NPCS[id];
   me.face(a.pos.x, a.pos.z);
   f.busy = true;
-  if (a.pose === 'none') a.strike('talk');
+  if (!a.perch) a.strike('talk');
   if (since(lastTalk[id]) > CHAT_AGAIN) { lastTalk[id] = Date.now(); befriend(id, 1); count('talked'); }
   const news = smallTalk.all().map((q) => q(id)).filter((s) => s !== null);
   let line = news.length && Math.random() < 0.6 ? pick(news) : hearts(id) >= 1 && Math.random() < 0.45 ? `Between us? Nothing beats ${ITEMS[pick(n.likes)].name.toLowerCase()}.` : pick(n.lines);
+  // whoever is stopped at work likes to talk about it
+  if (f.there && f.doing?.says && Math.random() < 0.6) line = pick(f.doing.says);
   let gifting = false;
 
   const present = (item: ItemId): void => {

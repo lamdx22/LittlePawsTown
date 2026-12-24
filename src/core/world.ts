@@ -5,7 +5,7 @@ import { cropMat, glowMat, grassMat, houseMat, make, model, paint, paintOf, pane
 import type { Dye } from './assets';
 import { BALLOONS, BAY, BRIDGES, BROOK, CITY_DRIFTS, COAST, HILL, LANES, PLAZA, RIVER, SIZE, riverDepth } from './citymap';
 import type { Bridge } from './citymap';
-import { HUB, STORE_STEP, STOVE_STEP, by } from './hub';
+import { HUB, POT, STORE_STEP, STOVE_STEP, by } from './hub';
 import type { Stand } from './hub';
 import { RAILWAYS, REACH, TABLE, pathGap, railGap, roadGap, streetGap } from './lines';
 import { BOUNDS, BUSHES, DRIFTS, GREEN, GROUND, HOME_LOT, ISLE, LAKE, OLD_GREEN, OLD_TOWN, PATHS, PLACES, PROMENADE, ROCKS, ROSES, ROWS_OF_FLOWERS, SQUARE, TOWN_HOUSES, TREES, WATERS, northEnd } from './map';
@@ -690,7 +690,7 @@ export function buildWorld(more: () => void): void {
   // on Market Square: Bruno's store with its sacks, Truffle's kitchen with the stove outside, and the player's stall
   const { store, kitchen } = HUB, there = (s: Stand, right: number, front: number, r: number): void => wall(...by(s, right, front), r);
   put('shop', store.x, store.z, store.r, 1, houseMat); box(...by(store, 0, -0.5), 2.6, 2.4, store.r); there(store, 2.78, 1.17, 0.8);
-  put('kitchen', kitchen.x, kitchen.z, kitchen.r, 1, houseMat); box(...by(kitchen, 0, -0.5), 2.1, 2.2, kitchen.r); there(kitchen, 3.41, 1.04, 0.62);
+  put('kitchen', kitchen.x, kitchen.z, kitchen.r, 1, houseMat); box(...by(kitchen, 0, -0.5), 2.1, 2.2, kitchen.r); wall(...POT, 0.62);
   put('stall', STALL.x, STALL.z, STALL.r); box(STALL.x, STALL.z, 1.55, 0.62, STALL.r);
   for (const { m, x, z, roof, wall } of TOWN_HOUSES) { const [hw, hd, back] = SIZE[m]; put(m, x, z, 0, 1, houseMat, 0, { roof, wall }); box(x, z - back / 2, hw, hd + back / 2); }
   windmill(18.6, -11.5, -0.25);
@@ -812,7 +812,7 @@ export function buildWorld(more: () => void): void {
 
   // chimney smoke and butterflies
   const puff = new THREE.IcosahedronGeometry(0.2, 2), at = (s: Stand, right: number, y: number, front: number): number[] => { const [x, z] = by(s, right, front); return [x, y, z]; };
-  for (const [x, y, z] of [[HOME.x + 1.7, 4.1, HOME.z - 0.6], at(kitchen, -1, 5.2, 0.52), at(kitchen, 3.41, 1.2, 1.04), [31.7, 0.7, 1.9]]) for (let i = 0; i < 4; i++) {
+  for (const [x, y, z] of [[HOME.x + 1.7, 4.1, HOME.z - 0.6], at(kitchen, -1, 5.2, 0.52), [POT[0], 1.2, POT[1]], [31.7, 0.7, 1.9]]) for (let i = 0; i < 4; i++) {
     const m = new THREE.Mesh(puff, new THREE.MeshLambertMaterial({ color: '#fff6ea', emissive: '#6b6470', transparent: true }));
     smokes.push({ m, o: new THREE.Vector3(x, y, z), t: i / 4 }); scene.add(m);
   }

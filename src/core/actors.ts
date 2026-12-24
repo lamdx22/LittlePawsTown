@@ -3,7 +3,12 @@ import * as THREE from 'three';
 import { clothed, hasModel, make, model } from './assets';
 import { collide, floor, scene } from './world';
 
-export type Pose = 'none' | 'dig' | 'water' | 'fish' | 'cheer' | 'talk' | 'stir' | 'sit' | 'ride';
+export type Pose = 'none' | 'dig' | 'water' | 'fish' | 'cheer' | 'talk' | 'stir' | 'sit' | 'ride' | 'sweep' | 'hammer' | 'paint' | 'knit' | 'skim' | 'post' | 'gaze';
+/** Hammer blows in a second: four of them, then two beats to look at it. */
+export const BLOWS = { rate: 1.7, of: 6, hit: 4 };
+/** Tools that point the same way whatever the arm does: how far each is tipped, how large it is for a paw, how far in front of it, and whether it is held by its other end. */
+const STEADY: Record<string, { tip?: number; size?: number; reach?: number; turned?: true }> = { broom: { reach: 0.11 }, hammer: {}, brush: { tip: -0.25 }, knitting: { tip: -0.12 }, landingnet: { tip: -0.46, size: 0.9, reach: 0.72, turned: true }, letter: { tip: -0.2, size: 0.55 } };
+const GRIP = new THREE.Vector3(-0.06, -0.26, 0.05), hand = new THREE.Euler(), arm = new THREE.Quaternion(), out = new THREE.Vector3();
 
 export class Actor {
   readonly g = new THREE.Group();
@@ -74,9 +79,10 @@ export class Actor {
     if (!name || this.tools[name]) return;
     const o = make(name);
     // the hand hangs 0.24 below the shoulder; every tool has its grip at its origin
-    o.position.set(-0.06, -0.26, 0.05);
+    o.position.copy(GRIP);
     if (name.startsWith('can')) o.scale.setScalar(1.12);
     if (name === 'rod') o.rotation.x = 1.2;
+    o.scale.multiplyScalar(STEADY[name]?.size ?? 1);
     this.tools[name] = o;
     this.part.armR.add(o);
   }
@@ -117,6 +123,7 @@ export class Actor {
     const breathe = Math.sin(now * 2.1 + this.seed) * 0.012;
 
     let armL = -s * 0.85 * go, armR = s * 0.85 * go, spreadL = 0.1, spreadR = 0.1;
+    let swing = 0, tip = 0;
     let bow = 0.07 * go, lift = hop, nod = Math.sin(now * 0.9 + this.seed) * 0.04, tilt = Math.sin(now * 0.63 + this.seed * 2) * 0.05;
     const q = this.t;
     switch (this.pose) {
@@ -127,6 +134,17 @@ export class Actor {
       case 'talk': { armR = -0.55 + Math.sin(q * 6) * 0.25; nod = Math.sin(q * 7) * 0.06; break; }
       case 'sit': { armL = armR = -0.42; nod = Math.sin(now * 0.7 + this.seed) * 0.09; break; }
       case 'ride': { armL = armR = -1.18; bow = 0.2; spreadL = spreadR = 0.05; break; }
+      // with both paws on the stick, from one side to the other
+      case 'sweep': { const k = Math.sin(q * 3.1); armR = -1.2 + k * 0.1; armL = -1.35 - k * 0.1; spreadR = -0.3 + k * 0.12; spreadL = -0.62 - k * 0.12; swing = k * 0.42; tip = 0.2; bow = 0.12; tilt = -k * 0.05; nod = 0.12; break; }
+      case 'hammer': {
+        const beat = q * BLOWS.rate, u = beat % 1, up = Math.floor(beat) % BLOWS.of < BLOWS.hit ? (u < 0.62 ? Math.sin((u / 0.62) * Math.PI / 2) : 1 - ((u - 0.62) / 0.38) ** 2) : 0;
+        armR = -1.36 - 0.72 * up; tip = -1.05 * up; spreadR = 0; armL = -1.05; spreadL = -0.3; bow = 0.14 - 0.06 * up; nod = 0.16; break;
+      }
+      case 'paint': { armR = -1.42 + Math.sin(q * 1.3) * 0.17; spreadR = 0.02 + Math.sin(q * 2.7) * 0.2 * (0.5 + 0.5 * Math.sin(q * 0.6)); armL = -0.35; nod = Math.sin(q * 0.8) * 0.07; tilt = Math.sin(q * 0.5) * 0.14; break; }
+      case 'knit': { const k = Math.sin(q * 6.2); armR = -1.12 + k * 0.05; armL = -1.12 - k * 0.05; spreadL = spreadR = -0.06; swing = k * 0.05; nod = 0.17 + Math.sin(now * 0.7 + this.seed) * 0.05; break; }
+      case 'skim': { armR = -1.25; armL = -1.35; spreadR = -0.2; spreadL = -0.45; swing = Math.sin(q * 1.2) * 0.45; bow = 0.14; nod = 0.12; break; }
+      case 'post': { const k = Math.sin(Math.min(1, q / 1.5) * Math.PI); armR = -1.5 * k; spreadR = 0; bow = 0.16 * k; nod = 0.06 * k; break; }
+      case 'gaze': { armL = armR = 0.28; nod = -0.3 + Math.sin(now * 0.8 + this.seed) * 0.04; tilt = Math.sin(now * 0.5 + this.seed) * 0.1; break; }
       case 'stir': { armR = -1.25 + Math.sin(q * 7) * 0.2; spreadR = Math.cos(q * 7) * 0.3; bow = 0.12; break; }
     }
     p.body.position.y = r.body.y + lift;
@@ -153,6 +171,14 @@ export class Actor {
     const inHand = this.held && this.tools[this.held];
     if (inHand && this.held.startsWith('can')) inHand.rotation.x = -armR + 0.75 * Math.min(1, Math.max(0, (q - 0.1) / 0.16));
     if (inHand && (this.held === 'ladle' || this.held === 'icecream')) inHand.rotation.x = -armR;
+    const steady = inHand && STEADY[this.held];
+    if (steady) {
+      // a broom swings like a pendulum, everything else from side to side
+      hand.set((steady.tip ?? 0) + tip, this.held === 'broom' ? 0 : swing, this.held === 'broom' ? swing : 0);
+      inHand.quaternion.setFromEuler(hand).premultiply(arm.copy(p.armR.quaternion).invert());
+      if (steady.reach) inHand.position.copy(GRIP).add(out.set(0, 0, steady.reach).applyQuaternion(inHand.quaternion));
+      if (steady.turned) inHand.rotateY(Math.PI);
+    }
     const kick = this.pose === 'ride' ? Math.sin(this.pedal) * 0.5 : Math.sin(now * 1.7 + this.seed) * 0.08;
     p.legL.rotation.x = seated ? (this.pose === 'ride' ? -0.75 : -1.35) + kick : s * 0.75 * go;
     p.legR.rotation.x = seated ? (this.pose === 'ride' ? -0.75 : -1.35) - kick : -s * 0.75 * go;

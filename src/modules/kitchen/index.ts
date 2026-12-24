@@ -1,7 +1,9 @@
 // Truffle's stove: pick a recipe, stir well, get portions.
+import { Vector3 } from 'three';
 import { sfx } from '../../core/audio';
 import { bonus } from '../../core/bonus';
 import { burst } from '../../core/fx';
+import { POT } from '../../core/hub';
 import type { GameModule } from '../../core/module';
 import { celebrate, me } from '../../core/player';
 import { button, closePanel, el, fly, icon, openPanel } from '../../core/ui';
@@ -24,7 +26,7 @@ const hasAll = (r: Recipe): boolean => parts(r).every(([i, n]) => has(i) >= n);
 function cook(r: Recipe): void {
   if (!hasAll(r)) return;
   for (const [i, n] of parts(r)) take(i, n);
-  me.face(STOVE.x, STOVE.z - 0.9);
+  me.face(...POT);
   me.strike('stir');
   me.tool('ladle');
   stirPot(ITEMS[r.out].name, r.out, r.broth, (portions) => {
@@ -34,7 +36,7 @@ function cook(r: Recipe): void {
     count(`cooked_${r.out}`, n);
     celebrate();
     fly(`+${n}`, me.pos, r.out);
-    burst(STOVE, ['#fff6ea', '#f0b83e'], 14, { y: 1.2 });
+    burst(new Vector3(POT[0], 0, POT[1]), ['#fff6ea', '#f0b83e'], 14, { y: 1.2 });
     sfx('good');
   });
 }
