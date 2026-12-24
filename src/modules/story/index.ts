@@ -20,7 +20,7 @@ import { personOf } from '../../town/folk';
 import { NPCS } from '../../town/people';
 import { chapter, progress } from '../../town/progress';
 import { link } from '../../town/cells';
-import { endNotes, menuParts, smallTalk } from '../../town/slots';
+import { endNotes, menuParts, prologue, smallTalk } from '../../town/slots';
 import { count, stat } from '../../town/stats';
 import { ARRIVAL, GRANDPA, HOMECOMING, MARIGOLD, NEWS, STORY } from './data';
 import type { Said, Speaker } from './data';
@@ -77,7 +77,7 @@ function gesture(l: Line): void {
   if (!f.task && !f.strolling && f.a.pos.distanceTo(me.pos) < 9) { f.a.strike('cheer'); f.a.t = 0.35; }
 }
 function play(): void {
-  if (since < 2.4) return;
+  if (since < 2.4 || prologue.all().some((f) => f())) return;
   const due = part().scenes.filter((q) => !story.seen.includes(q.id) && (!q.when || stat(q.when[0]) - (progress.base[q.when[0]] ?? 0) >= q.when[1]));
   // neither the ferry nor the train waits until everybody has finished talking
   for (const e of elders) if (!e.here() && due.some((q) => q.id === e.scene)) {

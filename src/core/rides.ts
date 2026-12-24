@@ -12,7 +12,7 @@ const AXLES: Record<string, Axle[]> = {
   loco: [{ model: 'locoaxle', r: 0.4, y: 0.3, z: 0.95, size: 0.75 }, { model: 'locoaxle', r: 0.4, y: 0.3, z: 0.2, size: 0.75 }, { model: 'locoaxle', r: 0.4, y: 0.4, z: -0.75 }],
 };
 const CAR: Axle[] = [{ model: 'caraxle', r: 0.32, y: 0.32, z: 0.65 }, { model: 'caraxle', r: 0.32, y: 0.32, z: -0.65 }];
-for (const car of ['coach', 'flowerwagon', 'tubwagon']) AXLES[car] = CAR;
+for (const car of ['coach', 'flowerwagon', 'tubwagon', 'toycar']) AXLES[car] = CAR;
 
 export interface Ride { g: THREE.Group; /** it has moved this many metres forward */ roll(metres: number): void }
 

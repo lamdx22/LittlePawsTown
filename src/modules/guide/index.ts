@@ -15,7 +15,7 @@ import { SPAWN, floor, scene } from '../../core/world';
 import { has } from '../../town/bag';
 import { lead } from '../../town/lead';
 import { chapter } from '../../town/progress';
-import { menuParts } from '../../town/slots';
+import { menuParts, prologue } from '../../town/slots';
 import { count, stat } from '../../town/stats';
 import { PAGES, STEPS, nameOf } from './data';
 import type { Step } from './data';
@@ -111,7 +111,7 @@ const was = SPAWN.clone();
 
 function update(): void {
   // the title of the chapter and its opening go first
-  const s = guide.on && flow.playing && since > 3 && !currentMode()?.ride ? nextStep() : null;
+  const s = guide.on && flow.playing && since > 3 && !prologue.all().some((f) => f()) && !currentMode()?.ride ? nextStep() : null;
   shown = s?.id ?? '';
   root.dataset.guide = talking() ? '' : shown;
   lead.at = (s?.at && place(s.at)) || null;

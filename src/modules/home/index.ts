@@ -1,6 +1,6 @@
-// The player's own room. The game begins here: they wake up in bed, look around, and go out into Paw Street.
-// What lies on the table, the shelf and the wall belongs to other modules (`roomThings` in town/slots.ts), and so does
-// whoever knocks at the door (`visitors`). Where everything stands is in plan.ts.
+// The player's own room, behind the front door: a place to look around in, to put the kettle on and to take a nap.
+// What lies on the table, the shelf and the wall belongs to other modules (`roomThings` in town/slots.ts).
+// Where everything stands is in plan.ts.
 import * as THREE from 'three';
 import type { Actor } from '../../core/actors';
 import { make, paint } from '../../core/assets';
@@ -8,7 +8,6 @@ import type { Dye } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { flow } from '../../core/flow';
 import { burst } from '../../core/fx';
-import { abortMini } from '../../core/mini';
 import type { GameModule } from '../../core/module';
 import { control, setDown } from '../../core/player';
 import type { Prop, Touch } from '../../core/stage';
@@ -16,8 +15,7 @@ import { button, el, hudLayer, panelOpen } from '../../core/ui';
 import { flyIn, shot } from '../../core/view';
 import { DOORSTEP, HOME } from '../../core/world';
 import { Play } from '../../town/scene';
-import { roomThings, visitors } from '../../town/slots';
-import type { Visitor } from '../../town/slots';
+import { roomThings } from '../../town/slots';
 import { BED, BY_BED, BY_DOOR, BY_STOVE, CLOCK, FRAME, FURNITURE, HINGE, KETTLE, SPOTS, THRESHOLD, WALLPAPER, nearest, route } from './plan';
 import './style.css';
 
@@ -33,22 +31,19 @@ const DOOR = new THREE.Vector3(HOME.x - 0.75, 0, HOME.z + 1.7);
 
 interface Room { play: Play; cat: Actor; leaf: THREE.Object3D; busy: boolean; done: boolean }
 let room: Room | null = null;
-/** The player was out of the house since the game was opened. */
-let out = false;
 
 /** Something to use: where one stands for it, and what it does. */
 interface Use { p: Prop; stand: [number, number]; name: string; waits(): boolean; run(): void | Promise<void> }
 
-function enter(from: 'bed' | 'door'): void {
-  let caller: Visitor | undefined;
+function enter(): void {
   /** where a paw points while it is down */
   let finger: { id: number; to: [number, number] } | null = null;
   const uses: Use[] = [];
   const hands: { h: THREE.Object3D; turn(d: Date): number }[] = [];
-  let lying = from === 'bed', ready = false, steam = 0, z = 0.8, knocks = 0;
+  let lying = false, steam = 0, z = 0.8;
 
   const play = new Play({
-    frame: FRAME(from === 'bed' ? BED.x : BY_DOOR[0]),
+    frame: FRAME(BY_DOOR[0]),
     sky: ['#86cdf3', '#fdf0cf'],
     haze: [15, 46],
     leave: () => void goOut(),
@@ -56,8 +51,6 @@ function enter(from: 'bed' | 'door'): void {
     end() {
       window.removeEventListener('keydown', key);
       room = null;
-      // a chapter that begins anew opens the room again in the same breath; anything else means one is out in the town
-      queueMicrotask(() => { if (!room) out = true; });
     },
   });
   const { stage } = play, { scene } = stage;
@@ -100,11 +93,10 @@ function enter(from: 'bed' | 'door'): void {
   }
 
   // ───────── who lives here ─────────
-  const cat = play.actor('cat', ...(lying ? BED.sleeper : BY_DOOR), SIZE, 0, lying ? BED.turn : 0);
+  const cat = play.actor('cat', ...BY_DOOR, SIZE, 0, 0);
   const cover = (k: number): void => { quilt.scale.y = BED.empty + (1 - BED.empty) * k; };
-  if (lying) { cat.asleep = true; cat.sit(BED.seat); cat.pos.y = cat.perch; }
-  cover(lying ? 1 : 0);
-  const me: Room = room = { play, cat, leaf, busy: lying, done: false };
+  cover(0);
+  const me: Room = room = { play, cat, leaf, busy: false, done: false };
   const at = (): [number, number] => [cat.pos.x, cat.pos.z];
   const walk = (x: number, zz: number, speed = PACE): Promise<void> => play.go(cat, route(at(), nearest(x, zz)), speed);
   async function lieDown(): Promise<void> {
@@ -170,7 +162,7 @@ function enter(from: 'bed' | 'door'): void {
     await stage.wait(2.8);
     await getUp();
   });
-  const door: Use = { stand: BY_DOOR, name: 'Go out', waits: () => !!caller, run: () => goOut(), p: stage.prop(leaf, { name: 'Go out', r: 0.44, mid: [-0.4, 0.95, 0], label: '', up: () => void goOut() }) };
+  const door: Use = { stand: BY_DOOR, name: 'Go out', waits: () => false, run: () => goOut(), p: stage.prop(leaf, { name: 'Go out', r: 0.44, mid: [-0.4, 0.95, 0], label: '', up: () => void goOut() }) };
   uses.push(door);
 
   /** Everything is left as it is, and the door closes behind them. */
@@ -185,27 +177,20 @@ function enter(from: 'bed' | 'door'): void {
     sfx('door');
     await stage.glide(0.5, (k) => { leaf.rotation.y = k * HINGE.open; });
     const veil = el('div', { class: 'page-turn' });
-    const who = caller;
     void play.go(cat, [THRESHOLD], 2);
     stage.view.append(veil);
     await stage.wait(0.42);
     hudLayer.append(veil);
     stage.close();
     setDown(DOORSTEP.x, DOORSTEP.z);
-    if (who) who.come(); else flyIn();
+    flyIn();
     hudLayer.append(veil);
     void veil.offsetWidth;
     veil.classList.add('off');
     setTimeout(() => veil.remove(), 480);
   }
   const exit = el('div', { class: 'scene-foot' }, button('Go out', () => { sfx('tap'); void goOut(); }, 'main'));
-  /** Somebody is at the door, or there is just the way out. */
-  function foot(): void {
-    ready = true;
-    caller = visitors.all().find((v) => v.waiting());
-    if (!caller) { stage.view.append(exit); return; }
-    play.tip({ face: caller.img, name: caller.name }, caller.line, button('Open the door', () => { sfx('tap'); void goOut(); }, 'main'));
-  }
+  stage.view.append(exit);
 
   // ───────── walking: a tap, a paw that stays down, or the arrows ─────────
   const point = (e: PointerEvent): [number, number] => {
@@ -241,20 +226,15 @@ function enter(from: 'bed' | 'door'): void {
     const now = new Date();
     for (const { h, turn } of hands) h.rotation.z = -turn(now) * Math.PI * 2;
     // one thing at a time asks to be looked at; the rest tell their names to whoever stands next to them
-    const next = me.busy || !ready ? undefined : uses.find((u) => u === door && caller) ?? uses.find((u) => u.waits()), by = me.busy || steam > 0 ? undefined : close();
+    const next = me.busy ? undefined : uses.find((u) => u.waits()), by = me.busy || steam > 0 ? undefined : close();
     for (const u of uses) { u.p.glow = u === next; u.p.label = u !== door && u !== bed && (u === next || u === by) ? u.name : ''; u.p.shown = !lying && !me.done; }
-    if (caller && !me.busy && (knocks -= dt) <= 0) { knocks = 5; sfx('knock'); void stage.glide(0.42, (k) => { leaf.rotation.y = Math.abs(Math.sin(k * 9.4)) * 0.018; }); }
     if ((steam -= dt) > 0 && Math.random() < dt * 26) burst(new THREE.Vector3(KETTLE.x - 0.2, KETTLE.y + 0.15, KETTLE.z), ['#ffffff', '#f1f7fa'], 1, { y: 0.02, up: 0.9, out: 0.18, size: 0.06, life: 0.9, g: -0.4, spread: 0.02 });
     if (cat.asleep && (z -= dt) <= 0) { z = 1.1; stage.pop('z', cat.pos.clone().add(new THREE.Vector3(0.45, 1.05, 0.1))); }
   }
-
-  if (from === 'bed') void (async () => { await stage.wait(1.9); await getUp(); await stage.wait(0.5); foot(); })(); else foot();
 }
 
 export const homeModule: GameModule = {
   id: 'home',
   icons() { shot('indoors', ['roomdoor'], -0.25, 0.1); },
-  // should the room not come about, the game goes on in the street
-  reset() { if (!out) try { enter('bed'); } catch (e) { abortMini(); throw e; } },
-  acts: () => (flow.playing ? [{ key: 'indoors', at: DOOR, r: 1.05, img: 'indoors', text: 'Go inside', body: [2.1, 0.7], run: () => { sfx('door'); enter('door'); } }] : []),
+  acts: () => (flow.playing ? [{ key: 'indoors', at: DOOR, r: 1.05, img: 'indoors', text: 'Go inside', body: [2.1, 0.7], run: () => { sfx('door'); enter(); } }] : []),
 };

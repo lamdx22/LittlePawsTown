@@ -1,7 +1,7 @@
 // The garden: plant, water, wait, harvest.
 import * as THREE from 'three';
 import type { Act } from '../../core/acts';
-import { cropMat, make, paint, wetMat } from '../../core/assets';
+import { cropMat, make, paint, treeMat, wetMat } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { bonus } from '../../core/bonus';
 import { flow } from '../../core/flow';
@@ -12,7 +12,9 @@ import { me, work } from '../../core/player';
 import { slice, touch } from '../../core/save';
 import { el, fly, icon, icons, toast } from '../../core/ui';
 import { shot } from '../../core/view';
-import { FARM, scene } from '../../core/world';
+import { HOME_LOT } from '../../core/map';
+import { scene } from '../../core/world';
+import { PITCH, bedAt } from '../../core/yards';
 import { give, has, take, worth } from '../../town/bag';
 import { label, seedOf } from '../../town/items';
 import { level } from '../../town/levels';
@@ -29,7 +31,7 @@ const farm = slice('farm', () => ({ beds: [] as (Bed | null)[], seed: 'carrot' a
 
 const bedCount = (): number => BEDS[level('beds')];
 const speed = (): number => bonus('growth', 1);
-const spot = (i: number): THREE.Vector3 => new THREE.Vector3(FARM.x + (LAYOUT[i][0] - 1.5) * FARM.pitch, 0, FARM.z + (LAYOUT[i][1] - 1.5) * FARM.pitch);
+const spot = (i: number): THREE.Vector3 => { const { x, z } = bedAt(HOME_LOT, LAYOUT[i][0], LAYOUT[i][1]); return new THREE.Vector3(x, 0, z); };
 const grown = (b: Bed | null | undefined): number => (b?.wet ? Math.min(1, b.t / CROPS[b.crop].grow) : 0);
 
 // ───────── what stands in the beds ─────────
@@ -57,6 +59,19 @@ function drawBed(i: number, dt: number): void {
   const k = 1 + Math.sin(p.pop * 9) * p.pop * 0.22 + (g >= 1 ? Math.sin(flow.now * 3 + i) * 0.025 : 0);
   p.crop.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k));
 }
+/** Where nobody has dug yet wild flowers stand; they make room for a bed. */
+const wild: THREE.Object3D[] = [];
+function drawWild(beds: number): void {
+  LAYOUT.forEach((_, i) => {
+    if (!wild[i]) {
+      const o = wild[i] = make(`wild${(i * 2) % 3}`, treeMat);
+      o.position.copy(spot(i));
+      o.rotation.y = i * 2.4;
+      scene.add(o);
+    }
+    wild[i].visible = i >= beds;
+  });
+}
 function dropBed(p: Plot): void { scene.remove(p.soil); if (p.crop) scene.remove(p.crop); }
 
 // ───────── working them ─────────
@@ -79,7 +94,7 @@ function water(i: number): void {
   for (let k = 0; k < bedCount(); k++) {
     const b = farm.beds[k];
     // the copper can reaches the beds around it too
-    if (!b || b.wet || (k !== i && (!level('can') || spot(k).distanceTo(at) > FARM.pitch * 1.5))) continue;
+    if (!b || b.wet || (k !== i && (!level('can') || spot(k).distanceTo(at) > PITCH * 1.5))) continue;
     b.wet = true;
     count('watered');
     burst(spot(k), ['#8fd6ef', '#d8f3ff'], k === i ? 6 : 12, { y: k === i ? 0.3 : 0.9, up: k === i ? 1.4 : 0.6, out: 0.9, size: 0.04, spread: 0.35 });
@@ -151,7 +166,7 @@ function drawPacket(c: CropId): void {
 
 export const farmModule: GameModule = {
   id: 'farm',
-  places: { farm: { at: () => new THREE.Vector3(FARM.x - 0.8, 0, FARM.z), front: 0 } },
+  places: { farm: { at: () => new THREE.Vector3(HOME_LOT.x, 0, spot(0).z), front: 0 } },
   icons() {
     CROP_IDS.forEach(drawPacket);
     shot('up_beds', ['bed'], 0.5, 0.7);
@@ -181,6 +196,7 @@ export const farmModule: GameModule = {
     }
     // starting a chapter over can take beds away again
     plots.splice(n).forEach(dropBed);
+    drawWild(n);
   },
   acts: () => Array.from({ length: bedCount() }, (_, i) => bedAct(i)),
 };

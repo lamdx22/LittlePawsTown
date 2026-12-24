@@ -5,23 +5,23 @@ import { cropMat, glowMat, grassMat, houseMat, make, model, paint, paintOf, pane
 import type { Dye } from './assets';
 import { BALLOONS, BRIDGES, BROOK, CITY_DRIFTS, HILL, LANES, PLAZA, QUAY, RIVER, SIZE, riverDepth } from './citymap';
 import type { Bridge } from './citymap';
-import { RAIL_LINE, REACH, TABLE, pathGap, railGap, roadGap, streetGap } from './lines';
-import { BOUNDS, BUSHES, DRIFTS, GREEN, GROUND, ISLE, LAKE, LAVENDER, OLD_TOWN, PATHS, PLACES, ROCKS, ROSES, SQUARE, TOWN_HOUSES, TREES, WATERS } from './map';
+import { RAILWAYS, REACH, TABLE, pathGap, railGap, roadGap, streetGap } from './lines';
+import { BOUNDS, BUSHES, DRIFTS, GREEN, GROUND, HOME_LOT, ISLE, LAKE, LAVENDER, OLD_TOWN, PATHS, PLACES, ROCKS, ROSES, SQUARE, TOWN_HOUSES, TREES, WATERS } from './map';
 import type { Water } from './map';
+import { EARTH, PATCHES, houseOf, mailboxOf } from './yards';
 
-/** The player's house in Paw Street; the garden is right beside it. */
-export const HOME = { x: -17.2, z: -3.8 };
-/** In front of its door, and the mailbox at its corner. */
-export const DOORSTEP = new THREE.Vector3(HOME.x - 0.75, 0, HOME.z + 2.85);
-export const MAILBOX = new THREE.Vector3(HOME.x + 2.3, 0, HOME.z + 2.6);
-/** The middle of the garden, and how far apart the beds are. */
-export const FARM = { x: -24.6, z: -4.7, pitch: 1.62 };
+/** The player's house on Daisy Green; its garden lies between the door and the gate. */
+export const HOME = houseOf(HOME_LOT);
+/** In front of its door, and the mailbox beside the gate. */
+export const DOORSTEP = new THREE.Vector3(HOME_LOT.x, 0, HOME.z + 2.85);
+export const MAILBOX = new THREE.Vector3(mailboxOf(HOME_LOT).x, 0, mailboxOf(HOME_LOT).z);
 export const STALL = { x: -3.1, z: -2.6, r: 0.28 };
 export const SHOP_SPOT = new THREE.Vector3(-6.1, 0, -4.55);
 export const STOVE = new THREE.Vector3(11.7, 0, -5.4);
 export const DOCK = { x: 13.6, z0: 2.9, z1: 6.75, w: 0.72 };
 export const FISH_SPOT = new THREE.Vector3(13.6, 0, 6.3);
-export const SPAWN = DOORSTEP;
+/** The game begins on the garden path, between the beds: the house behind, the gate and the street in front. */
+export const SPAWN = new THREE.Vector3(HOME_LOT.x, 0, HOME_LOT.front - 3.3);
 
 type Block = { x: number; z: number; r: number } | { x: number; z: number; hx: number; hz: number; a: number };
 /** What never moves, by squares of 4 m, so that a walker looks only at what is near. */
@@ -167,7 +167,7 @@ export function dodge(p: THREE.Vector3, r: number): void {
 /** Is a circle free of buildings, water, garden beds, bridges, rails and what modules put there? */
 export function isFree(x: number, z: number, r: number): boolean {
   if (!onLand(x, z) || (Math.abs(x - DOCK.x) < 1.4 && z > 1.4)) return false;
-  if (Math.abs(x - FARM.x) < 3.6 + r && Math.abs(z - FARM.z) < 3.6 + r) return false;
+  if (PATCHES.some((p) => Math.abs(x - p.x) < p.hx + r && Math.abs(z - p.z) < p.hz + r)) return false;
   if (railGap(x, z) < 1.1 + r || bridgeAt(x, z)) return false;
   const p = new THREE.Vector3(x, 0, z);
   collide(p, r * 0.9);
@@ -232,9 +232,9 @@ function groundTexture(): THREE.Texture {
   for (const p of [...PATHS, ...LANES]) stroke(p, 1.02, ['#7db24a', '#8bbb4e'], 0.22, 0.2);
   for (const p of [...PATHS, ...LANES]) stroke(p, 0.7, earth, 0.5, 0.12);
   // gravel under the rails
-  for (const [x, z] of RAIL_LINE) for (let k = 0; k < 9; k++) blob(x + span(-1, 1), z + span(-1, 1), span(0.18, 0.5), ['#c9b48e', '#b9a27c', '#d8c6a2', '#a8987c'][(rand() * 4) | 0], 0.6);
-  // tilled earth of the garden
-  for (let i = 0; i < 420; i++) blob(FARM.x + span(-3.6, 3.6), FARM.z + span(-3.6, 3.6), span(0.3, 0.8), ['#bd8d5b', '#b08253', '#c99a67'][(rand() * 3) | 0], 0.5);
+  for (const { line, size } of RAILWAYS) for (const [x, z] of line) for (let k = 0; k < 9; k++) blob(x + span(-size, size), z + span(-size, size), span(0.18, 0.5) * size, ['#c9b48e', '#b9a27c', '#d8c6a2', '#a8987c'][(rand() * 4) | 0], 0.6);
+  // tilled earth of the gardens
+  for (const p of EARTH) for (let i = 0; i < 27 * p.hx * p.hz; i++) blob(p.x + span(-p.hx, p.hx), p.z + span(-p.hz, p.hz), span(0.3, 0.62), ['#bd8d5b', '#b08253', '#c99a67'][(rand() * 3) | 0], 0.5);
   // the lavender stands in rows of dark earth
   for (const [x0, x1, z] of LAVENDER) for (let x = x0 - 0.3; x < x1 + 0.3; x += 0.2) blob(x, z + span(-0.08, 0.08), span(0.28, 0.42), ['#b98f5e', '#a98052', '#c39c69'][(rand() * 3) | 0], 0.5);
   // shores
@@ -476,7 +476,8 @@ export function mowMeadow(changed: Circle[]): void {
   }
 }
 
-export interface Spot { x: number; z: number; s: number; r?: number; y?: number; tint?: THREE.Color }
+/** `wide`: stretched along itself, like a fence. */
+export interface Spot { x: number; z: number; s: number; r?: number; y?: number; wide?: number; tint?: THREE.Color }
 /** Many of the same, drawn together. */
 export function scatter(name: string, mat: THREE.Material, spots: Spot[], shadow = false, dye?: Dye): void {
   const g = paintOf(name, dye)!, { glow } = model(name);
@@ -491,11 +492,12 @@ export function scatter(name: string, mat: THREE.Material, spots: Spot[], shadow
     list.forEach((s, i) => {
       o.position.set(s.x, height(s.x, s.z) + (s.y ?? 0), s.z);
       o.rotation.y = s.r ?? rand() * 6.3;
-      o.scale.setScalar(s.s);
+      o.scale.set(s.s * (s.wide ?? 1), s.s, s.s);
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);
       if (s.tint) m.setColorAt(i, s.tint);
     });
+    m.name = name;
     m.castShadow = shadow && part === g;
     m.receiveShadow = true;
     m.computeBoundingSphere();
@@ -581,22 +583,20 @@ function outskirts(): void {
   // the orchard
   set('ladder', -31, 4.35, Math.PI, 1, 0.3);
   for (const [x, z, r] of [[-37.4, 3.6, 0.3], [-36, 4, -0.2], [-38.8, 3.9, 0.6]]) set('beehive', x, z, r, 1, 0.4);
-  for (const [n, x, z, r] of [['crate0', -29.4, 3.6, 0.3], ['crate0', -31.4, -2.8, -0.5], ['crate2', -29.7, 2.9, -0.2], ['barrel', -32.6, -2.6, 0]] as const) set(n, x, z, r);
+  for (const [n, x, z, r] of [['crate0', -29.4, 3.6, 0.3], ['crate0', -33.8, -2.9, -0.5], ['crate2', -29.7, 2.9, -0.2], ['barrel', -34.6, -2.6, 0]] as const) set(n, x, z, r);
   set('bench', -23, 3.4, Math.PI, 1, 0.5);
-  // the lavender field: a summer house to look at it from
-  gazebo(-31.4, 28, 0.9);
-  for (const [x, z, r, s] of [[-12, 28.6, 0.4, 1], [-11.4, 30, 1.2, 1], [-28.6, 21.6, -0.5, 0.95]]) set('haybale', x, z, r, s, 0.65);
-  set('scarecrow', -20.4, 33, 0.1, 1.05, 0.25);
-  set('milestone', -17.4, 20.6, 0.1, 1, 0.25);
+  // the lavender field, where the street ends
+  for (const [x, z, r, s] of [[-39.6, 23.4, 0.4, 1], [-34.6, 34.4, 1.2, 0.95]]) set('haybale', x, z, r, s, 0.65);
+  set('scarecrow', -34.4, 29.4, 0.1, 1.05, 0.25);
   // kite hill
-  for (const [x, z, s] of [[-3.6, 32.4, 1], [6.4, 26.2, 0.95], [3.2, 31.8, 0.9]]) set('stump', x, z, rand() * 6, s, 0.36 * s);
-  set('picnic', -2.8, 26, 0.3, 1.1, 0.7);
-  set('bench', 2.7, 29.8, -2.9, 1, 0.5);
-  for (const [x, z] of [[-1.3, 30.6], [-0.5, 31.1], [0.5, 31.1], [1.3, 30.6]]) set('pinwheel', x, z, 0, 0.95, 0.15);
-  flyKite(2, -3.6, 0.5, 32.4);
-  flyKite(3, 6.4, 0.5, 26.2);
-  flyKite(4, 3.2, 0.5, 31.8);
-  put('flowerarch', -0.32, 24.2, 0.1, 1.25); for (const k of [-0.94, 0.94]) wall(-0.32 + k, 24.2, 0.16);
+  for (const [x, z, s] of [[6.2, 33, 1], [13, 27.8, 0.95], [11.6, 32.6, 0.9]]) set('stump', x, z, rand() * 6, s, 0.36 * s);
+  set('picnic', 6.4, 29, 0.3, 1.1, 0.7);
+  set('bench', 11, 30.2, -2.9, 1, 0.5);
+  for (const [x, z] of [[7, 31.5], [7.5, 31.9], [8, 31.5]]) set('pinwheel', x, z, 0, 0.95, 0.15);
+  flyKite(2, 6.2, 0.5, 33);
+  flyKite(3, 13, 0.5, 27.8);
+  flyKite(4, 11.6, 0.5, 32.6);
+  put('flowerarch', 9.6, 26, 0.1, 1.25); for (const k of [-0.94, 0.94]) wall(9.6 + k, 26, 0.16);
   // the lake: lilies, an island, a boat at the shore
   for (let i = 0; i < 26; i++) {
     const a = i * 2.4, k = 0.45 + 0.42 * rand();
@@ -607,8 +607,8 @@ function outskirts(): void {
   put('boat', 21.4, 28.4, 0.9, 1.1, paint, -0.32);
   scatter('reed', cropMat, Array.from({ length: 22 }, (_, i) => { const a = i * 0.93 + 0.4; return { x: LAKE.x + Math.cos(a) * LAKE.rx * 1.02, z: LAKE.z + Math.sin(a) * LAKE.rz * 1.02, s: span(0.9, 1.35) }; }));
   gazebo(14.6, 30.6, 0.5);
-  set('bench', 22.6, 17.2, 0.15, 1, 0.5);
-  set('birdhouse', 13.2, 20, 0.2, 1, 0.15);
+  set('bench', 16.4, 26.4, 1.3, 1, 0.5);
+  set('birdhouse', 13.2, 22.8, 0.2, 1, 0.15);
   // the camp in the pine wood
   set('tent', 33.6, -1.9, -0.45, 1.25, 1.35);
   set('tent', 29.2, -3.4, 0.35, 1.1, 1.2);
@@ -671,7 +671,6 @@ export function buildWorld(more: () => void): void {
   put('hall', 0.4, -12.2); box(0.4, -12.4, 2.7, 2.6);
   put('shop', -8.2, -7.9, 0.3); box(-8.2, -8.4, 2.6, 2.4, 0.3); wall(-5.2, -7.6, 0.8);
   put('kitchen', 9.0, -8.2, -0.3); box(9, -8.7, 2.1, 2.2, -0.3); wall(11.95, -6.2, 0.62);
-  put('home', HOME.x, HOME.z); box(HOME.x, HOME.z - 1.2, 2.3, 2.9); box(HOME.x - 0.75, HOME.z + 1.85, 0.85, 0.5);
   for (const { m, x, z, roof, wall } of TOWN_HOUSES) { const [hw, hd, back] = SIZE[m]; put(m, x, z, 0, 1, houseMat, 0, { roof, wall }); box(x, z - back / 2, hw, hd + back / 2); }
   const mill = put('windmill_body', 18.6, -11.5, -0.25); wall(18.6, -11.5, 1.75);
   blades = make('windmill_blades');
@@ -703,43 +702,19 @@ export function buildWorld(more: () => void): void {
   put('signpost', 0.95, 4.2, 0.2); wall(0.95, 4.2, 0.2);
 
   // the names of the places
-  for (const { name, board: [x, z, r] } of PLACES) sign(name, x, z, r);
+  for (const { name, board } of PLACES) if (board) sign(name, ...board);
 
   // a day out: things to sit on, look at and walk under
   put('flowerarch', 0.08, 6.7, -0.3, 1.25); for (const k of [-0.94, 0.94]) wall(0.08 + k * Math.cos(-0.3), 6.7 - k * Math.sin(-0.3), 0.16);
   put('picnic', 5.0, 9.3, 0.35, 1.1); wall(5.0, 9.3, 0.7);
-  for (const [x, z, s] of [[3.4, 8.3, 1], [6.7, 8.7, 0.9], [17.4, -5.2, 1], [-19.8, 10.4, 1]]) { put('stump', x, z, rand() * 6, s); wall(x, z, 0.36 * s); }
+  for (const [x, z, s] of [[3.4, 8.3, 1], [6.7, 8.7, 0.9], [17.4, -5.2, 1]]) { put('stump', x, z, rand() * 6, s); wall(x, z, 0.36 * s); }
   for (const [x, z, r] of [[7.6, 2.45, 0.2], [-1.75, 8.6, 0.3], [-18.6, 3.2, -0.2]]) { put('milestone', x, z, r); wall(x, z, 0.25); }
-  put('birdhouse', -4.3, 10.7, 0.3); wall(-4.3, 10.7, 0.15);
   put('birdhouse', 11.6, -2.3, -0.3); wall(11.6, -2.3, 0.15);
   for (const [x, z, r] of [[-12.9, -1.5, 0.3], [-12.45, -1.75, -0.1], [-12.7, -1.15, 0]]) put('pinwheel', x, z, r, 0.85);
   wall(-12.7, -1.5, 0.35);
   flyKite(0, 3.4, 0.5, 8.3);
   flyKite(1, 17.4, 0.5, -5.2);
   outskirts();
-
-  // home: flowers under the window; the garden beside it, behind a white fence with an arch for a gate
-  put('mailbox', MAILBOX.x, MAILBOX.z, 0.4); wall(MAILBOX.x, MAILBOX.z, 0.25);
-  put('flowerbed', HOME.x + 1.05, HOME.z + 2.05, 0, 0.8, paint, 0, { roof: '#ff9a6e' }); box(HOME.x + 1.05, HOME.z + 2.05, 0.8, 0.3);
-  const fence = (ax: number, az: number, bx: number, bz: number): void => {
-    const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 2)), turned = ax === bx;
-    for (let i = 0; i < n; i++) put('picket', ax + ((bx - ax) * (i + 0.5)) / n, az + ((bz - az) * (i + 0.5)) / n, turned ? Math.PI / 2 : 0).scale.x = L / n / 2;
-    box((ax + bx) / 2, (az + bz) / 2, turned ? 0.08 : L / 2, turned ? L / 2 : 0.08);
-  };
-  const [west, east, north, south, gate] = [FARM.x - 3.9, FARM.x + 3.9, FARM.z - 4, FARM.z + 3.7, FARM.x + 2.5];
-  fence(west, south, gate, south); fence(west, north, west, south); fence(west, north, east, north);
-  put('flowerarch', gate + 0.72, south, 0, 0.92); for (const x of [gate + 0.02, gate + 1.42]) wall(x, south, 0.12);
-  put('scarecrow', west + 0.5, FARM.z - 0.4, 0.35); wall(west + 0.5, FARM.z - 0.4, 0.2);
-  put('barrel', east - 0.35, north + 0.5); wall(east - 0.35, north + 0.5, 0.35);
-
-  // the green across the street: a fountain, clipped bushes, benches to look at it from, and a playground
-  put('fountain', GREEN.x, GREEN.z); wall(GREEN.x, GREEN.z, 1.1);
-  for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    put('topiary', GREEN.x + i * 1.75, GREEN.z + j * 1.75); wall(GREEN.x + i * 1.75, GREEN.z + j * 1.75, 0.35);
-    put('flowerbed', GREEN.x + i * 2.5, GREEN.z + j * 3.4, 0, 0.8, paint, 0, { roof: ['#ffd24f', '#ff8fb0', '#b79bf0', '#fff6f0'][i + 1 + (j + 1) / 2] }); box(GREEN.x + i * 2.5, GREEN.z + j * 3.4, 0.8, 0.3);
-  }
-  for (const [x, z, r] of [[-18.3, 6.2, Math.PI / 2], [-8.5, 9.4, -Math.PI / 2], [-13.4, 12.6, Math.PI]] as const) { put('bench', x, z, r); wall(x, z, 0.5); }
-  put('playground', -23, 8.6); box(-24.5, 8.9, 0.6, 0.6); wall(-22.8, 8.6, 0.15); wall(-20.4, 8.6, 0.15);
 
   // the pond
   put('dock', DOCK.x, DOCK.z0);
@@ -767,7 +742,7 @@ export function buildWorld(more: () => void): void {
 
   // low green, kept off paths, beds and buildings
   const open = (x: number, z: number, r: number): boolean => pathGap(x, z) > 0.95 + r && pondDist(x, z) > 1.07
-    && !(Math.abs(x - FARM.x) < 3.8 && Math.abs(z - FARM.z) < 3.8) && z > shoreAt(x) + 3.2 && riverDepth(x, z) < -0.5 && streetGap(x, z) > 0.25 && railGap(x, z) > 1.25 && !bridgeAt(x, z);
+    && !PATCHES.some((p) => Math.abs(x - p.x) < p.hx + 0.1 && Math.abs(z - p.z) < p.hz + 0.1) && z > shoreAt(x) + 3.2 && riverDepth(x, z) < -0.5 && streetGap(x, z) > 0.25 && railGap(x, z) > 1.25 && !bridgeAt(x, z);
   /** Under a building, a stall or a platform: nothing grows there. */
   const indoors = (x: number, z: number): boolean => decks.some((d) => onDeck(d, x, z)) || BALLOONS.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < 2) || (blocks.get(square(x, z)) ?? []).some((b) => {
     if ('r' in b) return Math.hypot(x - b.x, z - b.z) < b.r * 0.9;

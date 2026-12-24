@@ -1,5 +1,6 @@
 // Starts the game and runs its loop. It knows modules only by the shape in module.ts.
 import FalconSDK from '@falcongames/game-client-sdk';
+import { Vector3 } from 'three';
 import { loadAssets, wind } from './assets';
 import { holdSound, tickMusic } from './audio';
 import { buildCity } from './city';
@@ -8,6 +9,7 @@ import { initFx, tickFx } from './fx';
 import { drawActs, drawRing, initHud } from './hud';
 import { releaseKeys } from './input';
 import { abortMini, miniSet, tickMini } from './mini';
+import { GREEN } from './map';
 import { initModules, install, modules, safely } from './module';
 import type { GameModule } from './module';
 import { rebuildPaths } from './path';
@@ -50,7 +52,7 @@ export function stopEverything(): void {
 /** Everything draws itself from the save again, and play begins. */
 export function beginPlay(): void {
   for (const m of modules()) safely(m, 'reset', () => m.reset?.());
-  if (flow.now < 1) { me.pos.copy(SPAWN); me.heading = me.g.rotation.y = 0.5; flyIn(); }
+  if (flow.now < 1) { me.pos.copy(SPAWN); me.heading = me.g.rotation.y = 0.5; flyIn(3.6, new Vector3(GREEN.x, 0, GREEN.z - 1.5)); }
   flow.playing = true;
   flow.paused = false;
   holdSound(false);

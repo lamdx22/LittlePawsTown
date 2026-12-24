@@ -1,4 +1,4 @@
-// Everyday life in the city: people go shopping, sit at the café, fish, chat, wait for the train and go home again.
+// Everyday life in the streets: people go shopping, sit at the café, fish, chat, wait for the train and go home again.
 // Only those around the player are really there; the rest wait behind their doors.
 import * as THREE from 'three';
 import { Actor } from '../../core/actors';
@@ -7,13 +7,13 @@ import { hasModel, inOtherClothes } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { SEATS } from '../../core/city';
 import { DOOR, HOUSES, LANES, SIZE, STREETS } from '../../core/citymap';
+import { LOTS } from '../../core/map';
 import { flow } from '../../core/flow';
 import { roadGap } from '../../core/lines';
 import type { GameModule } from '../../core/module';
 import { findPath, follow } from '../../core/path';
 import { awaited, me } from '../../core/player';
 import { slice, touch } from '../../core/save';
-import { LANE } from '../../core/roads';
 import { speak, talking } from '../../core/talk';
 import { coin, el, fly, icons, tag, untag } from '../../core/ui';
 import type { Tag } from '../../core/ui';
@@ -29,7 +29,7 @@ import { CHILDISH, DAY, HELLOS, SPOTS, TALK } from './data';
 import type { Doing, Spot } from './data';
 
 /** So many at a time, and how near and how far from the player they are. */
-const MOST = 13, OUT_OF_SIGHT = 21, GONE = 46;
+const MOST = 13, IN_TOWN = 10, OUT_OF_SIGHT = 21, GONE = 46;
 const TIP = 2;
 /** A hello is worth more on the day of the street party. */
 const helloPay = (): number => (isOn('party') ? TIP * 3 : TIP);
@@ -44,8 +44,8 @@ const near = (x: number, z: number, p: THREE.Vector3): number => Math.hypot(x - 
 const inCity = (): boolean => me.pos.x > 34 || me.pos.z > 34;
 
 const spots: Spot[] = [...SPOTS];
-/** From the middle of a road to its pavement. */
-const KERB = LANE.off + LANE.half + 0.36;
+/** Where the neighbours' numbers begin: nobody in the city has one of these. */
+const NEXT_DOOR = 268;
 const SHOPS = ['bakery', 'cafe', 'bookshop', 'florist', 'fishhall', 'inn'];
 function findSpots(): void {
   for (const s of SEATS) {
@@ -57,13 +57,16 @@ function findSpots(): void {
     if (SHOPS.includes(h.m)) for (const o of [-1.2, 0.4]) spots.push({ doing: 'shop', x: h.x + o, z, heading: Math.PI, time: [6, 14] });
     spots.push({ doing: 'home', x: h.x + DOOR[h.m], z: z - 0.3, heading: Math.PI, time: [0.4, 0.5] });
   }
+  for (const l of LOTS) if (!l.mine) spots.push({ doing: 'home', x: l.x, z: l.z + SIZE[l.m][1] + 0.8, heading: Math.PI, time: [0.4, 0.5] });
   // somewhere along a street or a lane
   for (const p of [...STREETS.filter((s) => s.w > 2).map((s) => s.pts), ...LANES.filter((l) => l.length > 2 && l[0][1] > 22)]) for (let i = 0; i < p.length - 1; i++) {
     const [ax, az] = p[i], [bx, bz] = p[i + 1], n = Math.floor(Math.hypot(bx - ax, bz - az) / 9);
     for (let k = 1; k <= n; k++) {
       // on the pavement where the middle belongs to the vehicles, now on this side and now on that one
-      const x = ax + ((bx - ax) * k) / (n + 1), z = az + ((bz - az) * k) / (n + 1), l = Math.hypot(bx - ax, bz - az), off = roadGap(x, z) < 0 ? (k % 2 ? KERB : -KERB) : 0;
-      spots.push({ doing: 'stroll', x: x - ((bz - az) / l) * off, z: z + ((bx - ax) / l) * off, heading: k, time: [1, 4] });
+      const l = Math.hypot(bx - ax, bz - az), ox = (-(bz - az) / l) * (k % 2 ? 0.1 : -0.1), oz = ((bx - ax) / l) * (k % 2 ? 0.1 : -0.1);
+      let x = ax + ((bx - ax) * k) / (n + 1), z = az + ((bz - az) * k) / (n + 1);
+      while (roadGap(x, z) < 0.38) { x += ox; z += oz; }
+      spots.push({ doing: 'stroll', x, z, heading: k, time: [1, 4] });
     }
   }
 }
@@ -189,6 +192,8 @@ export const citizensModule: GameModule = {
   places: { citizens: { at: () => { const b = [...bodies].sort((p, q) => near(p.a.pos.x, p.a.pos.z, me.pos) - near(q.a.pos.x, q.a.pos.z, me.pos))[0]; return b ? b.a.pos : new THREE.Vector3(78, 0, 1.6); }, front: 0.9, arrow: 2.2 } },
   init() {
     const homes = HOUSES.filter((h) => !['cityhall', 'fishhall', 'school'].includes(h.m)).map((h, i) => person(i, h.d, [h.x + DOOR[h.m], h.z + SIZE[h.m][1] + 0.8]));
+    // two in every house of the player's own street
+    LOTS.filter((l) => !l.mine).forEach((l, i) => { for (const k of [0, 1]) homes.push(person(NEXT_DOOR + i * 2 + k, 'green', [l.x, l.z + SIZE[l.m][1] + 0.8])); });
     residents.add(() => homes);
     findSpots();
     for (let i = spots.length - 1; i >= 0; i--) { const s = spots[i]; if (s.seat === undefined && s.doing !== 'home' && s.doing !== 'wait' && (roadGap(s.x, s.z) < 0.15 || !isFree(s.x, s.z, 0.2))) spots.splice(i, 1); }
@@ -199,7 +204,7 @@ export const citizensModule: GameModule = {
     if ((look -= dt) <= 0) {
       look = 0.4;
       for (const b of [...bodies]) if (near(b.a.pos.x, b.a.pos.z, me.pos) > GONE) vanish(b);
-      const want = inCity() ? MOST : 0;
+      const want = inCity() ? MOST : IN_TOWN;
       if (!bodies.length) first = true;
       for (let i = 0; i < (first ? MOST : 1) && bodies.length < want; i++) appear(first);
       first = false;

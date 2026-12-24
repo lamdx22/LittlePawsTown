@@ -394,9 +394,67 @@ def build_train():
     m.box((.045, .34, .3), (.585, -.3, 1.0), "#ff9fae", bevel=.02, seg=2, rot=(0, -.08, 0)); m.box((.05, .34, .05), (.592, -.3, .9), CREAMY, bevel=.01, seg=1, rot=(0, -.08, 0))
     m.finish(ao=.4, reach=.3)
 
+    build_toy(cart)
+
     m = Mesh("sleeper")
     m.box((1.7, .24, .1), (0, 0, .02), "#a9764c", bevel=.02, seg=1)
     m.finish(ao=.2)
+
+
+def build_toy(cart):
+    """The little railway on Daisy Green: an open car for those who wave a lot, balloons for the last one, and where it stops."""
+    m = cart("toycar")   # two benches one behind the other; the seat is .82 high, as in the coach
+    for y, h, face in ((-1.0, .5, -1), (1.0, .62, 1)):   # a round-topped shield at both ends
+        top = [(.57 * cos(pi * i / 16), h * .5 + h * .5 * sin(pi * i / 16)) for i in range(17)]
+        m.poly([(-.57, 0), (.57, 0)] + top, .07, grey(.95), (0, y, .58), bevel=.018, glow="roof", grad=.08)
+        m.tube([(.57, y, .6)] + [(x, y, .58 + z) for x, z in top] + [(-.57, y, .6)], .034, CREAMY, seg=8)
+        paw(m, (0, y + face * .036, .58 + h * .46), .2, GOLD, 0 if face < 0 else pi, .008)
+    for s in (-1, 1):    # low where one climbs in
+        wave = [(-1 + i / 12, .2 + .1 * cos(2 * pi * (-1 + i / 12))) for i in range(25)]
+        t = Mesh("t")
+        t.poly([(-1, 0), (1, 0)] + [(y, z) for y, z in reversed(wave)], .06, grey(.97), bevel=.014, glow="wall", grad=.05)
+        merge(m, t, T((s * .55, 0, .58), (0, 0, pi / 2)))
+        m.tube([(s * .55, y, .585 + z) for y, z in wave], .03, CREAMY, seg=7)
+        for y in (-.5, .5):
+            m.ball(.055, (s * .585, y, .64), GOLD, sub=2, scale=(.4, 1, 1))
+    for y in (-.55, .55):
+        cushion(m, .98, .42, .07, (0, y, .69), "#c98d55", .05)
+        cushion(m, .92, .38, .075, (0, y - .01, .755), grey(.95), .09, glow="roof", grad=.08)
+        back = [(.46 * cos(pi * i / 14), .2 + .19 * sin(pi * i / 14)) for i in range(15)]
+        m.poly([(-.46, 0), (.46, 0)] + back, .06, "#d9a163", (0, y + .235, .8), bevel=.018)
+        m.tube([(.46, y + .235, .82)] + [(x, y + .235, .8 + z) for x, z in back] + [(-.46, y + .235, .82)], .026, CREAMY, seg=7)
+        # a bar to hold on to
+        m.tube([(-.42, y - .4, .62), (-.42, y - .4, 1.0), (-.34, y - .4, 1.08), (.34, y - .4, 1.08), (.42, y - .4, 1.0), (.42, y - .4, .62)], .024, GOLD, seg=8, smooth=2)
+    m.finish(ao=.4, reach=.3)
+
+    m = Mesh("balloons")   # they hang on to the last car
+    for i, (x, y, z, c) in enumerate(((-.3, .05, 1.5, "#ff7f8e"), (.27, .16, 1.62, "#ffd04f"), (.02, -.2, 1.86, "#7cc4ee"), (-.18, .28, 2.02, "#9fd67a"), (.3, -.12, 2.1, "#c9a6ff"))):
+        m.tube([(0, 0, 0), (x * .3, y * .3, z * .45), (x, y, z - .24)], .008, "#fff3dc", seg=4, smooth=3, grad=0)
+        m.lathe([(.004, -.26), (.03, -.25), (.016, -.225), (.08, -.17), (.17, -.06), (.205, .05), (.19, .14), (.13, .21), (.05, .24), (.004, .245)], c, loc=(x, y, z), seg=18, grad=.12)
+        m.ball(.035, (x - .08, y - .15, z + .11), "#ffffff", scale=(1, .5, 1.3), sub=1, grad=0)
+    m.finish(ground=False, ao=.15)
+
+    m = Mesh("toystop")   # planks to stand on, a sign and a bell one may ring; it looks towards -Y, the track is on that side
+    for i in range(9):
+        m.box((.25, 1.0, .07), (-1.08 + i * .27, 0, .115), jitter(lin("#d9a163"), .05), bevel=.016, seg=1)
+    for y in (-.36, .36): m.box((2.36, .1, .09), (0, y, .045), "#a9764c", bevel=.02, seg=1)
+    for s in (-1, 1):
+        post(m, s * .86, .34, .14, 1.82, .05, CREAMY, GOLD)
+        m.lathe([(.1, 0), (.1, .05), (.07, .09)], GOLD, loc=(s * .86, .34, .14), seg=12)
+        tuft(m, (s * 1.12, .42, .04), .16, LEAF_L, 6)
+        for k in range(3): daisy(m, (s * (1.06 + .07 * k), .36 + .07 * (k % 2), .2 + .03 * k), .07, ["#ff9fbd", "#fffaf0", "#ffd04f"][k], n=7, tilt=(-.3, 0))
+    n = 18
+    board = [(.98 * cos(pi * i / n), .22 + .3 * sin(pi * i / n)) for i in range(n + 1)]
+    m.poly([(-.98, 0), (.98, 0)] + board, .1, "#e2604c", (0, .34, 1.72), bevel=.022, grad=.08)
+    m.tube([(.98, .34, 1.72)] + [(x, .34, 1.72 + z) for x, z in board] + [(-.98, .34, 1.72), (.98, .34, 1.72)], .034, CREAMY, seg=8)
+    for face in (-1, 1):   # a little engine on the board
+        y = .34 + face * .062
+        for (w, h), (x, z) in (((.34, .15), (-.06, 1.93)), ((.17, .27), (.17, 1.99)), ((.06, .12), (-.17, 2.05)), ((.5, .035), (.02, 1.84))):
+            m.box((w, .03, h), (x * -face, y, z), CREAMY, bevel=.012, seg=1)
+        for x in (-.15, .0, .17): m.cyl(.055, .055, .03, (x * -face, y - .015, 1.81), GOLD, rot=(-pi / 2, 0, 0), seg=14)
+    m.lathe([(.12, 0), (.115, .025), (.08, .08), (.065, .15), (.03, .19)], GOLD, loc=(.52, .34, 1.42), seg=18); m.ball(.032, (.52, .34, 1.41), GOLD, sub=1)
+    m.tube([(.52, .34, 1.6), (.52, .34, 1.74)], .012, GOLD, seg=6); m.tube([(.52, .34, 1.4), (.54, .32, 1.22), (.53, .33, 1.1)], .012, "#e87f9a", seg=5, smooth=3); m.ball(.03, (.53, .33, 1.09), "#e87f9a", sub=1)
+    m.finish(ao=.4, reach=.4)
 
 
 def build_afloat():

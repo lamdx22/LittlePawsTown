@@ -27,6 +27,7 @@ import { stallModule } from './stall';
 import { storeModule } from './store';
 import { storyModule } from './story';
 import { teaModule } from './tea';
+import { toytrainModule } from './toytrain';
 import { tradeModule } from './trade';
 import { trafficModule } from './traffic';
 import { trainModule } from './train';
@@ -57,6 +58,7 @@ export const MODULES: GameModule[] = [
   wishtreeModule,
   findsModule,
   trainModule,
+  toytrainModule,
   trafficModule,
   balloonModule,
   cityModule,

@@ -1,6 +1,6 @@
 # Little Paws Town: tình hình dự án
 
-Cập nhật: 24/12/2026
+Cập nhật: 25/12/2026
 
 ## Tóm tắt
 
@@ -14,10 +14,16 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Ngôi nhà, quầy trà và xe cộ** (đợt mới nhất)
-- Mỗi lần mở game, mèo thức dậy trong nhà của mình: cuốn sổ "Your day" trên bàn, kỷ vật trên kệ, ảnh kỷ niệm trên tường, ấm trà, giường,
-  và cánh cửa ra phố. Chạm để đi lại, hoặc bấm "Go out" để ra ngay. Trên phố, đứng trước cửa nhà thì vào lại được.
-- Nhà nằm trên một con phố lát đá, có vườn rào trắng bên cạnh, hàng xóm hai bên và quảng trường nhỏ có đài phun nước trước mặt.
+**Khuôn viên nhà trong phố và đoàn tàu nhỏ** (đợt mới nhất)
+- Mở game là mèo đứng ngay trong vườn nhà mình, trên con phố đông người Daisy Green: hàng xóm hai bên, công viên có đài phun nước trước
+  cổng, xe và người qua lại.
+- Nhà và vườn là một khuôn viên trọn vẹn: rào trắng, cổng hoa, lối đá tới cửa, luống hai bên, cây hai bên nhà, viền hoa, khóm hoa dại,
+  ghế, chuồng chim, bồn nước cho chim, dây phơi. Mọi nhà trong phố và nhà tự xây bên kia sông bày theo cùng một kiểu.
+- Đoàn tàu nhỏ chở các bạn nhỏ chạy vòng quanh công viên suốt ngày. Rung chuông thì tàu dừng đón, nhảy lên và xuống lúc nào cũng được, miễn phí.
+- Tàu lớn của thành phố vẫn chạy vòng của nó. Phố có thêm bốn xe, trong đó ba xe chỉ chạy quanh công viên.
+- Đứng trước cửa nhà thì bấm "Go inside" để vào phòng: cuốn sổ "Your day" trên bàn, kỷ vật trên kệ, ảnh trên tường, ấm trà.
+
+**Quầy trà và xe cộ**
 - Quầy trà có đủ bộ đồ cơ bản từ ca đầu, mỗi món một chỗ cố định. Khay nguyên liệu kéo sang trái, phải được. Món mới thỉnh thoảng mới
   mở, có sẵn chỗ chờ, và được giới thiệu một lần.
 - Xe tải và xe đạp chạy đúng làn bên phải, giữ khoảng cách, nhường nhau ở ngã tư và dừng khi có người đứng trên đường.
@@ -67,9 +73,9 @@ Game chưa nộp duyệt trên Falcon.
 - 26 cảnh thoại ngắn (bỏ qua được), 12 bức thư, lời kết cho từng chương. Nhật ký "Story so far" trong menu để đọc lại.
 
 **Hướng dẫn**
-- 27 mẹo, mỗi lần một mẹo, đúng lúc cần; việc nào người chơi đã tự làm được thì mẹo đó không hiện.
+- 28 mẹo, mỗi lần một mẹo, đúng lúc cần; việc nào người chơi đã tự làm được thì mẹo đó không hiện.
 - Dấu chân phát sáng dẫn tới nơi cần đến, nút liên quan được làm nổi.
-- Trang "How to play" 13 mục trong menu, và nút tắt mẹo.
+- Trang "How to play" 14 mục trong menu, và nút tắt mẹo.
 
 **Mỗi ngày một lần ghé**
 - Quà mỗi ngày, vòng 7 món. Bỏ lỡ một ngày không mất quà, chỉ mất phần thưởng ghé liên tiếp.
@@ -94,7 +100,7 @@ Game chưa nộp duyệt trên Falcon.
 
 **Kỹ thuật**
 - Đã nối Falcon SDK: lưu game và ghi nhận chơi / thắng / thua từng chương.
-- Mã nguồn chia thành 31 module gameplay độc lập (xem `ARCHITECTURE.md`). Mỗi lần build đều tự kiểm tra ranh giới giữa các module và
+- Mã nguồn chia thành 32 module gameplay độc lập (xem `ARCHITECTURE.md`). Mỗi lần build đều tự kiểm tra ranh giới giữa các module và
   cho xe chạy thử nửa giờ.
 
 ## 12 chương
@@ -126,22 +132,24 @@ Game chưa nộp duyệt trên Falcon.
 | Đi tàu, bay khinh khí cầu, đi xe đạp, xây nhà, lên cấp, thu tiền thuê | Đạt |
 | Xây kín cả 30 lô đất | Không công trình nào chồng lên cây, đèn hay đường |
 | Chơi lại chương, lưu và mở lại, đọc save của bản đầu | Đạt |
-| Căn phòng: thức dậy, đi lại, từng món đồ, ra cửa, vào lại; và khi tắt cả bốn module cắm vào phòng | Đạt, màn dọc và màn ngang |
-| Xe cộ: 10 xe trong nửa giờ, và giờ cao điểm 18 xe | Không xe nào ra khỏi đường, không xe nào chạm nhau |
-| Làn xe: 6.795 điểm dọc mọi làn | Không có cây, đèn hay nhà nào chắn |
-| Tắt lần lượt 30 module (tất cả trừ `chapters`), cố tình làm hỏng một module | Phần còn lại vẫn chạy |
+| Bắt đầu trong vườn, vào nhà, ra lại | Đạt |
+| Khuôn viên: cổng trước, cổng sau, 16 luống, cửa, ghế, mọi chỗ người dân tới | Đi tới được hết |
+| Đoàn tàu nhỏ: rung chuông, lên, xuống, tự dừng khi mèo đứng trên ray | Đạt |
+| Xe cộ: 14 xe trong nửa giờ, và giờ cao điểm 26 xe | Không xe nào ra khỏi đường, không xe nào chạm nhau |
+| Làn xe: 8.637 điểm dọc mọi làn | Không có cây, đèn hay nhà nào chắn |
+| Tắt lần lượt 31 module (tất cả trừ `chapters`) | Phần còn lại vẫn chạy. Riêng chương 6 chỉ có mục tiêu với cư dân, nên tắt `neighbours` thì chương đó thắng ngay |
 | Chạm để nói chuyện và mở cửa hàng (màn hình cảm ứng giả lập) | Đạt 7/7 trường hợp |
 | Giả lập hai tuần chơi: nhận quà, bỏ lỡ ngày, qua nửa đêm lúc đang chơi, chỉnh lùi đồng hồ, chơi lại chương | Đạt |
 | Bộ kiểm tra của Falcon IDE, Preview, và lượt chạy thử của IDE | Đạt, không có lỗi |
-| Tốc độ | 56–58 hình/giây trên máy tính phát triển. Máy yếu tự giảm độ nét, bớt cỏ hoa và vẽ bóng thưa hơn |
-| Dung lượng bản build | 15,9 MB, khoảng 7,7 MB khi nén gzip (trước khi có các ca làm và đồ vật dựng lại: 10,4 MB và 5,0 MB) |
+| Tốc độ | Vẽ một khung hình mất khoảng 11–13 mili giây trên máy tính phát triển, ngang bản trước. Máy yếu tự giảm độ nét, bớt cỏ hoa và vẽ bóng thưa hơn |
+| Dung lượng bản build | 16,4 MB, khoảng 8,0 MB khi nén gzip (trước khi có các ca làm và đồ vật dựng lại: 10,4 MB và 5,0 MB) |
 | Người thật chơi liền mạch 12 chương | **Chưa làm** |
 | Điện thoại thật | **Chưa làm** |
 
 ## Việc còn lại
 
 1. Thử trên điện thoại thật: tốc độ, độ nóng máy, thao tác chạm, cả màn dọc lẫn màn ngang. Thành phố làm cảnh nặng hơn trước
-   (góc nặng nhất khoảng 1,2 triệu tam giác một khung hình, tính cả bóng đổ), nên đây là việc cần làm trước nhất.
+   (góc nặng nhất là quanh nhà mèo, khoảng 1,65 triệu tam giác một khung hình, tính cả bóng đổ), nên đây là việc cần làm trước nhất.
 2. Cho người thật chơi liền mạch 12 chương để chỉnh giá nhà, tiền thuê, tiền công mỗi ca, thời gian chờ và nhịp của lời thoại.
 3. Làm tiếp các kịch bản còn lại trong `GAMEPLAY-SCENARIOS.md`: chuyến phà gặp mưa (06), chợ đêm (07), hai chiếc va li (08), bức ảnh trong cửa tiệm (10).
 4. Nghĩ hoạt động riêng cho các vùng ngoài của thị trấn cũ (hái táo, câu cá ở hồ sen, hái oải hương).
@@ -171,6 +179,8 @@ Game chưa nộp duyệt trên Falcon.
 | Thêm, sửa gameplay và số liệu | `ARCHITECTURE.md` chỉ rõ từng file |
 | Giá nhà, tiền thuê, cấp thành phố | `src/modules/city/data.ts` |
 | Đường phố, nhà, lô đất, ga tàu | `src/core/citymap.ts` |
+| Khuôn viên trong phố: chỗ, cây, luống | `LOTS` trong `src/core/map.ts`; kiểu bày chung ở `src/core/yards.ts` |
+| Đoàn tàu nhỏ | `src/modules/toytrain/index.ts` |
 | Kịch bản, lời thoại, thư | `src/modules/story/data.ts` |
 | Mẹo hướng dẫn | `src/modules/guide/data.ts` |
 | Quà và việc mỗi ngày | `src/modules/daily/data.ts`; lịch trong tuần ở `src/town/week.ts` |

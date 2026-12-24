@@ -82,6 +82,9 @@ export const todayCards = slot<() => TodayCard | null>();
 /** Something a neighbour might say in a chat right now; null when nothing comes to mind. */
 export const smallTalk = slot<(id: NpcId) => string | null>();
 
+/** True while a scene is still to come that belongs at the very beginning: the story and the tips wait for it. */
+export const prologue = slot<() => boolean>();
+
 /** Something to add to the page at the end of a chapter (counted from 0). */
 export const endNotes = slot<(chapter: number) => HTMLElement | null>();
 
@@ -120,6 +123,3 @@ export interface RoomThing {
 }
 export const roomThings = slot<RoomThing>();
 
-/** Somebody who comes to the player's door. `come` is what happens once it is open: the room is gone by then. */
-export interface Visitor { img: string; name: string; line: string; waiting(): boolean; come(): void }
-export const visitors = slot<Visitor>();

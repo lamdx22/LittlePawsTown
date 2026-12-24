@@ -4,9 +4,16 @@ type Way = [number, number][];
 /** Length and width. A van is a little smaller than its model, so that two can pass each other. */
 export const VAN_SCALE = 0.78;
 export const SIZES: Record<'van' | 'bike', [number, number]> = { van: [2.42, 1.46], bike: [1.85, 0.62] };
-/** `lane`: where it starts, from one crossing to the next one, or a round of CYCLES; `at`: how many metres along. `turn`: the colours of the clothes. */
-export interface VehicleSpec { by: 'van' | 'bike'; lane: string; at: number; top: number; roof: string; wall?: string; who?: string; turn?: number }
+/** `lane`: where it starts, from one crossing to the next one, or a round of CYCLES; `at`: how many metres along. `beat`: the lanes it keeps to, instead of driving all over the city; `turn`: the colours of the clothes. */
+export interface VehicleSpec { by: 'van' | 'bike'; lane: string; at: number; top: number; beat?: string[]; roof: string; wall?: string; who?: string; turn?: number }
+const GREEN = ['green-green'];
 export const VEHICLES: VehicleSpec[] = [
+  // around Daisy Green, past the player's gate
+  { by: 'van', lane: 'green-green', at: 4, top: 2.9, beat: GREEN, roof: '#e87f9a', wall: '#fff4ea' },
+  { by: 'bike', lane: 'green-green', at: 34, top: 3.3, beat: GREEN, roof: '#5fa8d8', who: 'dog', turn: 0.55 },
+  { by: 'bike', lane: 'green-green', at: 66, top: 3, beat: GREEN, roof: '#f2b54a', who: 'bunny', turn: 0.8 },
+  // all over the city
+  { by: 'van', lane: 'inn-green', at: 20, top: 3.3, roof: '#8f7be0', wall: '#f4f0ff' },
   { by: 'van', lane: 'bridge-boulevard', at: 14, top: 3.4, roof: '#e2604c', wall: '#fff0d0' },
   { by: 'van', lane: 'park-school', at: 6, top: 3.1, roof: '#4f9fb5', wall: '#dff2f4' },
   { by: 'van', lane: 'gate-park', at: 3, top: 3.2, roof: '#e8a942', wall: '#fff6e0' },

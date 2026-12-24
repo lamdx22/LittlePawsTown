@@ -1473,19 +1473,19 @@ def build_tools():
     m.finish(ground=False, ao=.2)
 
     m = Mesh("bed")  # one farm tile, 1.5 x 1.5: planks around dark crumbly soil
-    m.box((1.34, 1.34, .2), (0, 0, .03), "#5d3a27", bevel=.04, seg=2, grad=.1)
+    m.box((1.34, 1.34, .2), (0, 0, .03), "#5d3a27", grad=.1)
     for i in range(4):
         y = -.48 + i * .32
-        m.tube([(-.6, y, .115), (-.2, y + .015, .145), (.25, y - .015, .14), (.6, y, .115)], .1, jitter(lin("#7d5238"), .08), seg=8, smooth=2)
+        m.tube([(-.6, y, .115), (-.2, y + .015, .145), (.25, y - .015, .14), (.6, y, .115)], .1, jitter(lin("#7d5238"), .08), seg=6)
         for _ in range(9):   # clods, and a pebble here and there
             m.ball(rnd.uniform(.022, .042), (rnd.uniform(-.58, .58), y + rnd.uniform(-.09, .09), .2), jitter(lin("#8f6243" if rnd.random() < .85 else "#c9b9a2"), .12), scale=(1.2, 1, .6), sub=1)
     for s in (-1, 1):
         for L, at, turn in ((1.5, (0, s * .7, .1), 0), (1.36, (s * .7, 0, .1), pi / 2)):
-            m.box((L, .085, .2), at, jitter(lin("#b07a48"), .1), rot=(0, rnd.uniform(-.008, .008), turn), bevel=.022)
-            m.box((L * .96, .02, .012), (at[0], at[1], .203), "#d3a067", rot=(0, 0, turn), bevel=.004)
+            m.box((L, .085, .2), at, jitter(lin("#b07a48"), .1), rot=(0, rnd.uniform(-.008, .008), turn), bevel=.022, seg=1)
+            m.box((L * .96, .02, .012), (at[0], at[1], .203), "#d3a067", rot=(0, 0, turn))
         for q in (-1, 1):
-            m.cyl(.062, .055, .27, (s * .7, q * .7, -.01), WOOD, seg=9, bevel=.012)
-            m.ball(.05, (s * .7, q * .7, .262), "#c98f56", scale=(1, 1, .45), sub=2)
+            m.cyl(.062, .055, .27, (s * .7, q * .7, -.01), WOOD, seg=8)
+            m.ball(.05, (s * .7, q * .7, .262), "#c98f56", scale=(1, 1, .45), sub=1)
     for x, y, r in ((-.77, -.35, .3), (.77, .4, -.4), (.35, -.78, .2)):      # grass that crept up to the planks
         for k in range(4):
             a = r + k * 1.5

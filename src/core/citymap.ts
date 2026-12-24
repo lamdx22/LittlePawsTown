@@ -35,12 +35,13 @@ export const PARK_POND = { x: 118, z: 30, rx: 9, rz: 3.9 };
 export const QUAY = { x0: 103.5, x1: 135.5, z: -11.2 };
 
 // ───────────────────────── bridges ─────────────────────────
-/** `len`, `w` and `rise` belong to the model; `rot` turns it (0: along x). */
+/** `len` and `rise` belong to the model, and so does a `w` of 3.4: a wider one is stretched. `rot` turns it (0: along x). */
 export interface Bridge { model: string; x: number; z: number; rot: number; len: number; w: number; rise: number }
-const stone = (x: number, z: number, rot: number): Bridge => ({ model: 'bridge', x, z, rot, len: 13, w: 3.4, rise: 0.95 });
+const stone = (x: number, z: number, rot: number, w = 3.4): Bridge => ({ model: 'bridge', x, z, rot, len: 13, w, rise: 0.95 });
 export const BRIDGES: Bridge[] = [
   stone(RIVER.x(0.6), 0.6, 0),
-  stone(RIVER.x(17.5), 17.5, 0),
+  // the wide one, for whoever drives to the old town
+  stone(RIVER.x(17.5), 17.5, 0, 5.4),
   stone(-7.5, BROOK.z(-7.5), Math.PI / 2),
   stone(12, BROOK.z(12), Math.PI / 2),
   { model: 'redbridge', x: PARK_POND.x, z: PARK_POND.z, rot: Math.PI / 2, len: 9, w: 2.2, rise: 1.2 },
@@ -57,6 +58,7 @@ export const CROSSROADS: Record<string, [number, number]> = {
   river: [59.2, 33], school: [77.7, 33], park: [97, 33],
   brook: [59.2, 47], station: [77.7, 47], gate: [97, 47],
   harbour: [107, 3],
+  green: [2.6, 24.4],
 };
 /** Vehicles drive on the right of each road; roads.ts makes the lanes and the curves over the crossings. `w`: from kerb to kerb, pavements and all. */
 export interface Road { from: string; to: string; via?: [number, number][]; w: number; oneway?: true }
@@ -67,21 +69,24 @@ export const ROADS: Road[] = [
   road('boulevard', 'harbour', [[103, 1.8]]),
   // once around the harbour: past the boats' gate, along the quay and back
   { from: 'harbour', to: 'harbour', via: [[110.4, 6.3], [114, 6.5], [131.4, 6.5], [135, 3], [135, -5.5], [112.6, -5.5], [109, -3.4]], w: 3.8, oneway: true },
+  // over the wide bridge into the old town, and around Daisy Green, where the player lives
+  road('inn', 'green', [[57, 17.5], [46, 17.5], [36, 15.5], [27, 15], [17, 16.6], [9.6, 20.8]]),
+  { from: 'green', to: 'green', via: [[-3, 23.1], [-31.5, 23.1], [-31.5, 35.3], [-2.4, 35.3], [2, 32]], w: 4, oneway: true },
 ];
 /** Rounds in the gardens and in the park that only bicycles make. */
 export const CYCLES: Record<string, [number, number][]> = {
   gardens: [[-7.5, 56.3], [12, 56.3], [12, 67.5], [-7.5, 67.5]],
-  pond: [[109, 25.2], [118, 24.6], [126.6, 25.6], [130, 30], [127, 36], [118, 36.6], [109, 36.4], [105, 31.5]],
+  pond: [[109, 24.8], [118, 23.9], [126.8, 24.9], [130, 30], [127, 36], [118, 36.6], [109, 36.4], [104, 32], [104.2, 28.4]],
 };
 /** Places to cross on white stripes: x, z, and the way one walks (true: along z). */
-export const ZEBRAS: [number, number, boolean][] = [[68, 0.6, true], [87, 0.6, true], [70.4, 17.7, true], [85, 17.7, true], [66.4, 33, true], [87.4, 33, true], [68.6, 47, true], [87, 47, true], [97, 25.8, false], [97, 40.4, false], [77.7, 25.4, false], [60.4, 9.2, false]];
+/** The one before the player's gate leads over a single lane: `[…, 1]`. */
+export const ZEBRAS: [number, number, boolean, 1?][] = [[-14.6, 23.1, true, 1], [-7.5, 35.3, true, 1], [-25.6, 23.1, true, 1], [68, 0.6, true], [87, 0.6, true], [70.4, 17.7, true], [85, 17.7, true], [66.4, 33, true], [87.4, 33, true], [68.6, 47, true], [87, 47, true], [97, 25.8, false], [97, 40.4, false], [77.7, 25.4, false], [60.4, 9.2, false]];
 
 export interface Street { pts: [number, number][]; w: number }
 export const STREETS: Street[] = [
   ...ROADS.map((r) => ({ pts: [CROSSROADS[r.from], ...(r.via ?? []), CROSSROADS[r.to]], w: r.w })),
   // from the two bridges into the town, and where nobody drives
   { pts: [[56.4, 0.6], [60.4, 0.6]], w: 4.2 },
-  { pts: [[58.3, 17.5], [60.4, 17.7]], w: 3.8 },
   { pts: [[60.4, -7], [60.4, 0.6]], w: 2.6 },
   { pts: [[77.7, 47], [78, 57]], w: 3.6 },
   { pts: [[87, 47], [87, 49.4]], w: 3 },
@@ -93,10 +98,9 @@ export const PLAZA = { x: 77.6, z: 9.2, r: 7.6 };
 
 /** Garden paths: trodden earth and flat stones, like in the old town. */
 export const LANES: [number, number][][] = [
-  // from the old town to the four bridges
-  [[29.6, 13.8], [36, 15.2], [45.6, 17.5]],
-  [[-6.5, 19.4], [-6.4, 27], [-6.6, 33], [-7.5, 36.9]],
-  [[0.2, 28.6], [4.6, 29.2], [7.2, 31.6], [9.2, 35.4], [12, 38.6]],
+  // from the old town to the two bridges over the brook
+  [[-7.5, 36.6], [-7.5, 38.4]],
+  [[9.4, 28.6], [9.2, 32], [9.8, 35.4], [12, 38.6]],
   // Riverside Gardens
   [[-7.5, 50.6], [-1.6, 50.7]],
   [[-7.5, 49.8], [-7.5, 56.3], [-7.5, 67.5], [-7.5, 79]],
@@ -135,14 +139,14 @@ export const STATIONS: Station[] = [
 ];
 /** Decks where a balloon waits: x, z. The first one is in the old town. */
 export const BALLOONS: { name: string; x: number; z: number }[] = [
-  { name: 'Little Paws Town', x: 4.4, z: 15.4 }, { name: 'Market Square', x: 73.4, z: 40.8 }, { name: 'Harbour', x: 126.6, z: -7.6 }, { name: 'Blossom Park', x: 106.6, z: 29.6 }, { name: 'Maple Hill', x: 106.9, z: 72.4 }, { name: 'Riverside Gardens', x: 4.6, z: 71.4 },
+  { name: 'Little Paws Town', x: 5.8, z: 15.6 }, { name: 'Market Square', x: 73.4, z: 40.8 }, { name: 'Harbour', x: 126.6, z: -7.6 }, { name: 'Blossom Park', x: 106.6, z: 29.6 }, { name: 'Maple Hill', x: 106.9, z: 72.4 }, { name: 'Riverside Gardens', x: 4.6, z: 71.4 },
 ];
 
 // ───────────────────────── houses ─────────────────────────
 /** Room a building takes: half its width, half its depth, and how far its yard reaches back. */
 export const SIZE: Record<string, [number, number, number]> = {
   cottage: [2.1, 1.75, 1.2], cottage2: [2.35, 1.95, 1.2], townhouse: [2.25, 1.95, 1.6], tallhouse: [1.8, 1.9, 1.8], bakery: [2.45, 1.8, 1.4], cafe: [2.35, 1.8, 1.4], bookshop: [2.0, 1.85, 1.4], florist: [2.65, 1.6, 1],
-  inn: [3.4, 2.05, 0.9], school: [2.85, 1.9, 1.4], fishhall: [2.95, 2.1, 1.2], cityhall: [4.3, 2.2, 1.8], lighthouse: [1.6, 1.6, 0.4], teahouse: [2.75, 2.25, 0.8], observatory: [2.15, 2.15, 0.4], carousel: [2.75, 2.75, 0], greenhouse: [2.4, 1.75, 0.8],
+  home: [2.3, 1.7, 2.4], inn: [3.4, 2.05, 0.9], school: [2.85, 1.9, 1.4], fishhall: [2.95, 2.1, 1.2], cityhall: [4.3, 2.2, 1.8], lighthouse: [1.6, 1.6, 0.4], teahouse: [2.75, 2.25, 0.8], observatory: [2.15, 2.15, 0.4], carousel: [2.75, 2.75, 0], greenhouse: [2.4, 1.75, 0.8],
 };
 /** Those that have always been there: model, x, z, turn, and which of the district's roof and wall colours. */
 export const HOUSES: { d: DistrictId; m: string; x: number; z: number; r?: number; roof: number; wall: number }[] = [
@@ -181,9 +185,9 @@ export const CITY_PLACES: { name: string; board: [number, number, number]; to: [
   { name: 'Maple Hill', board: [81.2, 60.4, 0.2], to: [84, 61], pin: [106, 69] },
 ];
 /** How far left or right of its middle the door of a house is. */
-export const DOOR: Record<string, number> = { cottage: -0.85, cottage2: 0.45, townhouse: -0.95, tallhouse: -0.75, bakery: 1.45, cafe: 0, bookshop: -0.95, florist: -1.6, inn: 0, school: 0, fishhall: 0 };
+export const DOOR: Record<string, number> = { home: -0.75, cottage: -0.85, cottage2: 0.45, townhouse: -0.95, tallhouse: -0.75, bakery: 1.45, cafe: 0, bookshop: -0.95, florist: -1.6, inn: 0, school: 0, fishhall: 0 };
 /** The first line of `lines` in front of (x, z), at most `far` metres on; null when there is none. */
-function ahead(lines: [number, number][][], x: number, z: number, far = 9): number | null {
+export function ahead(lines: [number, number][][], x: number, z: number, far = 9): number | null {
   let best: number | null = null;
   for (const p of lines) for (let i = 0; i < p.length - 1; i++) {
     const [ax, az] = p[i], [bx, bz] = p[i + 1];

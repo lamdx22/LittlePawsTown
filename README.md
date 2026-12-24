@@ -31,6 +31,8 @@ thành `src/assets/city.glb`.
 Đồ dùng trong các ca làm và cảnh diễn (quầy trà, hoa, bánh, sân ga, buổi sáng đầu tiên) nằm ở `tools/art/build_shop.py`;
 nén bằng `npm run art:pack-shop` thành `src/assets/shop.glb`.
 
+Đồ trong vườn (viền hoa, chậu cây, bồn nước, dây phơi) nằm ở `tools/art/build_garden.py`, được `build_city.py` gọi.
+
 Căn phòng của mèo nằm ở `tools/art/build_room.py`; nén bằng `npm run art:pack-room` thành `src/assets/room.glb`.
 
 Dàn nhân vật hiện tại (12 con vật, mắt và đuôi là phần rời để chớp mắt, vẫy đuôi) nằm ở `tools/art/build_folk.py`;

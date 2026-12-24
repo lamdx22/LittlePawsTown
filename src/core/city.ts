@@ -3,19 +3,21 @@
 import * as THREE from 'three';
 import { cropMat, houseMat, paint, treeMat } from './assets';
 import type { Dye } from './assets';
-import { BRIDGES, BROOK, DISTRICTS, DOOR, HOUSES, LANES, PARK_POND, PLAZA, PLOTS, QUAY, RIVER, SIZE, STATIONS, STREETS, ZEBRAS, riverDepth } from './citymap';
-import { CROSSINGS, RAIL_LENGTH, RAIL_LINE, pathGap, railAt, railGap, streetGap } from './lines';
-import { TOWN_STREETS } from './map';
-import { LANE, MIDDLES } from './roads';
+import { BRIDGES, BROOK, CYCLES, DISTRICTS, HOUSES, LANES, PARK_POND, PLAZA, PLOTS, QUAY, RIVER, SIZE, STATIONS, STREETS, ZEBRAS, riverDepth } from './citymap';
+import { CROSSINGS, RAILWAYS, kerbside, pathGap, railGap, streetGap } from './lines';
+import { GREEN, LOTS, TOWN_STREETS } from './map';
+import { LANE, LANES_BY_ID, MIDDLES } from './roads';
 import { box, cull, deck, floor, isFree, put, scatter, scene, span, wall } from './world';
 import type { Spot } from './world';
+import { houseOf, roomAt, roomOf, solid, yard } from './yards';
+import type { Piece } from './yards';
 
 const pick = <T>(list: readonly T[]): T => list[Math.min(list.length - 1, Math.floor(span(0, list.length)))];
 /** Things that come in numbers are collected first and drawn together: by model and colours. */
 const many = new Map<string, { name: string; mat: THREE.Material; dye?: Dye; list: Spot[] }>();
-function add(name: string, x: number, z: number, r = 0, s = 1, dye?: Dye, mat: THREE.Material = paint, tint?: THREE.Color): void {
+function add(name: string, x: number, z: number, r = 0, s = 1, dye?: Dye, mat: THREE.Material = paint, tint?: THREE.Color, wide?: number): void {
   const key = `${name} ${dye?.roof} ${dye?.wall}`;
-  (many.get(key) ?? many.set(key, { name, mat, dye, list: [] }).get(key)!).list.push({ x, z, r, s, tint });
+  (many.get(key) ?? many.set(key, { name, mat, dye, list: [] }).get(key)!).list.push({ x, z, r, s, tint, wide });
 }
 /** The same, and it is in the way. */
 function set(name: string, x: number, z: number, r = 0, s = 1, room = 0.4, dye?: Dye): void {
@@ -29,13 +31,16 @@ function set(name: string, x: number, z: number, r = 0, s = 1, room = 0.4, dye?:
 export interface Seat { x: number; z: number; y: number; heading: number; by: string }
 export const SEATS: Seat[] = [];
 
+/** Too low for a shadow that anybody would miss: it costs as much as drawing them once more. */
+const LOW = ['sleeper', 'maplepile', 'bank0', 'bank1', 'bed', 'border', 'flowerbed', 'pots', 'mailbox'];
 export const PETALS = ['#ff8fb0', '#ffd24f', '#fff6f0', '#b79bf0', '#ff9a6e', '#f2637e'];
 const LEAVES: Record<string, string[]> = { spring: ['#a9d95a', '#8ccb52', '#bfe06a'], blossom: ['#ffb3cc', '#ff9fc0', '#ffd0de'], autumn: ['#f39a4a', '#ec7446', '#f7bd55', '#e2593c'], gold: ['#f6cd5a', '#f2b54a'] };
 
 // ───────────────────────── water's edge ─────────────────────────
 function crossings(): void {
   for (const b of BRIDGES) {
-    put(b.model, b.x, b.z, b.rot, 1, paint, 0);
+    const g = put(b.model, b.x, b.z, b.rot, 1, paint, 0);
+    if (b.model === 'bridge') g.scale.z = b.w / 3.4;
     const off = b.w / 2 - 0.12;
     for (const s of [-1, 1]) box(b.x + Math.sin(b.rot) * off * s, b.z + Math.cos(b.rot) * off * s, b.len / 2, 0.14, b.rot);
   }
@@ -64,21 +69,21 @@ function harbour(): void {
 
 // ───────────────────────── the railway ─────────────────────────
 function railway(): void {
-  for (let s = 0; s < RAIL_LENGTH; s += 0.78) { const q = railAt(s); add('sleeper', q.x, q.z, q.heading); }
+  for (const t of RAILWAYS) for (let s = 0; s < t.length; s += 0.78 * t.size) { const q = t.at(s); add('sleeper', q.x, q.z, q.heading, t.size); }
   const steel = new THREE.MeshLambertMaterial({ color: '#a29cae' });
   const N = 24;
-  for (let from = 0; from < RAIL_LINE.length - 1; from += N) {
+  for (const t of RAILWAYS) for (let from = 0; from < t.line.length - 1; from += N) {
     const P: number[] = [], Q: number[] = [], I: number[] = [];
     for (const side of [-0.56, 0.56]) for (let k = 0; k <= N; k++) {
-      const { x, z, heading } = railAt(Math.min(RAIL_LENGTH, from + k)), c = Math.cos(heading), n = Math.sin(heading), at = P.length / 3;
-      for (const [o, y, nx, ny] of [[-0.05, 0.02, -1, 0], [-0.05, 0.17, -0.5, 1], [0.05, 0.17, 0.5, 1], [0.05, 0.02, 1, 0]]) { P.push(x + (side + o) * c, y, z - (side + o) * n); Q.push(nx * c, ny, -nx * n); }
+      const { x, z, heading } = t.at(Math.min(t.length, from + k)), c = Math.cos(heading), n = Math.sin(heading), at = P.length / 3;
+      for (const [o, y, nx, ny] of [[-0.05, 0.02, -1, 0], [-0.05, 0.17, -0.5, 1], [0.05, 0.17, 0.5, 1], [0.05, 0.02, 1, 0]]) { P.push(x + (side + o) * t.size * c, y * t.size, z - (side + o) * t.size * n); Q.push(nx * c, ny, -nx * n); }
       if (k < N) for (let j = 0; j < 3; j++) I.push(at + j, at + j + 4, at + j + 1, at + j + 1, at + j + 4, at + j + 5);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(Q, 3));
     g.setIndex(I);
-    const m = new THREE.Mesh(g, steel), [cx, cz] = RAIL_LINE[Math.min(RAIL_LINE.length - 1, from + N / 2)];
+    const m = new THREE.Mesh(g, steel), [cx, cz] = t.line[Math.min(t.line.length - 1, from + N / 2)];
     m.receiveShadow = true;
     scene.add(m);
     cull(m, cx, cz, 80);
@@ -86,7 +91,7 @@ function railway(): void {
   for (const c of CROSSINGS) for (const s of [-1, 1]) {
     // on the right side of the way, as one comes to the track
     const u = Math.sin(c.dir) * s, v = Math.cos(c.dir) * s, off = c.w / 2 + 0.5;
-    const x = c.x - u * 2 - v * off, z = c.z - v * 2 + u * off;
+    const [x, z] = kerbside(c.x - u * 2 - v * off, c.z - v * 2 + u * off, 0.3);
     if (railGap(x, z) > 1.2) set('crossing', x, z, Math.atan2(-u, -v), 1, 0.2);
   }
   for (const st of STATIONS) {
@@ -104,10 +109,10 @@ function railway(): void {
 /** A dashed line in the middle, and white stripes where one crosses on foot. */
 function markings(): void {
   const list: { x: number; z: number; r: number; w: number; l: number }[] = [], half = LANE.off + LANE.half;
-  for (const [x, z, down] of ZEBRAS) for (let o = -half + 0.3; o < half; o += 0.56) list.push({ x: down ? x : x + o, z: down ? z + o : z, r: down ? Math.PI / 2 : 0, w: 0.32, l: 1.5 });
+  for (const [x, z, down, one] of ZEBRAS) for (let o = -(one ? LANE.half : half) + 0.3; o < (one ? LANE.half : half); o += 0.56) list.push({ x: down ? x : x + o, z: down ? z + o : z, r: down ? Math.PI / 2 : 0, w: 0.32, l: 1.5 });
   for (const line of MIDDLES) for (let i = 3; i < line.length - 3; i += 6) {
     const [x, z] = line[i], [ax, az] = line[i - 1], [bx, bz] = line[i + 1];
-    if (!ZEBRAS.some(([a, b]) => Math.hypot(a - x, b - z) < 1.6)) list.push({ x, z, r: Math.atan2(bx - ax, bz - az), w: 0.1, l: 0.75 });
+    if (riverDepth(x, z) < -2.4 && !ZEBRAS.some(([a, b]) => Math.hypot(a - x, b - z) < 1.6)) list.push({ x, z, r: Math.atan2(bx - ax, bz - az), w: 0.1, l: 0.75 });
   }
   const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#fff7e6', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), list.length), o = new THREE.Object3D();
   list.forEach((q, i) => { o.position.set(q.x, 0.015, q.z); o.rotation.y = q.r; o.scale.set(q.w, 1, q.l); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
@@ -118,24 +123,18 @@ function markings(): void {
 }
 
 // ───────────────────────── houses ─────────────────────────
-/** `wide`: a fence stretched along x. */
-export interface Garden { name: string; x: number; z: number; r: number; s: number; wide?: number }
-/** A front garden, measured from the middle of the house: a white fence with a gap for the door, flowers under the windows, hedges at the sides. */
-export function garden(m: string): Garden[] {
-  const [hw, hd] = SIZE[m], door = DOOR[m] ?? 0, line = hd + 1.95, out: Garden[] = [];
-  for (const [a, b] of [[-hw - 0.9, door - 0.85], [door + 0.85, hw + 0.9]]) {
-    const L = b - a, n = Math.max(1, Math.round(L / 2));
-    if (L >= 0.8) for (let i = 0; i < n; i++) out.push({ name: 'picket', x: a + ((i + 0.5) * L) / n, z: line, r: 0, s: 1, wide: L / n / 2 });
-  }
-  for (const s of [-1, 1]) out.push({ name: 'hedge', x: s * (hw + 0.95), z: hd + 0.9, r: Math.PI / 2, s: 0.95 });
-  out.push({ name: 'flowerbed', x: door > 0.2 ? -hw * 0.45 : hw * 0.5, z: hd + 0.85, r: 0, s: 0.8 });
-  return out;
-}
-function yard(m: string, x: number, z: number): void {
-  for (const q of garden(m)) {
-    if (q.wide) { const p = put(q.name, x + q.x, z + q.z, 0); p.scale.x = q.wide; box(x + q.x, z + q.z, q.wide, 0.08); }
-    else if (q.name === 'hedge') { set('hedge', x + q.x, z + q.z, q.r, q.s, 0.35); wall(x + q.x, z + q.z - 0.7, 0.35); }
-    else { add(q.name, x + q.x, z + q.z, 0, q.s, { roof: pick(PETALS) }); box(x + q.x, z + q.z, 0.85, 0.35); }
+/** What a thing in a yard is painted with: plants move in the wind. */
+export const matOf = (q: Piece): THREE.Material => (q.name.startsWith('crop_') ? cropMat : ['flowerbush', 'cypress', 'blossom', 'citytree', 'appletree', 'border'].includes(q.name) ? treeMat : paint);
+/** Every yard has flowers of one colour. */
+export const dyeOf = (q: Piece, petals: string): Dye | undefined => (q.dye ? { roof: q.dye } : ['flowerbed', 'border', 'pots'].includes(q.name) ? { roof: petals } : undefined);
+/** Puts the things of a yard around the middle of its house. */
+function furnish(pieces: Piece[], x: number, z: number, mine = false): void {
+  const petals = pick(PETALS);
+  for (const q of pieces) {
+    // on the bench of the player nobody else sits down
+    if (q.name === 'bench' && !mine) { set('bench', x + q.x, z + q.z, q.r, q.s, 0.5); continue; }
+    add(q.name, x + q.x, z + q.z, q.r, q.s, dyeOf(q, petals), matOf(q), undefined, q.wide);
+    if (q.wide) box(x + q.x, z + q.z, q.wide, 0.08, q.r); else for (const c of solid(q)) wall(x + c.x, z + c.z, c.r);
   }
 }
 function houses(): void {
@@ -143,7 +142,15 @@ function houses(): void {
     const { roofs, walls } = DISTRICTS[h.d], [hw, hd, back] = SIZE[h.m], r = h.r ?? 0;
     put(h.m, h.x, h.z, r, 1, houseMat, floor(h.x, h.z), { roof: roofs[h.roof % roofs.length], wall: walls[h.wall % walls.length] });
     box(h.x - (Math.sin(r) * back) / 2, h.z - (Math.cos(r) * back) / 2, hw, hd + back / 2, r);
-    if (h.d !== 'market' && h.d !== 'harbour' && h.m !== 'florist') yard(h.m, h.x, h.z);
+    if (h.d !== 'market' && h.d !== 'harbour' && h.m !== 'florist') furnish(yard(h.m, roomAt(h.x, h.z, h.m)), h.x, h.z);
+  }
+  // where the player lives, and the neighbours
+  for (const l of LOTS) {
+    const { x, z } = houseOf(l), [hw, hd, back] = SIZE[l.m];
+    put(l.m, x, z, 0, 1, houseMat, 0, l.roof ? { roof: l.roof, wall: l.wall } : undefined);
+    box(x, z - back / 2, hw, hd + back / 2);
+    if (l.m === 'home') box(l.x, z + 1.85, 0.85, 0.5);
+    furnish(yard(l.m, roomOf(l)), x, z, l.mine);
   }
   // the way up to the town hall
   wall(76, -1.9, 0.35); wall(80, -1.9, 0.35);
@@ -167,12 +174,25 @@ function plaza(): void {
   // hedges along the green behind the high street
   for (let hx = 64; hx < 95; hx += 2.1) if (Math.abs(hx - 77.7) > 3.4) { set('hedge', hx, 20.6, 0, 1, 0.45); wall(hx + 1, 20.6, 0.35); }
 }
+/** Daisy Green: a fountain, seats, swings and a corner to sit and drink something, with the little railway around it all. */
+function green(): void {
+  const { x, z } = GREEN;
+  put('fountain', x, z); wall(x, z, 1.1);
+  for (const i of [-1, 1]) {
+    for (const j of [-1, 1]) { set('topiary', x + i * 1.7, z + j * 1.7, 0, 1, 0.35); if (i < 0 || j > 0) set('flowerbed', x + i * 3.5, z + j * 1.75, 0, 0.85, 0.7, { roof: PETALS[(i + 1) + (j + 1) / 2] }); }
+    set('bench', x + i * 3.3, z, -i * Math.PI / 2, 1, 0.5);
+    set('banner', x + i * 1.75, 25.35, 0, 0.92, 0.2, { roof: i < 0 ? '#e0664a' : '#4f8fc0' });
+  }
+  put('playground', -23.3, 29.2, 0, 1, paint); box(-24.8, 29.5, 0.6, 0.6); wall(-23.1, 29.2, 0.15); wall(-20.7, 29.2, 0.15);
+  set('terrace', -8.7, 28.2, 0.6, 0.88, 0.6, { roof: '#e8a942' }); set('terrace', -9, 30.5, 2.2, 0.88, 0.6, { roof: '#e87f9a' });
+  for (const [px, pz] of [[-4.7, 26.6], [-4.7, 32], [-29.3, 32.9]]) { add('poplar', px, pz, px, 0.95, { roof: pick(LEAVES.spring) }, treeMat); wall(px, pz, 0.4); }
+}
 function park(): void {
   const { x, z, rx, rz } = PARK_POND;
   for (let i = 0; i < 18; i++) { const a = i * 2.4, k = span(0.45, 0.86), lx = x + Math.cos(a) * rx * k; if (Math.abs(lx - x) > 1.6) put('lily', lx, z + Math.sin(a) * rz * k, span(0, 6), span(0.8, 1.4), paint, -0.17); }
   scatter('reed', cropMat, Array.from({ length: 16 }, (_, i) => { const a = i * 1.17 + 0.3; return { x: x + Math.cos(a) * rx * 1.02, z: z + Math.sin(a) * rz * 1.02, s: span(0.8, 1.2) }; }));
-  for (const [lx, lz] of [[104.8, 27.4], [111, 23.6], [115.6, 23.2], [120.4, 23.2], [125, 24], [128.6, 29], [128, 34.4], [121, 38], [114.6, 38], [107.6, 37.6], [116.6, 41], [119.4, 41], [116.6, 45.4], [119.4, 45.4]]) set('stonelantern', lx, lz, 0, 1.15, 0.32);
-  for (const [bx, bz, r] of [[112.6, 38, Math.PI], [123.6, 23.2, 0], [129, 31.6, -1.6]]) set('bench', bx, bz, r, 1, 0.5);
+  for (const [lx, lz] of [[108, 27.8], [111, 22.7], [115.6, 22.2], [120.4, 22.6], [126.4, 23], [127.5, 28.4], [125, 34.2], [121, 38], [114.6, 38], [107.6, 37.6], [116.6, 41], [119.4, 41], [116.6, 45.4], [119.4, 45.4]]) set('stonelantern', lx, lz, 0, 1.15, 0.32);
+  for (const [bx, bz, r] of [[112.6, 38, Math.PI], [123.6, 23.2, 0], [131.6, 29.4, -1.6]]) set('bench', bx, bz, r, 1, 0.5);
 }
 function gardens(): void {
   // a playground, an orchard and a picnic lawn between the lanes
@@ -237,6 +257,7 @@ function woods(): void {
 }
 /** Lamps along streets and lanes, left and right in turn. */
 function lamps(): void {
+  const cycled = Object.keys(CYCLES).flatMap((id) => LANES_BY_ID.get(id)!.pts);
   const line = (pts: [number, number][], off: number, every: number, name: string, s = 1): void => {
     let side = 1, left = every * 0.4;
     for (let i = 0; i < pts.length - 1; i++) {
@@ -244,7 +265,7 @@ function lamps(): void {
       for (; left < L; left += every) {
         const x = ax + dx * left - dz * off * side, z = az + dz * left + dx * off * side;
         side = -side;
-        if (streetGap(x, z) > 0.1 && pathGap(x, z) > 0.7 && isFree(x, z, 0.3) && !PLOTS.some((p) => Math.abs(p.x - x) < 2.6 && Math.abs(p.z - z) < 2.4)) set(name, x, z, 0, s, 0.2);
+        if (streetGap(x, z) > 0.1 && pathGap(x, z) > 0.7 && isFree(x, z, 0.3) && !cycled.some(([a, b]) => Math.hypot(a - x, b - z) < 1) && !PLOTS.some((p) => Math.abs(p.x - x) < 2.6 && Math.abs(p.z - z) < 2.4)) set(name, x, z, 0, s, 0.2);
       }
       left -= L;
     }
@@ -260,11 +281,12 @@ export function buildCity(): void {
   railway();
   markings();
   houses();
+  green();
   plaza();
   park();
   gardens();
   woods();
   lamps();
-  for (const { name, mat, dye, list } of many.values()) scatter(name, mat, list, !['sleeper', 'maplepile', 'bank0', 'bank1'].includes(name), dye);
+  for (const { name, mat, dye, list } of many.values()) scatter(name, mat, list, !LOW.includes(name) && !name.startsWith('crop_'), dye);
   many.clear();
 }

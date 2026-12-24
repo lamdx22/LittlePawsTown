@@ -116,6 +116,8 @@ export interface Vehicle {
   /** metres a second on a straight road */
   top: number;
   lane: Lane;
+  /** the lanes it keeps to, when it does not drive all over the city */
+  beat?: string[];
   /** its middle, in metres along `lane` */
   s: number;
   v: number;
@@ -148,18 +150,18 @@ export class Traffic {
   private dice: () => number;
   constructor(dice: () => number = Math.random) { this.dice = dice; }
 
-  add(on: string, s: number, top: number, len: number, wide: number): Vehicle {
+  add(on: string, s: number, top: number, len: number, wide: number, beat?: string[]): Vehicle {
     const lane = LANES_BY_ID.get(on);
     if (!lane) throw new Error(`There is no lane ${on}`);
-    const v: Vehicle = { len, wide, top, lane, s, v: 0, ahead: [], from: null, holds: null, asked: -1, stop: null };
+    const v: Vehicle = { len, wide, top, lane, beat, s, v: 0, ahead: [], from: null, holds: null, asked: -1, stop: null };
     this.plan(v);
     this.all.push(v);
     return v;
   }
   private plan(v: Vehicle): void {
     while (v.ahead.length < 3) {
-      const { next } = v.ahead[v.ahead.length - 1] ?? v.lane;
-      v.ahead.push(next[Math.floor(this.dice() * next.length)]);
+      const { next } = v.ahead[v.ahead.length - 1] ?? v.lane, mine = next.filter((l) => v.beat?.some((b) => b === l.id || b === l.next[0]?.id)), ways = mine.length ? mine : next;
+      v.ahead.push(ways[Math.floor(this.dice() * ways.length)]);
     }
   }
   /** Where a point of it is, `d` metres in front of its middle, on the way that it is going to take. */

@@ -13,7 +13,7 @@ import { bag, give, pay } from '../../town/bag';
 import { row, tick } from '../../town/cells';
 import { befriend } from '../../town/friends';
 import { chapter } from '../../town/progress';
-import { gauges, smallTalk, storeTabs, visitors } from '../../town/slots';
+import { gauges, prologue, smallTalk, storeTabs } from '../../town/slots';
 import { FREED, IDS, REMEMBER, TRADES } from './data';
 import type { TradeId } from './data';
 import { firstMorning } from './morning';
@@ -26,11 +26,11 @@ const trade = slice('trade', () => ({ career: '' as TradeId | '' }));
 /** Grandpa's letter is opened once; whoever stops in the middle of it finds it again next time. */
 const letter = slice('letter', () => ({ open: false, /** what was chosen then: starting the first chapter over must not take it away */ first: '' as TradeId | '', /** a fish went home */ freed: false }), { keep: true });
 
-/** Seconds since the chapter began: its title goes first. */
+/** Seconds since the chapter began: its title goes first, and a look at the street. */
 let since = 0;
-const TITLE = 3.4;
+const TITLE = 4.4;
 
-/** Nobody has worked here yet, so somebody comes with a key. */
+/** Nobody has worked here yet, so somebody comes to the gate with a key. */
 const expected = (): boolean => !letter.open && !trade.career && chapter() === 0;
 function morning(): void {
   firstMorning({
@@ -58,8 +58,7 @@ export const tradeModule: GameModule = {
   init() {
     for (const id of IDS) for (const [key, change] of Object.entries(TRADES[id].changes)) addBonus(key as BonusKey, (v, about) => (trade.career === id ? change(v, about) : v));
     smallTalk.add((id) => (letter.freed && id === 'frog' ? FREED : letter.first && REMEMBER[letter.first][0] === id ? REMEMBER[letter.first][1] : null));
-    // he knocks when the game begins inside the house; otherwise he comes by in the street (`tick`)
-    visitors.add({ img: 'face_raccoon', name: 'Somebody at the door', line: 'Knock, knock! Are you up? I have a letter for you, from your grandpa!', waiting: expected, come: morning });
+    prologue.add(expected);
     gauges.add({ stat: 'career', now: () => (trade.career ? 1 : 0) });
     storeTabs.add({
       id: 'trade',

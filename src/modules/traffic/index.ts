@@ -13,7 +13,7 @@ import { ride } from '../../core/rides';
 import type { Ride } from '../../core/rides';
 import { Traffic } from '../../core/roads';
 import type { Thing, Vehicle } from '../../core/roads';
-import { moving, scene } from '../../core/world';
+import { floor, moving, scene } from '../../core/world';
 import { BOATS, FLOCKS, SIZES, VAN_SCALE, VEHICLES } from './data';
 
 const SADDLE = 0.75;
@@ -40,10 +40,12 @@ function drive(dt: number): void {
     if (d.who) d.who.g.visible = d.g.visible;
     if (!d.g.visible) continue;
     d.ride.roll(rolled / d.g.scale.x);
-    d.g.position.set(p.x, d.van ? Math.abs(Math.sin(d.metres * 3)) * 0.02 : 0, p.z);
-    d.g.rotation.y = p.heading;
+    // over a bridge it goes up and down again
+    const [sx, sz] = [Math.sin(p.heading) * 0.6, Math.cos(p.heading) * 0.6], fore = floor(p.x + sx, p.z + sz), aft = floor(p.x - sx, p.z - sz), y = (fore + aft) / 2;
+    d.g.position.set(p.x, y + (d.van ? Math.abs(Math.sin(d.metres * 3)) * 0.02 : 0), p.z);
+    d.g.rotation.set(-Math.atan2(fore - aft, 1.2), p.heading, 0);
     if (d.who) {
-      d.who.pos.set(p.x - Math.sin(p.heading) * 0.3, d.who.perch, p.z - Math.cos(p.heading) * 0.3);
+      d.who.pos.set(p.x - Math.sin(p.heading) * 0.3, y + d.who.perch, p.z - Math.cos(p.heading) * 0.3);
       d.who.heading = d.who.g.rotation.y = p.heading;
       d.who.speed = d.it.v;
       d.who.update(dt, flow.now);
@@ -80,10 +82,11 @@ export const trafficModule: GameModule = {
     for (const r of VEHICLES) {
       const [len, wide] = SIZES[r.by], van = r.by === 'van', it = ride(r.by, { roof: r.roof, wall: r.wall });
       if (van) it.g.scale.setScalar(VAN_SCALE);
+      it.g.rotation.order = 'YXZ';
       scene.add(it.g);
       const who = r.who ? new Actor(r.who, 0, 0, 0.92, r.turn) : null;
       who?.sit(SADDLE, 'ride');
-      drivers.push({ it: roads.add(r.lane, r.at, r.top, len, wide), g: it.g, ride: it, van, who, rang: 0, metres: 0 });
+      drivers.push({ it: roads.add(r.lane, r.at, r.top, len, wide, r.beat), g: it.g, ride: it, van, who, rang: 0, metres: 0 });
     }
     for (const b of BOATS) {
       const g = make(b.model, paint, false, { roof: b.sail });

@@ -21,7 +21,7 @@ const gauge = (name: string) => (): boolean => (gauges.all().find((g) => g.stat 
 
 export const STEPS: Step[] = [
   { id: 'walk', in: 0, who: 'bunny', img: 'face_bunny', text: 'Drag anywhere to walk, or tap the spot you want to go to. Try it!', done: did('strolled', 'planted', 'harvest') },
-  { id: 'plant', in: 0, who: 'bunny', img: 'seed_carrot', at: 'farm', text: 'Your garden is right beside the house. Stand at a bed and press Plant. Keep holding, and you do one bed after the other.', done: did('planted', 'harvest') },
+  { id: 'plant', in: 0, who: 'bunny', img: 'seed_carrot', at: 'farm', text: 'Your garden is right here, on both sides of the path. Stand at a bed and press Plant. Keep holding, and you do one bed after the other.', done: did('planted', 'harvest') },
   { id: 'water', in: 0, who: 'bunny', img: 'can', at: 'farm', text: 'Dry seeds only sleep. Press Water at every bed you planted, and look at them wake up.', done: did('watered', 'harvest') },
   { id: 'harvest', in: 0, who: 'bunny', img: 'carrot', at: 'farm', text: 'Now the garden works for you. Carrots take a few seconds. When they are big and wobble, press Harvest.', done: did('harvest') },
   { id: 'stock', in: 0, who: 'bear', img: 'up_stall', at: 'stall', text: 'Bring the carrots to your stall by the square. Press Your stall, then tap the carrots to lay them on a tray.', done: did('stocked', 'sold') },
@@ -29,11 +29,12 @@ export const STEPS: Step[] = [
   { id: 'gift', in: 0, who: 'raccoon', img: 'giftbox', text: 'Psst! Press the present at the top: it is the page of your day. There is a gift on it, and whatever the town is up to.', done: did('gifts') },
   { id: 'seeds', in: 0, who: 'bear', img: 'seed_carrot', at: 'shop', text: 'Running out of seeds? I sell them, right in front of the red roof. Stand next to me and press Store.', done: did('bought') },
 
-  { id: 'mail', in: 1, who: 'raccoon', img: 'letter', at: 'mail', text: 'I left a letter in the red mailbox by your house. It smells of the sea. Go and have a look!', done: did('letters') },
+  { id: 'mail', in: 1, who: 'raccoon', img: 'letter', at: 'mail', text: 'I left a letter in the mailbox at your gate. It smells of the sea. Go and have a look!', done: did('letters') },
   { id: 'order', in: 1, who: 'mouse', img: 'strawberry', at: 'order', text: 'See the picture over a neighbour\'s head? Bring them just that. They pay half as much again as the stall does.', done: did('delivered') },
   { id: 'shift', in: 1, who: 'sheep', img: 'cup_berry', at: 'teastand', text: 'I have two paws and five guests, dear. Go to my tea stand and press Serve tea: every guest holds up a card, and you make what is on it.', done: did('served') },
   { id: 'notice', in: 1, who: 'mouse', img: 'notice', at: 'notice', text: 'Three small jobs hang on the notice board every morning. Do them for coins, do all three for a box of extras.', done: did('noticed') },
-  { id: 'wish', in: 1, who: 'sheep', img: 'wish1', at: 'wish', text: 'The little tree on the green, across the street, is a wish tree. Give it water once a day. It grows with every day you come by.', done: did('wished') },
+  { id: 'wish', in: 1, who: 'sheep', img: 'wish1', at: 'wish', text: 'The little tree between the square and the pond is a wish tree. Give it water once a day. It grows with every day you come by.', done: did('wished') },
+  { id: 'toytrain', in: 1, who: 'bunny', img: 'toytrain', at: 'toytrain', text: 'The little train in front of your gate goes round and round all day. Walk up to it and press Hop on. The front seat is always free!', done: did('toyrides') },
   { id: 'find', in: 1, who: 'frog', img: 'find_shell', at: 'finds', text: 'Something glitters out there! Three keepsakes lie around the valley every day. Follow the paw prints to the nearest one.', done: did('found') },
 
   { id: 'bike', in: 1, who: 'fox', img: 'bike', at: 'bike', text: 'I oiled the old bicycle by your house. Press the bicycle at the top, and off you go, twice as fast. It hops along wherever you are.', done: did('cycled') },
@@ -53,7 +54,7 @@ export const STEPS: Step[] = [
   { id: 'rent', in: 5, who: 'mouse', img: 'coins', at: 'rent', text: 'Whoever lives in your houses pays a little rent. A coin over the roof means that it is ready. The city button collects it all at once.', done: () => stat('rent') > 0 || stat('built') === 0 },
   { id: 'present', in: 5, who: 'bunny', img: 'strawberry', at: 'town', text: 'Press Talk, then Give a gift. If it is something they love, you win more than one heart at a time.', done: did('gifted') },
 
-  { id: 'balloon', in: 6, who: 'duck', img: 'balloon', at: 'balloon', text: 'You must see the city from above! A balloon waits by the flower arch. It costs five coins, and the view is worth fifty.', done: did('flights') },
+  { id: 'balloon', in: 6, who: 'duck', img: 'balloon', at: 'balloon', text: 'You must see the city from above! A balloon waits between the pond and Daisy Green. It costs five coins, and the view is worth fifty.', done: did('flights') },
   { id: 'patience', in: 6, who: 'frog', img: 'pumpkin', at: 'farm', text: 'Pumpkins take their time. Water them, then go and do something else. Nothing here ever wilts while you are away.', done: did('harvest_pumpkin') },
 ];
 
@@ -71,7 +72,8 @@ export const PAGES: { img: string; title: string; text: string; needs?: string }
   { img: 'rod', title: 'The pond', text: 'Pull when the bobber dips. Then hold to lift the net and let go to let it sink, and keep the fish inside.', needs: 'pond' },
   { img: 'planter', title: 'Decorating', text: 'Everything you place brings more customers. Pick it up again and get its full price back.', needs: 'home' },
   { img: 'lot', title: 'Your city', text: 'Buy a plot, choose a house and its colours. Houses pay rent, shops and landmarks help your trade, and with every rank a new district opens. Something you cooked finishes a building at once.', needs: 'plot' },
-  { img: 'train', title: 'The little train', text: 'Five stations around the city, free of charge. Wait on the platform, choose where to go, and hop on.', needs: 'station' },
+  { img: 'toytrain', title: 'The train on Daisy Green', text: 'It goes around the fountain, right in front of your gate, and never gets tired. Hop on as it comes by, or ring the bell at its stop.', needs: 'toytrain' },
+  { img: 'train', title: 'The city train', text: 'Five stations around the city, free of charge. Wait on the platform, choose where to go, and hop on.', needs: 'station' },
   { img: 'bike', title: 'Bicycle and balloon', text: 'Your bicycle is twice as fast as your feet: use its button at the top. Balloons fly between the districts for five coins.', needs: 'bike' },
   { img: 'giftbox', title: 'Every day', text: 'The present at the top opens the page of your day: a gift, who could use your help, and three small jobs. The wish tree wants one can of water, and three keepsakes lie around. Miss a day? Nothing is lost.', needs: 'notice' },
 ];

@@ -22,7 +22,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 
 | Module | Làm gì | Chỉnh số liệu ở |
 |---|---|---|
-| `home` | căn phòng của mèo, nơi mỗi lần mở game bắt đầu: ngủ dậy, đi lại, pha trà, ra cửa | `home/plan.ts` (đồ đạc, chỗ đứng, camera) |
+| `home` | căn phòng của mèo, vào từ cửa nhà trong vườn ("Go inside"): đi lại, xem đồ, pha trà, ra cửa | `home/plan.ts` (đồ đạc, chỗ đứng, camera) |
 | `farm` | trồng, tưới, thu hoạch | `farm/data.ts` |
 | `stall` | quầy hàng, khách mua | `stall/data.ts` |
 | `kitchen` | nấu ăn, mini game khuấy nồi | `kitchen/data.ts` |
@@ -47,7 +47,8 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | `finds` | kỷ vật rải trong thung lũng, bộ sưu tập 12 món | `finds/data.ts` |
 | `city` | mua lô đất, xây và sơn nhà, tiền thuê, cấp thành phố | `city/data.ts` |
 | `citizens` | người dân thành phố: đi chợ, ngồi quán, chờ tàu, về nhà | `citizens/data.ts` |
-| `train` | tàu hoả chạy vòng quanh, đi nhờ tàu | đầu file `train/index.ts`; đường ray và ga ở `core/citymap.ts` |
+| `train` | tàu hoả chạy vòng quanh thành phố, đi nhờ tàu | đầu file `train/index.ts`; đường ray và ga ở `core/citymap.ts` |
+| `toytrain` | đoàn tàu nhỏ chạy vòng quanh công viên trước nhà: rung chuông gọi tàu, nhảy lên, nhảy xuống | đầu file `toytrain/index.ts`; đường ray là `TOY_RAIL` trong `core/map.ts` |
 | `balloon` | khinh khí cầu giữa các khu | đầu file `balloon/index.ts`; các bến ở `core/citymap.ts` |
 | `bike` | xe đạp của người chơi | đầu file `bike/index.ts` |
 | `traffic` | xe tải, người đạp xe, thuyền buồm, đàn vịt | `traffic/data.ts`; làn xe và luật nhường đường ở `core/roads.ts` |
@@ -62,15 +63,18 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Món ăn | một dòng trong `kitchen/data.ts` và món hàng cùng tên |
 | Loại cá | một dòng trong `fishing/data.ts` và món hàng cùng tên |
 | Đất rộng hơn, lối đi, hồ, cây, mảng hoa, địa điểm có tên | `core/map.ts` (chỉ có số liệu; `world.ts` dựng theo đó) |
-| Phố, nhà hàng xóm và quảng trường nhỏ quanh nhà của mèo | `TOWN_STREETS`, `TOWN_HOUSES`, `GREEN` trong `core/map.ts` |
+| Khuôn viên trong phố (của mèo và hàng xóm): chỗ nào, rộng bao nhiêu, cây gì, luống trồng gì | một dòng trong `LOTS` của `core/map.ts` |
+| Kiểu bày của mọi khuôn viên: hàng rào, cổng hoa, lối đi, luống, viền hoa, cây hai bên nhà | `core/yards.ts`; sửa một chỗ, mọi khuôn viên đổi theo |
+| Công viên trước nhà và đường ray quanh nó | `GREEN`, `TOY_RAIL` trong `core/map.ts` |
+| Một đoàn tàu nữa | một đường ray trong `core/lines.ts` và một module dùng `Train` của `core/trains.ts` |
 | Đồ đạc trong nhà | một dòng trong `FURNITURE` của `home/plan.ts`; model dựng ở `tools/art/build_room.py` |
 | Một thứ để xem hoặc làm trong nhà (trên bàn, trên kệ, trên tường) | ổ `roomThings` trong `town/slots.ts` |
-| Người gõ cửa buổi sáng | ổ `visitors` trong `town/slots.ts` |
+| Một cảnh phải diễn ra trước cốt truyện và mẹo hướng dẫn | ổ `prologue` trong `town/slots.ts` |
 | Loại nhà, cửa hàng, công trình lớn | một mục trong `BUILDINGS` của `city/data.ts`, chỗ đứng trong `SIZE` và cửa trong `DOOR` của `core/citymap.ts`, model cùng tên |
 | Cấp thành phố, tiền thưởng, khu nào mở lúc nào | `RANKS` trong `city/data.ts` |
 | Lô đất, nhà có sẵn, đường phố, cầu, ga tàu, bến khinh khí cầu | `core/citymap.ts` (chỉ có số liệu; `city.ts` dựng theo đó) |
 | Một khu mới | `DISTRICTS`, đường, nhà và lô đất trong `core/citymap.ts`, rồi cho một cấp trong `RANKS` mở khu đó |
-| Xe, người đạp xe, thuyền, đàn vịt | một dòng trong `traffic/data.ts`; `npm run check` sẽ cho chạy thử |
+| Xe, người đạp xe, thuyền, đàn vịt | một dòng trong `traffic/data.ts` (`beat`: chỉ chạy quanh những làn này); `npm run check` sẽ cho chạy thử |
 | Chỗ người dân hay tới, câu họ nói | `SPOTS`, `TALK` trong `citizens/data.ts`; câu riêng của chủ một cửa hàng là `line` trong `city/data.ts` |
 | Đồ trang trí | một dòng trong `decor/data.ts` và model cùng tên |
 | Cư dân | một mục trong `town/people.ts` và bộ model `<id>_head`, `<id>_body`… |
@@ -100,7 +104,7 @@ Không import nhau, mà qua bốn chỗ chung:
    tự hiện ra mà không cần biết `farm` là gì. Có ổ cho món bán, thẻ cửa hàng, nâng cấp, việc với cư dân, menu, trang "Today"
    (`todayParts`), câu tán gẫu (`smallTalk`), trang cuối chương (`endNotes`), hình nhỏ trên bản đồ (`mapPins`)…
    Căn phòng của mèo cũng chỉ là chỗ cắm: cuốn sổ trên bàn là của `daily`, kỷ vật trên kệ là của `finds`, tấm ảnh trên tường là của
-   `memories`, người đưa thư gõ cửa là của `trade`. Tắt module nào thì chỉ thứ đó biến mất.
+   `memories`. Tắt module nào thì chỉ thứ đó biến mất.
    Người dân thành phố cũng vậy: ai có nhà cho họ ở thì thêm vào ổ `residents` (`town/residents.ts`).
 2. **Hệ số** (`core/bonus.ts`): đổi một con số của module khác. `farm` hỏi `bonus('growth', 1)`; nghề nông dân đăng ký nhân 1,34.
 3. **Bộ đếm** (`town/stats.ts`): `count('harvest')` ghi lại việc đã làm; mục tiêu chương hay module mới đọc bằng `stat('harvest')`.
@@ -237,10 +241,22 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 - `core/citymap.ts` là toàn bộ số liệu: sông, cầu, đường, ray, ga, nhà có sẵn, lô đất. `x` sang phải, `z` về phía camera, nhà nhìn về phía camera.
 - `core/city.ts` dựng cảnh theo số liệu đó. `core/lines.ts` lo những thứ chạy theo đường: vị trí trên ray, khoảng cách tới phố.
 - Model nằm trong `src/assets/city.glb`, dựng bằng `tools/art/build_city.py`. Xe và tàu ở `build_rides.py`, đồ đạc ngoài phố ở
-  `build_street.py`, phần dùng chung (bo góc, bánh xe, vải…) ở `parts.py`; các file này được gọi từ script chính. Phần mái và phần tường tô màu riêng, nên một model
+  `build_street.py`, đồ trong vườn (viền hoa, khóm hoa dại, chậu cây, bồn nước cho chim, dây phơi) ở `build_garden.py`, phần dùng chung (bo góc, bánh xe, vải…) ở `parts.py`; các file này được gọi từ script chính. Phần mái và phần tường tô màu riêng, nên một model
   nhà dùng được với mọi màu.
 - Chỉ người dân ở quanh người chơi mới thật sự có trong cảnh (nhiều nhất 13), nên thêm nhà không làm game chậm vì đông người.
 - Tên lô đất (`m1`, `g2`…) và tên loại nhà được lưu trong save: thêm thì được, đừng đổi tên hay dùng lại tên cũ cho chỗ khác.
+
+### Khuôn viên nhà
+
+- `core/yards.ts` là một bản thiết kế duy nhất: cổng ở giữa, lối đi tới cửa, luống hai bên, nhà ở cuối, cây hai bên nhà. Nhà của mèo,
+  nhà hàng xóm trong phố và nhà người chơi tự xây bên kia sông đều bày theo nó, chỉ khác bề rộng, màu và loại cây.
+- File này chỉ tính vị trí. `city.ts` đặt đồ cho nhà có sẵn, module `city` đặt cho nhà mới xây, module `farm` đặt các luống của mèo.
+- Đồ thấp sát đất (luống, viền hoa, chậu…) không đổ bóng để cảnh nhẹ hơn: danh sách `LOW` trong `city.ts`.
+
+### Tàu chạy thế nào
+
+- `core/lines.ts` giữ hai đường ray (`CITY_RAIL`, `GREEN_RAIL`). `core/trains.ts` lo việc chung của mọi đoàn tàu: nối toa, chạy theo ray, phanh khi
+  có người đứng trên ray, chở mèo, vẫy khách. Mỗi module tàu chỉ khai báo toa nào, dừng ở đâu.
 
 ### Xe cộ chạy thế nào
 

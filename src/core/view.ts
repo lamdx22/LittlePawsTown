@@ -15,6 +15,9 @@ let dpr = Math.min(window.devicePixelRatio || 1, 2);
 const look = new THREE.Vector3().copy(SPAWN);
 let dist = 20;
 let intro = 0;
+/** How long it takes to glide down, and where the camera looks before that, seen from the player. */
+let glide = 1.8;
+const first = new THREE.Vector3();
 /** How high the ground is under what the camera follows. */
 let ground = 0;
 const SUN = new THREE.Vector3(-0.7, 0.92, 0.62).normalize();
@@ -34,8 +37,8 @@ export function useShadows(): void {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 }
-/** Start above the player and glide down. */
-export function flyIn(): void { look.copy(SPAWN); intro = 1; }
+/** Start above the player, or first look at `from`, and glide down. */
+export function flyIn(seconds = 1.8, from: THREE.Vector3 = SPAWN): void { look.copy(SPAWN); first.subVectors(from, SPAWN); glide = seconds; intro = 1; }
 
 let zoom = 1;
 export function moveCamera(dt: number, t: THREE.Vector3, away = 1): void {
@@ -43,14 +46,15 @@ export function moveCamera(dt: number, t: THREE.Vector3, away = 1): void {
   const k = Math.min(1, dt * 4.5);
   look.x += (THREE.MathUtils.clamp(t.x, BOUNDS.x0 + 4.5, BOUNDS.x1 - 4.5) - look.x) * k;
   look.z += (THREE.MathUtils.clamp(t.z, BOUNDS.z0 + 3, BOUNDS.z1 - 2.5) - look.z) * k;
-  intro = Math.max(0, intro - dt / 1.8);
+  intro = Math.max(0, intro - dt / glide);
   const e = intro * intro * (3 - 2 * intro);
   const d = dist * zoom * (1 + 0.45 * e), pitch = 0.6 - 0.13 * e;
   ground += (Math.max(t.y, floor(t.x, t.z)) - ground) * Math.min(1, dt * 3);
-  camera.position.set(look.x, ground + 0.7 + Math.sin(pitch) * d, look.z + Math.cos(pitch) * d);
-  camera.lookAt(look.x, ground + 0.9 + e * 1.5, look.z - 0.6);
+  const x = look.x + first.x * e, z = look.z + first.z * e;
+  camera.position.set(x, ground + 0.7 + Math.sin(pitch) * d, z + Math.cos(pitch) * d);
+  camera.lookAt(x, ground + 0.9 + e * 1.5, z - 0.6);
   camera.updateMatrixWorld();
-  cullAround(look.x, look.z - 8);
+  cullAround(x, z - 8);
   hero.value.set(t.x, ground + 0.75, t.z).applyMatrix4(camera.matrixWorldInverse);
   // the shadow map moves in whole texels, so edges do not crawl
   const s = 38 / 2048 * 8;

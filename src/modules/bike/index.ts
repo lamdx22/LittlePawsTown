@@ -12,14 +12,16 @@ import { ride } from '../../core/rides';
 import type { Ride } from '../../core/rides';
 import { slice, touch } from '../../core/save';
 import { snap } from '../../core/view';
-import { HOME, floor, scene } from '../../core/world';
+import { HOME, collide, floor, scene } from '../../core/world';
 import { chapter } from '../../town/progress';
 import { count, stat } from '../../town/stats';
 
 /** The chapter it comes with, from 0. */
 const OPENS = 1;
 const SADDLE = 0.75, FASTER = 1.9;
-const bike = slice('bike', () => ({ x: HOME.x + 3.4, z: HOME.z + 1.6, r: 0.9, used: false }), { keep: true });
+/** Beside the wall of the house. */
+const HERE = { x: HOME.x - 3, z: HOME.z + 0.9, r: 0.3 };
+const bike = slice('bike', () => ({ ...HERE, used: false }), { keep: true });
 const DYE = { roof: '#4f9fb5' };
 let it: Ride;
 let g: THREE.Group;
@@ -59,7 +61,14 @@ export const bikeModule: GameModule = {
     tool = addTool('Bicycle', 'bike', () => (riding ? off() : on()));
     addBonus('walk', (v) => (riding ? v * FASTER : v));
   },
-  reset() { riding = false; me.stand(); },
+  reset() {
+    riding = false;
+    me.stand();
+    // the town may have been rebuilt around it since it was parked
+    const [x, z] = kerbside(bike.x, bike.z), p = new THREE.Vector3(x, 0, z);
+    collide(p, 0.3);
+    bike.x = p.x; bike.z = p.z;
+  },
   tick(dt) {
     const has = chapter() >= OPENS;
     tool.hidden = !has;

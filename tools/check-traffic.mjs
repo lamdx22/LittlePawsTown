@@ -52,7 +52,7 @@ const offRoad = ([x, z]) => {
 /** Lets `list` drive about for so many minutes. */
 function drive(list, minutes, seed) {
   const dice = () => (seed = (seed * 16807) % 2147483647) / 2147483647, traffic = new Traffic(dice), DT = 1 / 20;
-  const cars = list.map((v) => ({ v, it: traffic.add(v.lane, v.at, v.top, ...SIZES[v.by]), idle: 0, metres: 0, lanes: new Set() }));
+  const cars = list.map((v) => ({ v, it: traffic.add(v.lane, v.at, v.top, ...SIZES[v.by], v.beat), idle: 0, metres: 0, lanes: new Set() }));
   let worst = 0, stopped = 0;
   for (let n = 0; n < (minutes * 60) / DT; n++) {
     // now and then somebody walks over the street in front of the first one

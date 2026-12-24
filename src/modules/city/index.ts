@@ -6,7 +6,7 @@ import { houseMat, make } from '../../core/assets';
 import type { Dye } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { addBonus } from '../../core/bonus';
-import { PETALS, garden } from '../../core/city';
+import { PETALS, dyeOf, matOf } from '../../core/city';
 import { DISTRICTS, DOOR, PLOTS, SIZE } from '../../core/citymap';
 import type { DistrictId, Plot } from '../../core/citymap';
 import { enterMode, flow, leaveMode } from '../../core/flow';
@@ -20,6 +20,7 @@ import { button, closePanel, coin, el, fly, icon, icons, openPanel, panelOpen, p
 import type { Tag } from '../../core/ui';
 import { shot, shotNow, skyline } from '../../core/view';
 import { cull, floor, scene, uncull } from '../../core/world';
+import { roomAt, solid, yard } from '../../core/yards';
 import { addCoins, bag, earn, has, pay, take } from '../../town/bag';
 import { link, roof, row, tick } from '../../town/cells';
 import { ITEMS, ITEM_IDS, label } from '../../town/items';
@@ -85,8 +86,8 @@ const hasGarden = (p: Plot, m: string): boolean => p.d !== 'market' && p.d !== '
 /** The house itself, with a garden in front where the street has gardens. */
 function house(p: Plot, m: string, dye: Dye, shadow = true): THREE.Group {
   const g = make(m, houseMat, shadow, dye);
-  if (hasGarden(p, m)) for (const q of garden(m)) {
-    const o = make(q.name, undefined, shadow, q.name === 'flowerbed' ? { roof: PETALS[PLOTS.indexOf(p) % PETALS.length] } : undefined);
+  if (hasGarden(p, m)) for (const q of yard(m, roomAt(p.x, p.z, m))) {
+    const o = make(q.name, matOf(q), shadow, dyeOf(q, PETALS[PLOTS.indexOf(p) % PETALS.length]));
     o.position.set(q.x, 0, q.z);
     o.rotation.y = q.r;
     o.scale.setScalar(q.s);
@@ -98,8 +99,8 @@ function house(p: Plot, m: string, dye: Dye, shadow = true): THREE.Group {
 /** Circles that fill the ground of a building. */
 function ground(p: Plot, m: string): { x: number; z: number; r: number }[] {
   const [hw, hd, back] = SIZE[m], R = 0.62, nx = Math.ceil((hw * 2) / 1.1), z0 = p.z - hd - back, dz = hd * 2 + back, nz = Math.ceil(dz / 1.1);
-  const yard = hasGarden(p, m) ? garden(m).flatMap((q) => (q.wide ? [-0.66, 0, 0.66].map((o) => ({ x: p.x + q.x + o * q.wide!, z: p.z + q.z, r: 0.3 })) : [{ x: p.x + q.x, z: p.z + q.z, r: 0.4 }])) : [];
-  return yard.concat(Array.from({ length: (nx + 1) * (nz + 1) }, (_, i) => ({ x: p.x - hw + R * 0.8 + ((i % (nx + 1)) / nx) * (hw * 2 - R * 1.6), z: z0 + R * 0.8 + (Math.floor(i / (nx + 1)) / nz) * (dz - R * 1.6), r: R })));
+  const garden = hasGarden(p, m) ? yard(m, roomAt(p.x, p.z, m)).flatMap(solid).map((c) => ({ x: p.x + c.x, z: p.z + c.z, r: c.r })) : [];
+  return garden.concat(Array.from({ length: (nx + 1) * (nz + 1) }, (_, i) => ({ x: p.x - hw + R * 0.8 + ((i % (nx + 1)) / nx) * (hw * 2 - R * 1.6), z: z0 + R * 0.8 + (Math.floor(i / (nx + 1)) / nz) * (dz - R * 1.6), r: R })));
 }
 function dress(p: Plot): void {
   const b = city.built[p.id], stage = !b ? 'lot' : stands(b) ? 'house' : 'site', look = b ? `${b.m}${b.roof}${b.wall}` : '';
