@@ -19,7 +19,7 @@ import { slice, touch } from '../../core/save';
 import { button, closePanel, coin, el, fly, icon, icons, openPanel, panelOpen, price, tag, title, toast, untag } from '../../core/ui';
 import type { Tag } from '../../core/ui';
 import { shot, shotNow, skyline } from '../../core/view';
-import { cull, floor, scene, uncull } from '../../core/world';
+import { HAZE, cull, floor, scene, uncull } from '../../core/world';
 import { roomAt, solid, yard } from '../../core/yards';
 import { addCoins, bag, earn, has, pay, take } from '../../town/bag';
 import { link, roof, row, tick } from '../../town/cells';
@@ -28,10 +28,11 @@ import type { ItemId } from '../../town/items';
 import { chapter } from '../../town/progress';
 import { everyone, person, residents } from '../../town/residents';
 import type { Resident } from '../../town/residents';
-import { canMake, gauges, mapPins } from '../../town/slots';
+import { canMake, gauges, mapHouses, mapPins } from '../../town/slots';
 import { count } from '../../town/stats';
 import { BUILDINGS, DEARER, FIRST, HOMELY, RANKS, RENT_HOURS, REPAINT, ROOFS, WALLS } from './data';
 import type { Building } from './data';
+import { SMALLEST, fits } from './fits';
 import './style.css';
 
 /** The chapter in which plots go on sale, from 0. */
@@ -48,7 +49,7 @@ const finished = (): [string, Built][] => all().filter(([id]) => shown.get(id)?.
 const kindCount = (kind: Building['kind']): number => finished().filter(([, b]) => BUILDINGS[b.m].kind === kind).length;
 
 const rankFor = (n: number): number => RANKS.findLastIndex((r) => n >= r.at);
-const opensAt = (d: DistrictId): number => RANKS.findIndex((r) => r.opens === d);
+const opensAt = (d: DistrictId): number => RANKS.findIndex((r) => r.opens?.includes(d));
 const isOpen = (d: DistrictId): boolean => chapter() >= OPENS && city.rank >= opensAt(d);
 const costOf = (m: string): number => Math.round((BUILDINGS[m].cost * (1 + DEARER * all().length)) / 5) * 5;
 const timeOf = (m: string): number => (all().length ? BUILDINGS[m].time : FIRST);
@@ -57,7 +58,11 @@ const goodsOf = (m: string): [ItemId, number][] => Object.entries(BUILDINGS[m].g
 /** The first thing it needs that the player cannot make yet. */
 const unknown = (m: string): ItemId | undefined => goodsOf(m).map(([id]) => id).find((id) => !canMake(id) || ITEMS[id].from > chapter());
 const affords = (m: string): boolean => bag.coins >= costOf(m) && goodsOf(m).every(([id, n]) => has(id) >= n);
-const choices = (p: Plot): string[] => (p.mark ? [p.mark] : Object.keys(BUILDINGS).filter((m) => BUILDINGS[m].kind === 'home' || (BUILDINGS[m].kind === 'shop' && !all().some(([, b]) => b.m === m))));
+const choices = (p: Plot): string[] => {
+  if (p.mark) return [p.mark];
+  const list = Object.keys(BUILDINGS).filter((m) => (BUILDINGS[m].kind === 'home' || (BUILDINGS[m].kind === 'shop' && !all().some(([, b]) => b.m === m))) && fits(p, m, (id) => city.built[id]?.m));
+  return list.length ? list : [SMALLEST];
+};
 
 const waitingRent = (b: Built): number => (stands(b) ? (Math.min(RENT_HOURS * HOUR, Math.max(0, Date.now() - Math.max(b.rent, b.done))) / HOUR) * BUILDINGS[b.m].rent : 0);
 const allRent = (): number => city.rest + all().reduce((s, [, b]) => s + waitingRent(b), 0);
@@ -116,7 +121,7 @@ function dress(p: Plot): void {
     if (stage === 'site') { const [hw, hd] = SIZE[b.m], s = make('scaffold'); s.scale.set(Math.min(1.25, hw / 2.2), 1, Math.min(1.15, hd / 1.8)); g.add(s); lot.visible = false; }
   }
   scene.add(g);
-  cull(g, p.x, p.z, 96);
+  cull(g, p.x, p.z, HAZE);
   shown.set(p.id, { g, stage, look, pop: was && stage === 'house' && was.stage === 'site' ? 1 : 0, timer: null, purse: null });
   if (was?.stage !== stage) setObstacles(`plot_${p.id}`, b ? ground(p, b.m) : []);
   skyline.v++;
@@ -207,7 +212,7 @@ function choose(p: Plot, old?: Built): void {
       leaveMode();
       if (!old) { const f = front(p); if (Math.hypot(me.pos.x - f.x, me.pos.z - f.z) > 0.4 && me.pos.z < f.z) me.pos.copy(f); }
     },
-    end() { scene.remove(holder); here.g.visible = true; cull(here.g, p.x, p.z, 96); dress(p); },
+    end() { scene.remove(holder); here.g.visible = true; cull(here.g, p.x, p.z, HAZE); dress(p); },
   });
   show();
 }
@@ -219,7 +224,7 @@ function openCity(): void {
   const n = finished().length, r = RANKS[city.rank], next = RANKS[city.rank + 1], rent = Math.floor(allRent()), free = nextPlot();
   const go = (p: Plot) => (): void => { closePanel(); const f = front(p); walkTo(f.x, f.z); };
   openPanel(r.name, (b) => {
-    const mine = RANKS.flatMap((q) => (q.opens ? [q.opens] : [])), shut = mine.find((d) => !isOpen(d));
+    const mine = RANKS.flatMap((q) => q.opens ?? []), shut = mine.find((d) => !isOpen(d));
     b.append(
       el('div', { class: 'sums' },
         el('div', {}, el('b', {}, `${everyone().length}`), el('small', {}, 'residents')), el('div', {}, el('b', {}, `${n}`), el('small', {}, 'built by you')), el('div', {}, el('b', {}, coin(), ` ${perHour()}`), el('small', {}, 'rent an hour'))),
@@ -287,6 +292,7 @@ export const cityModule: GameModule = {
   init() {
     tool = addTool('My city', 'city', openCity);
     mapPins.add(() => PLOTS.filter((p) => isOpen(p.d) && !city.built[p.id]).map((p) => ({ x: p.x, z: p.z + 2, img: 'plot', name: 'Plot for sale' })));
+    mapHouses.add(() => finished().map(([id, b]) => ({ m: b.m, x: plotOf(id).x, z: plotOf(id).z, roof: b.roof })));
     residents.add(() => finished().filter(([, b]) => BUILDINGS[b.m].kind !== 'mark').map(([id, b]) => tenant(id, b)));
     for (const [m, { perk }] of Object.entries(BUILDINGS)) if (perk) addBonus(perk.key, (v, about) => (finished().some(([, b]) => b.m === m) && (!perk.about || perk.about.includes(about as ItemId)) ? v * perk.by : v));
     addBonus('customers', (v) => v * (1 + HOMELY.each * Math.min(HOMELY.most, kindCount('home'))));

@@ -24,7 +24,7 @@ export class Train {
   /** metres along the track, and metres a second */
   at = 0;
   speed = 0;
-  readonly cars: { back: number; g: THREE.Group; ride: Ride }[];
+  readonly cars: { back: number; g: THREE.Group; ride: Ride; roof: string }[];
   private guests: Guest[] = [];
   private puff = 0;
   private chime = 0;
@@ -35,7 +35,7 @@ export class Train {
       g.add(r.g);
       g.scale.setScalar(track.size);
       scene.add(g);
-      return { back: c.back * track.size, g, ride: r };
+      return { back: c.back * track.size, g, ride: r, roof: c.roof };
     });
   }
   wrap(s: number): number { const L = this.track.length; return ((s % L) + L) % L; }
@@ -44,6 +44,9 @@ export class Train {
   /** A place on a car, in the world. */
   spot(car: number, x: number, y: number, z: number, out = new THREE.Vector3()): THREE.Vector3 { return this.cars[car].g.localToWorld(out.set(x, y, z)); }
   near(r: number): boolean { const p = this.cars[0].g.position; return Math.hypot(p.x - me.pos.x, p.z - me.pos.z) < r; }
+
+  /** Where its cars are, for a map. */
+  onMap(): { x: number; z: number; heading: number; long: number; colour: string }[] { return this.cars.map(({ g, roof }) => ({ x: g.position.x, z: g.position.z, heading: g.rotation.y, long: 3.4 * this.track.size, colour: roof })); }
 
   /** Somebody who rides along all day; `seat` is as high as the bench, in the measures of the car. */
   invite(kind: string, size: number, turn: number, car: number, x: number, z: number, seat: number): void {

@@ -1,5 +1,5 @@
 /* ── a set of its own (core/stage.ts): the town's own signs step back ── */
-.staged > div:first-child, .staged .hud, .staged .tools, .staged .act, .staged .strip, .staged .title { display: none; }
+.staged > div:first-child, .staged .hud, .staged .side, .staged .act, .staged .strip, .staged .title { display: none; }
 .stage { isolation: isolate; display: block; overflow: hidden; animation: fade .35s; }
 .stage .things { position: absolute; inset: 0; }
 #ui .thing { position: absolute; left: 0; top: 0; border-radius: 50%; touch-action: none; }

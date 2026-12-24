@@ -2,13 +2,13 @@
 import * as THREE from 'three';
 import { LANES, PLAZA, RAIL, STREETS } from './citymap';
 import { PATHS, TOWN_STREETS, TOY_RAIL } from './map';
-import { ROAD_LINES } from './roads';
+import { CYCLE_LINES, ROAD_LINES } from './roads';
 
 /** A line `w` metres wide. A single point is a disc. */
 interface Line { pts: [number, number][]; w: number }
 /** Further away than this is simply "far". */
 export const REACH = 4;
-export const TABLE = { x: -56, z: -18, w: 208, d: 112, step: 0.5 };
+export const TABLE = { x: -56, z: -66, w: 208, d: 160, step: 0.5 };
 const W = TABLE.w / TABLE.step + 1, H = TABLE.d / TABLE.step + 1;
 
 export interface Table { /** metres to the edge of the nearest line: below 0 on it, never more than REACH */ (x: number, z: number): number; data: Float32Array; w: number; h: number }
@@ -36,6 +36,8 @@ function table(lines: Line[]): Table {
 
 /** To the middle of the nearest trodden path, in the old town or the new. */
 export const pathGap = table([...PATHS, ...LANES].map((pts) => ({ pts, w: 0 })));
+/** To where only bicycles go round. */
+export const cycleGap = table(CYCLE_LINES);
 /** How wide the pavement is at least, also around the corners. */
 const PAVEMENT = 0.82;
 /** To the edge of the part of the streets where vehicles drive. */

@@ -31,7 +31,8 @@
 .coin::after { content: ''; position: absolute; inset: 30%; border-radius: 50% 50% 45% 45%; background: #b0741a; box-shadow: -.22em -.2em 0 -.12em #b0741a, .22em -.2em 0 -.12em #b0741a, 0 -.3em 0 -.12em #b0741a; }
 
 /* ── top right: pages and things to have at hand ── */
-.tools { position: absolute; right: var(--right); top: var(--top); display: flex; padding: .2em; border-radius: 1.5em; background: var(--card); box-shadow: var(--lift); }
+.side { position: absolute; right: var(--right); top: var(--top); display: flex; flex-direction: row-reverse; align-items: flex-start; gap: .55em; }
+.tools { display: flex; padding: .2em; border-radius: 1.5em; background: var(--card); box-shadow: var(--lift); }
 #ui .tool { position: relative; width: 2.75em; height: 2.75em; border-radius: 1.25em; display: grid; place-items: center; transition: transform .12s; }
 #ui .tool:active { transform: scale(.92); }
 .tool img { width: 2.15em; height: 2.15em; object-fit: contain; }
@@ -45,6 +46,7 @@
 }
 /* held upright: the pages line up along the side, where the thumb is */
 @media (max-aspect-ratio: 1/1) {
+  .side { flex-direction: column; align-items: flex-end; }
   .tools { flex-direction: column; }
   .toast { left: calc(50% - 1.7em); max-width: calc(100% - 8.5em); }
   @media (hover: hover) { #ui .tool::before { top: 50%; left: auto; right: calc(100% + .5em); transform: translateY(-50%); } }
@@ -79,7 +81,7 @@
 .title small { font: 800 1.1em Baloo, sans-serif; }
 .title strong { display: block; font: 800 clamp(2.2em, 7vw, 3.8em)/1.05 Baloo, sans-serif; text-shadow: 0 .05em 0 var(--plum), 0 .09em 0 var(--plum2), 0 0 .3em #2b1640b3; }
 .title .garland { display: block; width: min(15em, 56vw); margin: .15em auto .1em; filter: drop-shadow(0 .08em .1em #2b164066); }
-.title span { font-size: 1.12em; }
+.title span { display: block; margin: 0 auto; max-width: calc(100% - 7em); font-size: 1.12em; text-wrap: balance; }
 
 /* ── pages ── */
 .veil { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: #2a1c2e80; pointer-events: auto; padding: 3.8em 12px 14px; animation: fade .15s; }

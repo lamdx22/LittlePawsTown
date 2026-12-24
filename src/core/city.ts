@@ -3,11 +3,12 @@
 import * as THREE from 'three';
 import { cropMat, houseMat, paint, treeMat } from './assets';
 import type { Dye } from './assets';
-import { BRIDGES, BROOK, CYCLES, DISTRICTS, HOUSES, LANES, PARK_POND, PLAZA, PLOTS, QUAY, RIVER, SIZE, STATIONS, STREETS, ZEBRAS, riverDepth } from './citymap';
-import { CROSSINGS, RAILWAYS, kerbside, pathGap, railGap, streetGap } from './lines';
-import { GREEN, LOTS, TOWN_STREETS } from './map';
+import { BALLOONS, BRIDGES, BROOK, CYCLES, DISTRICTS, HOUSES, LANES, PARK_POND, PLAZA, PLOTS, QUAY, RIVER, SIZE, STATIONS, STREETS, ZEBRAS, riverDepth } from './citymap';
+import { cycleGap, CROSSINGS, RAILWAYS, kerbside, pathGap, railGap, streetGap } from './lines';
+import { DUCK_POND, GREEN, LOTS, TOWN_STREETS } from './map';
+import type { Water } from './map';
 import { LANE, LANES_BY_ID, MIDDLES } from './roads';
-import { box, cull, deck, floor, isFree, put, scatter, scene, span, wall } from './world';
+import { HAZE, box, cull, deck, floor, isFree, put, scatter, scene, shoreAt, span, wall, windmill } from './world';
 import type { Spot } from './world';
 import { houseOf, roomAt, roomOf, solid, yard } from './yards';
 import type { Piece } from './yards';
@@ -48,11 +49,11 @@ function crossings(): void {
 function banks(): void {
   const lay = (x: number, z: number, dx: number, dz: number): void => {
     // the rocks look along (dx, dz), out over the water; none under a bridge, none out at sea
-    if (z < -17.6 || BRIDGES.some((b) => Math.hypot(b.x - x, b.z - z) < 4.8 && b.model === 'bridge') || riverDepth(x, z) > 0.6) return;
+    if (z < shoreAt(x) + 2.6 || BRIDGES.some((b) => Math.hypot(b.x - x, b.z - z) < 4.8 && b.model === 'bridge') || riverDepth(x, z) > 0.6) return;
     add(`bank${span(0, 1) < 0.5 ? 0 : 1}`, x, z, Math.atan2(dx, dz) + span(-0.08, 0.08), span(0.95, 1.12));
   };
   const D = 0.42;
-  for (let z = -17; z < RIVER.joins + 1; z += 2.05) { lay(RIVER.x(z) + RIVER.half - D, z, -1, 0); if (z < RIVER.joins - 5.2) lay(RIVER.x(z) - RIVER.half + D, z, 1, 0); }
+  for (let z = -64; z < RIVER.joins + 1; z += 2.05) { lay(RIVER.x(z) + RIVER.half - D, z, -1, 0); if (z < RIVER.joins - 5.2) lay(RIVER.x(z) - RIVER.half + D, z, 1, 0); }
   for (let x = -70; x < BROOK.joins; x += 2.05) { lay(x, BROOK.z(x) + BROOK.half - D, 0, -1); if (x < BROOK.joins - 6.2) lay(x, BROOK.z(x) - BROOK.half + D, 0, 1); }
   // the bend where they meet
   for (let a = 0.1; a < 1.6; a += 0.46) lay(BROOK.joins + Math.sin(a) * (BROOK.half - D) - 0.2, BROOK.z(BROOK.joins) + Math.cos(a) * (BROOK.half - D), -Math.sin(a), -Math.cos(a));
@@ -187,12 +188,31 @@ function green(): void {
   set('terrace', -8.7, 28.2, 0.6, 0.88, 0.6, { roof: '#e8a942' }); set('terrace', -9, 30.5, 2.2, 0.88, 0.6, { roof: '#e87f9a' });
   for (const [px, pz] of [[-4.7, 26.6], [-4.7, 32], [-29.3, 32.9]]) { add('poplar', px, pz, px, 0.95, { roof: pick(LEAVES.spring) }, treeMat); wall(px, pz, 0.4); }
 }
+/** Lilies on a pond, `clear` of whatever leads over its middle, and reeds around it. */
+function pond({ x, z, rx, rz }: Water, lilies: number, reeds: number, clear = 0): void {
+  for (let i = 0; i < lilies; i++) { const a = i * 2.4, k = span(0.45, 0.86), lx = x + Math.cos(a) * rx * k; if (Math.abs(lx - x) >= clear) put('lily', lx, z + Math.sin(a) * rz * k, span(0, 6), span(0.8, 1.4), paint, -0.17); }
+  scatter('reed', cropMat, Array.from({ length: reeds }, (_, i) => { const a = i * 1.17 + 0.3; return { x: x + Math.cos(a) * rx * 1.02, z: z + Math.sin(a) * rz * 1.02, s: span(0.8, 1.2) }; }));
+}
+/** Buttercup Row: the green around the duck pond, and the tulips behind the road. The houses are LOTS. */
+function meadow(): void {
+  pond(DUCK_POND, 5, 11);
+  put('gazebo', -0.6, -42.2, 0.4); wall(-0.6, -42.2, 1.7);
+  put('playground', 18.4, -42.4, 0, 1, paint); box(16.9, -42.1, 0.6, 0.6); wall(18.6, -42.4, 0.15); wall(21, -42.4, 0.15);
+  set('picnic', 0.4, -39.2, 0.3, 1.1, 0.7);
+  for (const [x, z, r] of [[5.4, -31.9, 0.35], [19.8, -20.6, -0.3], [1.9, -39.9, Math.PI / 2], [15.5, -37.4, -Math.PI / 2], [-14.6, -23, 0], [6, -23, 0]]) set('bench', x, z, r, 1, 0.5);
+  for (const [x, z] of [[6.9, -30.1], [10.5, -30.1], [6.9, -44.6], [10.5, -44.6]]) set('topiary', x, z, 0, 1, 0.35);
+  for (const [x, c] of [[-9.4, '#e8a942'], [-4.6, '#4f8fc0']] as const) set('banner', x, -23.1, 0, 0.95, 0.2, { roof: c });
+  for (const [x, z, c] of [[0.8, -30.4, 0], [16.4, -30.3, 1]]) set('flowerbed', x, z, 0, 0.85, 0.7, { roof: PETALS[c] });
+  // the tulips: a mill, a fence towards the road, bales and somebody to scare the birds
+  windmill(38.4, -38.4, -0.2, 1.1);
+  for (let x = 32.6; x < 43; x += 2) { add('picket', x, -34.9, 0, 1); if (Math.abs(x - 36.6) > 0.5) box(x, -34.9, 1, 0.08); }
+  set('scarecrow', 41.6, -27.4, -0.2, 1.05, 0.25);
+  for (const [n, x, z, r] of [['haybale', 33.4, -39.4, 0.4], ['haybale', 34.8, -40.4, 1.3], ['haybale', 32.4, -47, 0.8], ['haybale', 39.6, -46, 0.2], ['cart', 32, -37, 0.4], ['beehive', 42.4, -41, 0], ['beehive', 41.2, -41.6, 0.3]] as const) set(n, x, z, r, 1, 0.6, n === 'cart' ? { roof: '#e87f9a' } : undefined);
+}
 function park(): void {
-  const { x, z, rx, rz } = PARK_POND;
-  for (let i = 0; i < 18; i++) { const a = i * 2.4, k = span(0.45, 0.86), lx = x + Math.cos(a) * rx * k; if (Math.abs(lx - x) > 1.6) put('lily', lx, z + Math.sin(a) * rz * k, span(0, 6), span(0.8, 1.4), paint, -0.17); }
-  scatter('reed', cropMat, Array.from({ length: 16 }, (_, i) => { const a = i * 1.17 + 0.3; return { x: x + Math.cos(a) * rx * 1.02, z: z + Math.sin(a) * rz * 1.02, s: span(0.8, 1.2) }; }));
-  for (const [lx, lz] of [[108, 27.8], [111, 22.7], [115.6, 22.2], [120.4, 22.6], [126.4, 23], [127.5, 28.4], [125, 34.2], [121, 38], [114.6, 38], [107.6, 37.6], [116.6, 41], [119.4, 41], [116.6, 45.4], [119.4, 45.4]]) set('stonelantern', lx, lz, 0, 1.15, 0.32);
-  for (const [bx, bz, r] of [[112.6, 38, Math.PI], [123.6, 23.2, 0], [131.6, 29.4, -1.6]]) set('bench', bx, bz, r, 1, 0.5);
+  pond(PARK_POND, 18, 16, 1.6);
+  for (const [lx, lz] of [[108, 27.8], [102.6, 30], [115.6, 22.9], [120.4, 22.6], [131.4, 26.6], [127.5, 28.4], [125, 34.2], [121, 38], [114.6, 38], [107.6, 37.6], [116.6, 41], [119.4, 41], [116.6, 45.4], [119.4, 45.4]]) set('stonelantern', lx, lz, 0, 1.15, 0.32);
+  for (const [bx, bz, r] of [[112.6, 38, Math.PI], [122, 22.8, 0], [131.6, 29.4, -1.6]]) set('bench', bx, bz, r, 1, 0.5);
 }
 function gardens(): void {
   // a playground, an orchard and a picnic lawn between the lanes
@@ -205,14 +225,22 @@ function gardens(): void {
   put('gazebo', 66.6, 62.4, 0.4); wall(66.6, 62.4, 1.7);
 }
 
-/** Is there room for something of radius r that nobody planned? Plots stay clear, also in front. */
+/** Is there room for something of radius r that nobody planned? Plots, stations and balloon stops stay clear, also in front. */
 function room(x: number, z: number, r: number, way = 0.9): boolean {
-  return isFree(x, z, r) && streetGap(x, z) > r && pathGap(x, z) > way + r && riverDepth(x, z) < -1 - r
+  return isFree(x, z, r) && streetGap(x, z) > r && pathGap(x, z) > way + r && cycleGap(x, z) > r && riverDepth(x, z) < -1 - r
     && !STATIONS.some((s) => Math.abs(s.x - x) < 6 && z > s.z && z < s.z + 9)
+    && !BALLOONS.some((b) => Math.abs(b.x - x) < 2.4 + r && z > b.z - 2.2 - r && z < b.z + 5)
     && !PLOTS.some((p) => Math.abs(p.x - x) < 2.9 + r && z > p.z - 3 - r && z < p.z + 4.4) && !HOUSES.some((h) => Math.abs(h.x - x) < 2.4 && z > h.z && z < h.z + 5);
 }
 interface Wood { area: [number, number, number, number]; n: number; gap: number; kinds: [string, keyof typeof LEAVES | null][] }
 const WOODS: Wood[] = [
+  // Buttercup Row: along the way there, on its green, behind its houses, and the pine wood in the east
+  { area: [-40, 21, -21.6, -16.8], n: 15, gap: 4, kinds: [['citytree', 'spring'], ['blossom', 'blossom'], ['appletree', null], ['poplar', 'spring']] },
+  { area: [-4, 21.4, -45, -29], n: 11, gap: 3.6, kinds: [['citytree', 'spring'], ['blossom', 'blossom'], ['citytree', 'spring']] },
+  { area: [-41, 27, -60.4, -58.6], n: 13, gap: 4, kinds: [['tree0', null], ['citytree', 'spring'], ['poplar', 'spring']] },
+  { area: [-41.8, -39.8, -58, -13], n: 9, gap: 4.2, kinds: [['tree1', null], ['poplar', 'spring'], ['appletree', null]] },
+  { area: [28, 45, -60, -41], n: 24, gap: 3.4, kinds: [['pine', null], ['pine', null], ['tree1', null]] },
+  { area: [27.6, 45, -17.6, -11], n: 10, gap: 3.6, kinds: [['pine', null], ['pine', null], ['tree0', null]] },
   { area: [57.5, 95, 19, 25], n: 11, gap: 4.2, kinds: [['citytree', 'spring'], ['citytree', 'spring'], ['poplar', 'spring']] },
   { area: [60, 95, 35, 41], n: 9, gap: 4.4, kinds: [['citytree', 'spring'], ['blossom', 'blossom']] },
   { area: [56, 60, -9, 40], n: 9, gap: 4, kinds: [['poplar', 'spring'], ['citytree', 'spring']] },
@@ -246,9 +274,9 @@ function woods(): void {
     if (leaf === 'autumn' || leaf === 'gold') add('maplepile', x + 0.2, z + 0.3, x, 1.3, { roof: pick(LEAVES.autumn) });
   }
   // low green in between
-  for (let i = 0, done = 0; i < 700 && done < 90; i++) {
-    const x = span(-40, 135), z = span(-9, 84);
-    if ((x < 44 && z < 39) || !room(x, z, 0.5) || stand.some(([a, b]) => Math.hypot(a - x, b - z) < 1.9)) continue;
+  for (let i = 0, done = 0; i < 1100 && done < 130; i++) {
+    const x = span(-40, 135), z = span(-60, 84);
+    if ((x < 44 && z < 39 && z > -16) || !room(x, z, 0.5) || stand.some(([a, b]) => Math.hypot(a - x, b - z) < 1.9)) continue;
     const s = span(0.85, 1.25);
     if (done % 5 === 4) set(done % 2 ? 'mossrock0' : 'mossrock1', x, z, span(0, 6), s * 0.9, 0.5 * s); else { add(done % 3 ? 'bush' : 'flowerbush', x, z, span(0, 6), s, undefined, treeMat); wall(x, z, 0.5 * s); }
     stand.push([x, z]);
@@ -271,7 +299,7 @@ function lamps(): void {
     }
   };
   for (const { pts, w } of [...STREETS, ...TOWN_STREETS]) if (w > 2) line(pts, w / 2 + 0.36, 7.5, 'streetlamp');
-  for (const pts of LANES) if (pts.length > 2 && pts[0][1] > 48) line(pts, 1.25, 11, 'lantern');
+  for (const pts of LANES) if (pts.length > 2 && (pts[0][1] > 48 || pts[0][1] < -20)) line(pts, 1.25, 11, 'lantern');
 }
 
 export function buildCity(): void {
@@ -282,11 +310,13 @@ export function buildCity(): void {
   markings();
   houses();
   green();
+  meadow();
   plaza();
   park();
   gardens();
   woods();
   lamps();
-  for (const { name, mat, dye, list } of many.values()) scatter(name, mat, list, !LOW.includes(name) && !name.startsWith('crop_'), dye);
+  // what lies low is lost in the grass long before a house is lost in the haze
+  for (const { name, mat, dye, list } of many.values()) { const low = LOW.includes(name) || name.startsWith('crop_'); scatter(name, mat, list, !low, dye, low ? 48 : HAZE); }
   many.clear();
 }

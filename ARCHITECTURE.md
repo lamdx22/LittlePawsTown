@@ -39,7 +39,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | `reunion` | chuyến tàu bốn giờ: đón mẹ của Pip, hai cách chơi, chụp ảnh | `reunion/data.ts` |
 | `memories` | sổ kỷ niệm: tấm ảnh, các bó hoa và chiếc bánh đã làm | đọc từ `town/made.ts` |
 | `chapters` | 12 chương, mục tiêu, thắng / chơi lại | `chapters/data.ts` |
-| `map` | bản đồ, chạm để đi tới | `core/map.ts` |
+| `map` | bản đồ nhỏ ở góc màn hình (`map/mini.ts`) và bản đồ lớn, chạm để đi tới | `core/map.ts`; cách vẽ bản đồ nhỏ ở `map/plan.ts` |
 | `story` | kịch bản: cảnh thoại, thư của ông, nhật ký | `story/data.ts` |
 | `guide` | mẹo hướng dẫn từng bước, dấu chân dẫn đường, trang "How to play" | `guide/data.ts` |
 | `daily` | trang "Today": quà, hôm nay muốn làm gì, 3 việc nhỏ, món được ưa chuộng | `daily/data.ts`; lịch trong tuần ở `town/week.ts` |
@@ -62,7 +62,10 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Cây trồng | một dòng trong `farm/data.ts`, món hàng cùng tên, model `crop_<id>1` và `crop_<id>2` |
 | Món ăn | một dòng trong `kitchen/data.ts` và món hàng cùng tên |
 | Loại cá | một dòng trong `fishing/data.ts` và món hàng cùng tên |
-| Đất rộng hơn, lối đi, hồ, cây, mảng hoa, địa điểm có tên | `core/map.ts` (chỉ có số liệu; `world.ts` dựng theo đó) |
+| Đất rộng hơn, lối đi, hồ, cây, mảng hoa, địa điểm có tên | `core/map.ts` (chỉ có số liệu; `world.ts` dựng theo đó). Mép đất phía bắc là `northEnd`, bờ biển là `COAST` trong `core/citymap.ts` |
+| Luống hoa oải hương, hoa tulip | một dòng trong `ROWS_OF_FLOWERS` của `core/map.ts` |
+| Một thứ hiện trên bản đồ nhỏ | thứ đứng yên: ổ `mapPins`; nhà người chơi xây: ổ `mapHouses`; thứ đang chạy: ổ `mapMovers` (đều trong `town/slots.ts`) |
+| Kiểu nhà nào vừa lô nào | `city/fits.ts` tự tính từ bề rộng trong `SIZE`: không ra đường xe chạy, không đâm vào nhà bên cạnh |
 | Khuôn viên trong phố (của mèo và hàng xóm): chỗ nào, rộng bao nhiêu, cây gì, luống trồng gì | một dòng trong `LOTS` của `core/map.ts` |
 | Kiểu bày của mọi khuôn viên: hàng rào, cổng hoa, lối đi, luống, viền hoa, cây hai bên nhà | `core/yards.ts`; sửa một chỗ, mọi khuôn viên đổi theo |
 | Công viên trước nhà và đường ray quanh nó | `GREEN`, `TOY_RAIL` trong `core/map.ts` |
@@ -73,7 +76,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Loại nhà, cửa hàng, công trình lớn | một mục trong `BUILDINGS` của `city/data.ts`, chỗ đứng trong `SIZE` và cửa trong `DOOR` của `core/citymap.ts`, model cùng tên |
 | Cấp thành phố, tiền thưởng, khu nào mở lúc nào | `RANKS` trong `city/data.ts` |
 | Lô đất, nhà có sẵn, đường phố, cầu, ga tàu, bến khinh khí cầu | `core/citymap.ts` (chỉ có số liệu; `city.ts` dựng theo đó) |
-| Một khu mới | `DISTRICTS`, đường, nhà và lô đất trong `core/citymap.ts`, rồi cho một cấp trong `RANKS` mở khu đó |
+| Một khu mới | `DISTRICTS`, đường, nhà và lô đất trong `core/citymap.ts`, rồi cho một cấp trong `RANKS` mở khu đó (`opens` là một danh sách, một cấp mở được nhiều khu) |
 | Xe, người đạp xe, thuyền, đàn vịt | một dòng trong `traffic/data.ts` (`beat`: chỉ chạy quanh những làn này); `npm run check` sẽ cho chạy thử |
 | Chỗ người dân hay tới, câu họ nói | `SPOTS`, `TALK` trong `citizens/data.ts`; câu riêng của chủ một cửa hàng là `line` trong `city/data.ts` |
 | Đồ trang trí | một dòng trong `decor/data.ts` và model cùng tên |
@@ -102,7 +105,7 @@ Không import nhau, mà qua bốn chỗ chung:
 
 1. **Ổ cắm** (`town/slots.ts`): thêm một phần vào chỗ của module khác. Ví dụ `farm` cắm hạt giống vào `storeGoods`, cửa hàng
    tự hiện ra mà không cần biết `farm` là gì. Có ổ cho món bán, thẻ cửa hàng, nâng cấp, việc với cư dân, menu, trang "Today"
-   (`todayParts`), câu tán gẫu (`smallTalk`), trang cuối chương (`endNotes`), hình nhỏ trên bản đồ (`mapPins`)…
+   (`todayParts`), câu tán gẫu (`smallTalk`), trang cuối chương (`endNotes`), hình nhỏ trên bản đồ (`mapPins`), tàu và xe đang chạy trên bản đồ nhỏ (`mapMovers`)…
    Căn phòng của mèo cũng chỉ là chỗ cắm: cuốn sổ trên bàn là của `daily`, kỷ vật trên kệ là của `finds`, tấm ảnh trên tường là của
    `memories`. Tắt module nào thì chỉ thứ đó biến mất.
    Người dân thành phố cũng vậy: ai có nhà cho họ ở thì thêm vào ổ `residents` (`town/residents.ts`).
@@ -245,6 +248,17 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
   nhà dùng được với mọi màu.
 - Chỉ người dân ở quanh người chơi mới thật sự có trong cảnh (nhiều nhất 13), nên thêm nhà không làm game chậm vì đông người.
 - Tên lô đất (`m1`, `g2`…) và tên loại nhà được lưu trong save: thêm thì được, đừng đổi tên hay dùng lại tên cũ cho chỗ khác.
+
+### Rải cây và bụi
+
+- Cây và bụi ngoài kế hoạch được rải tự động (`WOODS` trong `city.ts`). Hàm `room` ở đó quyết định chỗ nào còn trống: tránh đường, lối đi,
+  vòng xe đạp, ga tàu, bến khinh khí cầu, nhà và lô đất. Thêm một loại công trình cần chỗ trống thì thêm một điều kiện vào hàm này.
+- Thứ xa quá `HAZE` (trong `core/world.ts`) đã chìm hẳn trong sương nên không vẽ nữa.
+
+### Bản đồ nhỏ
+
+- `map/plan.ts` vẽ cả thung lũng một lần từ số liệu trong `core/map.ts` và `core/citymap.ts`, và vẽ lại khi người chơi xây thêm nhà.
+  `map/mini.ts` chỉ cắt ra phần quanh mèo rồi vẽ tàu, nhà của mèo, chỗ cần tới và mũi tên lên trên. Sửa đường hay hồ thì bản đồ tự đổi theo.
 
 ### Khuôn viên nhà
 

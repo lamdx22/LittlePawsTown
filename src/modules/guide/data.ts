@@ -62,7 +62,7 @@ export const nameOf = (s: Step): string => NPCS[s.who].name;
 
 /** Picture, what it is about, how it goes. `needs`: a place that has to exist. */
 export const PAGES: { img: string; title: string; text: string; needs?: string }[] = [
-  { img: 'up_boots', title: 'Getting around', text: 'Drag anywhere to walk, or tap a spot. Tap a person or a thing to go there and use it. The map takes you far. On a keyboard: arrows or WASD, and Space.' },
+  { img: 'up_boots', title: 'Getting around', text: 'Drag anywhere to walk, or tap a spot. Tap a person or a thing to go there and use it. The round map in the corner opens the large one: touch a place there to walk to it. On a keyboard: arrows or WASD, and Space.' },
   { img: 'can', title: 'The garden', text: 'Plant, water, wait, harvest. Hold the button to do bed after bed. Watered crops grow on while the game is closed.', needs: 'farm' },
   { img: 'up_stall', title: 'Your stall', text: 'Lay goods on the trays and pick a price. Every neighbour likes some things better than others.', needs: 'stall' },
   { img: 'seed_carrot', title: 'Bruno\'s store', text: 'Seeds and sugar, upgrades that last, and your trade. Out of everything? Ask Bruno, he helps out.', needs: 'shop' },

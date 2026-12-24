@@ -10,8 +10,10 @@ import { floor, scene } from './world';
 /** Top left: modules append their own boxes. */
 export const corner = el('div', { class: 'hud' });
 const tools = el('div', { class: 'tools' });
+/** Top right: the tools, and whatever a module puts before them. */
+export const side = el('div', { class: 'side' }, tools);
 const actBox = el('div', { class: 'act' });
-hudLayer.append(corner, tools, actBox);
+hudLayer.append(corner, side, actBox);
 document.body.append(root);
 
 /** Leave what the player is in the middle of and open something, if the game is in a state for it. */

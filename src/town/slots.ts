@@ -106,6 +106,11 @@ export const menuParts = slot<() => MenuPart>();
 /** A small picture on the map: a station, a plot for sale. Asked each time the map opens. */
 export interface MapPin { x: number; z: number; img: string; name: string }
 export const mapPins = slot<() => MapPin[]>();
+/** Something that moves about on the little map, `long` metres: the cars of a train. Asked many times a second. */
+export interface MapMover { x: number; z: number; heading: number; long: number; colour: string }
+export const mapMovers = slot<() => MapMover[]>();
+/** Houses that were not there from the beginning. The plan is painted again when `skyline` in core/view.ts goes up. */
+export const mapHouses = slot<() => { m: string; x: number; z: number; roof: string }[]>();
 
 /** Where in the player's room something of a module can lie. */
 export type RoomSpot = 'table' | 'shelf' | 'wall';

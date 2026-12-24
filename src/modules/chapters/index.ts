@@ -71,6 +71,7 @@ const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.46, 4), new THREE.Me
 arrow.rotation.x = Math.PI;
 function drawArrow(): void {
   const l = flow.playing && !currentMode() ? lead.at ?? goalNow()?.at : undefined, p = l?.at();
+  lead.now = l ?? null;
   arrow.visible = !!p && Math.hypot(p.x - me.pos.x, p.z - me.pos.z) > 2.6;
   if (!l || !p) return;
   arrow.position.set(p.x, floor(p.x, p.z) + (l.arrow ?? 2.75) + Math.sin(flow.now * 4) * 0.14, p.z);

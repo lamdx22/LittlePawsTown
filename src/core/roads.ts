@@ -106,6 +106,8 @@ const lane = (id: string, line: Point[], over?: string): Lane => { const l: Lane
 }
 /** Every lane and curve as a line, for the ground and for whoever has to keep off the road. */
 export const ROAD_LINES: { pts: Point[]; w: number }[] = [...LANES_BY_ID.values()].filter((l) => !(l.id in CYCLES)).map((l) => ({ pts: [...l.pts.filter((_, i) => i % 3 === 0), l.pts[l.pts.length - 1]], w: LANE.half * 2 }));
+/** The rounds that only bicycles make. */
+export const CYCLE_LINES: { pts: Point[]; w: number }[] = Object.keys(CYCLES).map((id) => ({ pts: LANES_BY_ID.get(id)!.pts, w: LANE.half * 2 }));
 
 // ───────────────────────── who drives there ─────────────────────────
 /** A walker, or anything else one must not run over. */

@@ -14,6 +14,7 @@ import { toast } from '../../core/ui';
 import { snap } from '../../core/view';
 import { setObstacles } from '../../core/path';
 import { cull, scene } from '../../core/world';
+import { mapMovers } from '../../town/slots';
 import { count } from '../../town/stats';
 
 const CARS: Car[] = [
@@ -83,6 +84,7 @@ export const toytrainModule: GameModule = {
   icons() { snap('toytrain', ride('loco', CARS[0], false).g, 0.6, 0.3); },
   init() {
     train = new Train('toytrain', GREEN_RAIL, CARS);
+    mapMovers.add(() => train.onMap());
     for (const [kind, size, turn, car, z] of CHILDREN) train.invite(kind, size, turn, car, 0, z, SEAT);
     balloons = make('balloons');
     balloons.position.set(0, 1.3, -1.0);

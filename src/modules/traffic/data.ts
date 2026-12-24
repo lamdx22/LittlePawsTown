@@ -7,13 +7,20 @@ export const SIZES: Record<'van' | 'bike', [number, number]> = { van: [2.42, 1.4
 /** `lane`: where it starts, from one crossing to the next one, or a round of CYCLES; `at`: how many metres along. `beat`: the lanes it keeps to, instead of driving all over the city; `turn`: the colours of the clothes. */
 export interface VehicleSpec { by: 'van' | 'bike'; lane: string; at: number; top: number; beat?: string[]; roof: string; wall?: string; who?: string; turn?: number }
 const GREEN = ['green-green'];
+/** Around both blocks of Buttercup Row, one way and the other. */
+const ROW = ['tulip-duck', 'duck-apple', 'apple-bee', 'bee-clover', 'clover-honey', 'honey-tulip'], WOR = ['duck-tulip', 'apple-duck', 'bee-apple', 'clover-bee', 'honey-clover', 'tulip-honey'];
 export const VEHICLES: VehicleSpec[] = [
   // around Daisy Green, past the player's gate
   { by: 'van', lane: 'green-green', at: 4, top: 2.9, beat: GREEN, roof: '#e87f9a', wall: '#fff4ea' },
   { by: 'bike', lane: 'green-green', at: 34, top: 3.3, beat: GREEN, roof: '#5fa8d8', who: 'dog', turn: 0.55 },
   { by: 'bike', lane: 'green-green', at: 66, top: 3, beat: GREEN, roof: '#f2b54a', who: 'bunny', turn: 0.8 },
+  // on Buttercup Row
+  { by: 'van', lane: 'duck-apple', at: 6, top: 2.9, beat: ROW, roof: '#e8a942', wall: '#fff4ea' },
+  { by: 'bike', lane: 'clover-honey', at: 8, top: 3.4, beat: ROW, roof: '#e2604c', who: 'sheep', turn: 0.45 },
+  { by: 'bike', lane: 'apple-duck', at: 12, top: 3.1, beat: WOR, roof: '#4f9fb5', who: 'fox', turn: 0.7 },
   // all over the city
-  { by: 'van', lane: 'inn-green', at: 20, top: 3.3, roof: '#8f7be0', wall: '#f4f0ff' },
+  { by: 'van', lane: 'mill-green', at: 4, top: 3.3, roof: '#8f7be0', wall: '#f4f0ff' },
+  { by: 'van', lane: 'tulip-mill', at: 20, top: 3.2, roof: '#6fb0d8', wall: '#fff6e0' },
   { by: 'van', lane: 'bridge-boulevard', at: 14, top: 3.4, roof: '#e2604c', wall: '#fff0d0' },
   { by: 'van', lane: 'park-school', at: 6, top: 3.1, roof: '#4f9fb5', wall: '#dff2f4' },
   { by: 'van', lane: 'gate-park', at: 3, top: 3.2, roof: '#e8a942', wall: '#fff6e0' },
@@ -34,8 +41,8 @@ const oval = (x: number, z: number, rx: number, rz: number): Way => Array.from({
 export const BOATS: Boat[] = [
   { model: 'sailboat', sail: '#e2604c', way: oval(118, -16.6, 12, 2.1), start: 0, top: 1.2 },
   { model: 'sailboat', sail: '#fff0d0', way: oval(112, -25.2, 17, 2.2), start: 30, top: 1 },
-  { model: 'sailboat', sail: '#4f9fb5', way: oval(67, -27, 22, 2.4), start: 44, top: 1.1 },
-  { model: 'sailboat', sail: '#f2b54a', way: oval(6, -28, 30, 2.6), start: 90, top: 1.1 },
+  { model: 'sailboat', sail: '#4f9fb5', way: oval(126, -33.5, 20, 2.4), start: 44, top: 1.1 },
+  { model: 'sailboat', sail: '#f2b54a', way: oval(118, -44, 18, 2.6), start: 90, top: 1.1 },
 ];
 
 /** A mother with her young, or swans. `y`: how high the water is. */
@@ -50,5 +57,6 @@ export const FLOCKS: Flock[] = [
   { birds: FAMILY, way: river(-32, 34, 1.4, (x) => 44 + 1.3 * Math.sin(x * 0.07)).map(([z, x]): [number, number] => [x, z]), y: -0.75, start: 20, top: 0.7 },
   { birds: ['swan', 'swan'], way: oval(118, 30, 6.6, 2.1), y: -0.2, start: 0, top: 0.5 },
   { birds: FAMILY, way: oval(28.5, 25.5, 6.6, 4.2), y: -0.2, start: 8, top: 0.6 },
+  { birds: FAMILY, way: oval(8.7, -38.4, 2.7, 1.5), y: -0.2, start: 4, top: 0.5 },
   { birds: ['duckie', 'duckling', 'duckling'], way: oval(13.3, 9.4, 2.3, 1.3), y: -0.2, start: 0, top: 0.45 },
 ];

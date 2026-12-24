@@ -1,13 +1,13 @@
-// The map of the valley: where everything is, where you are, and a tap to walk there.
+// The map of the valley: a little one in the corner, and a large one with every name on it, where a tap walks there.
 import { Actor } from '../../core/actors';
 import { sfx } from '../../core/audio';
-import { addTool } from '../../core/hud';
 import { PLACES } from '../../core/map';
 import type { GameModule } from '../../core/module';
 import { me, walkTo } from '../../core/player';
 import { closePanel, el, icon, icons, openPanel } from '../../core/ui';
 import { aerial, fromMap, skyline, toMap } from '../../core/view';
 import { mapPins } from '../../town/slots';
+import { addMini, drawMini } from './mini';
 import './style.css';
 
 /** A folded map with a river and a pin. */
@@ -40,5 +40,6 @@ function openMap(): void {
 export const mapModule: GameModule = {
   id: 'map',
   icons() { icons.map = `data:image/svg+xml,${encodeURIComponent(FOLDED)}`; },
-  init() { addTool('Map', 'map', openMap); },
+  init() { addMini(openMap); },
+  tick: drawMini,
 };

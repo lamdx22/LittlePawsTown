@@ -14,7 +14,14 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Khuôn viên nhà trong phố và đoàn tàu nhỏ** (đợt mới nhất)
+**Đất rộng về phía bắc và bản đồ nhỏ** (đợt mới nhất)
+- Biển phía sau phố nhà mèo được đẩy đi. Ở đó giờ là khu Buttercup Row: hai dãy phố, 6 khuôn viên có người ở, hồ vịt, nhà chòi, sân chơi,
+  cánh đồng tulip có cối xay gió, rừng thông và đồi. Đứng trong vườn nhà không còn thấy biển.
+- Khu mới có 6 lô đất để xây (mở từ cấp Village), một bến khinh khí cầu, và thêm bốn xe chạy quanh phố.
+- Bản đồ nhỏ hình tròn ở góc trên bên phải: thấy phố quanh mèo, hai đoàn tàu đang chạy, nhà mình và chỗ cần tới. Chạm vào thì mở bản đồ lớn.
+- Khi mua đất, game chỉ mời những kiểu nhà vừa lô đó. Trước đây có 8 lô hẹp ở chợ và bến cảng cho đặt cả nhà quá rộng, lấn ra đường.
+
+**Khuôn viên nhà trong phố và đoàn tàu nhỏ**
 - Mở game là mèo đứng ngay trong vườn nhà mình, trên con phố đông người Daisy Green: hàng xóm hai bên, công viên có đài phun nước trước
   cổng, xe và người qua lại.
 - Nhà và vườn là một khuôn viên trọn vẹn: rào trắng, cổng hoa, lối đá tới cửa, luống hai bên, cây hai bên nhà, viền hoa, khóm hoa dại,
@@ -51,17 +58,17 @@ Game chưa nộp duyệt trên Falcon.
 - Tự lưu tiến trình; có thể chơi lại chương từ đầu.
 
 **Xây thành phố**
-- 5 khu bên kia sông: vườn ven suối (Riverside Gardens), quảng trường chợ (Market Square), bến cảng (Harbour), công viên hoa
-  (Blossom Park), đồi lá đỏ (Maple Hill). Có sẵn 27 ngôi nhà và 30 lô đất trống để người chơi mua.
+- 6 khu: Buttercup Row phía bắc phố nhà mèo, và 5 khu bên kia sông: vườn ven suối (Riverside Gardens), quảng trường chợ (Market Square), bến cảng (Harbour), công viên hoa
+  (Blossom Park), đồi lá đỏ (Maple Hill). Bên kia sông có sẵn 27 ngôi nhà; cả 6 khu có 36 lô đất trống để người chơi mua.
 - 14 loại công trình: 4 kiểu nhà ở, 5 cửa hàng, 5 công trình lớn (vòng quay ngựa gỗ, nhà kính, hải đăng, quán trà, đài thiên văn).
 - Chọn kiểu nhà, màu mái và màu tường ngay trên lô đất, nhìn thấy trước khi trả tiền. Nhà lên dần có giàn giáo và thợ mộc;
   mang bữa trưa tới thì xong ngay. Sơn lại được.
 - Nhà cho tiền thuê (tích tối đa 10 giờ). Cửa hàng và công trình lớn giúp việc buôn bán: cây lớn nhanh hơn, khách đông hơn, bán được giá hơn.
-- 6 cấp từ xóm nhỏ (Hamlet) tới thành phố (City). Mỗi lần lên cấp có thưởng, và các cấp dưới City mở thêm một khu để xây.
+- 6 cấp từ xóm nhỏ (Hamlet) tới thành phố (City). Mỗi lần lên cấp có thưởng, và các cấp dưới City mở thêm khu để xây.
 
 **Đời sống hằng ngày và phương tiện**
 - Tàu hoả nhỏ chạy vòng quanh thành phố: đầu máy, hai toa khách, toa chở hoa, toa bồn tắm của đàn vịt con. 5 ga, đi miễn phí.
-- Khinh khí cầu bay giữa 6 bến, 5 xu một chuyến. Xe đạp riêng của mèo, nhanh gấp đôi đi bộ.
+- Khinh khí cầu bay giữa 7 bến, 5 xu một chuyến. Xe đạp riêng của mèo, nhanh gấp đôi đi bộ.
 - Xe tải giao hàng, người đạp xe, thuyền buồm, đàn vịt và thiên nga đi lại suốt ngày.
 - Người dân sinh hoạt theo giờ: đi chợ, tưới hoa, chờ tàu, ngồi quán, ngồi ghế đá, câu cá, chơi, dạo phố, về nhà. Nhà mới xây thì có người dọn
   tới. Chào hỏi mỗi người một lần một ngày được 2 xu.
@@ -88,11 +95,11 @@ Game chưa nộp duyệt trên Falcon.
   phẳng, chạm cả dòng để đi tới.
 - Trang "Today" chia hai bước: mở quà trước, rồi mới tới câu hỏi hôm nay muốn làm gì.
 - Khi chơi chỉ hiện mục tiêu đang cần làm; đủ mục tiêu của chương nằm trong menu. Chạm túi tiền để mở giỏ đồ.
-- Bản đồ có ga tàu, bến khinh khí cầu, lô đất đang bán và chú thích.
+- Bản đồ nhỏ luôn ở góc trên bên phải; bản đồ lớn có ga tàu, bến khinh khí cầu, lô đất đang bán và chú thích.
 - Cầm dọc thì bảng trượt lên từ dưới, nút xếp thành cột. Cầm ngang thì bảng ở giữa, nút xếp thành hàng. Có màn hình chờ lúc mở game.
 
 **Hình ảnh**
-- Thế giới 3D dựng bằng Blender, rộng 179 × 97 m (trước đây 84 × 46 m), ánh sáng ban ngày, tông tươi sáng kiểu đồng cỏ.
+- Thế giới 3D dựng bằng Blender, rộng 179 × 147 m (trước đây 179 × 97 m), ánh sáng ban ngày, tông tươi sáng kiểu đồng cỏ.
 - Xe đạp, tàu hoả, đồ đạc trên phố và quanh làng được dựng lại kỹ hơn; đồ dùng trên quầy có chi tiết nhìn gần được.
 - Cỏ dày, hoa mọc thành mảng màu, phố lát đá, hai con sông có cầu, mặt nước kiểu tranh vẽ.
 - Mèo và 10 cư dân chính, mỗi con có dáng, màu mắt và trang phục riêng, biết chớp mắt. Người dân thành phố dùng cùng dáng với màu áo khác.
@@ -130,13 +137,13 @@ Game chưa nộp duyệt trên Falcon.
 | Chuyến tàu bốn giờ: cả hai cách, có và không có quà tự làm | Đạt ở 4 cỡ màn hình |
 | Nấu ăn, câu cá, nâng cấp, chọn nghề, trang trí, giao đơn, tặng quà | Đạt |
 | Đi tàu, bay khinh khí cầu, đi xe đạp, xây nhà, lên cấp, thu tiền thuê | Đạt |
-| Xây kín cả 30 lô đất | Không công trình nào chồng lên cây, đèn hay đường |
+| Xây kín cả 36 lô đất bằng kiểu nhà rộng nhất được phép, theo hai thứ tự | Không công trình nào chồng lên cây, đèn hay đường, không chắn làn xe nào |
 | Chơi lại chương, lưu và mở lại, đọc save của bản đầu | Đạt |
 | Bắt đầu trong vườn, vào nhà, ra lại | Đạt |
 | Khuôn viên: cổng trước, cổng sau, 16 luống, cửa, ghế, mọi chỗ người dân tới | Đi tới được hết |
 | Đoàn tàu nhỏ: rung chuông, lên, xuống, tự dừng khi mèo đứng trên ray | Đạt |
-| Xe cộ: 14 xe trong nửa giờ, và giờ cao điểm 26 xe | Không xe nào ra khỏi đường, không xe nào chạm nhau |
-| Làn xe: 8.637 điểm dọc mọi làn | Không có cây, đèn hay nhà nào chắn |
+| Xe cộ: 18 xe trong nửa giờ, và giờ cao điểm 34 xe | Không xe nào ra khỏi đường, không xe nào chạm nhau |
+| Làn xe: 12.552 điểm dọc mọi làn | Không có cây, đèn hay nhà nào chắn |
 | Tắt lần lượt 31 module (tất cả trừ `chapters`) | Phần còn lại vẫn chạy. Riêng chương 6 chỉ có mục tiêu với cư dân, nên tắt `neighbours` thì chương đó thắng ngay |
 | Chạm để nói chuyện và mở cửa hàng (màn hình cảm ứng giả lập) | Đạt 7/7 trường hợp |
 | Giả lập hai tuần chơi: nhận quà, bỏ lỡ ngày, qua nửa đêm lúc đang chơi, chỉnh lùi đồng hồ, chơi lại chương | Đạt |
@@ -149,7 +156,7 @@ Game chưa nộp duyệt trên Falcon.
 ## Việc còn lại
 
 1. Thử trên điện thoại thật: tốc độ, độ nóng máy, thao tác chạm, cả màn dọc lẫn màn ngang. Thành phố làm cảnh nặng hơn trước
-   (góc nặng nhất là quanh nhà mèo, khoảng 1,65 triệu tam giác một khung hình, tính cả bóng đổ), nên đây là việc cần làm trước nhất.
+   (góc nặng nhất là quanh nhà mèo, khoảng 1,76 triệu tam giác một khung hình, tính cả bóng đổ), nên đây là việc cần làm trước nhất.
 2. Cho người thật chơi liền mạch 12 chương để chỉnh giá nhà, tiền thuê, tiền công mỗi ca, thời gian chờ và nhịp của lời thoại.
 3. Làm tiếp các kịch bản còn lại trong `GAMEPLAY-SCENARIOS.md`: chuyến phà gặp mưa (06), chợ đêm (07), hai chiếc va li (08), bức ảnh trong cửa tiệm (10).
 4. Nghĩ hoạt động riêng cho các vùng ngoài của thị trấn cũ (hái táo, câu cá ở hồ sen, hái oải hương).

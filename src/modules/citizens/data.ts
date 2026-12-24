@@ -24,8 +24,15 @@ const HERE: Spot[] = [
   ...[[-1.8, 29.2, 1.6], [-19.3, 30.2, 1]].flatMap(([x, z, r]): Spot[] => [0, 1, 2].map((k) => ({ doing: 'play', x: x + Math.sin(k * 2.1) * r, z: z + Math.cos(k * 2.1) * r, heading: 0, time: [12, 24], run: r }))),
   ...LOTS.filter((l) => l.back !== undefined && !l.mine).flatMap((l): Spot[] => [-1, 1].map((k) => ({ doing: 'water', x: l.x + k * 0.5, z: l.front - 3.7 + k * 1.2, heading: (k * Math.PI) / 2, time: [10, 20], pose: 'water', tool: 'can' }))),
 ];
+/** Buttercup Row: on the pavements, around the duck pond and among the tulips. */
+const ROW: Spot[] = [
+  ...pair(-12.6, -23.3, Math.PI / 2), ...pair(-22.4, -28, Math.PI / 2), ...pair(3.2, -28, Math.PI / 2), ...pair(-30.8, -45.9, Math.PI / 2), ...pair(1.6, -50, Math.PI / 2), ...pair(15.4, -45.9, Math.PI / 2), ...pair(13.6, -34.2, 0.6), ...pair(30.6, -28.6, 0.4),
+  ...[[4, -38.4, Math.PI / 2], [13.4, -39.4, -Math.PI / 2], [9.4, -34.6, 0]].map(([x, z, heading]): Spot => ({ doing: 'fish', x, z, heading, time: [20, 44] })),
+  ...[33, 36.2, 40].map((x, i): Spot => ({ doing: 'water', x, z: -21.6 - i * 3.6, heading: Math.PI, time: [10, 22], pose: 'water', tool: 'can' })),
+  ...[[13.6, -43.8, 1.1], [-2.4, -39.8, 1], [36, -16.6, 1.5]].flatMap(([x, z, r]): Spot[] => [0, 1, 2].map((k) => ({ doing: 'play', x: x + Math.sin(k * 2.1) * r, z: z + Math.cos(k * 2.1) * r, heading: 0, time: [12, 24], run: r }))),
+];
 export const SPOTS: Spot[] = [
-  ...HERE,
+  ...HERE, ...ROW,
   ...chats.flatMap(([x, z], i) => pair(x, z, i * 1.3)),
   ...lawns.flatMap(([x, z, r]): Spot[] => [0, 1, 2].map((k) => ({ doing: 'play', x: x + Math.sin(k * 2.1) * r, z: z + Math.cos(k * 2.1) * r, heading: 0, time: [12, 24], run: r }))),
   ...[112, 116.8, 123.6, 126.4, 131.4].map((x): Spot => ({ doing: 'fish', x, z: -10.35, heading: Math.PI, time: [30, 60], pose: 'fish', tool: 'rod' })),
@@ -46,6 +53,10 @@ export const TALK: Record<'any' | DistrictKey | 'child', string[]> = {
     'Hello, neighbour! Same fence, same gate, and still everybody knows which house is yours.', 'The little train passed me eleven times this morning. I waved eleven times.', 'Your grandpa built the gate with the roses. We all liked it so much that we wanted one, too.',
     'Lean over the fence whenever you need sugar. Or company.', 'My carrots are taller than yours. I only say that because they are not.', 'I sit at the fountain with my tea. When the train whistles, I take a sip.',
   ],
+  meadow: [
+    'We are the newest street in town. The paint on my gate is still a little sticky.', 'I counted the ducks this morning. Then they moved, and I had to begin again.', 'Follow the tulips until you hear the mill. That is where I go when I want to think.',
+    'You can hardly hear the sea from here. My cat is very pleased about that. So am I.', 'There is still a plot or two on our row. Tell somebody nice.',
+  ],
   market: ['Meet you at the fountain? Everybody says that, and then nobody finds each other.', 'The bread van comes by at eight. Or at ten. It smells the same.', 'I toss a coin into the fountain every week. I am saving up for a second wish.', 'Smell that? The bakery has the window open.'],
   garden: ['I painted my fence white. Now the grass looks greener.', 'We swap seeds over the hedge here. Come by with some!', 'The brook sounds different in every season.', 'My roses are taller than I am. I am very proud, and a little afraid.'],
   harbour: ['The one with the red sail always wins. It does not know that it is a race.', 'You get used to the smell of fish. Then you begin to like it.', 'Three knots a day, that is how I learned them all.', 'On a clear day you can see Grandpa\'s street from here. On other days you can imagine it.'],
@@ -53,4 +64,4 @@ export const TALK: Record<'any' | DistrictKey | 'child', string[]> = {
   maple: ['On this hill it is always October. We do not ask why.', 'I rake the leaves into a pile, then somebody jumps into it. Usually me.', 'At night the stars come so close up here that you want to offer them tea.', 'Good boots, warm scarf, hot cider. That is the whole secret.'],
   child: ['Tag! You are it!', 'I can hold my breath from here to the lamp post.', 'Do you know what is under the bridge? Me, yesterday!', 'The train waved at me. The TRAIN!', 'When I grow up I want to be a duck.', 'I have a stone. Do you want to see my stone?'],
 };
-type DistrictKey = 'green' | 'market' | 'garden' | 'harbour' | 'blossom' | 'maple';
+type DistrictKey = 'green' | 'meadow' | 'market' | 'garden' | 'harbour' | 'blossom' | 'maple';

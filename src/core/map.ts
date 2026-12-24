@@ -3,17 +3,21 @@
 // The city across the rivers is in citymap.ts.
 import { CITY_PLACES, DOOR, PARK_POND, SIZE } from './citymap';
 
-/** How far anybody can walk. */
-export const BOUNDS = { x0: -42, x1: 137, z0: -10.5, z1: 86.5 };
-/** The old town, which was here first: everything west and north of the rivers. */
+/** How far anybody can walk. East of the river the land ends sooner: see `northEnd`. */
+export const BOUNDS = { x0: -42, x1: 137, z0: -60.5, z1: 86.5 };
+/** The last z one can walk to in the north: far out on the player's side of the river, behind the town hall on the other one. */
+export const northEnd = (x: number): number => (x < 50 ? BOUNDS.z0 : -10.5);
+/** The old town around the square and Daisy Green. Buttercup Row lies north of it. */
 export const OLD_TOWN = { x0: -42, x1: 42, z0: -10.5, z1: 36 };
 /** The ground reaches further than anybody can walk: width, depth, and its middle. */
-export const GROUND = { w: 288, d: 136, x: 47.5, z: 36 };
+export const GROUND = { w: 288, d: 200, x: 47.5, z: 4 };
 
 export interface Water { x: number; z: number; rx: number; rz: number }
 export const POND: Water = { x: 14.2, z: 8, rx: 6.2, rz: 4.7 };
 export const LAKE: Water = { x: 28.5, z: 25.5, rx: 10, rz: 6.6 };
-export const WATERS: Water[] = [POND, LAKE, PARK_POND];
+/** The duck pond on Buttercup Row. */
+export const DUCK_POND: Water = { x: 8.7, z: -38.4, rx: 4.4, rz: 3 };
+export const WATERS: Water[] = [POND, LAKE, PARK_POND, DUCK_POND];
 /** An island in the lake, as a share of its size. */
 export const ISLE = 0.26;
 
@@ -29,7 +33,10 @@ export const PLACES: Place[] = [
   { name: 'Lavender field', board: [-35.6, 25.4, 0.15], to: [-36.6, 24], pin: [-32.6, 35.6] },
   { name: 'Kite hill', board: [11.6, 26.2, -0.15], to: [9.3, 27.4], pin: [9, 30.6] },
   { name: 'Lily lake', board: [18.6, 20.4, -0.25], to: [16.2, 21.4], pin: [28.4, 25.6] },
-  { name: 'Pine camp', board: [26.2, -1.4, -0.1], to: [30.6, 1.4], pin: [32.2, -2.6] },
+  { name: 'Pine camp', board: [28.3, -1.35, -0.1], to: [30.6, 1.4], pin: [32.2, -2.6] },
+  { name: 'Buttercup Row', board: [-13.2, -21.5, 0.1], to: [-10.4, -23.9], pin: [-20, -26] },
+  { name: 'Duck pond', board: [4.7, -30.5, 0.1], to: [8.7, -32.4], pin: [8.7, -38.4] },
+  { name: 'Tulip field', board: [29.4, -19.4, -0.1], to: [28.4, -27], pin: [36, -27.4] },
   ...CITY_PLACES,
 ];
 
@@ -50,6 +57,13 @@ export const LOTS: Lot[] = [
   // Paw Street
   { m: 'cottage2', x: -27.4, z: -6.6, half: 4.6, front: -0.95, roof: '#4a90c4', wall: '#fff4dc', trees: ['blossom', 'appletree'], beside: 'clothesline' },
   { m: 'cottage', x: -18.2, z: -6.6, half: 4.6, front: -0.95, roof: '#e8a942', wall: '#fbe6c0', trees: ['citytree', 'blossom'], beside: 'bench' },
+  // Buttercup Row: with a garden between the two streets, and without one at the back
+  { m: 'cottage2', x: -28.1, z: -39.2, half: 5.7, front: -28.6, back: -43.8, roof: '#e8a942', wall: '#ffe9dc', grows: ['carrot', 'pumpkin'], trees: ['citytree', 'blossom'], beside: 'bench' },
+  { m: 'cottage', x: -16.7, z: -39.2, half: 5.7, front: -28.6, back: -43.8, roof: '#4a90c4', wall: '#fff4dc', grows: ['strawberry', 'wheat'], trees: ['appletree', 'citytree'], beside: 'beehive' },
+  { m: 'cottage', x: -35.2, z: -56.25, half: 4.6, front: -50.6, roof: '#6aa862', wall: '#fbe6c0', trees: ['appletree', 'citytree'], beside: 'clothesline' },
+  { m: 'cottage2', x: -11.2, z: -56.25, half: 4.6, front: -50.6, roof: '#e0744c', wall: '#e4f0dc', trees: ['blossom', 'appletree'], beside: 'bench' },
+  { m: 'cottage', x: -2, z: -56.25, half: 4.6, front: -50.6, roof: '#9a76c4', wall: '#fff4dc', trees: ['citytree', 'blossom'], beside: 'beehive' },
+  { m: 'cottage2', x: 20.6, z: -56.25, half: 4.6, front: -50.6, roof: '#cf6f8a', wall: '#fff0d2', trees: ['blossom', 'citytree'], beside: 'clothesline' },
 ];
 export const HOME_LOT = LOTS.find((l) => l.mine)!;
 export const TOWN_STREETS: { pts: [number, number][]; w: number }[] = [
@@ -72,11 +86,17 @@ export const PATHS: [number, number][][] = [
     if (l.back === undefined) return [[[l.x, step], [l.x, l.front + 0.5]]];
     // on the side of the house that has more room
     const p = door < 0 ? (l.x - l.half + middle - hw) / 2 : (l.x + l.half + middle + hw) / 2;
-    return [[[l.x, step], [l.x, l.front + 0.4]], [[l.x, step + 0.4], [p, step - 0.2], [p, l.back], [p, 2.9]]];
+    return [[[l.x, step], [l.x, l.front + 0.4]], [[l.x, step + 0.4], [p, step - 0.2], [p, l.back], [p, l.back - 2.9]]];
   }),
   [[13.6, 2], [13.6, 3.4]],
   [[0.5, 4.6], [1.4, 7], [2.5, 12], [2.7, 17], [2.2, 21]],
   [[11, -0.6], [14, -2], [17.5, -8.5]],
+  // north to Buttercup Row: past the shop, past the mill, through the orchard, and from the camp to the tulips
+  [[-12.3, -0.7], [-12.3, -11], [-11.2, -14.4], [-10.4, -23.6]],
+  [[17.5, -8.5], [15.9, -11], [15.7, -16.6], [16.2, -23.6]],
+  [[-36.2, 1.4], [-36.6, -3], [-36.4, -10], [-36.5, -23.6]],
+  [[31.2, 0.4], [31.3, -6], [31.6, -13], [31, -19.6]],
+  [[26.9, -27], [30, -27], [36.2, -27.3], [36.2, -34.2]], [[31, -19.6], [30, -27]],
   // west to the orchard
   [[-30, 1.1], [-32, 0.9], [-35.5, 1.8]],
   // from the road to kite hill, to the lake and to the camp
@@ -86,29 +106,28 @@ export const PATHS: [number, number][][] = [
 ];
 /** Neighbours' houses in the old town: model, x, z, roof and walls. The back row is only looked at. */
 export const TOWN_HOUSES: { m: string; x: number; z: number; roof: string; wall: string }[] = [
-  { m: 'cottage', x: 23.6, z: -5, roof: '#e0744c', wall: '#fff4dc' },
-  { m: 'cottage', x: -29.4, z: -13, roof: '#5fa577', wall: '#fbe6c0' }, { m: 'townhouse', x: -23, z: -12.9, roof: '#e0664a', wall: '#fff0d2' }, { m: 'tallhouse', x: -14.4, z: -12.7, roof: '#e09a3e', wall: '#d4e8ea' },
-  { m: 'tallhouse', x: -5, z: -13.4, roof: '#4f8fc0', wall: '#ffdcc2' }, { m: 'townhouse', x: 6.4, z: -13.4, roof: '#6aa862', wall: '#ffd9dc' }, { m: 'cottage2', x: 13.2, z: -13.6, roof: '#cf6f8a', wall: '#fff4dc' },
+  { m: 'cottage', x: -29.4, z: -13, roof: '#5fa577', wall: '#fbe6c0' }, { m: 'townhouse', x: -23, z: -12.9, roof: '#e0664a', wall: '#fff0d2' }, { m: 'tallhouse', x: -15.6, z: -12.7, roof: '#e09a3e', wall: '#d4e8ea' },
+  { m: 'tallhouse', x: -5, z: -13.4, roof: '#4f8fc0', wall: '#ffdcc2' }, { m: 'townhouse', x: 6.4, z: -13.4, roof: '#6aa862', wall: '#ffd9dc' }, { m: 'cottage2', x: 12.1, z: -13.6, roof: '#cf6f8a', wall: '#fff4dc' },
 ];
 
 /** Trees that stand where one walks: model, x, z, size. */
 export const TREES: [string, number, number, number][] = [
-  ['tree0', -12.2, -5.8, 1.15], ['tree0', -4.6, -10.4, 0.95], ['tree1', 5.1, -11, 1.05], ['tree0', 14.2, -6.2, 1.05], ['tree1', 7.4, -9.9, 0.85],
-  ['tree0', 9.4, 14.9, 0.95], ['tree0', 13.6, 24.6, 1.1], ['tree0', 21.4, 3.2, 1.2], ['tree1', 21.8, 11, 1.2], ['tree1', -17.6, -10.2, 1.15],
-  ['cypress', -11.6, -8.8, 1.2], ['cypress', -4.6, -8.3, 0.95], ['cypress', 4.6, -9.5, 1.1], ['cypress', 13.7, -9.8, 1.3], ['cypress', 14.9, -9.2, 1.05], ['cypress', -20, -10, 1.3], ['cypress', -29.8, -9.6, 1.05], ['cypress', 20.6, -5.2, 1.2],
+  ['tree0', -7.4, -17.8, 1.15], ['tree0', -4.6, -10.4, 0.95], ['tree1', 5.1, -11, 1.05], ['tree0', 14.2, -6.2, 1.05], ['tree1', 7.4, -9.9, 0.85],
+  ['tree0', 9.4, 14.9, 0.95], ['tree0', 13.6, 24.6, 1.1], ['tree0', 21.4, 3.2, 1.2], ['tree1', 20.9, 12, 1.2], ['tree1', -17.6, -10.2, 1.15],
+  ['cypress', -13.6, -17.6, 1.2], ['cypress', -4.6, -8.3, 0.95], ['cypress', 4.6, -9.5, 1.1], ['cypress', 13.7, -9.8, 1.3], ['cypress', 14.9, -9.2, 1.05], ['cypress', -20, -10, 1.3], ['cypress', -29.8, -9.6, 1.05], ['cypress', 20.6, -5.2, 1.2],
   // the south
-  ['tree1', 13, 34, 1.2], ['tree0', 17.5, 33.6, 1.2], ['tree1', 39.8, 20, 1.15], ['tree0', 26.6, 10.6, 1.05], ['cypress', 39.6, 33, 1.3],
+  ['tree1', 13, 34, 1.2], ['tree0', 17.5, 33.6, 1.2], ['tree1', 39.8, 20, 1.15], ['tree0', 39.6, 11.9, 1.05], ['cypress', 39.6, 33, 1.3],
   // the orchard, in rows
   ...[-9, -5.2, 5].flatMap((z, j) => [-38.6, -34.8, -31].map((x, i): [string, number, number, number] => ['appletree', x + (j % 2) * 0.9, z + (i % 2) * 0.3, 0.95 + ((i * 7 + j * 3) % 5) * 0.05])),
   // pines around the camp
-  ...([[27.6, -7.4, 1.35], [31.4, -8.6, 1.2], [35.2, -7.2, 1.45], [38.8, -8.8, 1.25], [40.4, -4.2, 1.4], [37.6, -2.7, 1.1], [40.6, 3.4, 1.35], [37.4, 6.2, 1.2], [40.2, 9.8, 1.4], [35.6, 10.2, 1.05], [26.6, 5.2, 1.15], [23.8, 8, 1.3], [37.2, 12.2, 1.25], [34, -4.4, 0.95], [28.6, 7.6, 0.95]] as const).map(([x, z, s]): [string, number, number, number] => ['pine', x, z, s]),
+  ...([[28.4, -7.6, 1.35], [33.6, -9.4, 1.2], [35.2, -7.2, 1.45], [38.8, -8.8, 1.25], [40.4, -4.2, 1.4], [37.6, -2.7, 1.1], [40.6, 3.4, 1.35], [37.4, 6.2, 1.2], [40.2, 9.8, 1.4], [35.6, 10.2, 1.05], [28.3, 4.9, 1.15], [28.4, 10.8, 1.3], [37.2, 12.2, 1.25], [34, -4.4, 0.95], [28.6, 7.6, 0.95]] as const).map(([x, z, s]): [string, number, number, number] => ['pine', x, z, s]),
 ];
 
 export const BUSHES: [number, number][] = [
-  [-20.6, -9.6], [-11, -7.3], [-5.0, -9.2], [6.3, -9.9], [12.6, -8.2], [20.4, -2.2], [20.8, 11], [5.4, 12.9], [16.3, -10.6], [-19.4, 4.9], [7.3, 11.4], [-2.6, 5], [-11, 5.2], [-28.4, 5.1],
+  [-20.6, -9.6], [-13.9, -8.6], [-5.0, -9.2], [6.3, -9.9], [12.6, -8.2], [20.4, -2.2], [20.8, 11], [5.4, 12.9], [16.3, -10.6], [-19.4, 4.9], [7.3, 11.4], [-2.6, 5], [-11, 5.2], [-28.4, 5.1],
   [-24, 5], [13.6, 29.6], [38.6, 20], [34.4, 6.8], [5.6, 35.4], [40.6, 25],
 ];
-export const ROSES: [number, number][] = [[-14.8, 4.6], [2.9, -10], [-2.5, -10], [6.4, -7.4], [-11.5, -5.0], [3.2, 5.8], [-23, 4.2], [-7.4, 4.8], [14.2, 21.8], [28.4, 3.4]];
+export const ROSES: [number, number][] = [[-14.8, 4.6], [2.9, -10], [-2.5, -10], [6.4, -7.4], [-14, -21], [3.2, 5.8], [-23, 4.2], [-7.4, 4.8], [14.2, 21.8], [28.4, 3.4]];
 /** x, z, size */
 export const ROCKS: [number, number, number][] = [
   [9.6, 3.9, 0.7], [19.6, 4.4, 0.9], [8.6, 11.9, 0.8], [-31.8, -10, 1.4], [15.6, 13.2, 0.8], [20.9, -7.6, 1.2],
@@ -124,6 +143,9 @@ export const DRIFTS: [number, number, number, number, number, number[]][] = [
   [-19, 28.4, 2, 1.3, 60, [0, 1, 0]], [-10.2, 29.3, 1.8, 2, 80, [2, 0, 4]], [-18.6, 31.2, 3, 0.7, 60, [3, 0]], [-10.4, 31.4, 2.4, 0.5, 40, [0, 5]], [-25, 34, 5, 0.3, 46, [1, 0]],
   [8, 3.2, 2.6, 1.6, 60, [2, 0]], [17.5, -3, 3, 2.6, 120, [3, 3, 0, 5]], [11, -1.8, 2.6, 0.9, 50, [2, 0]], [20.6, 5.6, 2, 3, 70, [1, 0]], [5.6, -7.2, 1.8, 1.6, 40, [2, 2, 0]], [-2.6, -9.4, 2, 1.4, 40, [3, 0]],
   [15, -12, 3.4, 2, 70, [1, 4]], [-18, -9, 3, 1.4, 60, [2, 0]], [18, 14.6, 4, 1.8, 90, [2, 2, 0]], [-24, -10, 4, 1, 50, [1, 0]],
+  // Buttercup Row: along the way there, on the green around the duck pond, and at the edge of the wood
+  [-24, -19.4, 9, 2, 150, [1, 1, 0]], [3, -19.6, 8, 2, 150, [1, 0, 2]], [-1, -42.6, 3, 1.6, 90, [1, 2, 0]], [16.6, -41, 3.4, 2.4, 110, [3, 0, 5]], [9, -31.2, 4, 0.8, 60, [2, 4, 0]], [9, -44, 6, 0.7, 60, [1, 0]], [-10, -38, 0.6, 6, 40, [1, 0]],
+  [-24, -59.6, 14, 0.8, 100, [1, 3, 0]], [10, -59.6, 10, 0.8, 80, [2, 1]], [34, -14, 6, 3, 110, [5, 0, 3]], [35, -47, 6, 5, 170, [0, 1, 5]], [-40.4, -36, 1.2, 12, 90, [1, 0, 2]],
   // the orchard: daisies and buttercups under the trees
   [-33, -7, 7, 3, 170, [0, 0, 1]], [-34, 7, 7, 3.4, 170, [0, 1, 0]], [-39, 1, 2.4, 3, 50, [2, 0]],
   // around the lavender
@@ -135,8 +157,11 @@ export const DRIFTS: [number, number, number, number, number, number[]][] = [
   // clearings in the pine wood
   [33, 4, 3.4, 2, 70, [0, 5]], [27, -4, 3, 2, 70, [3, 0]], [36, 10, 3.6, 3, 70, [5, 0]], [21.6, 16.6, 3, 1.4, 60, [3, 2]],
 ];
-/** Rows of lavender: x from, x to, z. */
-export const LAVENDER: [number, number, number][] = [26.6, 28.1, 29.6, 31.1, 32.6].map((z) => [-41.8, -35, z]);
+/** Rows of flowers in a field: x from, x to, z, and their colour as in DRIFTS. Lavender where Daisy Green ends, and the tulips. */
+export const ROWS_OF_FLOWERS: [number, number, number, number][] = [
+  ...[26.6, 28.1, 29.6, 31.1, 32.6].map((z): [number, number, number, number] => [-41.8, -35, z, 3]),
+  ...[2, 2, 1, 1, 4, 4, 0, 0, 2, 3, 3].map((colour, i): [number, number, number, number] => [32, 43, -21 - i * 1.2, colour]),
+];
 
 /** Where neighbours stroll to, when they have nothing to do. */
 export const STROLLS: [number, number][] = [

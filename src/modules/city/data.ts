@@ -47,13 +47,13 @@ export const RENT_HOURS = 10;
 export const REPAINT = 15;
 
 /** `at`: so many finished buildings. */
-export interface Rank { name: string; at: number; coins: number; opens?: DistrictId; text: string }
+export interface Rank { name: string; at: number; coins: number; opens?: DistrictId[]; text: string }
 export const RANKS: Rank[] = [
-  { name: 'Hamlet', at: 0, coins: 0, opens: 'garden', text: 'Riverside Gardens has room for you' },
-  { name: 'Village', at: 3, coins: 60, opens: 'market', text: 'Market Square has plots for sale' },
-  { name: 'Township', at: 7, coins: 150, opens: 'harbour', text: 'You can build in the Harbour' },
-  { name: 'Town', at: 12, coins: 300, opens: 'blossom', text: 'You can build in Blossom Park' },
-  { name: 'Big town', at: 17, coins: 500, opens: 'maple', text: 'You can build on Maple Hill' },
+  { name: 'Hamlet', at: 0, coins: 0, opens: ['garden'], text: 'Riverside Gardens has room for you' },
+  { name: 'Village', at: 3, coins: 60, opens: ['market', 'meadow'], text: 'Market Square and Buttercup Row have plots for sale' },
+  { name: 'Township', at: 7, coins: 150, opens: ['harbour'], text: 'You can build in the Harbour' },
+  { name: 'Town', at: 12, coins: 300, opens: ['blossom'], text: 'You can build in Blossom Park' },
+  { name: 'Big town', at: 17, coins: 500, opens: ['maple'], text: 'You can build on Maple Hill' },
   { name: 'City', at: 24, coins: 1000, text: 'The city of little paws' },
 ];
 /** Colours to choose from, besides those of the street. */

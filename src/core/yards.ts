@@ -1,6 +1,6 @@
 // One way of laying out a home, the same in every street: a white fence, a gate with roses, a path to the door, the garden on
 // both sides of it, and the house at the back. Plain numbers: city.ts and the city module put the things there.
-import { DOOR, HOUSES, LANES, PLOTS, SIZE, ahead } from './citymap';
+import { CYCLES, DOOR, HOUSES, LANES, PLOTS, SIZE, ahead } from './citymap';
 import { HOME_LOT, LOTS } from './map';
 import type { Lot } from './map';
 
@@ -107,9 +107,11 @@ export const bedAt = (l: Lot, col: number, row: number): { x: number; z: number 
 
 // ───────────────────────── the streets of the city ─────────────────────────
 const NEXT = [...HOUSES, ...PLOTS];
+const ROUNDS = Object.values(CYCLES).map((pts) => [...pts, pts[0]]);
 /** What there is for a house at (x, z): half the way to whoever lives next to it, and nearly to the lane in front. */
 export function roomAt(x: number, z: number, m: string): Room {
-  const [hw, hd] = SIZE[m], way = ahead(LANES.filter((l) => l.length > 2 || Math.abs(l[0][0] - l[1][0]) > 1), x + (DOOR[m] ?? 0), z + hd);
+  const [hw, hd] = SIZE[m], ways = LANES.filter((l) => l.length > 2 || Math.abs(l[0][0] - l[1][0]) > 1);
+  const found = [ahead(ways, x + (DOOR[m] ?? 0), z + hd), ...[-hw - 1, 0, hw + 1].map((o) => ahead(ROUNDS, x + o, z + hd))].filter((v) => v !== null), way = found.length ? Math.min(...found) : null;
   const side = (k: 1 | -1): number => { const d = Math.min(...NEXT.map((o) => (o.x - x) * k).filter((v, i) => v > 0.5 && Math.abs(NEXT[i].z - z) < 5)); return Math.max(hw + 0.35, Math.min(hw + 1.5, d / 2 - 0.05)); };
-  return { left: side(-1), right: side(1), front: Math.max(hd + 1.75, Math.min(hd + 4, way === null ? 9 : way - z - 1.15)) };
+  return { left: side(-1), right: side(1), front: Math.max(hd + 1.75, Math.min(hd + 4, way === null ? 9 : way - z - 1.3)) };
 }

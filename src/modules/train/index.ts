@@ -14,7 +14,7 @@ import type { Car } from '../../core/trains';
 import { closePanel, el, openPanel, toast } from '../../core/ui';
 import { snap } from '../../core/view';
 import { link, roof } from '../../town/cells';
-import { mapPins } from '../../town/slots';
+import { mapMovers, mapPins } from '../../town/slots';
 import { count } from '../../town/stats';
 
 /** Behind the engine: what it is, how far back its middle is, and its colours. */
@@ -111,6 +111,7 @@ export const trainModule: GameModule = {
   init() {
     mapPins.add(() => STATIONS.map((s) => ({ x: s.at[0], z: s.at[1], img: 'train', name: `${s.name} station` })));
     train = new Train('train', CITY_RAIL, CARS);
+    mapMovers.add(() => train.onMap());
     for (const [i, [name, x, z, r]] of ([['duckling', -0.3, 0.45, 0.4], ['duckling', 0.28, 0.1, 2], ['duckie', 0, -0.42, 0.2], ['duckling', -0.22, -0.02, 5]] as const).entries()) {
       const d = make(name);
       d.position.set(x, 0.96, z);
