@@ -9,8 +9,8 @@ export interface Resident {
   kind: string;
   turn: number;
   child: boolean;
-  /** a district of the city, or the street where the player lives */
-  district: DistrictId | 'green';
+  /** a district of the city, the street where the player lives, or the old town */
+  district: DistrictId | 'green' | 'old';
   /** the front door */
   door: [number, number];
   /** something only they would say */

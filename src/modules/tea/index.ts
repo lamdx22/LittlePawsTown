@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { sfx } from '../../core/audio';
 import { flow } from '../../core/flow';
 import { burst } from '../../core/fx';
+import { HUB } from '../../core/hub';
 import { openFromHud } from '../../core/hud';
 import type { GameModule } from '../../core/module';
 import { setObstacles } from '../../core/path';
@@ -418,7 +419,7 @@ function openBook(): void {
   }, { img: 'teabook', tone: 'var(--red)', sub: 'Know a usual by heart, and you earn a star and more hearts' });
 }
 
-const STAND = new THREE.Vector3(9.7, 0, -1.75);
+const STAND = new THREE.Vector3(HUB.teastand.x, 0, HUB.teastand.z);
 export const teaShift: Shift = {
   id: ID, name: 'Serve tea', host: 'sheep', img: 'cup_berry', from: OPENS,
   titles: ['Apprentice', 'Tea maker', 'Tea expert', 'Tea master'],
@@ -475,7 +476,7 @@ export const teaModule: GameModule = {
     snap('pearl', pearls, 0, 0);
   },
   init() {
-    put('teastand', STAND.x, STAND.z, 0.06);
+    put('teastand', STAND.x, STAND.z, HUB.teastand.r);
     setObstacles('teastand', [-0.85, 0, 0.85].map((s) => ({ x: STAND.x + s, z: STAND.z, r: 0.5 })));
     shifts.add(teaShift, 1);
     menuParts.add(() => ({ pages: Object.keys(tea.known).length ? [{ img: 'teabook', name: 'My regulars', open: openBook }] : [] }), 5);

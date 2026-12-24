@@ -3,9 +3,10 @@
 import * as THREE from 'three';
 import { cropMat, houseMat, paint, treeMat } from './assets';
 import type { Dye } from './assets';
-import { BALLOONS, BRIDGES, BROOK, CYCLES, DISTRICTS, HOUSES, LANES, PARK_POND, PLAZA, PLOTS, QUAY, RIVER, SIZE, STATIONS, STREETS, ZEBRAS, riverDepth } from './citymap';
+import { BALLOONS, BAY, BRIDGES, BROOK, CYCLES, DISTRICTS, HOUSES, LANES, PARK_POND, PLAZA, PLOTS, QUAY, RIVER, SIZE, STATIONS, STREETS, ZEBRAS, riverDepth } from './citymap';
 import { cycleGap, CROSSINGS, RAILWAYS, kerbside, pathGap, railGap, streetGap } from './lines';
-import { DUCK_POND, GREEN, LOTS, TOWN_STREETS } from './map';
+import { SQUARE_BEDS, SQUARE_BENCHES } from './hub';
+import { DUCK_POND, GREEN, LOTS, OLD_GREEN, PROMENADE, TOWN_STREETS } from './map';
 import type { Water } from './map';
 import { LANE, LANES_BY_ID, MIDDLES } from './roads';
 import { HAZE, box, cull, deck, floor, isFree, put, scatter, scene, shoreAt, span, wall, windmill } from './world';
@@ -158,35 +159,45 @@ function houses(): void {
 }
 
 // ───────────────────────── squares, parks and gardens ─────────────────────────
+/** Market Square: the fountain with seats and flowers around it. The shops are in hub.ts. */
 function plaza(): void {
-  const { x, z, r } = PLAZA;
+  const { x, z } = PLAZA;
   put('bigfountain', x, z, 0, 1, paint, 0); wall(x, z, 3);
-  for (let i = 0; i < 8; i++) {
-    const a = (i + 0.5) * (Math.PI / 4), px = x + Math.sin(a) * (r - 1.5), pz = z + Math.cos(a) * (r - 1.5);
-    if (i % 2) set('bench', px, pz, a + Math.PI, 1, 0.5);
-    else { set('flowerbed', px, pz, a, 0.85, 0.75, { roof: PETALS[i / 2] }); }
-  }
-  for (const [px, pz, c] of [[72.4, 3.5, '#e0664a'], [82.8, 3.5, '#4f8fc0'], [71.4, 14.8, '#e8a942'], [83.8, 14.8, '#6aa862']] as const) set('banner', px, pz, 0, 1.1, 0.2, { roof: c });
-  // tables outside the café and the bakery
-  for (const [tx, tz, c] of [[90.6, 14.95, '#6bb0ae'], [94, 14.9, '#e0664a'], [71.4, 30.4, '#e8a942'], [68.2, 15, '#e0664a']] as const) set('terrace', tx, tz, tx, 0.88, 0.6, { roof: c });
-  set('cart', 70.8, 5.4, 0.5, 1, 0.8, { roof: '#e87f9a' });
-  set('cart', 84.6, 4.6, -0.5, 1, 0.8, { roof: '#7ab35c' });
-  put('playground', 87.4, 37.6, 0, 1, paint); box(85.9, 37.9, 0.6, 0.6); wall(87.6, 37.6, 0.15); wall(90, 37.6, 0.15);
-  // hedges along the green behind the high street
-  for (let hx = 64; hx < 95; hx += 2.1) if (Math.abs(hx - 77.7) > 3.4) { set('hedge', hx, 20.6, 0, 1, 0.45); wall(hx + 1, 20.6, 0.35); }
+  SQUARE_BEDS.forEach(([bx, bz, r], i) => set('flowerbed', bx, bz, r, 0.85, 0.75, { roof: PETALS[i] }));
+  for (const [bx, bz, r] of SQUARE_BENCHES) set('bench', bx, bz, r, 1, 0.5);
+  for (const [px, pz, c] of [[72.9, 3.5, '#e0664a'], [82.3, 3.5, '#4f8fc0'], [71, 14.8, '#e8a942'], [82, 14.9, '#6aa862']] as const) set('banner', px, pz, 0, 1.1, 0.2, { roof: c });
+  // tables in the sun, behind the store
+  for (const [tx, tz, c] of [[65.4, 4.9, '#6bb0ae'], [68.6, 5.3, '#e0664a'], [65.8, 7.4, '#e8a942']] as const) set('terrace', tx, tz, tx, 0.88, 0.6, { roof: c });
+  set('cart', 93.2, 12, -0.4, 1, 0.8, { roof: '#7ab35c' });
+  for (const [px, pz] of [[70.6, 3.9], [85.6, 4]]) set('topiary', px, pz, 0, 1, 0.35);
 }
-/** Daisy Green: a fountain, seats, swings and a corner to sit and drink something, with the little railway around it all. */
-function green(): void {
-  const { x, z } = GREEN;
+/** A fountain with seats, topiaries and flower beds: the middle of both greens. */
+function fountain({ x, z }: { x: number; z: number }): void {
   put('fountain', x, z); wall(x, z, 1.1);
   for (const i of [-1, 1]) {
     for (const j of [-1, 1]) { set('topiary', x + i * 1.7, z + j * 1.7, 0, 1, 0.35); if (i < 0 || j > 0) set('flowerbed', x + i * 3.5, z + j * 1.75, 0, 0.85, 0.7, { roof: PETALS[(i + 1) + (j + 1) / 2] }); }
     set('bench', x + i * 3.3, z, -i * Math.PI / 2, 1, 0.5);
-    set('banner', x + i * 1.75, 25.35, 0, 0.92, 0.2, { roof: i < 0 ? '#e0664a' : '#4f8fc0' });
   }
-  put('playground', -23.3, 29.2, 0, 1, paint); box(-24.8, 29.5, 0.6, 0.6); wall(-23.1, 29.2, 0.15); wall(-20.7, 29.2, 0.15);
-  set('terrace', -8.7, 28.2, 0.6, 0.88, 0.6, { roof: '#e8a942' }); set('terrace', -9, 30.5, 2.2, 0.88, 0.6, { roof: '#e87f9a' });
-  for (const [px, pz] of [[-4.7, 26.6], [-4.7, 32], [-29.3, 32.9]]) { add('poplar', px, pz, px, 0.95, { roof: pick(LEAVES.spring) }, treeMat); wall(px, pz, 0.4); }
+}
+function greens(): void {
+  // Daisy Green, before the player's gate: swings, and a corner to sit and drink something, with the little railway around it all
+  const { x, z } = GREEN;
+  fountain(GREEN);
+  for (const i of [-1, 1]) set('banner', x + i * 1.75, z - 3.85, 0, 0.92, 0.2, { roof: i < 0 ? '#e0664a' : '#4f8fc0' });
+  put('playground', x - 8.7, z, 0, 1, paint); box(x - 10.2, z + 0.3, 0.6, 0.6); wall(x - 8.5, z, 0.15); wall(x - 6.1, z, 0.15);
+  set('terrace', x + 5.9, z - 1, 0.6, 0.88, 0.6, { roof: '#e8a942' }); set('terrace', x + 5.6, z + 1.3, 2.2, 0.88, 0.6, { roof: '#e87f9a' });
+  // Willow Green in the old town: trees around the fountain, a place in the shade and one in the sun
+  fountain(OLD_GREEN);
+  put('gazebo', -24.6, 29.2, 0.4); wall(-24.6, 29.2, 1.7);
+  set('picnic', -8.4, 30.4, 0.3, 1.1, 0.7);
+  for (const [kind, leaf, px, pz] of [['blossom', 'blossom', -20.6, 26.9], ['citytree', 'spring', -20, 31.7], ['citytree', 'spring', -28.4, 26.6], ['blossom', 'blossom', -28.2, 32.2], ['citytree', 'spring', -9.2, 26.8], ['blossom', 'blossom', -5.4, 28.2], ['poplar', 'spring', -4.7, 26.4], ['poplar', 'spring', -4.7, 32]] as const) { add(kind, px, pz, px, 0.95, { roof: pick(LEAVES[leaf]) }, treeMat); wall(px, pz, 0.4); }
+}
+/** Above the bay, where the last avenue ends: a wall like the one in the harbour, seats, and lamps in the evening. */
+function promenade(): void {
+  const from = QUAY.z - 1.9, n = 8;
+  for (let i = 0; i < n; i++) put('quay', BAY.x0, from - 2 - i * 4, -Math.PI / 2, 1, paint, 0);
+  box(PROMENADE + 0.25, from - n * 2, 0.2, n * 2 + 0.6);
+  for (let i = 0; i < n; i++) if (i % 2) set('bench', 100, from - 2 - i * 4, Math.PI / 2, 1, 0.5); else set('flowerbed', 100, from - 2 - i * 4, Math.PI / 2, 0.8, 0.7, { roof: PETALS[i / 2] });
 }
 /** Lilies on a pond, `clear` of whatever leads over its middle, and reeds around it. */
 function pond({ x, z, rx, rz }: Water, lilies: number, reeds: number, clear = 0): void {
@@ -241,9 +252,12 @@ const WOODS: Wood[] = [
   { area: [-41.8, -39.8, -58, -13], n: 9, gap: 4.2, kinds: [['tree1', null], ['poplar', 'spring'], ['appletree', null]] },
   { area: [28, 45, -60, -41], n: 24, gap: 3.4, kinds: [['pine', null], ['pine', null], ['tree1', null]] },
   { area: [27.6, 45, -17.6, -11], n: 10, gap: 3.6, kinds: [['pine', null], ['pine', null], ['tree0', null]] },
-  { area: [57.5, 95, 19, 25], n: 11, gap: 4.2, kinds: [['citytree', 'spring'], ['citytree', 'spring'], ['poplar', 'spring']] },
-  { area: [60, 95, 35, 41], n: 9, gap: 4.4, kinds: [['citytree', 'spring'], ['blossom', 'blossom']] },
-  { area: [56, 60, -9, 40], n: 9, gap: 4, kinds: [['poplar', 'spring'], ['citytree', 'spring']] },
+  // the city: around Daisy Green, along the river, between the streets behind the town hall, and where the last one ends
+  { area: [64, 96, 48.6, 51.6], n: 8, gap: 3.6, kinds: [['citytree', 'spring'], ['poplar', 'spring'], ['blossom', 'blossom']] },
+  { area: [90.4, 96, 41, 50], n: 3, gap: 3, kinds: [['blossom', 'blossom'], ['citytree', 'spring']] },
+  { area: [55, 57.8, -44, 50], n: 18, gap: 4.4, kinds: [['poplar', 'spring'], ['citytree', 'spring'], ['blossom', 'blossom']] },
+  { area: [63, 94.4, -28.8, -24.4], n: 12, gap: 3.8, kinds: [['citytree', 'spring'], ['blossom', 'blossom'], ['poplar', 'spring']] },
+  { area: [55, 98, -44, -41.2], n: 13, gap: 3.6, kinds: [['citytree', 'spring'], ['tree0', null], ['poplar', 'spring']] },
   { area: [98.5, 132, -2, 11], n: 8, gap: 4.4, kinds: [['poplar', 'spring'], ['citytree', 'spring']] },
   { area: [103, 131.6, 14, 25], n: 13, gap: 3.4, kinds: [['blossom', 'blossom']] },
   { area: [103, 131.6, 34, 51], n: 16, gap: 3.6, kinds: [['blossom', 'blossom'], ['blossom', 'blossom'], ['citytree', 'spring']] },
@@ -264,7 +278,7 @@ function woods(): void {
     wall(x, z, 0.42 * s);
   };
   // two rows along the boulevard
-  for (let z = 5; z < 46; z += 6.4) for (const x of [93.8, 100.2]) if (room(x, z, 0.4)) plant('citytree', 'spring', x, z, 1.05);
+  for (let z = 5; z < 40; z += 6.4) for (const x of [93.8, 100.2]) if (room(x, z, 0.4)) plant('citytree', 'spring', x, z, 1.05);
   for (const { area: [x0, x1, z0, z1], n, gap, kinds } of WOODS) for (let i = 0, done = 0; i < n * 14 && done < n; i++) {
     const x = span(x0, x1), z = span(z0, z1);
     if (!room(x, z, 0.8) || stand.some(([a, b]) => Math.hypot(a - x, b - z) < gap)) continue;
@@ -276,13 +290,16 @@ function woods(): void {
   // low green in between
   for (let i = 0, done = 0; i < 1100 && done < 130; i++) {
     const x = span(-40, 135), z = span(-60, 84);
-    if ((x < 44 && z < 39 && z > -16) || !room(x, z, 0.5) || stand.some(([a, b]) => Math.hypot(a - x, b - z) < 1.9)) continue;
+    // not in the old town, and not between the shops
+    if ((x < 44 && z < 39 && z > -16) || (Math.abs(x - PLAZA.x) < 18 && Math.abs(z - PLAZA.z) < 8) || !room(x, z, 0.5) || stand.some(([a, b]) => Math.hypot(a - x, b - z) < 1.9)) continue;
     const s = span(0.85, 1.25);
     if (done % 5 === 4) set(done % 2 ? 'mossrock0' : 'mossrock1', x, z, span(0, 6), s * 0.9, 0.5 * s); else { add(done % 3 ? 'bush' : 'flowerbush', x, z, span(0, 6), s, undefined, treeMat); wall(x, z, 0.5 * s); }
     stand.push([x, z]);
     done++;
   }
 }
+/** Is this where the player may build? A special building can be wider than a house. */
+const onPlot = (x: number, z: number): boolean => PLOTS.some((p) => { const [w, d] = p.mark ? SIZE[p.mark] : [2.3, 2.1]; return Math.abs(p.x - x) < w + 0.3 && Math.abs(p.z - z) < d + 0.3; });
 /** Lamps along streets and lanes, left and right in turn. */
 function lamps(): void {
   const cycled = Object.keys(CYCLES).flatMap((id) => LANES_BY_ID.get(id)!.pts);
@@ -293,7 +310,7 @@ function lamps(): void {
       for (; left < L; left += every) {
         const x = ax + dx * left - dz * off * side, z = az + dz * left + dx * off * side;
         side = -side;
-        if (streetGap(x, z) > 0.1 && pathGap(x, z) > 0.7 && isFree(x, z, 0.3) && !cycled.some(([a, b]) => Math.hypot(a - x, b - z) < 1) && !PLOTS.some((p) => Math.abs(p.x - x) < 2.6 && Math.abs(p.z - z) < 2.4)) set(name, x, z, 0, s, 0.2);
+        if (streetGap(x, z) > 0.1 && pathGap(x, z) > 0.7 && isFree(x, z, 0.3) && !cycled.some(([a, b]) => Math.hypot(a - x, b - z) < 1) && !onPlot(x, z)) set(name, x, z, 0, s, 0.2);
       }
       left -= L;
     }
@@ -309,9 +326,10 @@ export function buildCity(): void {
   railway();
   markings();
   houses();
-  green();
+  greens();
   meadow();
   plaza();
+  promenade();
   park();
   gardens();
   woods();

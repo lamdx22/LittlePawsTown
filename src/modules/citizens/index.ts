@@ -6,8 +6,8 @@ import { day } from '../../core/app';
 import { hasModel, inOtherClothes } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { SEATS } from '../../core/city';
-import { DOOR, HOUSES, LANES, SIZE, STREETS } from '../../core/citymap';
-import { LOTS } from '../../core/map';
+import { DOOR, HOUSES, LANES, PLAZA, RIVER, SIZE, STREETS } from '../../core/citymap';
+import { HOME_LOT, LOTS, TOWN_STREETS } from '../../core/map';
 import { flow } from '../../core/flow';
 import { roadGap } from '../../core/lines';
 import type { GameModule } from '../../core/module';
@@ -28,8 +28,8 @@ import { isOn } from '../../town/week';
 import { CHILDISH, DAY, HELLOS, SPOTS, TALK } from './data';
 import type { Doing, Spot } from './data';
 
-/** So many at a time, and how near and how far from the player they are. */
-const MOST = 13, IN_TOWN = 10, OUT_OF_SIGHT = 21, GONE = 46;
+/** So many at a time, fewer where the ten neighbours are about as well, and how near and how far from the player they are. */
+const MOST = 13, AMONG_FRIENDS = 10, OUT_OF_SIGHT = 21, GONE = 46;
 const TIP = 2;
 /** A hello is worth more on the day of the street party. */
 const helloPay = (): number => (isOn('party') ? TIP * 3 : TIP);
@@ -41,7 +41,7 @@ const bodies: Body[] = [];
 const taken = new Set<Spot>();
 const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
 const near = (x: number, z: number, p: THREE.Vector3): number => Math.hypot(x - p.x, z - p.z);
-const inCity = (): boolean => me.pos.x > 34 || me.pos.z > 34 || me.pos.z < -15;
+const amongFriends = (): boolean => near(PLAZA.x, (PLAZA.z + HOME_LOT.z) / 2, me.pos) < 34;
 
 const spots: Spot[] = [...SPOTS];
 /** Where the neighbours' numbers begin: nobody in the city has one of these. */
@@ -59,7 +59,7 @@ function findSpots(): void {
   }
   for (const l of LOTS) if (!l.mine) spots.push({ doing: 'home', x: l.x, z: l.z + SIZE[l.m][1] + 0.8, heading: Math.PI, time: [0.4, 0.5] });
   // somewhere along a street or a lane
-  for (const p of [...STREETS.filter((s) => s.w > 2).map((s) => s.pts), ...LANES.filter((l) => l.length > 2 && (l[0][1] > 22 || l[0][1] < -20))]) for (let i = 0; i < p.length - 1; i++) {
+  for (const p of [...[...STREETS, ...TOWN_STREETS].filter((s) => s.w > 2).map((s) => s.pts), ...LANES.filter((l) => l.length > 2 && (l[0][1] > 22 || l[0][1] < -20))]) for (let i = 0; i < p.length - 1; i++) {
     const [ax, az] = p[i], [bx, bz] = p[i + 1], n = Math.floor(Math.hypot(bx - ax, bz - az) / 9);
     for (let k = 1; k <= n; k++) {
       // on the pavement where the middle belongs to the vehicles, now on this side and now on that one
@@ -192,8 +192,8 @@ export const citizensModule: GameModule = {
   places: { citizens: { at: () => { const b = [...bodies].sort((p, q) => near(p.a.pos.x, p.a.pos.z, me.pos) - near(q.a.pos.x, q.a.pos.z, me.pos))[0]; return b ? b.a.pos : new THREE.Vector3(78, 0, 1.6); }, front: 0.9, arrow: 2.2 } },
   init() {
     const homes = HOUSES.filter((h) => !['cityhall', 'fishhall', 'school'].includes(h.m)).map((h, i) => person(i, h.d, [h.x + DOOR[h.m], h.z + SIZE[h.m][1] + 0.8]));
-    // two in every house of the player's own street and of the one behind the old town
-    LOTS.filter((l) => !l.mine).forEach((l, i) => { for (const k of [0, 1]) homes.push(person(NEXT_DOOR + i * 2 + k, l.z < -20 ? 'meadow' : 'green', [l.x, l.z + SIZE[l.m][1] + 0.8])); });
+    // two in every house with a garden: in the player's own street, in the old town and behind it
+    LOTS.filter((l) => !l.mine).forEach((l, i) => { for (const k of [0, 1]) homes.push(person(NEXT_DOOR + i * 2 + k, l.x > RIVER.x(l.z) ? 'green' : l.z < -20 ? 'meadow' : 'old', [l.x, l.z + SIZE[l.m][1] + 0.8])); });
     residents.add(() => homes);
     findSpots();
     for (let i = spots.length - 1; i >= 0; i--) { const s = spots[i]; if (s.seat === undefined && s.doing !== 'home' && s.doing !== 'wait' && (roadGap(s.x, s.z) < 0.15 || !isFree(s.x, s.z, 0.2))) spots.splice(i, 1); }
@@ -204,7 +204,7 @@ export const citizensModule: GameModule = {
     if ((look -= dt) <= 0) {
       look = 0.4;
       for (const b of [...bodies]) if (near(b.a.pos.x, b.a.pos.z, me.pos) > GONE) vanish(b);
-      const want = inCity() ? MOST : IN_TOWN;
+      const want = amongFriends() ? AMONG_FRIENDS : MOST;
       if (!bodies.length) first = true;
       for (let i = 0; i < (first ? MOST : 1) && bodies.length < want; i++) appear(first);
       first = false;

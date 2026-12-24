@@ -4,6 +4,7 @@ import { sfx } from '../../core/audio';
 import { addBonus } from '../../core/bonus';
 import { flow } from '../../core/flow';
 import { CONFETTI, burst } from '../../core/fx';
+import { HUB } from '../../core/hub';
 import { addTool, openFromHud } from '../../core/hud';
 import { place } from '../../core/module';
 import type { GameModule } from '../../core/module';
@@ -172,7 +173,7 @@ function openJobs(): void {
 }
 
 // ───────── in the town ─────────
-const BOARD = new THREE.Vector3(-10.5, 0, -2.0);
+const BOARD = new THREE.Vector3(HUB.notice.x, 0, HUB.notice.z);
 let tool: HTMLElement;
 let look = 0;
 let since = 0;
@@ -205,7 +206,7 @@ export const dailyModule: GameModule = {
     drawCoins();
   },
   init() {
-    put('notice', BOARD.x, BOARD.z, 0.1);
+    put('notice', BOARD.x, BOARD.z, HUB.notice.r);
     setObstacles('notice', [-0.7, 0, 0.7].map((s) => ({ x: BOARD.x + s, z: BOARD.z, r: 0.28 })));
     tool = addTool('Today', 'giftbox', openToday);
     addBonus('price', (v, item) => (daily.craze === item && daily.day === today.day ? v * CRAZE : v));

@@ -47,7 +47,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    title: 'By the pond', intro: 'Biscuit left you a rod on the dock. The fish here are polite.', coins: 60,
+    title: 'By the pond', intro: 'Biscuit left you a rod on the dock in the old town. The fish there are polite.', coins: 60,
     goals: [
       { stat: 'caught', n: 3, text: 'Catch fish', at: 'pond' },
       { stat: 'career', n: 1, text: 'Choose a trade at the store', at: 'shop' },
@@ -58,7 +58,7 @@ export const CHAPTERS: Chapter[] = [
     goals: [
       { stat: 'placed', n: 3, text: 'Place decorations', at: 'home' },
       { stat: 'upgrades', n: 1, text: 'Buy an upgrade', at: 'shop' },
-      { stat: 'buildings', n: 1, text: 'Build a house across the brook', at: 'plot' },
+      { stat: 'buildings', n: 1, text: 'Build a house down by the brook', at: 'plot' },
     ],
   },
   {
@@ -85,7 +85,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    title: 'Across the brook', intro: 'People came for the fair, and now they want to stay. They need houses.', coins: 250,
+    title: 'Down by the brook', intro: 'People came for the fair, and now they want to stay. They need houses.', coins: 250,
     goals: [
       { stat: 'buildings', n: 3, text: 'Buildings in your city', at: 'plot' },
       { stat: 'rides', n: 1, text: 'Ride the little train', at: 'station' },

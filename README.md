@@ -25,7 +25,7 @@ Toàn bộ model do script Blender trong `tools/art/` dựng, tô bằng màu đ
 Chạy script trong Blender (`blender --background --python tools/art/build_town.py`), rồi `npm run art:pack` để nén
 kết quả thành `src/assets/town.glb`.
 
-Thành phố bên kia sông (nhà, tàu, xe, khinh khí cầu, thuyền) nằm ở `tools/art/build_city.py`; nén bằng `npm run art:pack-city`
+Thành phố (nhà, tàu, xe, khinh khí cầu, thuyền) nằm ở `tools/art/build_city.py`; nén bằng `npm run art:pack-city`
 thành `src/assets/city.glb`.
 
 Đồ dùng trong các ca làm và cảnh diễn (quầy trà, hoa, bánh, sân ga, buổi sáng đầu tiên) nằm ở `tools/art/build_shop.py`;

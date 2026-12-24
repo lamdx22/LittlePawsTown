@@ -5,6 +5,7 @@ import { glowMat, make, paint } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { flow } from '../../core/flow';
 import { burst } from '../../core/fx';
+import { HUB } from '../../core/hub';
 import { openFromHud } from '../../core/hud';
 import type { GameModule } from '../../core/module';
 import { setObstacles } from '../../core/path';
@@ -434,7 +435,7 @@ function drawTicket(): void {
   icons.ticket = c.toDataURL('image/png');
 }
 
-const TABLE = new THREE.Vector3(10.3, 0, -5.5);
+const TABLE = new THREE.Vector3(HUB.caketable.x, 0, HUB.caketable.z);
 export const cakeShift: Shift = {
   id: ID, name: 'Bake a cake', host: 'pig', img: 'cake_party', from: OPENS,
   titles: ['Apprentice', 'Baker', 'Cake expert', 'Cake master'],
@@ -458,7 +459,7 @@ export const cakeModule: GameModule = {
     if (!icons.napkin) shot('napkin', ['napkin'], 0.2, 1.2);
   },
   init() {
-    put('caketable', TABLE.x, TABLE.z, 0);
+    put('caketable', TABLE.x, TABLE.z, HUB.caketable.r);
     setObstacles('caketable', [{ x: TABLE.x, z: TABLE.z, r: 0.72 }]);
     shifts.add(cakeShift, 3);
   },

@@ -1,6 +1,6 @@
 // The script. Grandpa left the valley three autumns ago, and with him went the Harvest Fair. Chapter by chapter the stall
 // opens again, one neighbour after the other brings out a piece of the fair, and at the fair he comes home to it.
-// Then people want to stay, a city grows across the brook, and his sister, who has too many chairs, finds out what they are for.
+// Then people want to stay, the city grows down by the brook and beyond, and his sister, who has too many chairs, finds out what they are for.
 import type { NpcId } from '../../town/people';
 
 export type Speaker = NpcId | 'grandpa' | 'marigold';
@@ -69,7 +69,7 @@ export const STORY: Part[] = [
     scenes: [
       { id: 'dock', lines: [
         ['dog', 'Ahoy! Biscuit, ferryman. I rowed your Grandpa across, the morning he left. That is his rod on the dock. He said you would need it.'],
-        ['frog', 'The fish here are polite. First they nibble, then the bobber dips, then you pull. In that order, please.'],
+        ['frog', 'The fish in the old pond are polite. First they nibble, then the bobber dips, then you pull. In that order, please.'],
       ] },
       { id: 'fish', when: ['caught', 1], lines: [['dog', 'Nicely done! Stop by at Bruno\'s, too. He wants to know what you will be known for: garden, oven or pond.']] },
     ],
@@ -146,13 +146,13 @@ export const STORY: Part[] = [
     scenes: [
       { id: 'stay', lines: [
         ['pig', 'The fair is over, and nobody went home. There is a family of mice asleep in my flour bin.'],
-        ['fox', 'There is good flat ground across the brook. Your Grandpa and I marked out plots there once. The pegs are still in.'],
+        ['fox', 'There is good flat ground down by the brook. Your Grandpa and I marked out plots there once. The pegs are still in.'],
         ['grandpa', 'First we had no coins, and then we had no people. Now look at them all! Go and have a look, kitten.'],
       ] },
       { id: 'roof', when: ['built', 1], lines: [['fox', 'My cousin does the building over there. Bring him something you cooked, and the house is done at once. That is not magic, that is carpenters.']] },
       { id: 'ducks', when: ['rides', 1], lines: [['dog', 'So you took the train. I have rowed for twenty years, and nobody ever put ducklings in MY boat.']] },
     ],
-    end: ['mouse', 'I counted the chimneys across the brook today. Then I counted them again, because I liked it.'],
+    end: ['mouse', 'I counted the chimneys down by the brook today. Then I counted them again, because I liked it.'],
     letter: {
       title: 'From the tidy house', coins: 60, by: 'marigold',
       text: ['You do not know me yet. I am the sister with the tidy house. Your Grandpa left on that ferry with one bag and four of my teaspoons.', 'It is very quiet here. I had not noticed how much noise he makes until it stopped.', 'He writes that you are building. Please make the doors wide. He never looks where he is going.'],

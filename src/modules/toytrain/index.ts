@@ -5,6 +5,7 @@ import { make } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { currentMode, enterMode, flow, leaveMode } from '../../core/flow';
 import { GREEN_RAIL } from '../../core/lines';
+import { GREEN } from '../../core/map';
 import type { GameModule } from '../../core/module';
 import { me, setDown } from '../../core/player';
 import { ride } from '../../core/rides';
@@ -28,7 +29,7 @@ const SEAT = 0.86;
 /** The bench that is kept free: in the first car, in front. */
 const MINE = { car: 1, z: 0.74 };
 /** Where the bell hangs, and where the engine stands when the free bench is in front of it. */
-const STOP = new THREE.Vector3(-11.1, 0, 27.3);
+const STOP = new THREE.Vector3(GREEN.x + 3.5, 0, GREEN.z - 1.9);
 /** Kinds, sizes, clothes, and where they sit. */
 const CHILDREN = [['bunny', 0.66, 0.15, 1, -0.36], ['frog', 0.66, 0.55, 2, 0.74], ['mouse', 0.66, 0.4, 2, -0.36], ['sheep', 0.66, 0.6, 3, 0.74], ['fox', 0.66, 0.3, 3, -0.36]] as const;
 

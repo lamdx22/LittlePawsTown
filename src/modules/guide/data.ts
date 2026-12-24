@@ -24,7 +24,7 @@ export const STEPS: Step[] = [
   { id: 'plant', in: 0, who: 'bunny', img: 'seed_carrot', at: 'farm', text: 'Your garden is right here, on both sides of the path. Stand at a bed and press Plant. Keep holding, and you do one bed after the other.', done: did('planted', 'harvest') },
   { id: 'water', in: 0, who: 'bunny', img: 'can', at: 'farm', text: 'Dry seeds only sleep. Press Water at every bed you planted, and look at them wake up.', done: did('watered', 'harvest') },
   { id: 'harvest', in: 0, who: 'bunny', img: 'carrot', at: 'farm', text: 'Now the garden works for you. Carrots take a few seconds. When they are big and wobble, press Harvest.', done: did('harvest') },
-  { id: 'stock', in: 0, who: 'bear', img: 'up_stall', at: 'stall', text: 'Bring the carrots to your stall by the square. Press Your stall, then tap the carrots to lay them on a tray.', done: did('stocked', 'sold') },
+  { id: 'stock', in: 0, who: 'bear', img: 'up_stall', at: 'stall', text: 'Bring the carrots to your stall on Market Square, right behind your house. Press Your stall, then tap the carrots to lay them on a tray.', done: did('stocked', 'sold') },
   { id: 'sell', in: 0, who: 'bear', img: 'up_stall', at: 'stall', text: 'Now let them look. Neighbours come by on their own. A fair price sells well, a high price only now and then.', done: did('sold') },
   { id: 'gift', in: 0, who: 'raccoon', img: 'giftbox', text: 'Psst! Press the present at the top: it is the page of your day. There is a gift on it, and whatever the town is up to.', done: did('gifts') },
   { id: 'seeds', in: 0, who: 'bear', img: 'seed_carrot', at: 'shop', text: 'Running out of seeds? I sell them, right in front of the red roof. Stand next to me and press Store.', done: did('bought') },
@@ -33,7 +33,7 @@ export const STEPS: Step[] = [
   { id: 'order', in: 1, who: 'mouse', img: 'strawberry', at: 'order', text: 'See the picture over a neighbour\'s head? Bring them just that. They pay half as much again as the stall does.', done: did('delivered') },
   { id: 'shift', in: 1, who: 'sheep', img: 'cup_berry', at: 'teastand', text: 'I have two paws and five guests, dear. Go to my tea stand and press Serve tea: every guest holds up a card, and you make what is on it.', done: did('served') },
   { id: 'notice', in: 1, who: 'mouse', img: 'notice', at: 'notice', text: 'Three small jobs hang on the notice board every morning. Do them for coins, do all three for a box of extras.', done: did('noticed') },
-  { id: 'wish', in: 1, who: 'sheep', img: 'wish1', at: 'wish', text: 'The little tree between the square and the pond is a wish tree. Give it water once a day. It grows with every day you come by.', done: did('wished') },
+  { id: 'wish', in: 1, who: 'sheep', img: 'wish1', at: 'wish', text: 'The little tree beside the big fountain is a wish tree. Give it water once a day. It grows with every day you come by.', done: did('wished') },
   { id: 'toytrain', in: 1, who: 'bunny', img: 'toytrain', at: 'toytrain', text: 'The little train in front of your gate goes round and round all day. Walk up to it and press Hop on. The front seat is always free!', done: did('toyrides') },
   { id: 'find', in: 1, who: 'frog', img: 'find_shell', at: 'finds', text: 'Something glitters out there! Three keepsakes lie around the valley every day. Follow the paw prints to the nearest one.', done: did('found') },
 
@@ -41,9 +41,9 @@ export const STEPS: Step[] = [
 
   { id: 'sugar', in: 2, who: 'pig', img: 'sugar', at: 'shop', text: 'For jam you need two strawberries and one sugar. Bruno sells sugar.', done: () => stat('cooked') > 0 || stat('got_sugar') > 0 },
   { id: 'cook', in: 2, who: 'pig', img: 'jam', at: 'kitchen', text: 'Pick a recipe at my stove, then stir: tap when the spoon is over the green. Good stirring makes more portions.', done: did('cooked') },
-  { id: 'train', in: 2, who: 'dog', img: 'train', at: 'station', text: 'Been across the brook yet? A little train goes all around the city, and it is free. Wait on the platform and press Train.', done: did('rides') },
+  { id: 'train', in: 2, who: 'dog', img: 'train', at: 'station', text: 'Been down to the gardens by the brook yet? A little train goes all around the city, and it is free. Wait on the platform and press Train.', done: did('rides') },
 
-  { id: 'cast', in: 3, who: 'dog', img: 'rod', at: 'pond', text: 'At the end of the dock, press Fish and wait. When the bobber dips, press Pull! Then hold to lift the net, let go to let it sink.', done: did('caught') },
+  { id: 'cast', in: 3, who: 'dog', img: 'rod', at: 'pond', text: 'The pond is in the old town, over the wide bridge. At the end of the dock, press Fish and wait. When the bobber dips, press Pull! Then hold to lift the net, let go to let it sink.', done: did('caught') },
   { id: 'trade', in: 3, who: 'bear', img: 'cake', at: 'shop', text: 'Come to the store and open Trade. Pick what you like doing best, you will be better at it than anybody.', done: gauge('career') },
 
   { id: 'place', in: 4, who: 'duck', img: 'planter', at: 'home', text: 'Press Decorate, or the flower button at the top. Choose something, walk to the spot, turn it, and place it.', done: did('placed') },
@@ -54,7 +54,7 @@ export const STEPS: Step[] = [
   { id: 'rent', in: 5, who: 'mouse', img: 'coins', at: 'rent', text: 'Whoever lives in your houses pays a little rent. A coin over the roof means that it is ready. The city button collects it all at once.', done: () => stat('rent') > 0 || stat('built') === 0 },
   { id: 'present', in: 5, who: 'bunny', img: 'strawberry', at: 'town', text: 'Press Talk, then Give a gift. If it is something they love, you win more than one heart at a time.', done: did('gifted') },
 
-  { id: 'balloon', in: 6, who: 'duck', img: 'balloon', at: 'balloon', text: 'You must see the city from above! A balloon waits between the pond and Daisy Green. It costs five coins, and the view is worth fifty.', done: did('flights') },
+  { id: 'balloon', in: 6, who: 'duck', img: 'balloon', at: 'balloon', text: 'You must see the city from above! A balloon waits beside Daisy Green. It costs five coins, and the view is worth fifty.', done: did('flights') },
   { id: 'patience', in: 6, who: 'frog', img: 'pumpkin', at: 'farm', text: 'Pumpkins take their time. Water them, then go and do something else. Nothing here ever wilts while you are away.', done: did('harvest_pumpkin') },
 ];
 

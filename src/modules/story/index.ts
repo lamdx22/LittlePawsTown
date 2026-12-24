@@ -6,6 +6,7 @@ import { inOtherClothes, make } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { flow } from '../../core/flow';
 import { burst } from '../../core/fx';
+import { GRANDPA_SPOT, SISTER_SPOT } from '../../core/hub';
 import type { GameModule } from '../../core/module';
 import { findPath, follow } from '../../core/path';
 import { me } from '../../core/player';
@@ -40,9 +41,10 @@ const elder = (id: Elder['id'], scene: string, from: [number, number], spot: [nu
   ({ id, scene, from: new THREE.Vector3(from[0], 0, from[1]), spot: new THREE.Vector3(spot[0], 0, spot[1]), says, here, came, a: null!, way: [], told: 0 });
 const isHome = (): boolean => story.home;
 const elders = [
-  elder('grandpa', HOMECOMING, [13.6, 4.4], [-0.55, -1.95], GRANDPA, isHome, () => { story.home = true; }),
-  // from the bridge, where the way from Riverside station comes in
-  elder('marigold', ARRIVAL, [-6.5, 19.4], [0.75, -2.15], MARIGOLD, () => story.sister, () => { story.sister = true; }),
+  // up from the river, where the ferry lands
+  elder('grandpa', HOMECOMING, [57.4, 9.4], GRANDPA_SPOT, GRANDPA, isHome, () => { story.home = true; }),
+  // around the corner, from Market station
+  elder('marigold', ARRIVAL, [95, 21.6], SISTER_SPOT, MARIGOLD, () => story.sister, () => { story.sister = true; }),
 ];
 function settle(e: Elder, at: THREE.Vector3): void {
   e.a.pos.copy(at);

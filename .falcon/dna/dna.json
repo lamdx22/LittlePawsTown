@@ -2,10 +2,10 @@
   "schema": 1,
   "name": "Little Paws Town",
   "category": "CASUAL",
-  "pitch": "A cozy 3D animal town where a little cat with a house and garden on a busy street chooses what to do each day: serve tea, tie bouquets, bake cakes, farm or fish, and helps a village grow into a whole city.",
+  "pitch": "A cozy 3D animal town where a little cat with a house and garden beside the market square chooses what to do each day: serve tea, tie bouquets, bake cakes, farm or fish, and helps the town grow into a whole city.",
   "coreLoop": "Start in your own front garden, open the page of the day and pick what you feel like: a short shift behind the tea stand, the flower cart or the cake table, the garden, the pond, or a promise to a neighbour. Coins from shifts and from Grandpa's old market stall buy plots, houses, shops and landmarks that make the town grow.",
   "playerAction": "Tap and drag things on a counter to make what a guest asks for (tea, bouquets, cakes), and walk the cat to garden beds, stalls, neighbours and building plots",
-  "theme": "Bright storybook animal town by the sea, with a little train going round the green, balloons and bicycles among flower gardens and stone streets, warm and unhurried",
+  "theme": "Bright storybook animal city by a river, with a fountain square, bread vans and bicycles, and a little train going round the green, warm and unhurried",
   "palette": ["#9cc45c", "#7e5bb0", "#c65246", "#35aeae", "#ff9fbd", "#fbf0d7"],
   "icon": { "symbol": "a cat's face in a straw hat", "background": "#9cc45c" }
 }

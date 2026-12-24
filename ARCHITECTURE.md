@@ -62,7 +62,8 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Cây trồng | một dòng trong `farm/data.ts`, món hàng cùng tên, model `crop_<id>1` và `crop_<id>2` |
 | Món ăn | một dòng trong `kitchen/data.ts` và món hàng cùng tên |
 | Loại cá | một dòng trong `fishing/data.ts` và món hàng cùng tên |
-| Đất rộng hơn, lối đi, hồ, cây, mảng hoa, địa điểm có tên | `core/map.ts` (chỉ có số liệu; `world.ts` dựng theo đó). Mép đất phía bắc là `northEnd`, bờ biển là `COAST` trong `core/citymap.ts` |
+| Chỗ đứng của cửa hàng, quầy, bếp, bảng tin, quầy trà, bàn bánh, xe hoa, cây điều ước; chỗ hàng xóm hay dạo tới | `HUB`, `STROLLS` trong `core/hub.ts`; chuyển một quán ở đây thì đồ đạc, nút bấm, người đứng cạnh và bản đồ đều theo |
+| Đất rộng hơn, lối đi, hồ, cây, mảng hoa, địa điểm có tên | `core/map.ts` (chỉ có số liệu; `world.ts` dựng theo đó). Mép đất phía bắc là `northEnd`, bờ kè phía đông là `PROMENADE`, bờ biển là `COAST` và `BAY` trong `core/citymap.ts` |
 | Luống hoa oải hương, hoa tulip | một dòng trong `ROWS_OF_FLOWERS` của `core/map.ts` |
 | Một thứ hiện trên bản đồ nhỏ | thứ đứng yên: ổ `mapPins`; nhà người chơi xây: ổ `mapHouses`; thứ đang chạy: ổ `mapMovers` (đều trong `town/slots.ts`) |
 | Kiểu nhà nào vừa lô nào | `city/fits.ts` tự tính từ bề rộng trong `SIZE`: không ra đường xe chạy, không đâm vào nhà bên cạnh |
@@ -241,6 +242,8 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 
 ## Thành phố dựng từ đâu
 
+- Trung tâm của cuộc sống hằng ngày là khối nhà của mèo: sau nhà là quảng trường chợ (`core/hub.ts`), trước cổng là công viên Daisy Green
+  (`GREEN` trong `core/map.ts`). Muốn dời cả khu đi chỗ khác thì đổi `HUB`, khuôn viên có `mine` trong `LOTS`, và `GREEN`; các module không ghi toạ độ riêng.
 - `core/citymap.ts` là toàn bộ số liệu: sông, cầu, đường, ray, ga, nhà có sẵn, lô đất. `x` sang phải, `z` về phía camera, nhà nhìn về phía camera.
 - `core/city.ts` dựng cảnh theo số liệu đó. `core/lines.ts` lo những thứ chạy theo đường: vị trí trên ray, khoảng cách tới phố.
 - Model nằm trong `src/assets/city.glb`, dựng bằng `tools/art/build_city.py`. Xe và tàu ở `build_rides.py`, đồ đạc ngoài phố ở
@@ -255,6 +258,11 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
   vòng xe đạp, ga tàu, bến khinh khí cầu, nhà và lô đất. Thêm một loại công trình cần chỗ trống thì thêm một điều kiện vào hàm này.
 - Thứ xa quá `HAZE` (trong `core/world.ts`) đã chìm hẳn trong sương nên không vẽ nữa.
 
+### Nút hành động
+
+- `within` trong `core/acts.ts` chọn một hoặc hai nút cho những thứ quanh mèo, gần nhất đứng trước. Luống đất dưới chân luôn giữ một nút, dù có
+  bao nhiêu người đứng cạnh.
+
 ### Bản đồ nhỏ
 
 - `map/plan.ts` vẽ cả thung lũng một lần từ số liệu trong `core/map.ts` và `core/citymap.ts`, và vẽ lại khi người chơi xây thêm nhà.
@@ -263,7 +271,7 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 ### Khuôn viên nhà
 
 - `core/yards.ts` là một bản thiết kế duy nhất: cổng ở giữa, lối đi tới cửa, luống hai bên, nhà ở cuối, cây hai bên nhà. Nhà của mèo,
-  nhà hàng xóm trong phố và nhà người chơi tự xây bên kia sông đều bày theo nó, chỉ khác bề rộng, màu và loại cây.
+  nhà hàng xóm trong phố và nhà người chơi tự xây đều bày theo nó, chỉ khác bề rộng, màu và loại cây.
 - File này chỉ tính vị trí. `city.ts` đặt đồ cho nhà có sẵn, module `city` đặt cho nhà mới xây, module `farm` đặt các luống của mèo.
 - Đồ thấp sát đất (luống, viền hoa, chậu…) không đổ bóng để cảnh nhẹ hơn: danh sách `LOW` trong `city.ts`.
 

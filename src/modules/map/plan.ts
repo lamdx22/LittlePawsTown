@@ -2,6 +2,7 @@
 // Drawn, not photographed: a photograph has to put the whole valley on screen at once, and that is too much for a phone.
 import * as THREE from 'three';
 import { BRIDGES, BROOK, DISTRICTS, HILL, HOUSES, LANES, PLAZA, RIVER, SIZE, STATIONS, STREETS } from '../../core/citymap';
+import { HUB } from '../../core/hub';
 import { RAILWAYS } from '../../core/lines';
 import { BOUNDS, ISLE, LAKE, LOTS, PATHS, ROWS_OF_FLOWERS, TOWN_HOUSES, TOWN_STREETS, WATERS } from '../../core/map';
 import { ROAD_LINES } from '../../core/roads';
@@ -22,8 +23,8 @@ const C = { grass: '#a9d572', wood: '#94c765', autumn: '#ecb968', sand: '#f3e4b4
 const FLOWERS = ['#ffffff', '#ffd84f', '#ff9ebb', '#b79bf0', '#ff9a6e', '#8fb8ff'];
 /** Trees by the name of their model: the colour, and how wide they are in metres. */
 const TREES: Record<string, [string, number]> = { tree0: ['#6fae4c', 1.7], tree1: ['#79b84f', 1.7], citytree: ['#7fbf52', 1.6], appletree: ['#78b64c', 1.6], blossom: ['#ffa9c6', 1.7], poplar: ['#6ea94e', 1], cypress: ['#5d9a58', 0.9], pine: ['#3f8a63', 1.3] };
-/** The buildings of the old town that are in no list: x, z, half the width and the depth, colour. */
-const OLD: [number, number, number, number, string][] = [[0.4, -12.2, 2.7, 2.4, '#7e5bb0'], [-8.2, -8, 2.5, 2.1, '#c65246'], [9, -8.3, 2.1, 1.9, '#d9743e']];
+/** The buildings that are in no list, the clock tower, the store and the kitchen: x, z, half the width and the depth, colour. */
+const OTHERS: [number, number, number, number, string][] = [[0.4, -12.2, 2.7, 2.4, '#7e5bb0'], [HUB.store.x, HUB.store.z, 2.5, 2.1, '#c65246'], [HUB.kitchen.x, HUB.kitchen.z, 2.1, 1.9, '#d9743e']];
 
 /** Paint it (again) on `canvas`. */
 export function paintPlan(canvas: HTMLCanvasElement): void {
@@ -92,6 +93,6 @@ export function paintPlan(canvas: HTMLCanvasElement): void {
   for (const h of HOUSES) { const { roofs } = DISTRICTS[h.d]; model(h.m, h.x, h.z, roofs[h.roof % roofs.length]); }
   for (const h of TOWN_HOUSES) model(h.m, h.x, h.z, h.roof);
   for (const l of LOTS) { const h = houseOf(l); model(l.m, h.x, h.z, l.roof || '#2f8f97'); }
-  for (const h of OLD) house(...h);
+  for (const h of OTHERS) house(...h);
   for (const h of mapHouses.all().flatMap((f) => f())) model(h.m, h.x, h.z, h.roof);
 }

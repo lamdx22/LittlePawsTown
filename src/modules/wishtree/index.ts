@@ -5,6 +5,7 @@ import { sfx } from '../../core/audio';
 import { addBonus } from '../../core/bonus';
 import { flow } from '../../core/flow';
 import { CONFETTI, burst } from '../../core/fx';
+import { HUB } from '../../core/hub';
 import type { GameModule } from '../../core/module';
 import { setObstacles } from '../../core/path';
 import { celebrate, me, walkTo, work } from '../../core/player';
@@ -22,7 +23,7 @@ import { DRAWS, DROPS, STAGES, STAGE_NAMES, WISHES } from './data';
 import './style.css';
 
 const tree = slice('wishtree', () => ({ /** the day it was watered last, and on how many days it was */ day: 0, days: 0 }), { keep: true });
-const AT = new THREE.Vector3(5, 0, 6);
+const AT = new THREE.Vector3(HUB.wishtree.x, 0, HUB.wishtree.z);
 const thirsty = (): boolean => tree.day !== today.day;
 const stage = (days = tree.days): number => STAGES.filter((n) => n <= days).length - 1;
 const more = (n: number): string => `${n - tree.days} more ${n - tree.days === 1 ? 'day' : 'days'}`;

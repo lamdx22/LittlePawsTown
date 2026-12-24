@@ -2,7 +2,7 @@
 // Modules borrow them: `sendOn` gives one something to do, `showBubble` and `say` speak for them.
 import { Actor } from '../core/actors';
 import { flow } from '../core/flow';
-import { STROLLS } from '../core/map';
+import { STROLLS } from '../core/hub';
 import type { GameModule } from '../core/module';
 import { findPath, follow } from '../core/path';
 import { awaited, me } from '../core/player';

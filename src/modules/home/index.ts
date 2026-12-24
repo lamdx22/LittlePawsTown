@@ -20,11 +20,11 @@ import { BED, BY_BED, BY_DOOR, BY_STOVE, CLOCK, FRAME, FURNITURE, HINGE, KETTLE,
 import './style.css';
 
 const SIZE = 1.02, PACE = 2.5, NEAR = 0.95;
-/** What stands on the other side of the wall: model, x, z, size, turn, colours. Paw Street, seen from the house. */
+/** What stands on the other side of the wall: model, x, z, size, turn, colours. the city, seen from the house. */
 const STREET: [string, number, number, number, number?, Dye?][] = [
   ['picket', -2.6, -4.3, 1], ['picket', 3.2, -4.3, 1], ['tree0', -3.6, -7, 0.95], ['blossom', 2.3, -7.6, 0.85, 1], ['bush', -1.4, -4.9, 0.8], ['flowerbush', 2.5, -5, 0.8, 2],
-  ['cottage', -9.4, -21, 1.1, 0, { roof: '#5fa577', wall: '#fbe6c0' }], ['townhouse', -1.6, -23, 1.1, 0, { roof: '#e0664a', wall: '#fff0d2' }], ['cottage2', 6.4, -21.6, 1.1, 0, { roof: '#cf6f8a', wall: '#fff4dc' }],
-  ['cypress', -5.4, -18, 1.1], ['cypress', 2.6, -18.4, 1], ['tree1', 5.6, -9, 0.9, 2], ['tree1', -6.6, -8.4, 0.9], ['lantern', 0.95, -5.4, 0.9],
+  ['tallhouse', -9, -21, 1.1, 0, { roof: '#4f8fc0', wall: '#ffdcc2' }], ['townhouse', -1.6, -23, 1.1, 0, { roof: '#e0664a', wall: '#fff0d2' }], ['bakery', 6.4, -21.6, 1.1, 0, { roof: '#e09a3e', wall: '#fff0d2' }],
+  ['cypress', -5.4, -18, 1.1], ['cypress', 2.6, -18.4, 1], ['tree1', 5.6, -9, 0.9, 2], ['tree1', -6.6, -8.4, 0.9], ['streetlamp', 0.95, -5.4, 0.9],
 ];
 /** The front door, in the town. */
 const DOOR = new THREE.Vector3(HOME.x - 0.75, 0, HOME.z + 1.7);

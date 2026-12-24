@@ -38,7 +38,9 @@ export function within(pos: THREE.Vector3): Act[] {
   if (list[0].tile) return [list.find((a) => a.tile && !a.off) ?? list[0]];
   const first = list.find((a) => a.pair);
   if (first) return [first, ...list.filter((a) => a.key === first.pair)];
-  return list.slice(0, 2);
+  // friends passing through the garden never hide the bed underfoot
+  const tile = list.find((a) => a.tile && !a.off);
+  return [list[0], tile ?? list[1]].filter(Boolean);
 }
 
 const PAW: [number, number] = [0.3, 1.15];

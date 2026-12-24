@@ -5,6 +5,7 @@ import { make, paint } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { flow } from '../../core/flow';
 import { burst } from '../../core/fx';
+import { HUB } from '../../core/hub';
 import { openFromHud } from '../../core/hud';
 import type { GameModule } from '../../core/module';
 import { setObstacles } from '../../core/path';
@@ -323,7 +324,7 @@ function open(): void {
 }
 const UP = new THREE.Vector3(0, 1, 0);
 
-const CART = new THREE.Vector3(-8.5, 0, -0.35);
+const CART = new THREE.Vector3(HUB.flowercart.x, 0, HUB.flowercart.z);
 export const flowerShift: Shift = {
   id: ID, name: 'Tie a bouquet', host: 'bunny', img: 'bouquet', from: OPENS,
   titles: ['Apprentice', 'Florist', 'Flower expert', 'Flower master'],
@@ -346,7 +347,7 @@ export const flowersModule: GameModule = {
     snap('bouquet', buildBouquet({ stems: [['mum', 0], ['daisy', 1], ['rose', 2], ['sun', 5], ['fern', 3], ['fern', 4], ['daisy', 7], ['rose', 6]], wrap: '#fff3dc', bow: '#ee5f52', note: '', turn: 0, for: '' }), 0.15, 0.5);
   },
   init() {
-    put('flowercart', CART.x, CART.z, 0.12);
+    put('flowercart', CART.x, CART.z, HUB.flowercart.r);
     setObstacles('flowercart', [-0.75, 0, 0.75].map((s) => ({ x: CART.x + s, z: CART.z, r: 0.55 })));
     shifts.add(flowerShift, 2);
     smallTalk.add((id) => (id === 'mouse' && made.bouquet && !stat('reunion') ? `I look at the bouquet every hour. The card says “${made.bouquet.note}”. Every hour it still does.` : null));

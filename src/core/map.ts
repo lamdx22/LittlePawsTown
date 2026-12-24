@@ -1,13 +1,15 @@
 // The lie of the land, as plain numbers: how far one can walk, paths, water, named places, woods and flowers.
-// world.ts builds it. x runs right, z runs towards the camera; the town square is around (0, 0).
-// The city across the rivers is in citymap.ts.
+// world.ts builds it. x runs right, z runs towards the camera; the square of the old town is around (0, 0).
+// The city east of the river, where the player lives, is in citymap.ts, and its shops are in hub.ts.
 import { CITY_PLACES, DOOR, PARK_POND, SIZE } from './citymap';
 
 /** How far anybody can walk. East of the river the land ends sooner: see `northEnd`. */
 export const BOUNDS = { x0: -42, x1: 137, z0: -60.5, z1: 86.5 };
-/** The last z one can walk to in the north: far out on the player's side of the river, behind the town hall on the other one. */
-export const northEnd = (x: number): number => (x < 50 ? BOUNDS.z0 : -10.5);
-/** The old town around the square and Daisy Green. Buttercup Row lies north of it. */
+/** Where the city ends in the east: behind the promenade lies the bay. */
+export const PROMENADE = 100.3;
+/** The last z one can walk to in the north: behind Buttercup Row, behind the last street of the city, and at the quay. */
+export const northEnd = (x: number): number => (x < 50 ? BOUNDS.z0 : x < PROMENADE ? -44 : -10.5);
+/** The old town around its square and its green, west of the river. Buttercup Row lies north of it. */
 export const OLD_TOWN = { x0: -42, x1: 42, z0: -10.5, z1: 36 };
 /** The ground reaches further than anybody can walk: width, depth, and its middle. */
 export const GROUND = { w: 288, d: 200, x: 47.5, z: 4 };
@@ -24,11 +26,11 @@ export const ISLE = 0.26;
 /** Places with a name: a board stands there (the player's own gate needs none), and the map leads there (`to` is where one arrives, `pin` where the map writes the name). */
 export interface Place { name: string; board?: [number, number, number]; to: [number, number]; pin: [number, number] }
 export const PLACES: Place[] = [
-  { name: 'My home', to: [-14.6, 20], pin: [-14.6, 13] },
-  { name: 'Daisy Green', board: [-20.4, 34.1, 0.1], to: [-14.6, 26.9], pin: [-13.4, 28.6] },
-  { name: 'Kitchen', board: [6.9, -5.7, 0.2], to: [10.4, -4.1], pin: [10.6, -8.2] },
+  { name: 'My home', to: [78.7, 34.6], pin: [78.7, 27.6] },
+  { name: 'Daisy Green', board: [72.9, 49.7, 0.1], to: [78.7, 42.5], pin: [77.4, 45] },
   { name: 'Fishing pond', board: [17.2, 2.75, -0.15], to: [13.6, 2.4], pin: [15, 9.4] },
-  { name: 'Little Paws Town', board: [4.1, 11.4, -0.12], to: [0.2, 1.2], pin: [-0.4, 0.4] },
+  { name: 'Old Town', board: [4.1, 11.4, -0.12], to: [0.2, 1.2], pin: [-0.4, 0.4] },
+  { name: 'Willow Green', board: [-20.4, 34.1, 0.1], to: [-14.6, 26.9], pin: [-14.6, 29.4] },
   { name: 'Apple orchard', board: [-33.8, -0.4, 0.1], to: [-31, 1.2], pin: [-32.4, -2.4] },
   { name: 'Lavender field', board: [-35.6, 25.4, 0.15], to: [-36.6, 24], pin: [-32.6, 35.6] },
   { name: 'Kite hill', board: [11.6, 26.2, -0.15], to: [9.3, 27.4], pin: [9, 30.6] },
@@ -40,19 +42,21 @@ export const PLACES: Place[] = [
   ...CITY_PLACES,
 ];
 
-/** Paw Street: paved from the orchard over the square to the bridge, with short ways to the doors. Nobody drives here. A single point is a round square. */
+/** Paw Street in the old town: paved from the orchard over the square to the bridge, with short ways to the doors. Nobody drives here. A single point is a round square. */
 export const SQUARE = { x: -0.6, z: -1.6, r: 6.6 };
 /** Daisy Green: the fountain across the street from the player's gate, and the little railway that goes around it. */
-export const GREEN = { x: -14.6, z: 29.2, r: 2.35 };
-export const TOY_RAIL: [number, number][] = [[-9.6, 26.1], [-18, 26.1], [-25.2, 26.1], [-27.7, 27.1], [-28.6, 29.3], [-27.6, 31.5], [-25, 32.4], [-17, 32.4], [-9.6, 32.4], [-7.3, 31.5], [-6.3, 29.3], [-7.2, 27.1]];
+export const GREEN = { x: 78.7, z: 44.8, r: 2.35 };
+export const TOY_RAIL = ([[5, -3.1], [-3.4, -3.1], [-10.6, -3.1], [-13.1, -2.1], [-14, 0.1], [-13, 2.3], [-10.4, 3.2], [-2.4, 3.2], [5, 3.2], [7.3, 2.3], [8.3, 0.1], [7.4, -2.1]] as const).map(([x, z]): [number, number] => [GREEN.x + x, GREEN.z + z]);
+/** Its older sister across the river, in the middle of the old town's gardens. */
+export const OLD_GREEN = { x: -14.6, z: 29.2, r: 2.35 };
 
 /** A house with its garden, its fence and its gate; yards.ts lays them all out in the same way. `x`: the gate, the path and the door; `z`: the middle of the house. */
 export interface Lot { m: string; x: number; z: number; /** half its width */ half: number; /** the fence at the street, and the one behind the house */ front: number; back?: number; roof: string; wall: string; mine?: true; /** what grows left and right of the path */ grows?: [string, string]; /** the trees beside the house */ trees?: [string, string]; /** what stands there, too, and in the corner at the street */ beside?: string; corner?: string }
 export const LOTS: Lot[] = [
-  // Daisy Green: all of them look over the street to the fountain
+  // Willow Green in the old town: all of them look over the street to the fountain
   { m: 'cottage', x: -36.5, z: 10.4, half: 5.2, front: 21, back: 5.8, roof: '#e0744c', wall: '#fff4dc', grows: ['pumpkin', 'wheat'], trees: ['citytree', 'appletree'], beside: 'beehive' },
   { m: 'cottage2', x: -25.9, z: 10.4, half: 5.4, front: 21, back: 5.8, roof: '#cf6f8a', wall: '#fbe6c0', grows: ['strawberry', 'carrot'], trees: ['appletree', 'citytree'], beside: 'clothesline' },
-  { m: 'home', x: -14.6, z: 10.4, half: 5.9, front: 21, back: 5.8, roof: '', wall: '', trees: ['appletree', 'blossom'], beside: 'bench', corner: 'birdbath', mine: true },
+  { m: 'cottage2', x: -14.6, z: 10.4, half: 5.9, front: 21, back: 5.8, roof: '#4a90c4', wall: '#fff0d2', grows: ['carrot', 'pumpkin'], trees: ['appletree', 'blossom'], beside: 'bench', corner: 'birdbath' },
   { m: 'cottage', x: -3.6, z: 10.4, half: 5.1, front: 21, back: 5.8, roof: '#6aa862', wall: '#ffe9dc', grows: ['wheat', 'strawberry'], trees: ['blossom', 'citytree'], beside: 'clothesline' },
   // Paw Street
   { m: 'cottage2', x: -27.4, z: -6.6, half: 4.6, front: -0.95, roof: '#4a90c4', wall: '#fff4dc', trees: ['blossom', 'appletree'], beside: 'clothesline' },
@@ -64,23 +68,30 @@ export const LOTS: Lot[] = [
   { m: 'cottage2', x: -11.2, z: -56.25, half: 4.6, front: -50.6, roof: '#e0744c', wall: '#e4f0dc', trees: ['blossom', 'appletree'], beside: 'bench' },
   { m: 'cottage', x: -2, z: -56.25, half: 4.6, front: -50.6, roof: '#9a76c4', wall: '#fff4dc', trees: ['citytree', 'blossom'], beside: 'beehive' },
   { m: 'cottage2', x: 20.6, z: -56.25, half: 4.6, front: -50.6, roof: '#cf6f8a', wall: '#fff0d2', trees: ['blossom', 'citytree'], beside: 'clothesline' },
+  // the player and the neighbours on both sides: in the middle of the city, between Market Square and Daisy Green.
+  // The houses here are low ones: from the square one looks over their roofs
+  { m: 'bakery', x: 67.8, z: 25, half: 4.8, front: 35.6, back: 20.4, roof: '#4f8fc0', wall: '#ffdcc2', grows: ['strawberry', 'wheat'], trees: ['citytree', 'blossom'], beside: 'clothesline' },
+  { m: 'home', x: 78.7, z: 25, half: 6.1, front: 35.6, back: 20.4, roof: '', wall: '', trees: ['appletree', 'blossom'], beside: 'bench', corner: 'birdbath', mine: true },
+  { m: 'bookshop', x: 89.6, z: 25, half: 4.8, front: 35.6, back: 20.4, roof: '#e09a3e', wall: '#d4e8ea', grows: ['carrot', 'pumpkin'], trees: ['blossom', 'citytree'], beside: 'beehive' },
 ];
 export const HOME_LOT = LOTS.find((l) => l.mine)!;
 export const TOWN_STREETS: { pts: [number, number][]; w: number }[] = [
   { pts: [[SQUARE.x, SQUARE.z]], w: SQUARE.r * 2 },
   { pts: [[-30, 1.1], [-14, 1.1], [-8.6, 1], [-5, 0.4]], w: 3.2 },
   { pts: [[4.6, 0.2], [9, 0.5], [13.6, 0.8], [20, 0.6], [43.8, 0.6]], w: 2.8 },
-  // the fountain, the ways to it over the little railway, and where the street ends in the west
-  { pts: [[GREEN.x, GREEN.z]], w: GREEN.r * 2 }, { pts: [[GREEN.x, 24.6], [GREEN.x, 34]], w: 1.9 },
+  // the fountains on the two greens and the ways to them, and where the street ends in the west
+  ...[GREEN, OLD_GREEN].flatMap(({ x, z, r }): { pts: [number, number][]; w: number }[] => [{ pts: [[x, z]], w: r * 2 }, { pts: [[x, z - 4.6], [x, z + 4.8]], w: 1.9 }]),
   { pts: [[-31.5, 23.1], [-39, 23.1]], w: 3 },
-  // to the town hall, the store and the kitchen
+  // before the store and the kitchen on Market Square
+  { pts: [[63.4, 14.3], [94, 14.3]], w: 2 }, { pts: [[63.4, 15.4], [94, 15.4]], w: 2 },
+  // to the clock tower, the florist and the café
   { pts: [[0.1, -7], [0.3, -9.6]], w: 2 },
-  { pts: [[-4.4, -3.4], [-6.9, -5.4]], w: 2 },
-  { pts: [[4, -1.8], [6.4, -2.9], [9, -4.6], [11.7, -4.5]], w: 2 },
+  { pts: [[-4.4, -3.4], [-9.6, -4.4], [-9.8, -6]], w: 2 },
+  { pts: [[4, -1.8], [6.4, -2.9], [9, -4.6], [9, -6]], w: 2 },
 ];
 
 export const PATHS: [number, number][][] = [
-  // in town: to every door and out again at the back, to the dock, from the square to Daisy Green, and to the mill
+  // in town: to every door and out again at the back, to the dock, from the square to Willow Green, and to the mill
   ...LOTS.flatMap((l): [number, number][][] => {
     const [hw, hd] = SIZE[l.m], door = DOOR[l.m] ?? 0, step = l.z + hd + 0.5, middle = l.x - door;
     if (l.back === undefined) return [[[l.x, step], [l.x, l.front + 0.5]]];
@@ -91,7 +102,7 @@ export const PATHS: [number, number][][] = [
   [[13.6, 2], [13.6, 3.4]],
   [[0.5, 4.6], [1.4, 7], [2.5, 12], [2.7, 17], [2.2, 21]],
   [[11, -0.6], [14, -2], [17.5, -8.5]],
-  // north to Buttercup Row: past the shop, past the mill, through the orchard, and from the camp to the tulips
+  // north to Buttercup Row: past the florist, past the mill, through the orchard, and from the camp to the tulips
   [[-12.3, -0.7], [-12.3, -11], [-11.2, -14.4], [-10.4, -23.6]],
   [[17.5, -8.5], [15.9, -11], [15.7, -16.6], [16.2, -23.6]],
   [[-36.2, 1.4], [-36.6, -3], [-36.4, -10], [-36.5, -23.6]],
@@ -104,8 +115,9 @@ export const PATHS: [number, number][][] = [
   [[15.8, 19.8], [16.4, 21.4], [16.8, 23.8]],
   [[29.6, 12.8], [31.6, 8], [30.6, 1.8]],
 ];
-/** Neighbours' houses in the old town: model, x, z, roof and walls. The back row is only looked at. */
+/** Houses without a yard in the old town: model, x, z, roof and walls. The back row is only looked at. */
 export const TOWN_HOUSES: { m: string; x: number; z: number; roof: string; wall: string }[] = [
+  { m: 'florist', x: -8.2, z: -7.8, roof: '#9a76c4', wall: '#ffd9dc' }, { m: 'cafe', x: 9, z: -8.2, roof: '#6aa862', wall: '#ffdcc2' },
   { m: 'cottage', x: -29.4, z: -13, roof: '#5fa577', wall: '#fbe6c0' }, { m: 'townhouse', x: -23, z: -12.9, roof: '#e0664a', wall: '#fff0d2' }, { m: 'tallhouse', x: -15.6, z: -12.7, roof: '#e09a3e', wall: '#d4e8ea' },
   { m: 'tallhouse', x: -5, z: -13.4, roof: '#4f8fc0', wall: '#ffdcc2' }, { m: 'townhouse', x: 6.4, z: -13.4, roof: '#6aa862', wall: '#ffd9dc' }, { m: 'cottage2', x: 12.1, z: -13.6, roof: '#cf6f8a', wall: '#fff4dc' },
 ];
@@ -138,9 +150,10 @@ export const ROCKS: [number, number, number][] = [
 export const DRIFTS: [number, number, number, number, number, number[]][] = [
   [4.6, 7.4, 4.6, 3.6, 190, [0, 0, 2, 2, 4]], [-4.6, 4.8, 3.6, 1.6, 100, [0, 3, 3, 2]], [8.8, 13, 3.4, 2.4, 100, [3, 3, 5, 1]],
   [-12.5, -2.8, 2, 2.2, 60, [0, 0, 1]],
-  // behind the gardens of Daisy Green, and inside the little railway
+  // behind the gardens of Willow Green
   [-31, 4.8, 5, 1.2, 90, [2, 0, 4]], [-20.6, 4.8, 4.4, 1.2, 80, [1, 0]], [-12, 4.8, 3.4, 1.2, 70, [3, 3, 0]],
-  [-19, 28.4, 2, 1.3, 60, [0, 1, 0]], [-10.2, 29.3, 1.8, 2, 80, [2, 0, 4]], [-18.6, 31.2, 3, 0.7, 60, [3, 0]], [-10.4, 31.4, 2.4, 0.5, 40, [0, 5]], [-25, 34, 5, 0.3, 46, [1, 0]],
+  // on both greens, on the new one inside the little railway
+  ...[GREEN, OLD_GREEN].flatMap(({ x, z }): [number, number, number, number, number, number[]][] => [[x - 4.4, z - 0.8, 2, 1.3, 60, [0, 1, 0]], [x + 4.4, z + 0.1, 1.8, 2, 80, [2, 0, 4]], [x - 4, z + 2, 3, 0.7, 60, [3, 0]], [x + 4.2, z + 2.2, 2.4, 0.5, 40, [0, 5]], [x - 10.4, z + 4.8, 5, 0.3, 46, [1, 0]]]),
   [8, 3.2, 2.6, 1.6, 60, [2, 0]], [17.5, -3, 3, 2.6, 120, [3, 3, 0, 5]], [11, -1.8, 2.6, 0.9, 50, [2, 0]], [20.6, 5.6, 2, 3, 70, [1, 0]], [5.6, -7.2, 1.8, 1.6, 40, [2, 2, 0]], [-2.6, -9.4, 2, 1.4, 40, [3, 0]],
   [15, -12, 3.4, 2, 70, [1, 4]], [-18, -9, 3, 1.4, 60, [2, 0]], [18, 14.6, 4, 1.8, 90, [2, 2, 0]], [-24, -10, 4, 1, 50, [1, 0]],
   // Buttercup Row: along the way there, on the green around the duck pond, and at the edge of the wood
@@ -157,15 +170,8 @@ export const DRIFTS: [number, number, number, number, number, number[]][] = [
   // clearings in the pine wood
   [33, 4, 3.4, 2, 70, [0, 5]], [27, -4, 3, 2, 70, [3, 0]], [36, 10, 3.6, 3, 70, [5, 0]], [21.6, 16.6, 3, 1.4, 60, [3, 2]],
 ];
-/** Rows of flowers in a field: x from, x to, z, and their colour as in DRIFTS. Lavender where Daisy Green ends, and the tulips. */
+/** Rows of flowers in a field: x from, x to, z, and their colour as in DRIFTS. Lavender where Willow Green ends, and the tulips. */
 export const ROWS_OF_FLOWERS: [number, number, number, number][] = [
   ...[26.6, 28.1, 29.6, 31.1, 32.6].map((z): [number, number, number, number] => [-41.8, -35, z, 3]),
   ...[2, 2, 1, 1, 4, 4, 0, 0, 2, 3, 3].map((colour, i): [number, number, number, number] => [32, 43, -21 - i * 1.2, colour]),
-];
-
-/** Where neighbours stroll to, when they have nothing to do. */
-export const STROLLS: [number, number][] = [
-  [-9.2, 1.3], [-4.4, 1.3], [0.8, 0.9], [2.6, -1.6], [0.8, -4.4], [8.4, 0.6], [12.6, 0.9], [0.8, 7], [3.6, 7.2], [-8.6, -2.4], [7.2, -2.9], [-1.2, 4.6], [10, 1.1], [16.5, 1.1], [-13.4, 1.6], [-23.6, 0.6], [1.9, 16.4], [21, 0.5],
-  // in front of the player's gate, and around the fountain
-  [-10.4, 21.6], [-19.2, 21.6], [-13.2, 24.7], [-17.6, 24.7], [-16.7, 28.2], [-12.4, 28.4], [-14.6, 31.6], [-8.2, 24.7],
 ];

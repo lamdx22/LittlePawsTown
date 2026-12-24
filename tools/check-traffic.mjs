@@ -67,8 +67,10 @@ function drive(list, minutes, seed) {
   return `${cars.length} vehicles for ${minutes} minutes, ${Math.round(cars.reduce((a, c) => a + c.metres, 0) / 100) / 10} km, ${Math.round((stopped / cars.length / ((minutes * 60) / DT)) * 100)}% of it waiting, never more than ${worst.toFixed(2)} m over the edge`;
 }
 const usual = drive(VEHICLES, 30, 7);
-// twice as many, so that there is room for new ones: a second one behind each, half a city further on
-const names = city.filter((l) => !l.over && l.length > 6).map((l) => l.id), rush = drive([...VEHICLES, ...VEHICLES.filter((v) => !(v.lane in CYCLES)).map((v, i) => ({ ...v, lane: names.filter((n) => !VEHICLES.some((o) => o.lane === n))[i * 2], at: 3 }))], 10, 11);
+// twice as many, so that there is room for new ones: the others start all over the city, wherever 7 m of a lane are free
+const more = VEHICLES.filter((v) => !(v.lane in CYCLES));
+const free = city.filter((l) => !l.over).flatMap((l) => Array.from({ length: Math.floor((l.length - 3) / 7) }, (_, i) => ({ lane: l.id, at: 3 + i * 7 }))).filter((q) => !VEHICLES.some((v) => v.lane === q.lane && Math.abs(v.at - q.at) < 5));
+const rush = drive([...VEHICLES, ...more.map((v, i) => ({ ...v, ...free[Math.floor((i * free.length) / more.length)] }))], 10, 11);
 
 // ── on the water: the ways themselves stay apart, so it does not matter who is where
 const ways = [...BOATS.map((b, i) => ({ name: `boat ${i}`, r: BOAT_LENGTH / 2, way: round(b.way) })), ...FLOCKS.map((f, i) => ({ name: `flock ${i}`, r: 0.4, way: round(f.way) }))].map((w) => ({ ...w, pts: Array.from({ length: Math.ceil(w.way.length / 0.5) }, (_, i) => w.way.at(i * 0.5)) }));

@@ -72,8 +72,11 @@ let pace = 0;
 let before = 0;
 const sharp = dpr;
 let givenUp = false;
+/** Another sharpness, from the next picture on: a new size wipes the canvas, so never after drawing. */
+let stale = false;
 /** `raw`: seconds since the last frame. */
 export function render(raw: number): void {
+  if (stale) { stale = false; resize(); }
   // shadows are redrawn every other frame: nobody sees it, and it halves their cost
   if (++turn % every === 0) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
@@ -96,7 +99,7 @@ export function render(raw: number): void {
     every = 3;
   } else return;
   slow = frames = 0;
-  resize();
+  stale = true;
 }
 
 /** Something else instead of the town: a small scene that takes no such care. */
