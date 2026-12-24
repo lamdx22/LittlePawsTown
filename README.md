@@ -21,15 +21,23 @@ npm run build    # dist/index.html, một tệp duy nhất
 
 ## Model 3D
 
-Toàn bộ model do một script Blender dựng: `tools/art/build_town.py`, tô bằng màu đỉnh, không dùng texture.
+Toàn bộ model do script Blender trong `tools/art/` dựng, tô bằng màu đỉnh, không dùng texture. Thị trấn cũ: `tools/art/build_town.py`.
 Chạy script trong Blender (`blender --background --python tools/art/build_town.py`), rồi `npm run art:pack` để nén
 kết quả thành `src/assets/town.glb`.
 
-Dàn nhân vật hiện tại (11 con vật, mắt và đuôi là phần rời để chớp mắt, vẫy đuôi) nằm ở `tools/art/build_folk.py`;
+Thành phố bên kia sông (nhà, tàu, xe, khinh khí cầu, thuyền) nằm ở `tools/art/build_city.py`; nén bằng `npm run art:pack-city`
+thành `src/assets/city.glb`.
+
+Đồ dùng trong các ca làm và cảnh diễn (quầy trà, hoa, bánh, sân ga, buổi sáng đầu tiên) nằm ở `tools/art/build_shop.py`;
+nén bằng `npm run art:pack-shop` thành `src/assets/shop.glb`.
+
+Căn phòng của mèo nằm ở `tools/art/build_room.py`; nén bằng `npm run art:pack-room` thành `src/assets/room.glb`.
+
+Dàn nhân vật hiện tại (12 con vật, mắt và đuôi là phần rời để chớp mắt, vẫy đuôi) nằm ở `tools/art/build_folk.py`;
 nén bằng `npm run art:pack-folk` thành `src/assets/folk.glb`. Dàn nhân vật đầu tiên vẫn còn nguyên trong
 `build_town.py` và `town.glb`: mở game với `?folk=old` để xem lại.
 
 ## Code nằm ở đâu
 
-Mỗi gameplay (trồng trọt, quầy hàng, câu cá…) là một module riêng trong `src/modules/`, chạy trên phần chung `src/core/` và
+Mỗi gameplay (trồng trọt, quầy hàng, quầy trà, bó hoa, làm bánh, câu cá, xây thành phố, tàu hoả, cốt truyện, trang "Today"…) là một module riêng trong `src/modules/`, chạy trên phần chung `src/core/` và
 `src/town/`. Cách thêm, sửa, bỏ một phần: xem [ARCHITECTURE.md](ARCHITECTURE.md).

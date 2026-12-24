@@ -1,5 +1,3 @@
-.who { display: grid; grid-template-columns: 6.5em 1fr; gap: .9em; align-items: center; margin-bottom: .7em; }
-.who img { width: 6.5em; height: 6.5em; border-radius: 1.2em; background: #cfe3b4; }
-.hearts { color: #d9c3a0; letter-spacing: .08em; font-size: 1.15em; line-height: 1; }
-.hearts b { color: #dc4f62; font-weight: 600; }
-.say { font-size: 1.1em; }
+.hearts { display: block; color: #3b2a2424; letter-spacing: .06em; font-size: 1.3em; line-height: 1.1; }
+.panel .hearts b { color: var(--red); font-weight: 600; }
+.panel .say { font-size: 1.18em; text-align: center; margin: .1em auto 1em; max-width: 22em; text-wrap: balance; }

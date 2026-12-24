@@ -2,18 +2,20 @@
 import FalconSDK from '@falcongames/game-client-sdk';
 import { loadAssets, wind } from './assets';
 import { holdSound, tickMusic } from './audio';
+import { buildCity } from './city';
 import { currentMode, flow, leaveMode } from './flow';
 import { initFx, tickFx } from './fx';
 import { drawActs, drawRing, initHud } from './hud';
 import { releaseKeys } from './input';
-import { abortMini, tickMini } from './mini';
+import { abortMini, miniSet, tickMini } from './mini';
 import { initModules, install, modules, safely } from './module';
 import type { GameModule } from './module';
 import { rebuildPaths } from './path';
 import { createPlayer, me, stopPlayer, tickPlayer } from './player';
 import { flush, loadSave } from './save';
+import { hush, tickTalk } from './talk';
 import { clearTitle, closePanel, placeTags } from './ui';
-import { camera, flyIn, moveCamera, render, resize, useShadows } from './view';
+import { camera, flyIn, moveCamera, render, renderSet, resize, useShadows } from './view';
 import { SPAWN, buildWorld, setTime, tickWorld } from './world';
 
 let ready = false;
@@ -42,6 +44,7 @@ export function stopEverything(): void {
   abortMini();
   closePanel();
   clearTitle();
+  hush();
   stopPlayer();
 }
 /** Everything draws itself from the save again, and play begins. */
@@ -72,14 +75,17 @@ function frame(ms: number): void {
     const mode = currentMode();
     if (mode?.tick && !safely(mode, 'tick', () => { mode.tick!(dt); return true; })) leaveMode();
     tickMini(dt);
+    tickTalk(dt);
     drawActs();
     drawRing();
     tickMusic();
     if ((saveT -= dt) <= 0) { saveT = 2; flush(); }
   } else me.update(dt, flow.now);
-  tickWorld(dt, flow.now);
   tickFx(dt);
-  moveCamera(dt, currentMode()?.focus?.() ?? me.pos);
+  const set = miniSet();
+  if (set) { renderSet(set.scene, set.camera); return; }
+  tickWorld(dt, flow.now);
+  moveCamera(dt, currentMode()?.focus?.() ?? me.pos, currentMode()?.zoom);
   placeTags(camera, dt);
   render(raw);
 }
@@ -88,7 +94,7 @@ export async function boot(list: GameModule[], opts: { off?: string[]; olderSave
   olderSaves = opts.olderSaves;
   install(list, opts.off);
   await loadAssets();
-  buildWorld();
+  buildWorld(buildCity);
   initFx();
   initHud();
   initModules();
@@ -101,6 +107,9 @@ export async function boot(list: GameModule[], opts: { off?: string[]; olderSave
   last = performance.now();
   if (waiting) whenReady(waiting);
   requestAnimationFrame(frame);
+  const splash = document.getElementById('splash');
+  splash?.classList.add('away');
+  setTimeout(() => splash?.remove(), 500);
 }
 
 document.addEventListener('visibilitychange', () => { if (document.hidden) { holdSound(true); if (loaded) flush(); } else if (!flow.paused) holdSound(false); });

@@ -1,0 +1,218 @@
+// The city across the two rivers, as plain numbers: water, bridges, streets, rails, houses and plots.
+// city.ts builds it, next to the old town that map.ts describes. x runs right, z runs towards the camera; houses look towards the camera (+z).
+
+export type DistrictId = 'market' | 'garden' | 'harbour' | 'blossom' | 'maple';
+export interface District {
+  name: string;
+  /** what the map and the city page say about it */
+  about: string;
+  /** colours of the roofs and walls in its streets */
+  roofs: string[];
+  walls: string[];
+}
+export const DISTRICTS: Record<DistrictId, District> = {
+  market: { name: 'Market Square', about: 'Shops, a fountain, and the town hall clock', roofs: ['#e0664a', '#4f8fc0', '#6aa862', '#e09a3e', '#9a76c4'], walls: ['#fff0d2', '#ffdcc2', '#f9e8a8', '#d4e8ea', '#ffd9dc'] },
+  garden: { name: 'Riverside Gardens', about: 'Cottages, flower beds and white fences', roofs: ['#4a90c4', '#e0744c', '#5fa577', '#cf6f8a'], walls: ['#fff4dc', '#fbe6c0', '#e4f0dc'] },
+  harbour: { name: 'Harbour', about: 'Boats, fish crates and salty wind', roofs: ['#3f8fa6', '#e0664a', '#e8a942'], walls: ['#f4fbff', '#cfe8f2', '#ffd8c4', '#fff0c4'] },
+  blossom: { name: 'Blossom Park', about: 'Pink trees around a quiet pond', roofs: ['#7c74c4', '#c96a8c', '#4f86a8'], walls: ['#fff2ea', '#f2e6f6', '#ffe4e0'] },
+  maple: { name: 'Maple Hill', about: 'Red leaves, and the stars above them', roofs: ['#cf4a3c', '#e07a3c', '#b8503e'], walls: ['#fff6e4', '#ffe9c8', '#f6dcc0'] },
+};
+
+// ───────────────────────── water ─────────────────────────
+/** The river that comes from the south and runs into the sea: its middle at a given z. */
+export const RIVER = { half: 4.3, x: (z: number): number => 50 + 2 * Math.sin(z * 0.09), joins: 44 };
+/** The one that joins it from the west: its middle at a given x. */
+export const BROOK = { half: 4.3, z: (x: number): number => 44 + 1.3 * Math.sin(x * 0.07), joins: 50 };
+/** How many metres inside the rivers a point lies; negative on land. */
+export function riverDepth(x: number, z: number): number {
+  const a = z < RIVER.joins ? RIVER.half - Math.abs(x - RIVER.x(z)) : RIVER.half - Math.hypot(x - RIVER.x(RIVER.joins), z - RIVER.joins);
+  const b = x < BROOK.joins ? BROOK.half - Math.abs(z - BROOK.z(x)) : BROOK.half - Math.hypot(x - BROOK.joins, z - BROOK.z(BROOK.joins));
+  return Math.max(a, b);
+}
+/** The pond in Blossom Park. */
+export const PARK_POND = { x: 118, z: 30, rx: 9, rz: 3.9 };
+/** The harbour wall: from x to x, where the sea comes up to it. */
+export const QUAY = { x0: 103.5, x1: 135.5, z: -11.2 };
+
+// ───────────────────────── bridges ─────────────────────────
+/** `len`, `w` and `rise` belong to the model; `rot` turns it (0: along x). */
+export interface Bridge { model: string; x: number; z: number; rot: number; len: number; w: number; rise: number }
+const stone = (x: number, z: number, rot: number): Bridge => ({ model: 'bridge', x, z, rot, len: 13, w: 3.4, rise: 0.95 });
+export const BRIDGES: Bridge[] = [
+  stone(RIVER.x(0.6), 0.6, 0),
+  stone(RIVER.x(17.5), 17.5, 0),
+  stone(-7.5, BROOK.z(-7.5), Math.PI / 2),
+  stone(12, BROOK.z(12), Math.PI / 2),
+  { model: 'redbridge', x: PARK_POND.x, z: PARK_POND.z, rot: Math.PI / 2, len: 9, w: 2.2, rise: 1.2 },
+];
+
+// ───────────────────────── the hill ─────────────────────────
+export const HILL = { x: 104, z: 67, rx: 27, rz: 15.5, h: 2.3 };
+
+// ───────────────────────── roads and streets ─────────────────────────
+/** Where roads meet: x, z. Vehicles wait their turn here. */
+export const CROSSROADS: Record<string, [number, number]> = {
+  bridge: [60.4, 0.6], boulevard: [97, 0.6],
+  inn: [60.4, 17.7], fountain: [77.7, 17.7], cafe: [97, 17.7],
+  river: [59.2, 33], school: [77.7, 33], park: [97, 33],
+  brook: [59.2, 47], station: [77.7, 47], gate: [97, 47],
+  harbour: [107, 3],
+};
+/** Vehicles drive on the right of each road; roads.ts makes the lanes and the curves over the crossings. `w`: from kerb to kerb, pavements and all. */
+export interface Road { from: string; to: string; via?: [number, number][]; w: number; oneway?: true }
+const road = (from: string, to: string, via?: [number, number][]): Road => ({ from, to, via, w: 5 });
+export const ROADS: Road[] = [
+  road('bridge', 'boulevard'), road('inn', 'fountain'), road('fountain', 'cafe'), road('river', 'school'), road('school', 'park'), road('brook', 'station'), road('station', 'gate'),
+  road('bridge', 'inn'), road('inn', 'river', [[60.4, 21], [59.3, 28]]), road('river', 'brook'), road('fountain', 'school'), road('school', 'station'), road('boulevard', 'cafe'), road('cafe', 'park'), road('park', 'gate'),
+  road('boulevard', 'harbour', [[103, 1.8]]),
+  // once around the harbour: past the boats' gate, along the quay and back
+  { from: 'harbour', to: 'harbour', via: [[110.4, 6.3], [114, 6.5], [131.4, 6.5], [135, 3], [135, -5.5], [112.6, -5.5], [109, -3.4]], w: 3.8, oneway: true },
+];
+/** Rounds in the gardens and in the park that only bicycles make. */
+export const CYCLES: Record<string, [number, number][]> = {
+  gardens: [[-7.5, 56.3], [12, 56.3], [12, 67.5], [-7.5, 67.5]],
+  pond: [[109, 25.2], [118, 24.6], [126.6, 25.6], [130, 30], [127, 36], [118, 36.6], [109, 36.4], [105, 31.5]],
+};
+/** Places to cross on white stripes: x, z, and the way one walks (true: along z). */
+export const ZEBRAS: [number, number, boolean][] = [[68, 0.6, true], [87, 0.6, true], [70.4, 17.7, true], [85, 17.7, true], [66.4, 33, true], [87.4, 33, true], [68.6, 47, true], [87, 47, true], [97, 25.8, false], [97, 40.4, false], [77.7, 25.4, false], [60.4, 9.2, false]];
+
+export interface Street { pts: [number, number][]; w: number }
+export const STREETS: Street[] = [
+  ...ROADS.map((r) => ({ pts: [CROSSROADS[r.from], ...(r.via ?? []), CROSSROADS[r.to]], w: r.w })),
+  // from the two bridges into the town, and where nobody drives
+  { pts: [[56.4, 0.6], [60.4, 0.6]], w: 4.2 },
+  { pts: [[58.3, 17.5], [60.4, 17.7]], w: 3.8 },
+  { pts: [[60.4, -7], [60.4, 0.6]], w: 2.6 },
+  { pts: [[77.7, 47], [78, 57]], w: 3.6 },
+  { pts: [[87, 47], [87, 49.4]], w: 3 },
+  // the quay
+  { pts: [[111, -6.8], [131.5, -6.8]], w: 8.4 },
+];
+/** The round square in the middle of the city. */
+export const PLAZA = { x: 77.6, z: 9.2, r: 7.6 };
+
+/** Garden paths: trodden earth and flat stones, like in the old town. */
+export const LANES: [number, number][][] = [
+  // from the old town to the four bridges
+  [[29.6, 13.8], [36, 15.2], [45.6, 17.5]],
+  [[-6.5, 19.4], [-6.4, 27], [-6.6, 33], [-7.5, 36.9]],
+  [[0.2, 28.6], [4.6, 29.2], [7.2, 31.6], [9.2, 35.4], [12, 38.6]],
+  // Riverside Gardens
+  [[-7.5, 50.6], [-1.6, 50.7]],
+  [[-7.5, 49.8], [-7.5, 56.3], [-7.5, 67.5], [-7.5, 79]],
+  [[12, 51.4], [12, 56.3], [12, 67.5], [12, 79]],
+  [[-35, 56.3], [-20, 56.3], [-7.5, 56.3], [12, 56.3], [34, 56.3], [58, 56.3], [78, 57]],
+  [[-35, 56.3], [-35.6, 67.5], [-34, 79]],
+  [[-35.6, 67.5], [-7.5, 67.5], [12, 67.5], [46, 67.5], [62, 67.5], [74, 66.4], [84, 63]],
+  [[-34, 79], [-7.5, 79], [12, 79], [46, 79], [60, 78]],
+  [[46, 56.3], [46, 67.5], [46, 79]],
+  // Blossom Park
+  [[104.4, 38.5], [109, 36.4]],
+  [[97, 26], [103.4, 26], [109, 25.2], [118, 24.6], [126.6, 25.6], [130, 30], [127, 36], [118, 36.6], [109, 36.4], [105, 31.5], [103.4, 26]],
+  [[118, 24.6], [118, 25.5]], [[118, 34.5], [118, 36.6], [118, 48.8]],
+  [[97, 47], [103.6, 48.8], [118, 48.8], [130, 48.8]],
+  // Maple Hill
+  [[78, 57], [84, 58.6], [84, 63], [92, 63.4], [99, 67.2], [104, 68.6]],
+  [[104, 68.6], [112, 66.8], [119.4, 60], [118, 48.8]],
+  [[84, 63], [83.4, 72], [90, 78], [104, 79], [119, 77], [126.6, 69], [126.6, 65], [119.4, 60]],
+  [[104, 68.6], [104, 79]], [[60, 78], [83.4, 72]],
+];
+
+// ───────────────────────── the railway ─────────────────────────
+/** Once around the city; the train runs through these points in this order. */
+export const RAIL: [number, number][] = [
+  [-30, 52.8], [0, 52.8], [40, 52.8], [80, 52.8], [93, 52.8], [99.2, 49.8], [101, 43], [101, 30], [101, 19], [102.8, 13.6], [108.5, 11.5], [118, 11.5], [126, 11.5], [131.4, 13.8],
+  [133.2, 20], [133.2, 40], [133.2, 60], [133.2, 74], [131, 80.6], [124, 83], [104, 83], [60, 83], [20, 83], [-10, 83], [-32, 83], [-38, 80.6], [-40, 74], [-40, 62], [-37.8, 55.2],
+];
+/** `x`, `z` and `rot` of the platform; the train stops next to it. */
+export interface Station { id: string; name: string; district: DistrictId; x: number; z: number; rot: number; /** where one waits */ at: [number, number] }
+export const STATIONS: Station[] = [
+  { id: 'river', name: 'Riverside', district: 'garden', x: 2, z: 50.7, rot: 0, at: [2.6, 51] },
+  { id: 'market', name: 'Market', district: 'market', x: 87, z: 50.7, rot: 0, at: [87.6, 51] },
+  { id: 'blossom', name: 'Blossom Park', district: 'blossom', x: 103.1, z: 38.5, rot: -Math.PI / 2, at: [102.8, 38] },
+  { id: 'harbour', name: 'Harbour', district: 'harbour', x: 118, z: 9.4, rot: 0, at: [118.6, 9.7] },
+  { id: 'maple', name: 'Maple Hill', district: 'maple', x: 104, z: 80.9, rot: 0, at: [104.6, 81.2] },
+];
+/** Decks where a balloon waits: x, z. The first one is in the old town. */
+export const BALLOONS: { name: string; x: number; z: number }[] = [
+  { name: 'Little Paws Town', x: 4.4, z: 15.4 }, { name: 'Market Square', x: 73.4, z: 40.8 }, { name: 'Harbour', x: 126.6, z: -7.6 }, { name: 'Blossom Park', x: 106.6, z: 29.6 }, { name: 'Maple Hill', x: 106.9, z: 72.4 }, { name: 'Riverside Gardens', x: 4.6, z: 71.4 },
+];
+
+// ───────────────────────── houses ─────────────────────────
+/** Room a building takes: half its width, half its depth, and how far its yard reaches back. */
+export const SIZE: Record<string, [number, number, number]> = {
+  cottage: [2.1, 1.75, 1.2], cottage2: [2.35, 1.95, 1.2], townhouse: [2.25, 1.95, 1.6], tallhouse: [1.8, 1.9, 1.8], bakery: [2.45, 1.8, 1.4], cafe: [2.35, 1.8, 1.4], bookshop: [2.0, 1.85, 1.4], florist: [2.65, 1.6, 1],
+  inn: [3.4, 2.05, 0.9], school: [2.85, 1.9, 1.4], fishhall: [2.95, 2.1, 1.2], cityhall: [4.3, 2.2, 1.8], lighthouse: [1.6, 1.6, 0.4], teahouse: [2.75, 2.25, 0.8], observatory: [2.15, 2.15, 0.4], carousel: [2.75, 2.75, 0], greenhouse: [2.4, 1.75, 0.8],
+};
+/** Those that have always been there: model, x, z, turn, and which of the district's roof and wall colours. */
+export const HOUSES: { d: DistrictId; m: string; x: number; z: number; r?: number; roof: number; wall: number }[] = [
+  { d: 'market', m: 'cityhall', x: 78, z: -5.6, roof: 1, wall: 0 },
+  { d: 'market', m: 'tallhouse', x: 64.2, z: -4.2, roof: 0, wall: 3 }, { d: 'market', m: 'bookshop', x: 89.7, z: -4.2, roof: 4, wall: 0 }, { d: 'market', m: 'tallhouse', x: 93.6, z: -4.3, roof: 3, wall: 4 },
+  { d: 'market', m: 'inn', x: 66, z: 12.2, roof: 0, wall: 0 }, { d: 'market', m: 'cafe', x: 92.5, z: 12.4, roof: 2, wall: 1 },
+  { d: 'market', m: 'townhouse', x: 64, z: 27.8, roof: 1, wall: 2 }, { d: 'market', m: 'bakery', x: 73, z: 27.9, roof: 3, wall: 0 }, { d: 'market', m: 'school', x: 87.3, z: 27.8, roof: 0, wall: 3 },
+  { d: 'market', m: 'townhouse', x: 68.4, z: 42.6, roof: 2, wall: 0 }, { d: 'market', m: 'florist', x: 83.4, z: 42.8, roof: 4, wall: 4 }, { d: 'market', m: 'tallhouse', x: 93, z: 42.5, roof: 1, wall: 1 },
+  { d: 'harbour', m: 'fishhall', x: 103, z: -6.6, r: 0.06, roof: 0, wall: 1 }, { d: 'harbour', m: 'cottage', x: 112.4, z: 1.6, roof: 1, wall: 0 }, { d: 'harbour', m: 'cottage2', x: 126.4, z: 1.5, roof: 2, wall: 1 },
+  { d: 'blossom', m: 'cottage', x: 111.4, z: 43.4, roof: 1, wall: 0 }, { d: 'blossom', m: 'cottage2', x: 128.4, z: 43.3, roof: 0, wall: 1 },
+  { d: 'maple', m: 'cottage', x: 90, z: 72.4, roof: 0, wall: 0 }, { d: 'maple', m: 'cottage2', x: 111.4, z: 74, roof: 1, wall: 0 }, { d: 'maple', m: 'cottage', x: 123.4, z: 55, r: -0.1, roof: 2, wall: 1 },
+  { d: 'garden', m: 'cottage', x: -23.6, z: 62.6, roof: 0, wall: 0 }, { d: 'garden', m: 'cottage2', x: 1, z: 62.5, roof: 1, wall: 0 }, { d: 'garden', m: 'cottage', x: 26, z: 62.6, roof: 2, wall: 1 }, { d: 'garden', m: 'cottage2', x: 40, z: 62.5, roof: 0, wall: 2 },
+  { d: 'garden', m: 'cottage', x: -30, z: 74, roof: 3, wall: 1 }, { d: 'garden', m: 'cottage', x: 19.4, z: 74, roof: 1, wall: 2 }, { d: 'garden', m: 'florist', x: 52, z: 73.8, roof: 0, wall: 0 },
+];
+/** Plots that wait for the player. A `mark` is meant for one special building. */
+export interface Plot { id: string; d: DistrictId; x: number; z: number; mark?: string }
+export const PLOTS: Plot[] = [
+  { id: 'm1', d: 'market', x: 68.8, z: -4.2 }, { id: 'm2', d: 'market', x: 85, z: -4.2 }, { id: 'm3', d: 'market', x: 87.9, z: 12.3 }, { id: 'm4', d: 'market', x: 68.6, z: 27.8 }, { id: 'm5', d: 'market', x: 82.2, z: 27.8 }, { id: 'm6', d: 'market', x: 92.5, z: 27.8 }, { id: 'm7', d: 'market', x: 63.7, z: 42.6 }, { id: 'm8', d: 'market', x: 88.4, z: 42.6 },
+  { id: 'carousel', d: 'market', x: 65.6, z: 5.7, mark: 'carousel' },
+  { id: 'g1', d: 'garden', x: -30.6, z: 62.5 }, { id: 'g2', d: 'garden', x: -16, z: 62.5 }, { id: 'g3', d: 'garden', x: 19, z: 62.5 }, { id: 'g4', d: 'garden', x: 33, z: 62.5 }, { id: 'g5', d: 'garden', x: -22.6, z: 74 }, { id: 'g6', d: 'garden', x: 27, z: 74 },
+  { id: 'greenhouse', d: 'garden', x: -14.6, z: 74, mark: 'greenhouse' },
+  { id: 'h1', d: 'harbour', x: 117.2, z: 1.6 }, { id: 'h2', d: 'harbour', x: 121.8, z: 1.6 }, { id: 'h3', d: 'harbour', x: 131, z: 1.4 },
+  { id: 'lighthouse', d: 'harbour', x: 133.4, z: -8.6, mark: 'lighthouse' },
+  { id: 'b1', d: 'blossom', x: 106.4, z: 43.4 }, { id: 'b2', d: 'blossom', x: 123.4, z: 43.4 }, { id: 'b3', d: 'blossom', x: 108.6, z: 20.6 }, { id: 'b4', d: 'blossom', x: 127.4, z: 20.6 },
+  { id: 'teahouse', d: 'blossom', x: 118, z: 20, mark: 'teahouse' },
+  { id: 'a1', d: 'maple', x: 91.6, z: 58.8 }, { id: 'a2', d: 'maple', x: 112, z: 60.4 }, { id: 'a3', d: 'maple', x: 97.2, z: 74 }, { id: 'a4', d: 'maple', x: 118.4, z: 72 },
+  { id: 'observatory', d: 'maple', x: 103.6, z: 63.2, mark: 'observatory' },
+];
+
+/** Boards and names on the map, like PLACES in map.ts. */
+export const CITY_PLACES: { name: string; board: [number, number, number]; to: [number, number]; pin: [number, number] }[] = [
+  { name: 'Market Square', board: [58.4, 3.9, 0.15], to: [71, 1.4], pin: [78, 8] },
+  { name: 'Riverside Gardens', board: [-4.6, 58.2, -0.1], to: [-7.5, 56.4], pin: [8, 67] },
+  { name: 'Harbour', board: [105.4, 8.4, -0.2], to: [109.4, 6.4], pin: [119, -4] },
+  { name: 'Blossom Park', board: [105.6, 24.2, 0.15], to: [109, 25.4], pin: [118, 31] },
+  { name: 'Maple Hill', board: [81.2, 60.4, 0.2], to: [84, 61], pin: [106, 69] },
+];
+/** How far left or right of its middle the door of a house is. */
+export const DOOR: Record<string, number> = { cottage: -0.85, cottage2: 0.45, townhouse: -0.95, tallhouse: -0.75, bakery: 1.45, cafe: 0, bookshop: -0.95, florist: -1.6, inn: 0, school: 0, fishhall: 0 };
+/** The first line of `lines` in front of (x, z), at most `far` metres on; null when there is none. */
+function ahead(lines: [number, number][][], x: number, z: number, far = 9): number | null {
+  let best: number | null = null;
+  for (const p of lines) for (let i = 0; i < p.length - 1; i++) {
+    const [ax, az] = p[i], [bx, bz] = p[i + 1];
+    if ((ax - x) * (bx - x) > 0 || ax === bx) continue;
+    const at = az + ((x - ax) / (bx - ax)) * (bz - az);
+    if (at > z && at < z + far && (best === null || at < best)) best = at;
+  }
+  return best;
+}
+/** From every door, and from every plot, a way to the street. */
+{
+  const ways = [...HOUSES.map((h) => ({ x: h.x + (DOOR[h.m] ?? 0), z: h.z + SIZE[h.m][1] + 0.3, paved: h.d === 'market' || h.d === 'harbour' })), ...PLOTS.map((p) => ({ x: p.x, z: p.z + 2, paved: p.d === 'market' || p.d === 'harbour' }))]
+    .map((w) => ({ ...w, to: ahead(w.paved ? STREETS.map((q) => q.pts) : LANES, w.x, w.z) }));
+  for (const { x, z, paved, to } of ways) if (to !== null) if (paved) STREETS.push({ pts: [[x, z], [x, to]], w: 1.5 }); else LANES.push([[x, z], [x, to]]);
+}
+
+/** Drifts of flowers in the city, like DRIFTS in map.ts. */
+export const CITY_DRIFTS: [number, number, number, number, number, number[]][] = [
+  // the banks of the river and the brook
+  [43.6, 8, 1.6, 6, 110, [5, 0, 3]], [43, 26, 1.8, 7, 120, [1, 0, 5]], [57, 9, 1.2, 6, 80, [2, 0]], [56.6, 25, 1.2, 6, 90, [3, 2, 0]], [55.6, 40, 2, 4, 80, [1, 0, 2]],
+  [-24, 38.4, 10, 1.3, 130, [0, 5, 3]], [2, 38.6, 5, 1.2, 80, [2, 0, 1]], [28, 38, 10, 1.4, 130, [1, 0, 2]], [-22, 50.4, 9, 0.9, 110, [2, 0, 3]], [26, 50.6, 9, 0.9, 110, [5, 0, 1]],
+  // Market Square
+  [70, 22, 6, 1.6, 120, [2, 0, 4]], [87, 22, 6, 1.6, 120, [3, 0, 5]], [66, 37.4, 4.4, 1.8, 100, [1, 0, 4]], [91.6, 37.4, 2.4, 1.8, 70, [2, 0]], [70, 49.6, 6, 0.8, 80, [2, 1, 0]],
+  // Riverside Gardens
+  [-20, 59, 9, 1.2, 130, [2, 0, 4]], [26, 59, 10, 1.2, 140, [0, 3, 2]], [-20, 70, 8, 1.1, 120, [1, 0]], [3, 74, 6, 3, 190, [2, 2, 0, 4]], [38, 74, 5, 3, 170, [3, 0, 5]], [-38.6, 66, 1.2, 9, 90, [0, 2]], [54, 62, 4, 3.4, 130, [1, 0, 2]], [66, 73, 5, 3, 150, [0, 1, 4]], [66, 60.6, 5, 2, 90, [5, 0, 3]],
+  // Blossom Park
+  [107.4, 22.8, 1.6, 1, 40, [2, 0]], [112, 17, 6, 2, 110, [2, 0, 2]], [125, 17, 5, 2, 100, [0, 2, 3]], [129.6, 35, 1.6, 4, 70, [2, 0]], [122, 39, 7, 1.4, 120, [2, 2, 0]],
+  // Maple Hill
+  [98, 60, 4, 2.4, 100, [4, 1, 0]], [115, 71, 3, 2, 70, [1, 4]], [128.6, 60, 2.4, 6, 90, [4, 1]], [94, 68, 4, 1.4, 80, [1, 0, 4]], [108, 57, 5, 2.6, 110, [4, 1, 0]],
+  // the harbour
+  [100, 4.6, 1.6, 3, 40, [5, 0]], [123, 9.6, 1.4, 0.7, 24, [0, 5]], [110, 9.6, 3, 0.7, 34, [0, 1]],
+];

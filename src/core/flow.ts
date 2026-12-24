@@ -9,11 +9,15 @@ export interface Mode {
   id: string;
   /** The player stands still, and a tap anywhere presses the button. */
   still?: boolean;
+  /** Something carries the player: they cannot walk, and only the button gets them off. */
+  ride?: boolean;
   press(): void;
   button(): { img: string; text: string; off?: boolean; extra?: Extra };
   tick?(dt: number): void;
   /** What the camera follows instead of the player. */
   focus?(): THREE.Vector3;
+  /** How much further away the camera stays (1 when left out). */
+  zoom?: number;
   /** Take everything away again. Runs however the mode ends: done, Escape, a panel, the end of the chapter. */
   end(): void;
 }

@@ -1,7 +1,12 @@
 .play.pot { background: #2b16405c; }
-.pot .card { background: var(--paper); border: .38em solid var(--wood2); border-radius: 1.3em; padding: .8em 1.3em 1.1em; text-align: center; box-shadow: 0 0 0 .14em var(--wood), 0 .7em 1.6em #0006; }
+.pot .card { background: var(--paper); border-radius: 2em; padding: 1.1em 1.6em 1.3em; text-align: center; box-shadow: 0 .8em 2.6em #1f102d66; }
 .pot canvas { width: min(17em, 62vw, 50vh); height: min(17em, 62vw, 50vh); display: block; margin: .3em auto; }
-.pot h1 { margin: 0; font: 800 1.35em Baloo, sans-serif; color: var(--plum); }
-.pips { display: flex; justify-content: center; gap: .4em; margin: .3em 0; }
-.pips i { width: 1.1em; height: 1.1em; border-radius: 50%; background: #e2cba0; }
-.pips .ok { background: var(--gold); } .pips .top { background: var(--leaf); } .pips .no { background: #b9a58a; }
+.pot h1 { margin: 0; font: 800 1.35em Baloo, sans-serif; }
+.pot .pips { display: flex; justify-content: center; gap: .4em; margin: .3em 0; }
+.pot .pips i { width: 1.1em; height: 1.1em; border-radius: 50%; background: #e3cfa3; }
+.pot .pips .ok { background: var(--gold); } .pot .pips .top { background: var(--leaf); } .pot .pips .no { background: #b9a58a; }
+.needs { display: flex; flex-wrap: wrap; gap: .1em .7em; margin-top: .15em; }
+.needs span { display: inline-flex; align-items: center; gap: .15em; font-size: .92em; color: var(--soft); font-variant-numeric: tabular-nums; }
+.needs img { width: 1.65em; height: 1.65em; object-fit: contain; }
+.needs .less { color: var(--red2); font-weight: 800; }
+.item.later > img, .item.later b { opacity: .55; }

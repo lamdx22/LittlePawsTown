@@ -1,20 +1,40 @@
-// The town itself: ground, water, where everything stands, what blocks the way, and the light of the day.
-// How the land lies is in map.ts.
+// The land and the old town: ground, water, where everything stands, what blocks the way, and the light of the day.
+// How the land lies is in map.ts and citymap.ts; the city across the rivers is built by city.ts.
 import * as THREE from 'three';
-import { cropMat, glowMat, grassMat, make, model, paint, treeMat } from './assets';
-import { BOUNDS, BUSHES, DRIFTS, GROUND, ISLE, LAKE, LAVENDER, PATHS, PLACES, POND, ROCKS, ROSES, TREES, WATERS } from './map';
+import { cropMat, glowMat, grassMat, houseMat, make, model, paint, paintOf, paneMat, treeMat } from './assets';
+import type { Dye } from './assets';
+import { BALLOONS, BRIDGES, BROOK, CITY_DRIFTS, HILL, LANES, PLAZA, QUAY, RIVER, SIZE, riverDepth } from './citymap';
+import type { Bridge } from './citymap';
+import { RAIL_LINE, REACH, TABLE, pathGap, railGap, roadGap, streetGap } from './lines';
+import { BOUNDS, BUSHES, DRIFTS, GREEN, GROUND, ISLE, LAKE, LAVENDER, OLD_TOWN, PATHS, PLACES, ROCKS, ROSES, SQUARE, TOWN_HOUSES, TREES, WATERS } from './map';
 import type { Water } from './map';
 
-export const FARM = { x: -13.2, z: 7.4, pitch: 1.62 };
+/** The player's house in Paw Street; the garden is right beside it. */
+export const HOME = { x: -17.2, z: -3.8 };
+/** In front of its door, and the mailbox at its corner. */
+export const DOORSTEP = new THREE.Vector3(HOME.x - 0.75, 0, HOME.z + 2.85);
+export const MAILBOX = new THREE.Vector3(HOME.x + 2.3, 0, HOME.z + 2.6);
+/** The middle of the garden, and how far apart the beds are. */
+export const FARM = { x: -24.6, z: -4.7, pitch: 1.62 };
 export const STALL = { x: -3.1, z: -2.6, r: 0.28 };
 export const SHOP_SPOT = new THREE.Vector3(-6.1, 0, -4.55);
 export const STOVE = new THREE.Vector3(11.7, 0, -5.4);
 export const DOCK = { x: 13.6, z0: 2.9, z1: 6.75, w: 0.72 };
 export const FISH_SPOT = new THREE.Vector3(13.6, 0, 6.3);
-export const SPAWN = new THREE.Vector3(-8.6, 0, 4.2);
+export const SPAWN = DOORSTEP;
 
 type Block = { x: number; z: number; r: number } | { x: number; z: number; hx: number; hz: number; a: number };
-const blocks: Block[] = [];
+/** What never moves, by squares of 4 m, so that a walker looks only at what is near. */
+const TILE = 4;
+const blocks = new Map<number, Block[]>();
+const square = (x: number, z: number): number => Math.floor(x / TILE) * 1000 + Math.floor(z / TILE);
+function block(b: Block): void {
+  const r = ('r' in b ? b.r : Math.hypot(b.hx, b.hz)) + 1.6;
+  for (let i = Math.floor((b.x - r) / TILE); i <= Math.floor((b.x + r) / TILE); i++) for (let j = Math.floor((b.z - r) / TILE); j <= Math.floor((b.z + r) / TILE); j++) {
+    const k = i * 1000 + j;
+    (blocks.get(k) ?? blocks.set(k, []).get(k)!).push(b);
+  }
+}
 /** What modules put in the way, by module. Change it with `setObstacles` in path.ts, which also finds the ways again. */
 export interface Circle { x: number; z: number; r: number }
 export const obstacles = new Map<string, Circle[]>();
@@ -30,7 +50,9 @@ const warmth = (x: number, z: number): number => {
   const v = Math.sin(x * 0.21 + 1.3 * Math.sin(z * 0.17)) + Math.sin(z * 0.27 - x * 0.09 + 2) + 0.6 * Math.sin(x * 0.52 + z * 0.41);
   return Math.min(1, Math.max(0, 0.55 + v * 0.26));
 };
-const span = (a: number, b: number): number => a + rand() * (b - a);
+export const span = (a: number, b: number): number => a + rand() * (b - a);
+/** Autumn never ends on Maple Hill: 1 on the hill, 0 away from it. */
+const autumn = (x: number, z: number): number => 1 - smooth(0.62, 1.12, Math.hypot((x - HILL.x) / (HILL.rx + 6), (z - HILL.z) / (HILL.rz + 3)));
 const smooth = (a: number, b: number, v: number): number => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** How far out from the middle of a pond, 1 being its edge. */
@@ -41,34 +63,56 @@ const reach = (w: Water, x: number, z: number): number => {
 /** The same for whichever water is nearest. */
 const pondDist = (x: number, z: number): number => Math.min(...WATERS.map((w) => reach(w, x, z)));
 
+/** How much of the harbour bay there is at this x: the sea comes in as far as the quay there. */
+const bay = (x: number): number => smooth(QUAY.x0 - 4.5, QUAY.x0 - 0.5, x) * (1 - smooth(QUAY.x1 + 0.5, QUAY.x1 + 4.5, x));
+/** The z at which the sea begins. */
+const shoreAt = (x: number): number => { const open = -20.2 - 1.6 * Math.sin(x * 0.17); return open + (QUAY.z + 0.5 - open) * bay(x); };
+/** Maple Hill, the one hill that one can walk on. */
+const hill = (x: number, z: number): number => HILL.h * (1 - smooth(0.3, 1, Math.hypot((x - HILL.x) / HILL.rx, (z - HILL.z) / HILL.rz)));
+
 export function height(x: number, z: number): number {
-  let h = 0;
-  const out = Math.max(smooth(45, 68, Math.abs(x)), smooth(39, 60, z));
-  h += out * (4.5 + 2.2 * Math.sin(x * 0.13 + 1) * Math.cos(z * 0.11) + 1.4 * Math.sin(x * 0.27 + z * 0.2));
-  const shore = smooth(-17, -25, z + 1.6 * Math.sin(x * 0.17));
+  const out = Math.max(smooth(45, 68, -x), smooth(140, 163, x), smooth(90, 108, z)), river = riverDepth(x, z), b = bay(x), edge = shoreAt(x);
+  let h = hill(x, z) + out * (1 - smooth(-16, -1, river)) * (4.5 + 2.2 * Math.sin(x * 0.13 + 1) * Math.cos(z * 0.11) + 1.4 * Math.sin(x * 0.27 + z * 0.2));
+  const shore = smooth(edge + 3.2 - 2.9 * b, edge - 4.8 + 3.2 * b, z);
   h = h * (1 - shore) - 2.6 * shore;
+  h -= 1.9 * smooth(-0.45, 1.15, river) * (1 - shore);
   h -= 1.3 * (1 - smooth(0.8, 1.12, pondDist(x, z)));
   h += 1.75 * (1 - smooth(ISLE * 0.45, ISLE * 1.3, reach(LAKE, x, z)));
   return h;
 }
 
-/** Round floors one can step onto. */
-const decks: { x: number; z: number; r: number; h: number }[] = [];
-/** Ground under someone's feet: the dock and the summer houses are a little higher. */
+/** Floors one can step onto, round ones and straight ones. */
+type Deck = { x: number; z: number; h: number } & ({ r: number } | { hx: number; hz: number });
+const decks: Deck[] = [];
+export function deck(d: Deck): void { decks.push(d); }
+const onDeck = (d: Deck, x: number, z: number): boolean => ('r' in d ? (d.x - x) ** 2 + (d.z - z) ** 2 < d.r * d.r : Math.abs(d.x - x) < d.hx && Math.abs(d.z - z) < d.hz);
+/** The bridge under (x, z), and how far from its middle along it. */
+function bridgeAt(x: number, z: number): { b: Bridge; along: number } | null {
+  for (const b of BRIDGES) {
+    const dx = x - b.x, dz = z - b.z;
+    if (Math.abs(dx) > 7 || Math.abs(dz) > 7) continue;
+    const c = Math.cos(b.rot), s = Math.sin(b.rot), along = dx * c - dz * s;
+    if (Math.abs(along) < b.len / 2 && Math.abs(dx * s + dz * c) < b.w / 2) return { b, along };
+  }
+  return null;
+}
+/** Ground under someone's feet: the dock, the bridges and the summer houses are higher. */
 export function floor(x: number, z: number): number {
-  for (const d of decks) if ((d.x - x) ** 2 + (d.z - z) ** 2 < d.r * d.r) return d.h;
-  return Math.abs(x - DOCK.x) < DOCK.w + 0.15 && z > DOCK.z0 && z < DOCK.z1 + 0.4 ? 0.34 : 0;
+  for (const d of decks) if (onDeck(d, x, z)) return d.h;
+  const on = bridgeAt(x, z);
+  if (on) return 0.04 + on.b.rise * (1 - ((2 * on.along) / on.b.len) ** 2);
+  return Math.abs(x - DOCK.x) < DOCK.w + 0.15 && z > DOCK.z0 && z < DOCK.z1 + 0.4 ? 0.34 : hill(x, z);
 }
 
 export function onLand(x: number, z: number): boolean {
   if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < BOUNDS.z0 || z > BOUNDS.z1) return false;
-  return pondDist(x, z) > 1.06;
+  return pondDist(x, z) > 1.06 && riverDepth(x, z) < -0.4;
 }
 
 /** Push a walker of radius `r` out of whatever it stands in. */
 export function collide(p: THREE.Vector3, r: number): void {
   for (let pass = 0; pass < 2; pass++) {
-    for (const list of [blocks, ...obstacles.values()]) {
+    for (const list of [blocks.get(square(p.x, p.z)) ?? [], ...obstacles.values()]) {
       for (const b of list) {
         const dx = p.x - b.x, dz = p.z - b.z;
         if (dx > 5 || dx < -5 || dz > 5 || dz < -5) continue;
@@ -88,12 +132,17 @@ export function collide(p: THREE.Vector3, r: number): void {
         }
       }
     }
-    // the pond, except along the dock
+    // the water, except along the dock and on the bridges
     const onDock = Math.abs(p.x - DOCK.x) < DOCK.w + 0.12 && p.z > DOCK.z0 - 0.4;
     if (onDock && pondDist(p.x, p.z) < 1.1) {
       p.x = Math.min(DOCK.x + DOCK.w - 0.2, Math.max(DOCK.x - DOCK.w + 0.2, p.x));
       p.z = Math.min(DOCK.z1 - 0.2, p.z);
-    } else {
+    } else if (!bridgeAt(p.x, p.z)) {
+      const wet = riverDepth(p.x, p.z) + r + 0.1;
+      if (wet > 0) {
+        const e = 0.05, gx = (riverDepth(p.x + e, p.z) - riverDepth(p.x - e, p.z)) / (2 * e), gz = (riverDepth(p.x, p.z + e) - riverDepth(p.x, p.z - e)) / (2 * e), l = Math.hypot(gx, gz) || 1;
+        p.x -= (gx / l) * wet; p.z -= (gz / l) * wet;
+      }
       for (const w of WATERS) {
         const d = reach(w, p.x, p.z);
         if (d < 1.08) { const k = 1.08 / Math.max(d, 0.05); p.x = w.x + (p.x - w.x) * k; p.z = w.z + (p.z - w.z) * k; }
@@ -104,24 +153,36 @@ export function collide(p: THREE.Vector3, r: number): void {
   }
 }
 
-/** Is a circle free of buildings, water, garden beds and what modules put there? */
+/** What drives about, by module: it pushes the player aside, but the way-finding does not know it. */
+export const moving = new Map<string, Circle[]>();
+export function dodge(p: THREE.Vector3, r: number): void {
+  let hit = false;
+  for (const list of moving.values()) for (const b of list) {
+    const dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz), m = b.r + r;
+    if (d < m && d > 1e-4) { p.x = b.x + (dx * m) / d; p.z = b.z + (dz * m) / d; hit = true; }
+  }
+  if (hit) collide(p, r);
+}
+
+/** Is a circle free of buildings, water, garden beds, bridges, rails and what modules put there? */
 export function isFree(x: number, z: number, r: number): boolean {
   if (!onLand(x, z) || (Math.abs(x - DOCK.x) < 1.4 && z > 1.4)) return false;
   if (Math.abs(x - FARM.x) < 3.6 + r && Math.abs(z - FARM.z) < 3.6 + r) return false;
+  if (railGap(x, z) < 1.1 + r || bridgeAt(x, z)) return false;
   const p = new THREE.Vector3(x, 0, z);
   collide(p, r * 0.9);
   return Math.hypot(p.x - x, p.z - z) < 0.02;
 }
 
 // ───────────────────────── ground ─────────────────────────
-const { w: GW, d: GD, z: GZ } = GROUND;
+const { w: GW, d: GD, x: GX, z: GZ } = GROUND;
 
 function groundTexture(): THREE.Texture {
-  const W = 2560, H = Math.round((W * GD) / GW);
+  const W = 3328, H = Math.round((W * GD) / GW);
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const c = cv.getContext('2d')!;
-  const X = (x: number): number => (x / GW + 0.5) * W;
+  const X = (x: number): number => ((x - GX) / GW + 0.5) * W;
   const Y = (z: number): number => ((z - GZ) / GD + 0.5) * H;
   const U = W / GW;
   const blob = (x: number, z: number, r: number, col: string, a: number): void => {
@@ -132,19 +193,23 @@ function groundTexture(): THREE.Texture {
   const small = document.createElement('canvas');
   small.width = GW; small.height = GD;
   const sc = small.getContext('2d')!, img = sc.createImageData(GW, GD);
-  const cool = [104, 163, 92], warm = [166, 194, 92];
+  const cool = [104, 163, 92], warm = [166, 194, 92], fall = [224, 188, 98];
   for (let i = 0; i < GW * GD; i++) {
-    const t = warmth((i % GW) - GW / 2, Math.floor(i / GW) - GD / 2 + GZ);
-    for (let k = 0; k < 3; k++) img.data[i * 4 + k] = cool[k] + (warm[k] - cool[k]) * t;
+    const x = (i % GW) - GW / 2 + GX, z = Math.floor(i / GW) - GD / 2 + GZ, t = warmth(x, z), a = 0.55 * autumn(x, z);
+    for (let k = 0; k < 3; k++) img.data[i * 4 + k] = (cool[k] + (warm[k] - cool[k]) * t) * (1 - a) + fall[k] * a;
     img.data[i * 4 + 3] = 255;
   }
   sc.putImageData(img, 0, 0);
   c.imageSmoothingQuality = 'high';
   c.drawImage(small, 0, 0, W, H);
   const greens = ['#b6cf6c', '#7dae5c', '#c8d97c', '#6fa564', '#98bf62', '#adcb66'];
-  for (let i = 0; i < 7600; i++) blob(span(-GW / 2, GW / 2), span(GZ - GD / 2, GZ + GD / 2), span(0.25, 1.5), greens[(rand() * 6) | 0], 0.14);
+  const golds = ['#e8b04a', '#d9903f', '#e6c45c', '#c9763a'];
+  for (let i = 0; i < 9800; i++) {
+    const x = span(GX - GW / 2, GX + GW / 2), z = span(GZ - GD / 2, GZ + GD / 2);
+    blob(x, z, span(0.25, 1.5), rand() < 0.7 * autumn(x, z) ? golds[(rand() * 4) | 0] : greens[(rand() * 6) | 0], 0.14);
+  }
   // far wheat fields, as strips
-  for (const [x, z, w, d, a] of [[56, -7, 15, 9, 0.3], [-58, 6, 14, 11, -0.2], [58, 22, 14, 10, 0.1], [-55, 28, 13, 9, 0.25], [-14, 52, 16, 8, 0.1], [24, 54, 15, 8, -0.15]]) {
+  for (const [x, z, w, d, a] of [[-58, 6, 14, 11, -0.2], [-55, 28, 13, 9, 0.25], [-58, 66, 14, 10, 0.1], [153, 8, 14, 11, 0.2], [156, 34, 13, 10, -0.2], [154, 64, 15, 10, 0.12]]) {
     c.save(); c.translate(X(x), Y(z)); c.rotate(a);
     for (let i = 0; i < 12; i++) {
       c.globalAlpha = 0.85; c.fillStyle = i % 2 ? '#f2cb62' : '#e3b44e';
@@ -162,12 +227,12 @@ function groundTexture(): THREE.Texture {
       }
     }
   };
-  // paths and the square: a grassy rim, then trodden earth; the stones on it are models
+  // paths: a grassy rim, then trodden earth; the stones on it are models
   const earth = ['#dcc28c', '#d2b57e', '#e6d09f'];
-  for (const p of PATHS) stroke(p, 1.02, ['#7db24a', '#8bbb4e'], 0.22, 0.2);
-  blob(-0.6, -1.6, 7.2, '#83b64d', 0.45);
-  for (const p of PATHS) stroke(p, 0.7, earth, 0.5, 0.12);
-  for (let i = 0; i < 300; i++) { const a = rand() * 6.3, r = Math.sqrt(rand()) * 6; blob(-0.6 + Math.cos(a) * r, -1.6 + Math.sin(a) * r * 0.86, span(0.5, 1.1), earth[(rand() * 3) | 0], 0.6); }
+  for (const p of [...PATHS, ...LANES]) stroke(p, 1.02, ['#7db24a', '#8bbb4e'], 0.22, 0.2);
+  for (const p of [...PATHS, ...LANES]) stroke(p, 0.7, earth, 0.5, 0.12);
+  // gravel under the rails
+  for (const [x, z] of RAIL_LINE) for (let k = 0; k < 9; k++) blob(x + span(-1, 1), z + span(-1, 1), span(0.18, 0.5), ['#c9b48e', '#b9a27c', '#d8c6a2', '#a8987c'][(rand() * 4) | 0], 0.6);
   // tilled earth of the garden
   for (let i = 0; i < 420; i++) blob(FARM.x + span(-3.6, 3.6), FARM.z + span(-3.6, 3.6), span(0.3, 0.8), ['#bd8d5b', '#b08253', '#c99a67'][(rand() * 3) | 0], 0.5);
   // the lavender stands in rows of dark earth
@@ -177,7 +242,17 @@ function groundTexture(): THREE.Texture {
     const a = rand() * 6.3, k = span(0.8, 1.09);
     blob(w.x + Math.cos(a) * w.rx * k, w.z + Math.sin(a) * w.rz * k, span(0.25, 0.6), ['#f0dba8', '#e6ce98', '#d6c98a'][(rand() * 3) | 0], 0.5);
   }
-  for (let i = 0; i < 3500; i++) { const x = span(-GW / 2, GW / 2); blob(x, span(GZ - GD / 2, -18.4) - 1.6 * Math.sin(x * 0.17), span(0.5, 1.6), ['#f6e4b2', '#eed8a0'][(rand() * 2) | 0], 0.6); }
+  const sand = (x: number, z: number, r: number): void => blob(x, z, r, ['#f6e4b2', '#eed8a0'][(rand() * 2) | 0], 0.6);
+  for (let i = 0; i < 2600; i++) { const x = span(GX - GW / 2, GX + GW / 2); sand(x, span(GZ - GD / 2, shoreAt(x) + 1.8), span(0.5, 1.6)); }
+  // the beds of the rivers
+  for (let i = 0; i < 1500; i++) {
+    const z = span(-20, RIVER.joins), x = span(GX - GW / 2, BROOK.joins);
+    sand(RIVER.x(z) + span(-RIVER.half, RIVER.half), z, span(0.3, 0.8));
+    sand(x, BROOK.z(x) + span(-BROOK.half, BROOK.half), span(0.3, 0.8));
+  }
+  // petals that fell in Blossom Park, leaves that fell on Maple Hill
+  for (let i = 0; i < 1500; i++) blob(span(101, 133), span(14, 48), span(0.07, 0.16), ['#ffd3e0', '#ffb8cc', '#fff0f4'][(rand() * 3) | 0], 0.85);
+  for (let i = 0; i < 1500; i++) { const x = span(76, 134), z = span(50, 86); if (rand() < autumn(x, z)) blob(x, z, span(0.07, 0.17), ['#d9573a', '#f0a03c', '#c8452f'][(rand() * 3) | 0], 0.85); }
   c.globalAlpha = 1;
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -208,33 +283,114 @@ function grassStrokes(): THREE.Texture {
   return t;
 }
 
+/** Rounded paving stones as a tile, 2.6 m wide. */
+function cobbles(): THREE.Texture {
+  const N = 512, rows = 8, cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  const c = cv.getContext('2d')!, h = N / rows;
+  c.fillStyle = '#b99f7a'; c.fillRect(0, 0, N, N);
+  const tones = ['#ecdcbc', '#e2cfac', '#dac5a2', '#efe3cb', '#e4c9ae', '#d6cbb8', '#e8d4b4'];
+  for (let r = 0; r < rows; r++) {
+    // widths that add up to one tile, so the row runs on without a seam
+    const cut = Array.from({ length: 6 }, () => span(0.8, 1.25)), all = cut.reduce((a, b) => a + b);
+    let x = (r % 2) * 40 + span(0, 14);
+    for (const w0 of cut) {
+      const w = (w0 / all) * N, tone = tones[(rand() * 7) | 0], y = r * h;
+      for (const ox of [0, -N]) {
+        c.fillStyle = '#00000024'; c.beginPath(); c.roundRect(x + ox + 3, y + 6, w - 6, h - 6, 15); c.fill();
+        c.fillStyle = tone; c.beginPath(); c.roundRect(x + ox + 3, y + 3, w - 6, h - 7, 15); c.fill();
+        c.fillStyle = '#ffffff38'; c.beginPath(); c.roundRect(x + ox + 10, y + 8, w * 0.55, h * 0.24, 8); c.fill();
+      }
+      x += w;
+    }
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+/** Metres to the kerb, and to the edge of the part where vehicles drive, as a picture: the streets of the whole city join in it by themselves. */
+function streetMap(): THREE.Texture {
+  const px = new Uint8Array(streetGap.data.length * 2), tone = (d: number): number => Math.round(255 * Math.min(1, Math.max(0, 0.5 - d / REACH)));
+  for (let i = 0; i < streetGap.data.length; i++) { px[i * 2] = tone(streetGap.data[i]); px[i * 2 + 1] = tone(roadGap.data[i]); }
+  const t = new THREE.DataTexture(px, streetGap.w, streetGap.h, THREE.RGFormat);
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** Round squares, where the stones lie in rings: as shader code. */
+const ROUNDS = [PLAZA, SQUARE, GREEN].map(({ x, z, r }) => ({ at: `vec2(${x.toFixed(2)}, ${z.toFixed(2)})`, r: (r - 0.24).toFixed(2) }));
+
 function ground(): void {
   const g = new THREE.PlaneGeometry(GW, GD, GW, GD);
   g.rotateX(-Math.PI / 2);
-  g.translate(0, 0, GZ);
+  g.translate(GX, 0, GZ);
   const p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i)));
   g.computeVertexNormals();
   const mat = new THREE.MeshLambertMaterial({ map: groundTexture() });
-  const strokes = { value: grassStrokes() };
+  const more = { strokes: { value: grassStrokes() }, cobbles: { value: cobbles() }, streets: { value: streetMap() } };
   mat.onBeforeCompile = (s) => {
-    s.uniforms.strokes = strokes;
-    // only where the ground is green: sand and earth stay plain
-    s.fragmentShader = 'uniform sampler2D strokes;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    Object.assign(s.uniforms, more);
+    s.fragmentShader = 'uniform sampler2D strokes, cobbles, streets;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       { vec2 at = vMapUv * vec2(${GW}., ${GD}.);
+        vec2 w = vec2(${(GX - GW / 2).toFixed(1)} + at.x, ${(GZ + GD / 2).toFixed(1)} - at.y);
+        vec2 dx = dFdx(w), dy = dFdy(w);
+        // painted blades only where the ground is green: sand and earth stay plain
         float green = smoothstep(.02, .12, diffuseColor.g - diffuseColor.r);
         vec3 brush = texture2D(strokes, at / 3.7).rgb * texture2D(strokes, at / 5.9 + .37).rgb * 4.;
-        diffuseColor.rgb *= mix(vec3(1.), brush, green); }`);
+        diffuseColor.rgb *= mix(vec3(1.), brush, green);
+        // the paved streets: metres inside the kerb
+        vec2 deep = (texture2D(streets, ((w - vec2(${TABLE.x}., ${TABLE.z}.)) / ${TABLE.step} + .5) / vec2(${streetGap.w}., ${streetGap.h}.)).rg - .5) * ${REACH}.;
+        float inside = deep.x, drive = deep.y;
+        if (inside > -.2) {
+          vec2 o = w - ${ROUNDS[0].at};
+          float whole = ${ROUNDS[0].r};
+          ${ROUNDS.slice(1).map((q) => `if (distance(w, ${q.at}) < ${q.r}) { o = w - ${q.at}; whole = ${q.r}; }`).join('\n          ')}
+          float r = length(o), ring = floor(r / 1.3);
+          // rings of stones on the square, straight rows everywhere else
+          vec3 stone = r < whole
+            ? textureGrad(cobbles, vec2(atan(o.y, o.x) / 6.28319 * max(3., floor((ring + .5) * 3.1416)), r / 2.6), dx / 2.6, dy / 2.6).rgb * (mod(ring, 2.) < 1. ? vec3(1.) : vec3(1.03, .93, .86))
+            : textureGrad(cobbles, w / 2.6, dx / 2.6, dy / 2.6).rgb;
+          float edge = fwidth(inside);
+          float kerb = 1. - smoothstep(.24 - edge, .24 + edge, inside);
+          stone = mix(stone, vec3(.93, .87, .75) * (.9 + .12 * brush.g), kerb);
+          stone *= 1. - .34 * smoothstep(.07, .0, abs(inside - .27));
+          // where vehicles drive: smooth and grey, a step lower than the pavement
+          if (drive > -.3) {
+            float rim = fwidth(drive);
+            stone = mix(stone, vec3(.97, .91, .8), .75 * smoothstep(.09 + rim, .05, abs(drive + .1)));
+            stone = mix(stone, mix(vec3(.5, .46, .47), stone * .62, .3) * (.86 + .16 * brush.g), smoothstep(-rim, rim, drive));
+            stone *= 1. - .3 * smoothstep(.16, .0, drive) * step(0., drive);
+          }
+          diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .3 * smoothstep(-.2, 0., inside)), stone, smoothstep(-edge, edge, inside));
+        } }`);
   };
-  const m = new THREE.Mesh(g, mat);
-  m.receiveShadow = true;
-  scene.add(m);
+  // in tiles, so what is off screen is not drawn
+  const at = g.getIndex()!.array, TX = 8, TZ = 4, w = GW / TX, d = GD / TZ;
+  for (let j = 0; j < TZ; j++) for (let i = 0; i < TX; i++) {
+    const index: number[] = [];
+    for (let b = j * d; b < (j + 1) * d; b++) for (let a = i * w; a < (i + 1) * w; a++) { const k = (b * GW + a) * 6; for (let q = 0; q < 6; q++) index.push(at[k + q]); }
+    const tile = new THREE.BufferGeometry();
+    for (const n of ['position', 'normal', 'uv']) tile.setAttribute(n, g.getAttribute(n));
+    tile.setIndex(index);
+    const c = new THREE.Vector3(GX - GW / 2 + (i + 0.5) * w, 0, GZ - GD / 2 + (j + 0.5) * d);
+    tile.boundingSphere = new THREE.Sphere(c, Math.hypot(w, d) / 2 + 6);
+    const m = new THREE.Mesh(tile, mat);
+    m.receiveShadow = true;
+    scene.add(m);
+    cull(m, c.x, c.z, 100 + w / 2);
+  }
 }
 
 // ───────────────────────── water ─────────────────────────
 const waterTime = { value: 0 };
 export const waterTint = { value: new THREE.Color(1, 1, 1) };
-function water(geo: THREE.BufferGeometry, shallow: string, middle: string, deep: string, shore: string): THREE.Mesh {
+/** `shore`: how deep it is at `w`, as shader code; `tools` are functions it needs. */
+function water(geo: THREE.BufferGeometry, shallow: string, middle: string, deep: string, shore: string, tools = ''): THREE.Mesh {
   const mat = new THREE.ShaderMaterial({
     transparent: true,
     uniforms: { t: waterTime, tint: waterTint, haze: { value: (scene.fog as THREE.Fog).color }, a: { value: new THREE.Color(shallow) }, b: { value: new THREE.Color(middle) }, c: { value: new THREE.Color(deep) } },
@@ -243,6 +399,7 @@ function water(geo: THREE.BufferGeometry, shallow: string, middle: string, deep:
       uniform float t; uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform vec3 tint; uniform vec3 haze; varying vec3 w;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+      ${tools}
       void main(){
         float depth = ${shore};
         vec2 p = w.xz;
@@ -275,42 +432,62 @@ function water(geo: THREE.BufferGeometry, shallow: string, middle: string, deep:
 }
 
 // ───────────────────────── placing things ─────────────────────────
-export function put(name: string, x: number, z: number, rot = 0, s = 1, mat: THREE.Material = paint, y = 0): THREE.Group {
-  const g = make(name, mat);
+export function put(name: string, x: number, z: number, rot = 0, s = 1, mat: THREE.Material = paint, y = floor(x, z), dye?: Dye): THREE.Group {
+  const g = make(name, mat, true, dye);
   g.position.set(x, y, z);
   g.rotation.y = rot;
   g.scale.setScalar(s);
   g.traverse((o) => { o.updateMatrix(); });
   scene.add(g);
+  cull(g, x, z, 96);
   return g;
 }
-const wall = (x: number, z: number, r: number): void => { blocks.push({ x, z, r }); };
-const box = (x: number, z: number, hx: number, hz: number, a = 0): void => { blocks.push({ x, z, hx, hz, a }); };
+export const wall = (x: number, z: number, r: number): void => { block({ x, z, r }); };
+export const box = (x: number, z: number, hx: number, hz: number, a = 0): void => { block({ x, z, hx, hz, a }); };
+
+/** Things too far away to be seen in the haze are not drawn. */
+const near: { o: THREE.Object3D; x: number; z: number; far: number }[] = [];
+export function cull(o: THREE.Object3D, x: number, z: number, far: number): void { near.push({ o, x, z, far }); }
+export function uncull(o: THREE.Object3D): void { const i = near.findIndex((n) => n.o === o); if (i >= 0) near.splice(i, 1); }
+let seenX = 1e9, seenZ = 0;
+/** Called as the view moves to (x, z); `all` shows everything, for a picture of the whole city. */
+export function cullAround(x: number, z: number, all = false): void {
+  if (!all && Math.abs(x - seenX) + Math.abs(z - seenZ) < 2) return;
+  seenX = all ? 1e9 : x; seenZ = z;
+  // the camera looks north, so what lies behind it is out of sight much sooner
+  for (const n of near) n.o.visible = all || (Math.hypot(n.x - x, n.z - z) < n.far && n.z - z < 36);
+  // half the blades will do where they are only a few pixels high
+  for (const { m, spots } of meadow) { const c = m.boundingSphere!.center; m.count = Math.ceil(spots.length * dense * (all || Math.hypot(c.x - x, c.z - z) < 23 ? 1 : 0.5)); }
+}
 
 const meadow: { m: THREE.InstancedMesh; spots: Spot[]; full: Float32Array }[] = [];
 /** For a phone that cannot keep up: only this share of the grass and flowers is drawn. */
-export function thinMeadow(share: number): void { for (const { m, spots } of meadow) m.count = Math.ceil(spots.length * share); }
-/** Nothing grows through what modules put down; it comes back when that is taken away. */
-export function mowMeadow(): void {
+let dense = 1;
+export function thinMeadow(share: number): void { dense = share; seenX = 1e9; }
+/** Nothing grows through what modules put down; it comes back when that is taken away. Only around what `changed`. */
+export function mowMeadow(changed: Circle[]): void {
   const all = [...obstacles.values()].flat(), none = new THREE.Matrix4().makeScale(0, 0, 0);
   for (const { m, spots, full } of meadow) {
+    const { center, radius } = m.boundingSphere!;
+    if (!changed.some((c) => Math.hypot(c.x - center.x, c.z - center.z) < radius + c.r * 1.2)) continue;
     m.instanceMatrix.array.set(full);
     spots.forEach((s, i) => { if (all.some((b) => (b.x - s.x) ** 2 + (b.z - s.z) ** 2 < (b.r * 1.15) ** 2)) m.setMatrixAt(i, none); });
     m.instanceMatrix.needsUpdate = true;
   }
 }
 
-interface Spot { x: number; z: number; s: number; r?: number; y?: number; tint?: THREE.Color }
-function scatter(name: string, mat: THREE.Material, spots: Spot[], shadow = false): void {
-  const g = model(name).paint!;
+export interface Spot { x: number; z: number; s: number; r?: number; y?: number; tint?: THREE.Color }
+/** Many of the same, drawn together. */
+export function scatter(name: string, mat: THREE.Material, spots: Spot[], shadow = false, dye?: Dye): void {
+  const g = paintOf(name, dye)!, { glow } = model(name);
   // grass and flowers take the light of the ground they grow on
   if (mat === grassMat) { const n = g.getAttribute('normal'); for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); }
   // one draw per region, so what is off screen is skipped
   const cells = new Map<string, typeof spots>();
   for (const s of spots) { const k = `${Math.floor(s.x / 16)},${Math.floor(s.z / 16)}`; (cells.get(k) ?? cells.set(k, []).get(k)!).push(s); }
   const o = new THREE.Object3D();
-  for (const list of cells.values()) {
-    const m = new THREE.InstancedMesh(g, mat, list.length);
+  for (const list of cells.values()) for (const part of glow ? [g, glow] : [g]) {
+    const m = new THREE.InstancedMesh(part, part === glow ? (mat === houseMat || mat === treeMat ? paneMat : glowMat) : mat, list.length);
     list.forEach((s, i) => {
       o.position.set(s.x, height(s.x, s.z) + (s.y ?? 0), s.z);
       o.rotation.y = s.r ?? rand() * 6.3;
@@ -319,41 +496,24 @@ function scatter(name: string, mat: THREE.Material, spots: Spot[], shadow = fals
       m.setMatrixAt(i, o.matrix);
       if (s.tint) m.setColorAt(i, s.tint);
     });
-    m.castShadow = shadow;
+    m.castShadow = shadow && part === g;
     m.receiveShadow = true;
     m.computeBoundingSphere();
+    cull(m, m.boundingSphere!.center.x, m.boundingSphere!.center.z, mat === grassMat ? 58 : 96);
     if (mat === grassMat) meadow.push({ m, spots: list, full: new Float32Array(m.instanceMatrix.array) });
     scene.add(m);
   }
 }
 
-const nearPath = (x: number, z: number): number => {
-  let best = 99;
-  for (const p of PATHS) for (let i = 0; i < p.length - 1; i++) {
-    const [ax, az] = p[i], [bx, bz] = p[i + 1];
-    const t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
-    best = Math.min(best, Math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t));
-  }
-  return best;
-};
-
-/** Big flat stones, two abreast along the paths and in rings on the square. */
+/** Big flat stones, two abreast along the paths. */
 function layStones(): void {
   const stones: Spot[][] = [[], [], []], all: Spot[] = [];
   const lay = (x: number, z: number, s: number, r: number): void => {
-    if (pondDist(x, z) < 1.1 || all.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < (0.27 * (q.s + s)) ** 2)) return;
+    if (pondDist(x, z) < 1.1 || riverDepth(x, z) > -1.6 || streetGap(x, z) < 0.3 || railGap(x, z) < 1 || all.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < (0.27 * (q.s + s)) ** 2)) return;
     const spot = { x, z, s, r, y: -0.025, tint: new THREE.Color().setHSL(0.05 + rand() * 0.06, 0.4, span(0.74, 0.88)) };
     all.push(spot); stones[(rand() * 3) | 0].push(spot);
   };
-  for (let ring = 0; ring < 6.3; ring += 0.6) {
-    const n = Math.max(1, Math.round(ring * 9.4));
-    for (let i = 0; i < n; i++) {
-      if (rand() < ring * 0.03) continue;
-      const a = (i / n) * 6.283 + ring;
-      lay(-0.6 + Math.cos(a) * ring + span(-0.05, 0.05), -1.6 + Math.sin(a) * ring * 0.92 + span(-0.05, 0.05), span(0.84, 1), -a + 1.57 + span(-0.2, 0.2));
-    }
-  }
-  for (const p of PATHS) for (let i = 0; i < p.length - 1; i++) {
+  for (const p of [...PATHS, ...LANES]) for (let i = 0; i < p.length - 1; i++) {
     const [ax, az] = p[i], L = Math.hypot(p[i + 1][0] - ax, p[i + 1][1] - az), dx = (p[i + 1][0] - ax) / L, dz = (p[i + 1][1] - az) / L;
     for (let t = 0.1; t < L; t += 0.6) for (const side of [-1, 1]) {
       const o = side * span(0.29, 0.37), u = t + side * 0.13 + span(-0.06, 0.06);
@@ -421,9 +581,8 @@ function outskirts(): void {
   // the orchard
   set('ladder', -31, 4.35, Math.PI, 1, 0.3);
   for (const [x, z, r] of [[-37.4, 3.6, 0.3], [-36, 4, -0.2], [-38.8, 3.9, 0.6]]) set('beehive', x, z, r, 1, 0.4);
-  for (const [n, x, z, r] of [['crate0', -29.4, 3.6, 0.3], ['crate0', -28.6, -3.2, -0.5], ['crate2', -29.7, 2.9, -0.2], ['barrel', -32.6, -2.6, 0]] as const) set(n, x, z, r);
-  set('bench', -23.4, 2.6, 2.9, 1, 0.5);
-  set('lantern', -23.6, -0.8, 0, 1, 0.2);
+  for (const [n, x, z, r] of [['crate0', -29.4, 3.6, 0.3], ['crate0', -31.4, -2.8, -0.5], ['crate2', -29.7, 2.9, -0.2], ['barrel', -32.6, -2.6, 0]] as const) set(n, x, z, r);
+  set('bench', -23, 3.4, Math.PI, 1, 0.5);
   // the lavender field: a summer house to look at it from
   gazebo(-31.4, 28, 0.9);
   for (const [x, z, r, s] of [[-12, 28.6, 0.4, 1], [-11.4, 30, 1.2, 1], [-28.6, 21.6, -0.5, 0.95]]) set('haybale', x, z, r, s, 0.65);
@@ -457,7 +616,7 @@ function outskirts(): void {
   for (const [x, z] of [[30.3, 2.7], [33.1, 2.6], [31.7, 3.6]]) set('stump', x, z, rand() * 6, 0.9, 0.33);
   set('barrel', 35.8, -1.4); set('crate1', 27.4, -3, 0.4);
   set('lantern', 28.6, -0.7, 0, 1, 0.2);
-  set('milestone', 22.4, -0.4, -0.1, 1, 0.25);
+  set('milestone', 19.2, -1.4, -0.1, 1, 0.25);
 }
 /** One can walk in from the front; the railings on the other five sides are in the way. */
 function gazebo(x: number, z: number, rot: number): void {
@@ -471,7 +630,8 @@ function gazebo(x: number, z: number, rot: number): void {
   }
 }
 
-export function buildWorld(): void {
+/** `more` is built after the old town and before anything grows, so that grass and flowers keep off it. */
+export function buildWorld(more: () => void): void {
   scene.background = new THREE.Color('#c2e9fb');
   scene.fog = new THREE.Fog('#cfe9ee', 34, 92);
   scene.add(hemi, sun, sun.target);
@@ -494,14 +654,25 @@ export function buildWorld(): void {
     const out = `length(${at})/(1.+.05*sin(${ang}*3.+1.)+.035*sin(${ang}*5.))`, k = f(0.26 * (w.rx + w.rz) * 0.565);
     water(top, '#cfeaae', '#86d0ab', '#4fb09d', w === LAKE ? `min(.965-${out}, ${out}-${(ISLE * 0.97).toFixed(3)})*${k}` : `(.965-${out})*${k}`);
   }
-  const sea = new THREE.PlaneGeometry(360, 110); sea.rotateX(-Math.PI / 2); sea.translate(0, -0.75, -76);
-  water(sea, '#d4f0c8', '#8ad6c8', '#5ab6c2', '(-(w.z + 1.6*sin(w.x*.17)) - 20.2)*.07');
+  // the sea and the rivers are one water: the same colours, and foam that follows the shore of whichever is nearer
+  const f = (v: number): string => v.toFixed(3), flat = (x0: number, x1: number, z0: number, z1: number): THREE.BufferGeometry => new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, -0.75, (z0 + z1) / 2);
+  const deep = `
+    float sm(float a, float b, float v){ float t = clamp((v-a)/(b-a), 0., 1.); return t*t*(3.-2.*t); }
+    float sea(vec2 p){
+      float open = -20.2 - 1.6*sin(p.x*.17), bay = sm(${f(QUAY.x0 - 4.5)}, ${f(QUAY.x0 - 0.5)}, p.x) * (1. - sm(${f(QUAY.x1 + 0.5)}, ${f(QUAY.x1 + 4.5)}, p.x));
+      return mix(open, ${f(QUAY.z + 0.5)}, bay) - p.y; }
+    float river(vec2 p){
+      float a = ${f(RIVER.half)} - (p.y < ${f(RIVER.joins)} ? abs(p.x - 50. - 2.*sin(p.y*.09)) : distance(p, vec2(${f(RIVER.x(RIVER.joins))}, ${f(RIVER.joins)})));
+      float b = ${f(BROOK.half)} - (p.x < ${f(BROOK.joins)} ? abs(p.y - 44. - 1.3*sin(p.x*.07)) : distance(p, vec2(${f(BROOK.joins)}, ${f(BROOK.z(BROOK.joins))})));
+      return max(a, b); }`;
+  for (const g of [flat(-160, 260, -131, -9.5), flat(42, 58, -9.5, 37), flat(-99, 57, 37, 51)]) water(g, '#d4f0c8', '#8ad6c8', '#5ab6c2', 'max(sea(w.xz)*.07, (river(w.xz) + .05)*.125)', deep);
 
   // buildings; each block reaches back, so nobody walks where the camera cannot see them
   put('hall', 0.4, -12.2); box(0.4, -12.4, 2.7, 2.6);
   put('shop', -8.2, -7.9, 0.3); box(-8.2, -8.4, 2.6, 2.4, 0.3); wall(-5.2, -7.6, 0.8);
   put('kitchen', 9.0, -8.2, -0.3); box(9, -8.7, 2.1, 2.2, -0.3); wall(11.95, -6.2, 0.62);
-  put('home', -17.2, -3.2, 0.32); box(-17.2, -4.4, 2.3, 2.9, 0.32); box(-18.1, -0.9, 0.85, 0.5, 0.32);
+  put('home', HOME.x, HOME.z); box(HOME.x, HOME.z - 1.2, 2.3, 2.9); box(HOME.x - 0.75, HOME.z + 1.85, 0.85, 0.5);
+  for (const { m, x, z, roof, wall } of TOWN_HOUSES) { const [hw, hd, back] = SIZE[m]; put(m, x, z, 0, 1, houseMat, 0, { roof, wall }); box(x, z - back / 2, hw, hd + back / 2); }
   const mill = put('windmill_body', 18.6, -11.5, -0.25); wall(18.6, -11.5, 1.75);
   blades = make('windmill_blades');
   blades.position.copy(model('windmill_blades').pivot);
@@ -519,8 +690,8 @@ export function buildWorld(): void {
   };
   goods(3.7, -4.0, -0.42, [['crate0', -0.75], ['crate2', 0.02], ['crate1', 0.78]]);
   goods(5.6, -1.3, -1.0, [['crate3', -0.75], ['crate1', 0.02], ['crate2', 0.78]]);
-  for (const [n, x, z, r] of [['barrel', -5.2, -3.3, 0], ['crate1', -5.5, -2.35, 0.7], ['barrel', 2.1, -5.1, 0], ['crate0', 5.7, -3.4, -0.9], ['crate2', 6.9, 0.3, -0.4]] as const) { put(n, x, z, r); wall(x, z, 0.4); }
-  for (const [x, z] of [[-6.4, 1.5], [4.6, 2.6], [-2.8, -8.3], [3.9, -8.2], [-14.3, 0.3], [11.4, 1.9]]) { put('lantern', x, z, x < 0 ? 0 : Math.PI); wall(x, z, 0.2); }
+  for (const [n, x, z, r] of [['barrel', -5.2, -3.3, 0], ['crate1', -5.5, -2.35, 0.7], ['barrel', 2.1, -5.1, 0], ['crate0', 5.7, -3.4, -0.9], ['crate2', 7, -0.75, -0.4]] as const) { put(n, x, z, r); wall(x, z, 0.4); }
+  for (const [x, z] of [[-6.6, 3], [4.9, 2.8], [-2.8, -8.3], [3.9, -8.2], [11.3, 2.7]]) { put('lantern', x, z, x < 0 ? 0 : Math.PI); wall(x, z, 0.2); }
   for (const [x, z, r] of [[-4.6, 2.9, 2.7], [2.6, 3.5, -2.8]]) { put('bench', x, z, r); wall(x, z, 0.5); }
   // bunting between poles
   for (const [ax, az, bx, bz] of [[-6.9, -0.6, -0.3, 1.9], [-0.3, 1.9, 6.6, 1.5]]) {
@@ -537,30 +708,46 @@ export function buildWorld(): void {
   // a day out: things to sit on, look at and walk under
   put('flowerarch', 0.08, 6.7, -0.3, 1.25); for (const k of [-0.94, 0.94]) wall(0.08 + k * Math.cos(-0.3), 6.7 - k * Math.sin(-0.3), 0.16);
   put('picnic', 5.0, 9.3, 0.35, 1.1); wall(5.0, 9.3, 0.7);
-  for (const [x, z, s] of [[3.4, 8.3, 1], [6.7, 8.7, 0.9], [17.4, -5.2, 1], [-19.4, 10.4, 1]]) { put('stump', x, z, rand() * 6, s); wall(x, z, 0.36 * s); }
-  for (const [x, z, r] of [[7.6, 1.55, 0.2], [-1.75, 8.6, 0.3], [-10.9, 0.35, -0.2]]) { put('milestone', x, z, r); wall(x, z, 0.25); }
+  for (const [x, z, s] of [[3.4, 8.3, 1], [6.7, 8.7, 0.9], [17.4, -5.2, 1], [-19.8, 10.4, 1]]) { put('stump', x, z, rand() * 6, s); wall(x, z, 0.36 * s); }
+  for (const [x, z, r] of [[7.6, 2.45, 0.2], [-1.75, 8.6, 0.3], [-18.6, 3.2, -0.2]]) { put('milestone', x, z, r); wall(x, z, 0.25); }
   put('birdhouse', -4.3, 10.7, 0.3); wall(-4.3, 10.7, 0.15);
   put('birdhouse', 11.6, -2.3, -0.3); wall(11.6, -2.3, 0.15);
-  for (const [x, z, r] of [[-12.9, -0.2, 0.3], [-12.45, -0.45, -0.1], [-12.7, 0.15, 0]]) put('pinwheel', x, z, r, 0.85);
-  wall(-12.7, -0.2, 0.35);
+  for (const [x, z, r] of [[-12.9, -1.5, 0.3], [-12.45, -1.75, -0.1], [-12.7, -1.15, 0]]) put('pinwheel', x, z, r, 0.85);
+  wall(-12.7, -1.5, 0.35);
   flyKite(0, 3.4, 0.5, 8.3);
   flyKite(1, 17.4, 0.5, -5.2);
   outskirts();
 
-  // home and garden
-  put('mailbox', -14.9, -1.1, 0.4); wall(-14.9, -1.1, 0.25);
-  for (const x of [-16.1, -14.1, -12.1]) put('fence', x, 3.55 + 0.2);
-  for (const x of [-16.1, -14.1, -12.1, -10.1]) put('fence', x, 11.15);
-  for (const z of [4.8, 6.8, 8.8, 10.2]) put('fence', -17.15, z, Math.PI / 2);
-  box(-14.1, 3.75, 3.1, 0.1); box(-13.1, 11.15, 4.1, 0.1); box(-17.15, 7.5, 0.1, 3.8);
-  put('scarecrow', -16.55, 4.4, 0.35); wall(-16.55, 4.4, 0.2);
-  put('barrel', -9.7, 10.5); wall(-9.7, 10.5, 0.35);
+  // home: flowers under the window; the garden beside it, behind a white fence with an arch for a gate
+  put('mailbox', MAILBOX.x, MAILBOX.z, 0.4); wall(MAILBOX.x, MAILBOX.z, 0.25);
+  put('flowerbed', HOME.x + 1.05, HOME.z + 2.05, 0, 0.8, paint, 0, { roof: '#ff9a6e' }); box(HOME.x + 1.05, HOME.z + 2.05, 0.8, 0.3);
+  const fence = (ax: number, az: number, bx: number, bz: number): void => {
+    const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 2)), turned = ax === bx;
+    for (let i = 0; i < n; i++) put('picket', ax + ((bx - ax) * (i + 0.5)) / n, az + ((bz - az) * (i + 0.5)) / n, turned ? Math.PI / 2 : 0).scale.x = L / n / 2;
+    box((ax + bx) / 2, (az + bz) / 2, turned ? 0.08 : L / 2, turned ? L / 2 : 0.08);
+  };
+  const [west, east, north, south, gate] = [FARM.x - 3.9, FARM.x + 3.9, FARM.z - 4, FARM.z + 3.7, FARM.x + 2.5];
+  fence(west, south, gate, south); fence(west, north, west, south); fence(west, north, east, north);
+  put('flowerarch', gate + 0.72, south, 0, 0.92); for (const x of [gate + 0.02, gate + 1.42]) wall(x, south, 0.12);
+  put('scarecrow', west + 0.5, FARM.z - 0.4, 0.35); wall(west + 0.5, FARM.z - 0.4, 0.2);
+  put('barrel', east - 0.35, north + 0.5); wall(east - 0.35, north + 0.5, 0.35);
+
+  // the green across the street: a fountain, clipped bushes, benches to look at it from, and a playground
+  put('fountain', GREEN.x, GREEN.z); wall(GREEN.x, GREEN.z, 1.1);
+  for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    put('topiary', GREEN.x + i * 1.75, GREEN.z + j * 1.75); wall(GREEN.x + i * 1.75, GREEN.z + j * 1.75, 0.35);
+    put('flowerbed', GREEN.x + i * 2.5, GREEN.z + j * 3.4, 0, 0.8, paint, 0, { roof: ['#ffd24f', '#ff8fb0', '#b79bf0', '#fff6f0'][i + 1 + (j + 1) / 2] }); box(GREEN.x + i * 2.5, GREEN.z + j * 3.4, 0.8, 0.3);
+  }
+  for (const [x, z, r] of [[-18.3, 6.2, Math.PI / 2], [-8.5, 9.4, -Math.PI / 2], [-13.4, 12.6, Math.PI]] as const) { put('bench', x, z, r); wall(x, z, 0.5); }
+  put('playground', -23, 8.6); box(-24.5, 8.9, 0.6, 0.6); wall(-22.8, 8.6, 0.15); wall(-20.4, 8.6, 0.15);
 
   // the pond
   put('dock', DOCK.x, DOCK.z0);
   boat = put('boat', 17.4, 8.6, 0.7, 1.1, paint, -0.32);
   for (const [x, z, s] of [[11.2, 10.3, 1.1], [11.8, 10.8, 0.8], [18.2, 5.9, 1], [10.1, 8.9, 0.7], [16.2, 11.1, 0.9]]) put('lily', x, z, rand() * 6, s, paint, -0.17);
   scatter('reed', cropMat, [[8.1, 6.9], [8.0, 9.6], [9.4, 11.6], [19.9, 10], [20.3, 7.2], [18.6, 4.1], [10.6, 4.3], [16.6, 12.4]].map(([x, z]) => ({ x, z, s: span(0.9, 1.3) })));
+
+  more();
 
   // trees: a few in town, a ring around it
   const kinds = new Map<string, Spot[]>();
@@ -570,39 +757,42 @@ export function buildWorld(): void {
   }
   for (const [n, list] of kinds) scatter(n, treeMat, list, true);
   const far: Record<string, Spot[]> = { tree0: [], tree1: [], cypress: [], pine: [] };
-  for (let i = 0, n = 0; i < 400 && n < 84; i++) {
-    const x = span(-78, 78), z = span(-14, 62);
-    if (z < 40 && Math.abs(x) < 45.5) continue;
+  for (let i = 0, n = 0; i < 900 && n < 110; i++) {
+    const x = span(-78, 172), z = span(-14, 96);
+    if ((x > -45.5 && x < 140.5) || riverDepth(x, z) > -4) continue;
     far[rand() < 0.35 ? 'pine' : rand() < 0.2 ? 'cypress' : rand() < 0.5 ? 'tree0' : 'tree1'].push({ x, z, s: span(1, 1.6) });
     n++;
   }
   for (const n of Object.keys(far)) if (far[n].length) scatter(n, treeMat, far[n], false);
 
   // low green, kept off paths, beds and buildings
-  const open = (x: number, z: number, r: number): boolean => nearPath(x, z) > 0.95 + r && Math.hypot(x + 0.6, (z + 1.6) * 1.1) > 6.6 + r && pondDist(x, z) > 1.07
-    && !(Math.abs(x - FARM.x) < 3.9 && Math.abs(z - FARM.z) < 3.9) && z > -17;
-  /** Under a building or a stall: nothing grows there. */
-  const indoors = (x: number, z: number): boolean => blocks.some((b) => {
+  const open = (x: number, z: number, r: number): boolean => pathGap(x, z) > 0.95 + r && pondDist(x, z) > 1.07
+    && !(Math.abs(x - FARM.x) < 3.8 && Math.abs(z - FARM.z) < 3.8) && z > shoreAt(x) + 3.2 && riverDepth(x, z) < -0.5 && streetGap(x, z) > 0.25 && railGap(x, z) > 1.25 && !bridgeAt(x, z);
+  /** Under a building, a stall or a platform: nothing grows there. */
+  const indoors = (x: number, z: number): boolean => decks.some((d) => onDeck(d, x, z)) || BALLOONS.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < 2) || (blocks.get(square(x, z)) ?? []).some((b) => {
     if ('r' in b) return Math.hypot(x - b.x, z - b.z) < b.r * 0.9;
     const c = Math.cos(b.a), s = Math.sin(b.a), dx = x - b.x, dz = z - b.z;
     return Math.abs(dx * c - dz * s) < b.hx + 0.1 && Math.abs(dx * s + dz * c) < b.hz + 0.1;
   });
-  const pick = (n: number, r: number, s0: number, s1: number): Spot[] => {
-    const out: Spot[] = [];
-    for (let i = 0; i < n * 3 && out.length < n; i++) {
-      const x = span(-52, 52), z = span(-15, 45);
+  // the old town, then what lies east of the river and what lies south of the brook
+  const AREAS: [number, number, number, number][] = [[-52, OLD_TOWN.x1 + 2, -15, OLD_TOWN.z1 + 4], [OLD_TOWN.x1 + 2, 147, -15, OLD_TOWN.z1 + 4], [-52, 147, OLD_TOWN.z1 + 4, 92]];
+  /** `many`: how many tries on a square metre, in the old town and in the city. */
+  const pick = (many: [number, number], r: number, s0: number, s1: number): Spot[] => AREAS.flatMap(([x0, x1, z0, z1], k) => {
+    const out: Spot[] = [], n = Math.round((x1 - x0) * (z1 - z0) * many[Math.min(1, k)]);
+    for (let i = 0; i < n; i++) {
+      const x = span(x0, x1), z = span(z0, z1);
       if (open(x, z, r) && !indoors(x, z)) out.push({ x, z, s: span(s0, s1) });
     }
     return out;
-  };
+  });
   // thick grass, warm where the ground is warm and cool where it is cool
-  const cool = new THREE.Color(0.8, 0.92, 1.15), warm = new THREE.Color(1.18, 0.98, 1.02);
-  const grow = (list: Spot[]): Spot[] => list.map((s) => ({ ...s, tint: new THREE.Color().lerpColors(cool, warm, Math.min(1, Math.max(0, warmth(s.x, s.z) + span(-0.16, 0.16)))) }));
-  scatter('grass', grassMat, grow(pick(29000, -0.12, 0.75, 1.35)));
-  scatter('straw', grassMat, pick(330, 0.3, 1, 1).flatMap((c) => Array.from({ length: 4 }, () => ({ x: c.x + span(-0.8, 0.8), z: c.z + span(-0.6, 0.6), s: span(0.8, 1.2) }))).filter((s) => open(s.x, s.z, 0)));
+  const cool = new THREE.Color(0.8, 0.92, 1.15), warm = new THREE.Color(1.18, 0.98, 1.02), fall = new THREE.Color(1.75, 0.92, 0.72);
+  const grow = (list: Spot[]): Spot[] => list.map((s) => ({ ...s, tint: new THREE.Color().lerpColors(cool, warm, Math.min(1, Math.max(0, warmth(s.x, s.z) + span(-0.16, 0.16)))).lerp(fall, 0.75 * autumn(s.x, s.z)) }));
+  scatter('grass', grassMat, grow(pick([6.2, 3.8], -0.12, 0.75, 1.35)));
+  scatter('straw', grassMat, pick([0.07, 0.05], 0.3, 1, 1).flatMap((c) => Array.from({ length: 4 }, () => ({ x: c.x + span(-0.8, 0.8), z: c.z + span(-0.6, 0.6), s: span(0.8, 1.2) }))).filter((s) => open(s.x, s.z, 0)));
   // flowers grow in wide drifts, each of two or three colours: white, yellow, pink, lavender, coral, blue
   const flowers: Spot[][] = [[], [], [], [], [], []];
-  for (const [x, z, rx, rz, n, kinds] of DRIFTS) for (let i = 0; i < n; i++) {
+  for (const [x, z, rx, rz, n, kinds] of [...DRIFTS, ...CITY_DRIFTS]) for (let i = 0; i < n; i++) {
     const a = rand() * 6.283, k = Math.sqrt(rand()) * span(0.75, 1.1);
     const s = { x: x + Math.cos(a) * rx * k, z: z + Math.sin(a) * rz * k, s: span(0.85, 1.25) };
     // the colours of a drift lie in bands, not mixed evenly
@@ -610,7 +800,7 @@ export function buildWorld(): void {
     if (open(s.x, s.z, 0) && !indoors(s.x, s.z)) flowers[kinds[Math.min(kinds.length - 1, Math.max(0, band))]].push(s);
   }
   for (const [x0, x1, z] of LAVENDER) for (let x = x0; x < x1; x += 0.23) for (const o of [-0.13, 0.13]) flowers[3].push({ x: x + span(-0.06, 0.06), z: z + o + span(-0.05, 0.05), s: span(1.25, 1.6) });
-  for (const c of pick(130, 0.1, 0.9, 1.1)) flowers[(rand() * 6) | 0].push(c);
+  for (const c of pick([0.03, 0.03], 0.1, 0.9, 1.1)) flowers[(rand() * 6) | 0].push(c);
   flowers.forEach((list, i) => scatter(`flower${i}`, grassMat, list));
   // bushes hug the edges and the walls
   scatter('bush', treeMat, BUSHES.map(([x, z]) => ({ x, z, s: span(0.95, 1.4) })), true);
@@ -629,7 +819,7 @@ export function buildWorld(): void {
 
   // chimney smoke and butterflies
   const puff = new THREE.IcosahedronGeometry(0.2, 2);
-  for (const [x, y, z] of [[-15.7, 5.4, -3.0], [8.2, 5.2, -7.4], [11.95, 1.2, -6.2], [31.7, 0.7, 1.9]]) for (let i = 0; i < 4; i++) {
+  for (const [x, y, z] of [[HOME.x + 1.35, 5.4, HOME.z - 0.6], [8.2, 5.2, -7.4], [11.95, 1.2, -6.2], [31.7, 0.7, 1.9]]) for (let i = 0; i < 4; i++) {
     const m = new THREE.Mesh(puff, new THREE.MeshLambertMaterial({ color: '#fff6ea', emissive: '#6b6470', transparent: true }));
     smokes.push({ m, o: new THREE.Vector3(x, y, z), t: i / 4 }); scene.add(m);
   }

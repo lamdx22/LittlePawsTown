@@ -1,12 +1,19 @@
-// Loads the models built by tools/art/build_town.py and the animals of build_folk.py. Every model is plain geometry with painted vertex colours;
-// the parts named "glow" (windows, lamps, embers) are kept apart so they can light up at dusk.
+// Loads the models built by tools/art/build_town.py, build_city.py, build_shop.py and build_room.py, and the animals of build_folk.py. Every model is plain geometry with
+// painted vertex colours; the parts named "glow" (windows, lamps, embers) are kept apart so they can light up at dusk, and the parts named
+// "roof" and "wall" come in grey and take any colour (`Dye`).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import cityUrl from '../assets/city.glb?url&inline';
 import folkUrl from '../assets/folk.glb?url&inline';
+import roomUrl from '../assets/room.glb?url&inline';
+import shopUrl from '../assets/shop.glb?url&inline';
 import townUrl from '../assets/town.glb?url&inline';
 
-export interface Model { paint?: THREE.BufferGeometry; glow?: THREE.BufferGeometry; pivot: THREE.Vector3 }
+/** Colours for the grey parts of a model: roofs, leaves and awnings; walls and boxes. */
+export interface Dye { roof?: string; wall?: string }
+type Part = 'roof' | 'wall';
+export interface Model { paint?: THREE.BufferGeometry; glow?: THREE.BufferGeometry; pivot: THREE.Vector3; /** which vertices take a colour: first, how many */ grey?: Partial<Record<Part, [number, number]>> }
 const models = new Map<string, Model>();
 const newFolk = new Map<string, Model>();
 
@@ -59,7 +66,17 @@ export const cropMat = paintMaterial(0.12);
 /** Watered soil. */
 export const wetMat = paintMaterial(0);
 wetMat.color.set('#a58a7c');
+/** For houses: like `treeMat`, but it stands still. */
+export const houseMat = paintMaterial(0, false, true);
 export const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+/** The windows of those houses. */
+export const paneMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+paneMat.onBeforeCompile = (s) => {
+  s.uniforms.uHero = hero;
+  s.vertexShader = 'varying vec3 vViewPosition;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvViewPosition = -mvPosition.xyz;');
+  s.fragmentShader = 'uniform vec3 uHero; varying vec3 vViewPosition;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${PEEK}`);
+};
+paneMat.color = glowMat.color;
 
 const LIFT = 0.8;
 function toFloat(src: THREE.BufferGeometry, m: THREE.Matrix4, pivot: THREE.Vector3): THREE.BufferGeometry {
@@ -89,7 +106,7 @@ function toFloat(src: THREE.BufferGeometry, m: THREE.Matrix4, pivot: THREE.Vecto
 const FIRST_CAST = new URLSearchParams(location.search).get('folk') === 'old';
 
 export async function loadAssets(): Promise<void> {
-  await Promise.all([load(townUrl, models), load(folkUrl, newFolk)]);
+  await Promise.all([load(townUrl, models), load(cityUrl, models), load(shopUrl, models), load(roomUrl, models), load(folkUrl, newFolk)]);
   const old = new Set([...models.keys()].filter((k) => k.endsWith('_body')).map((k) => k.slice(0, -5)));
   for (const [key, m] of newFolk) {
     const name = key.slice(2);      // the second cast is named n_<animal>_<part>
@@ -104,6 +121,7 @@ async function load(url: string, into: Map<string, Model>): Promise<void> {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const gltf = await loader.parseAsync(bytes.buffer, '');
   const nodes = gltf.parser.json.nodes as { name: string; extras?: { pivot?: number[] } }[];
+  const grey = new Map<string, Partial<Record<'paint' | Part, THREE.BufferGeometry>>>();
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
@@ -118,10 +136,64 @@ async function load(url: string, into: Map<string, Model>): Promise<void> {
     const pivot = new THREE.Vector3(...((extras?.pivot ?? [0, 0, 0]) as [number, number, number]));
     const entry = into.get(name) ?? { pivot };
     const geo = toFloat(o.geometry, o.matrixWorld, pivot);
-    if ((o.material as THREE.Material).name.includes('glow')) entry.glow = geo;
-    else entry.paint = geo;
+    const mat = (o.material as THREE.Material).name;
+    if (mat.includes('glow')) entry.glow = geo;
+    else (grey.get(name) ?? grey.set(name, {}).get(name)!)[mat.includes('roof') ? 'roof' : mat.includes('wall') ? 'wall' : 'paint'] = geo;
     into.set(name, entry);
   });
+  for (const [name, parts] of grey) {
+    const entry = into.get(name)!;
+    if (!parts.roof && !parts.wall) { entry.paint = parts.paint; continue; }
+    entry.grey = {};
+    entry.paint = join(['paint', 'roof', 'wall'].flatMap((k) => (parts[k as Part] ? [[k, parts[k as Part]!] as const] : [])), entry.grey);
+  }
+}
+
+/** One geometry out of several, so a house is one thing to draw; `grey` learns where its roof and walls begin. */
+function join(parts: (readonly [string, THREE.BufferGeometry])[], grey: NonNullable<Model['grey']>): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry(), size = (k: string): number => parts.reduce((n, [, q]) => n + q.getAttribute(k).array.length, 0);
+  const P = new Float32Array(size('position')), N = new Float32Array(size('normal')), C = new Uint8Array(size('color'));
+  const I: number[] = [];
+  let at = 0;
+  for (const [k, q] of parts) {
+    P.set(q.getAttribute('position').array, at * 3);
+    N.set(q.getAttribute('normal').array, at * 3);
+    C.set(q.getAttribute('color').array, at * 4);
+    for (const i of q.getIndex()!.array) I.push(i + at);
+    const n = q.getAttribute('position').count;
+    if (k !== 'paint') grey[k as Part] = [at, n];
+    at += n;
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(C, 4, true));
+  g.setIndex(I);
+  return g;
+}
+
+const dyed = new Map<string, THREE.BufferGeometry>();
+const PLAIN: Required<Dye> = { roof: '#dd6a4c', wall: '#fff0d6' };
+/** The painted part of a model in these colours. Every copy in the same colours shares it. */
+export function paintOf(name: string, dye?: Dye): THREE.BufferGeometry | undefined {
+  const m = model(name);
+  if (!m.grey || !m.paint) return m.paint;
+  const want = { ...PLAIN, ...dye }, key = `${name} ${want.roof} ${want.wall}`;
+  let g = dyed.get(key);
+  if (!g) {
+    g = new THREE.BufferGeometry();
+    const was = m.paint.getAttribute('color').array, c = new Uint8Array(was), tone = new THREE.Color();
+    for (const k of ['roof', 'wall'] as const) {
+      const [from, n] = m.grey[k] ?? [0, 0];
+      tone.set(want[k]);
+      for (let i = from; i < from + n; i++) { c[i * 4] = was[i * 4] * tone.r; c[i * 4 + 1] = was[i * 4 + 1] * tone.g; c[i * 4 + 2] = was[i * 4 + 2] * tone.b; }
+    }
+    g.setAttribute('position', m.paint.getAttribute('position'));
+    g.setAttribute('normal', m.paint.getAttribute('normal'));
+    g.setAttribute('color', new THREE.BufferAttribute(c, 4, true));
+    g.setIndex(m.paint.getIndex());
+    dyed.set(key, g);
+  }
+  return g;
 }
 
 export const hasModel = (name: string): boolean => models.has(name);
@@ -132,17 +204,61 @@ export function model(name: string): Model {
   return m;
 }
 
+const outfits = new Map<string, THREE.BufferGeometry>();
+const furOf = new Map<string, number>();
+const hsl = { h: 0, s: 0, l: 0 }, tint = new THREE.Color();
+const read = (c: ArrayLike<number>, i: number): typeof hsl => tint.setRGB(c[i * 4] / 255, c[i * 4 + 1] / 255, c[i * 4 + 2] / 255).getHSL(hsl, THREE.LinearSRGBColorSpace);
+/** The hue most of the head has: that is fur, and stays as it is. */
+function fur(kind: string): number {
+  let hue = furOf.get(kind);
+  if (hue === undefined) {
+    const c = model(`${kind}_head`).paint!.getAttribute('color').array, bins = new Float32Array(24);
+    for (let i = 0; i < c.length / 4; i++) { const q = read(c, i); if (q.s > 0.12) bins[Math.floor(q.h * 24) % 24] += 1; }
+    hue = (bins.reduce((best, n, i) => (n > bins[best] ? i : best), 0) + 0.5) / 24;
+    furOf.set(kind, hue);
+  }
+  return hue;
+}
+/** A part of an animal in other clothes: their colours move `turn` (0 to 1) around the wheel. */
+export function clothed(kind: string, part: string, turn: number): THREE.BufferGeometry | undefined {
+  const geo = models.get(`${kind}_${part}`)?.paint;
+  if (!geo || !turn) return geo;
+  const key = `${kind} ${part} ${turn}`;
+  let g = outfits.get(key);
+  if (!g) {
+    const skin = fur(kind), c = new Uint8Array(geo.getAttribute('color').array);
+    for (let i = 0; i < c.length / 4; i++) {
+      const { h, s, l } = read(c, i), off = Math.abs(((h - skin + 1.5) % 1) - 0.5);
+      if (s < 0.12 || off < 0.055) continue;
+      tint.setHSL((h + turn) % 1, s, l, THREE.LinearSRGBColorSpace);
+      c[i * 4] = tint.r * 255; c[i * 4 + 1] = tint.g * 255; c[i * 4 + 2] = tint.b * 255;
+    }
+    g = new THREE.BufferGeometry();
+    for (const k of ['position', 'normal']) g.setAttribute(k, geo.getAttribute(k));
+    g.setAttribute('color', new THREE.BufferAttribute(c, 4, true));
+    g.setIndex(geo.getIndex());
+    outfits.set(key, g);
+  }
+  return g;
+}
+
 /** One drawable copy of a model. */
-export function make(name: string, mat: THREE.Material = paint, shadow = true): THREE.Group {
-  const m = model(name);
+/** Part of a character with the colours of the clothes turned; for pictures. */
+export function inOtherClothes(name: string, turn: number): THREE.Group {
+  const g = make(name, paint, false), [kind, part] = name.split('_'), other = clothed(kind, part, turn);
+  if (other && part !== 'eyes') (g.children[0] as THREE.Mesh).geometry = other;
+  return g;
+}
+export function make(name: string, mat: THREE.Material = paint, shadow = true, dye?: Dye): THREE.Group {
+  const m = model(name), geo = paintOf(name, dye);
   const g = new THREE.Group();
   g.name = name;
-  if (m.paint) {
-    const a = new THREE.Mesh(m.paint, mat);
+  if (geo) {
+    const a = new THREE.Mesh(geo, mat);
     a.castShadow = shadow;
     a.receiveShadow = true;
     g.add(a);
   }
-  if (m.glow) g.add(new THREE.Mesh(m.glow, glowMat));
+  if (m.glow) g.add(new THREE.Mesh(m.glow, mat === houseMat ? paneMat : glowMat));
   return g;
 }

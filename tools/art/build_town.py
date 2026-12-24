@@ -166,6 +166,17 @@ class Mesh:
             bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=2, profile=.5, affect='EDGES')
         return self.add(bm, T(loc, rot), color, **k)
 
+    def raw(self, pts, col, kind=False, up=None):
+        """One face; `up` is the side it has to look at."""
+        pts = [Vector(p) for p in pts]
+        if up is not None and (pts[1] - pts[0]).cross(pts[2] - pts[0]).dot(Vector(up)) < 0:
+            pts.reverse()
+        n = len(self.v)
+        self.v += pts
+        self.f.append(list(range(n, n + len(pts))))
+        self.c.append([col] * len(pts))
+        self.glow.append(kind)
+
     def finish(self, parent=None, loc=(0, 0, 0), ground=True, ao=0.62, rays=22, reach=None, sharp=42):
         me = bpy.data.meshes.new(self.name)
         me.from_pydata([tuple(p) for p in self.v], [], self.f)
@@ -256,6 +267,11 @@ CREAM, STONE, STONE_D = "#f7ead0", "#b9b2a6", "#8d877f"
 RED, PURPLE, PURPLE_D = "#c65246", "#7e5bb0", "#5d4190"
 LEAF, LEAF_D, LEAF_L = "#569a38", "#2a6f4a", "#9fcb46"
 GLOW = "#ffd27a"
+
+
+# the finer building blocks, and the models that fill a file of their own
+for _part in ("parts", "build_finer"):
+    exec(compile(open(os.path.join(ROOT, "tools", "art", _part + ".py"), encoding="utf8").read(), _part + ".py", "exec"))
 
 
 # ─────────────────────────────── roofs ───────────────────────────────
@@ -516,14 +532,24 @@ def build_shop():
 
 def barrel(m, loc, fill=None, s=1.0):
     x, y, z = loc
-    m.lathe([(.22 * s, 0), (.28 * s, .2 * s), (.29 * s, .3 * s), (.27 * s, .45 * s), (.23 * s, .58 * s)], WOOD, loc=loc, seg=14)
-    for h in (.14, .46):
-        m.lathe([(.278 * s, (h - .03) * s), (.295 * s, (h - .03) * s), (.295 * s, (h + .03) * s), (.27 * s, (h + .03) * s)], "#4b4a52", loc=loc, seg=14)
+    n = 14
+    prof = [(.225, 0), (.262, .1), (.288, .22), (.292, .32), (.278, .44), (.24, .58)]
+    for i in range(n):   # staves, one after the other
+        c = jitter(lin("#a8683c"), .09)
+        a0, a1 = 2 * pi * i / n + .025, 2 * pi * (i + 1) / n - .025
+        for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
+            m.raw([Vector((x + r * s * math.cos(a), y + r * s * math.sin(a), z + h * s)) for r, h, a in ((r0, z0, a0), (r0, z0, a1), (r1, z1, a1), (r1, z1, a0))], c * (.86 + .3 * z0), False, (math.cos((a0 + a1) / 2), math.sin((a0 + a1) / 2), 0))
+    m.lathe([(r * s - .008, h * s) for r, h in prof], "#5f3d27", loc=loc, seg=n)
+    hoop(m, (x, y, z + .575 * s), .232 * s, .018 * s, "#c98d55", 'Z', n * 2, 5)
+    for h, r in ((.1, .266), (.47, .274)):
+        hoop(m, (x, y, z + h * s), r * s, .013 * s, "#4b4a52", 'Z', 20, 5, wide=2.4)
+        m.ball(.014 * s, (x, y - (r + .012) * s, z + h * s), "#8d8c96", sub=1)
     if fill:
         for i in range(9):
             a = i * 2.4
-            r = .055 * math.sqrt(i) * s
-            m.ball(.085 * s, (x + r * math.cos(a), y + r * math.sin(a), z + (.62 - .009 * i) * s), jitter(lin(fill), .12), sub=1)
+            r = .057 * math.sqrt(i) * s
+            m.ball(.082 * s, (x + r * math.cos(a), y + r * math.sin(a), z + (.63 - .009 * i) * s), jitter(lin(fill), .12), sub=2)
+            m.tube([(x + r * math.cos(a), y + r * math.sin(a), z + (.7 - .009 * i) * s), (x + r * math.cos(a) + .01, y + r * math.sin(a), z + (.735 - .009 * i) * s)], .007 * s, WOOD_D, seg=4)
 
 
 def build_kitchen():
@@ -562,8 +588,10 @@ def build_hall():
     # clock
     m.cyl(.62, .62, .14, (-.2, -2.33, 4.85), WOOD_D, rot=(pi / 2, 0, 0), seg=24, bevel=.03)
     m.cyl(.52, .52, .18, (-.2, -2.33, 4.85), "#fff3cf", rot=(pi / 2, 0, 0), seg=24, glow=True)
-    m.box((.06, .06, .38), (-.2, -2.53, 5.0), WOOD_D, bevel=.01)
-    m.box((.3, .06, .06), (-.07, -2.53, 4.85), WOOD_D, bevel=.01)
+    for i in range(12):          # its hands are the game's: they turn
+        a = pi / 6 * i
+        k = i % 3 == 0
+        m.box((.035 if k else .02, .012, .1 if k else .06), (-.2 + .43 * math.sin(a), -2.515, 4.85 + .43 * math.cos(a)), "#c9473a" if i == 4 else WOOD_D, rot=(0, a, 0), bevel=0, grad=0)
     for x in (-1.75, 1.75):
         window(m, (x, -1.83, 1.35), .75, 1.05)
     window(m, (2.53, 0, 1.35), .8, 1.05, ang=pi / 2)
@@ -648,21 +676,11 @@ def build_props():
         m = Mesh(f"crate{i}")
         crate(m, (0, 0, 0), c)
         m.finish()
-    m = Mesh("barrel"); barrel(m, (0, 0, 0), "#e0a23a", 1.15); m.finish()
-
     m = Mesh("fence")  # 2 long, along X
     for x in (-.95, -.32, .32, .95):
         m.box((.14, .09, .95), (x, 0, .46), jitter(lin("#d9c7a2"), .06), rot=(0, rnd.uniform(-.06, .06), 0), bevel=.04)
     for z in (.32, .68):
         m.box((2.04, .07, .11), (0, .06, z), "#c9b48c", rot=(0, rnd.uniform(-.02, .02), 0), bevel=.03)
-    m.finish()
-
-    m = Mesh("lantern")
-    m.cyl(.16, .1, .18, (0, 0, 0), STONE, seg=8, bevel=.03)
-    m.tube([(0, 0, .1), (.03, 0, .8), (-.02, 0, 1.5), (.05, 0, 1.85), (.25, 0, 2.0), (.42, 0, 1.9)], [.06, .05, .045, .045, .04, .03], WOOD_D, seg=7, smooth=3)
-    m.cyl(.13, .16, .26, (.42, 0, 1.52), GLOW, seg=8, glow=True)
-    m.cyl(.2, .03, .17, (.42, 0, 1.78), "#4b4a52", seg=8)
-    m.cyl(.15, .15, .05, (.42, 0, 1.48), "#4b4a52", seg=8)
     m.finish()
 
     m = Mesh("bench")
@@ -689,40 +707,10 @@ def build_props():
     m.tube([(0, 0, 1.5), (0, 0, 1.18)], .015, CREAM, seg=5)
     m.finish()
 
-    m = Mesh("planter")
-    m.lathe([(.2, 0), (.26, .1), (.3, .32), (.34, .36), (.33, .4), (.28, .38)], "#c0693a", seg=16)
-    for i in range(16):
-        a = i * 2.4
-        r = .065 * math.sqrt(i)
-        m.ball(.1, (r * math.cos(a), r * math.sin(a), .44 + rnd.uniform(-.02, .06)), jitter(lin(LEAF), .15), sub=1)
-        if i % 2:
-            fl(m, (r * math.cos(a) * 1.1, r * math.sin(a) * 1.1, .56 + rnd.uniform(-.02, .05)), rnd.choice(["#ee5f7c", "#f7c948", "#ffffff"]))
-    m.finish()
-
     m = Mesh("topiary")
     m.lathe([(.22, 0), (.27, .1), (.31, .34), (.35, .38), (.28, .4)], "#6d6fa8", seg=16)
     m.cyl(.05, .04, .5, (0, 0, .35), WOOD, seg=7)
     canopy(m, [((0, 0, 1.05), .42)], leaves=60, sub=3)
-    m.finish()
-
-    m = Mesh("fountain")
-    m.lathe([(1.0, 0), (1.05, .1), (1.0, .34), (1.08, .4), (1.05, .46), (.9, .46), (.88, .2)], STONE, seg=24)
-    m.cyl(.89, .89, .04, (0, 0, .33), "#58b4cf", seg=24)
-    m.lathe([(.2, 0), (.15, .5), (.13, .85), (.5, 1.0), (.55, 1.08), (.48, 1.09)], STONE, seg=18)
-    m.cyl(.47, .47, .03, (0, 0, 1.04), "#7ccbe0", seg=18)
-    m.lathe([(.09, 0), (.07, .3), (.16, .42), (.02, .5)], STONE, loc=(0, 0, 1.05), seg=12)
-    m.finish()
-
-    m = Mesh("signpost")
-    m.box((.14, .14, 1.5), (0, 0, .75), WOOD_D, bevel=.04, rot=(0, .04, 0))
-    m.poly([(-.5, -.13), (.35, -.13), (.52, 0), (.35, .13), (-.5, .13)], .08, WOOD_L, (.1, -.09, 1.25), bevel=.02)
-    m.poly([(.5, -.12), (-.35, -.12), (-.5, 0), (-.35, .12), (.5, .12)], .08, WOOD_L, (-.08, -.09, .92), bevel=.02, rot=(0, .06, 0))
-    m.finish()
-
-    m = Mesh("mailbox")
-    m.box((.1, .1, .85), (0, 0, .42), WOOD, bevel=.03)
-    m.poly([(-.18, 0), (.18, 0)] + [(.18 * math.cos(a), .16 + .18 * math.sin(a)) for a in [pi * i / 8 for i in range(9)]], .48, "#cf4a48", (0, 0, .84), bevel=.02)
-    m.box((.03, .05, .22), (.21, .05, 1.1), "#f7c948", bevel=.01)
     m.finish()
 
     m = Mesh("scarecrow")
@@ -747,25 +735,6 @@ def build_props():
             m.cyl(.1, .09, 1.35, (x, y, -.75), WOOD_D, seg=9, bevel=.02)
     m.finish(ground=False)
 
-    m = Mesh("boat")
-    n = 9
-    bm = bmesh.new()
-    rows_ = []
-    for i in range(n):
-        t = i / (n - 1) * 2 - 1
-        wdt = .5 * (1 - abs(t) ** 2.4) + .02
-        zt = .42 + .22 * t * t
-        rows_.append([bm.verts.new((x * wdt, t * 1.15, z)) for x, z in ((-1, zt), (-.8, .14 + .16 * t * t), (0, .04 + .16 * t * t), (.8, .14 + .16 * t * t), (1, zt))])
-    for a, b in zip(rows_, rows_[1:]):
-        for j in range(4):
-            bm.faces.new((a[j], a[j + 1], b[j + 1], b[j]))
-    r = bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.06)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    m.add(bm, Matrix(), "#3f7f86")
-    for y in (-.35, .4):
-        m.box((.86, .22, .05), (0, y, .36), WOOD_L, bevel=.02)
-    m.finish(ground=False)
-
     m = Mesh("bunting")  # 7 long, along X, hung at 0
     pts = [(-3.5 + i * .5, 0, -.75 * (1 - (i / 7 - 1) ** 2)) for i in range(15)]
     m.tube(pts, .018, CREAM, seg=5)
@@ -775,34 +744,8 @@ def build_props():
         m.poly([(-.17, 0), (.17, 0), (0, -.38)], .025, ["#cf4a48", "#f0b83e", "#7a55a5", "#5a9bb5", "#f7ead0"][i % 5], (c.x, 0, c.z), rot=(rnd.uniform(-.2, .2), -math.atan2(b.z - a.z, b.x - a.x), 0))
     m.finish(ground=False, ao=.15)
 
-    m = Mesh("pole")
-    m.cyl(.09, .06, 3.3, (0, 0, 0), WOOD_L, seg=9)
-    m.ball(.12, (0, 0, 3.34), "#e8b84a", sub=2)
-    m.ball(.2, (0, 0, .06), STONE, scale=(1, 1, .5), sub=2)
-    m.finish()
-
-    m = Mesh("bobber")
-    m.ball(.09, (0, 0, 0), "#e23b35", sub=2)
-    m.cyl(.092, .05, .07, (0, 0, .02), "#fff7e6", seg=12)
-    m.cyl(.012, .012, .14, (0, 0, .08), "#35261f", seg=5)
-    m.finish(ground=False)
-
-    m = Mesh("rod")
-    m.tube([(0, 0, -.12), (0, -.2, .35), (0, -.55, .95), (0, -1.0, 1.4)], [.028, .024, .016, .008], WOOD_L, seg=6)
-    m.finish(ground=False)
-
-    m = Mesh("can")
-    m.lathe([(.13, 0), (.14, .02), (.13, .2), (.11, .22)], "#5a9bb5", seg=14)
-    m.tube([(0, -.11, .06), (0, -.25, .16), (0, -.32, .25)], [.025, .02, .02], "#5a9bb5", seg=7)
-    m.cyl(.05, .035, .05, (0, -.31, .23), "#e8b84a", rot=(.9, 0, 0), seg=10)
-    m.tube([(0, .1, .04), (0, .2, .1), (0, .2, .2), (0, .08, .26), (0, -.05, .22)], .015, "#e8b84a", seg=6)
-    m.finish(ground=False)
-
-    m = Mesh("bed")  # one farm tile, 1.5 x 1.5
-    m.box((1.46, 1.46, .2), (0, 0, .04), "#6d4630", bevel=.09, seg=3, grad=.1)
-    for i in range(4):
-        m.tube([(-.62, -.51 + i * .34, .12), (-.2, -.5 + i * .34, .145), (.25, -.52 + i * .34, .14), (.62, -.51 + i * .34, .12)], .1, jitter(lin("#7d5238"), .08), seg=8)
-    m.finish(ao=.8)
+    for _ in range(12):  # the garden bed was here; its throws of the dice keep every model after it as it was
+        rnd.random()
 
 
 # ─────────────────────────────── plants ───────────────────────────────
@@ -936,18 +879,6 @@ def wheat_stalk(m, x, y, h, ripe=True):
 
 def build_crops():
     SP = [(-.38, -.34), (.38, -.34), (-.38, .34), (.38, .34)]
-    m = Mesh("crop_seed")
-    for x, y in SP + [(0, 0)]:
-        m.ball(.09, (x, y, .16), "#8f6243", scale=(1, 1, .55), sub=2)
-        m.ball(.03, (x, y, .215), "#e9d6a0", sub=1)
-    m.finish(ao=.2)
-    m = Mesh("crop_sprout")
-    for x, y in SP + [(0, 0)]:
-        m.cyl(.014, .012, .14, (x, y, .14), LEAF_L, seg=5)
-        for s in (-1, 1):
-            m.ball(.07, (x + s * .06, y, .29), LEAF_L, scale=(1.2, .7, .3), rot=(0, -s * .5, 0), sub=2)
-    m.finish(ao=.2)
-
     m = Mesh("crop_carrot1")
     for x, y in SP:
         for i in range(6):
@@ -1314,14 +1245,6 @@ def build_meadow():
             bloom(m, (x, -.09, 1.42), .07, ("#ff9fbd", "#fffaf0", "#b79cf2", "#ffd34d")[i // 2], "#f7c33c", tilt=(1.2, 0))
     m.finish()
 
-    m = Mesh("milestone")
-    prof = [(-.2, 0), (.2, 0), (.2, .34)] + [(.2 * math.cos(a), .34 + .17 * math.sin(a)) for a in [pi * i / 8 for i in range(1, 8)]] + [(-.2, .34)]
-    m.poly(prof[:3] + prof[-1:], .2, "#fff6e6", bevel=.025)
-    m.poly([(-.21, .3), (.21, .3)] + [(.21 * math.cos(a), .34 + .19 * math.sin(a)) for a in [pi * i / 8 for i in range(9)]], .22, "#e8685c", bevel=.025)
-    bloom(m, (0, -.13, .2), .075, "#ff9fbd", "#f7c33c", tilt=(1.5, 0), cup=.1)
-    pebble(m, .3, .24, .06, "#a79c98", "#d6cdc2")
-    m.finish()
-
     m = Mesh("stump")  # a seat
     m.lathe([(.4, 0), (.31, .08), (.27, .25), (.29, .4), (.27, .43)], WOOD, seg=14)
     for r, c in ((.255, "#eccb92"), (.18, "#d9ae6e"), (.12, "#eccb92"), (.05, "#c99a5c")):
@@ -1352,21 +1275,6 @@ def build_meadow():
     m.lathe([(.07, 0), (.075, .16), (.03, .22), (.03, .27)], "#a9d9e6", loc=(.28, .32, .05), seg=12)
     m.finish(ao=.35)
 
-    m = Mesh("pinwheel")
-    m.cyl(.03, .022, 1.05, (0, 0, 0), "#fff6e6", seg=8)
-    for i in range(6):
-        a = 2 * pi * i / 6
-        d, e = Vector((math.cos(a), 0, math.sin(a))), Vector((math.cos(a + 1.0), 0, math.sin(a + 1.0)))
-        o = Vector((0, -.07, 1.05))
-        bm = bmesh.new()
-        vs = [bm.verts.new(p) for p in (o, o + d * .36, o + d * .3 + e * .2 + Vector((0, -.09, 0)))]
-        bm.faces.new(vs)
-        r = bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.016)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-        m.add(bm, Matrix(), ("#ff8fa8", "#ffd34d", "#7fc9d9", "#b79cf2", "#ff9a80", "#9fd36a")[i], grad=.05)
-    m.ball(.045, (0, -.1, 1.05), "#fff6e6", sub=2)
-    m.finish(ao=.3)
-
     m = Mesh("birdhouse")
     m.cyl(.05, .04, 1.25, (0, 0, 0), WOOD_L, seg=8)
     m.poly([(-.19, 0), (.19, 0), (.19, .28), (0, .46), (-.19, .28)], .3, "#a8dccf", (0, 0, 1.2), bevel=.015)
@@ -1396,22 +1304,6 @@ def build_meadow():
             bloom(m, p + Vector((0, -.12, .04)), rnd.uniform(.07, .1), rnd.choice(["#ff9fbd", "#fffaf0", "#ff7f9e"]), "#f7c33c", tilt=(1.1, 0))
     m.finish()
 
-    for i, cs in enumerate((("#ff8f7a", "#ffd34d", "#fff6e6"), ("#7fc9e6", "#b79cf2", "#fff6e6"))):  # flat, facing -Y
-        m = Mesh(f"kite{i}")
-        top, lft, rgt, low, mid = Vector((0, 0, .75)), Vector((-.5, 0, .15)), Vector((.5, 0, .15)), Vector((0, 0, -.8)), Vector((0, -.1, .15))
-        for tri, c in (((top, lft, mid), cs[0]), ((top, mid, rgt), cs[1]), ((lft, low, mid), cs[1]), ((mid, low, rgt), cs[0])):
-            for flip in (0, 1):
-                bm = bmesh.new()
-                vs = [bm.verts.new(p + Vector((0, .006 * flip, 0))) for p in tri]
-                bm.faces.new(vs if not flip else vs[::-1])
-                m.add(bm, Matrix(), c, grad=.04)
-        for k in range(5):
-            z = -.95 - k * .26
-            x = .12 * math.sin(k * 1.4)
-            for s in (-1, 1):
-                m.box((.17, .012, .09), (x + s * .085, 0, z), cs[k % 3], rot=(0, s * .35, 0), bevel=0)
-        m.tube([(0, 0, -.8)] + [(.12 * math.sin(k * 1.4), 0, -.95 - k * .26) for k in range(5)], .01, "#fff6e6", seg=4)
-        m.finish(ground=False, ao=0)
 
 
 # ─────────────────────────────── around the town ───────────────────────────────
@@ -1427,69 +1319,6 @@ def build_outskirts():
         a, e = rnd.uniform(0, 6.3), rnd.uniform(-.45, .75)
         d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e) * .86))
         m.ball(.085, Vector(p) + d * r * 1.03, rnd.choice(["#e2483e", "#e2483e", "#f0a63e"]), sub=2)
-    m.finish()
-
-    m = Mesh("pine")
-    m.cyl(.17, .12, 1.0, (0, 0, -.05), WOOD_D, seg=8)
-    for k in range(5):
-        z, r, h = .7 + k * .62, 1.08 - k * .19, 1.05 - k * .07
-        n = 12
-        bm = bmesh.new()
-        top = bm.verts.new((rnd.uniform(-.03, .03), rnd.uniform(-.03, .03), z + h))
-        rim, inn = [], bm.verts.new((0, 0, z + .16))
-        for i in range(n * 2):  # a skirt of drooping branches
-            a = pi * i / n + k * .4
-            q = r * (1.0 if i % 2 == 0 else .74) * rnd.uniform(.93, 1.05)
-            rim.append(bm.verts.new((q * math.cos(a), q * math.sin(a), z - (.12 if i % 2 == 0 else -.02))))
-        for i in range(n * 2):
-            j = (i + 1) % (n * 2)
-            bm.faces.new((rim[i], rim[j], top))
-            bm.faces.new((rim[j], rim[i], inn))
-        m.add(bm, Matrix(), "#2c7253", color2="#6fae58" if k < 4 else "#8cc262", grad=.05)
-    m.finish()
-
-    m = Mesh("tent")
-    for x0, x1, c in ((-.95, -.5, "#f2a65a"), (-.5, 0, "#fff3dc"), (0, .5, "#f2a65a"), (.5, .95, "#fff3dc")):
-        for s in (-1, 1):
-            bm = bmesh.new()
-            v = [bm.verts.new(p) for p in ((s * 1.05, x0 * 1.25, 0), (s * 1.05, x1 * 1.25, 0), (s * .5, x1 * 1.22, .92), (0, x1 * 1.2, 1.55), (0, x0 * 1.2, 1.55), (s * .5, x0 * 1.22, .92))]
-            bm.faces.new((v[0], v[1], v[2], v[5])); bm.faces.new((v[5], v[2], v[3], v[4]))
-            bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.03)
-            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-            m.add(bm, Matrix(), c, grad=.06)
-    m.poly([(-1.0, 0), (1.0, 0), (0, 1.5)], .03, "#e08a46", (0, 1.16, 0))
-    m.poly([(-.98, 0), (.98, 0), (0, 1.48)], .02, "#5d4030", (0, -.75, 0))  # the dark inside
-    for s in (-1, 1):  # door flaps folded back
-        m.poly([(s * 1.03, 0), (s * .5, 0), (s * .16, 1.28), (0, 1.52)][::s], .035, "#fff3dc", (0, -1.17, 0))
-    m.box((.5, .8, .05), (0, -1.35, .03), "#7fc9d9", bevel=.02)
-    for y in (-1.2, 1.2):
-        m.cyl(.035, .03, 1.72, (0, y, 0), WOOD, seg=7)
-        m.ball(.06, (0, y, 1.74), "#f0b83e", sub=1)
-    m.finish()
-
-    m = Mesh("campfire")
-    for i in range(9):
-        a = 2 * pi * i / 9
-        pebble(m, .17, .13, .14, "#8d877f", "#c9c0b6", (.52 * math.cos(a), .52 * math.sin(a), 0), rot=a)
-    m.cyl(.44, .4, .03, (0, 0, 0), "#5b4a44", seg=14)
-    for i in range(5):
-        a = i * 1.257
-        m.tube([(.36 * math.cos(a), .36 * math.sin(a), .05), (.04 * math.cos(a + .5), .04 * math.sin(a + .5), .4)], .055, WOOD_D, seg=6)
-    for x, y, r, h, c in ((0, 0, .17, .62, "#ff9a3c"), (.1, -.06, .11, .42, "#ffc04a"), (-.1, -.03, .1, .36, "#ffb03f"), (0, -.12, .07, .3, "#fff0a8")):
-        m.lathe([(.02, 0), (r, h * .22), (r * .7, h * .55), (.01, h)], c, loc=(x, y, .1), seg=8, glow=True)
-    m.finish()
-
-    m = Mesh("beehive")
-    for x in (-.17, .17):
-        for y in (-.15, .15):
-            m.box((.06, .06, .3), (x, y, .15), WOOD, bevel=.015)
-    for i, (z, w, c) in enumerate(((.42, .5, "#ffd97a"), (.66, .47, "#fff3dc"), (.88, .44, "#ffd97a"))):
-        m.box((w, w * .92, .23), (0, 0, z), c, bevel=.03)
-    m.box((.58, .54, .07), (0, 0, 1.03), "#7fc0c4", bevel=.03)
-    m.box((.2, .05, .04), (0, -.24, .35), "#5d4030", bevel=.01)
-    m.box((.3, .12, .03), (0, -.27, .31), WOOD_L, bevel=.01)
-    for x, y, z in ((.3, -.35, .75), (-.33, -.3, .95), (.12, -.42, 1.15)):
-        m.ball(.035, (x, y, z), "#f0b83e", scale=(1.3, 1, 1), sub=1)
     m.finish()
 
     m = Mesh("gazebo")  # six posts, open to the front, 3.4 across
@@ -1525,26 +1354,436 @@ def build_outskirts():
             bloom(m, p + Vector((math.cos(a) * .1, math.sin(a) * .1, .03)), .1, ("#ff9fbd", "#fffaf0")[i // 2 % 2], "#f7c33c", tilt=(1.1, 0))
     m.finish()
 
-    m = Mesh("haybale")
-    m.cyl(.55, .55, .8, (0, .4, .53), "#e7c25a", rot=(pi / 2, 0, 0), seg=20, bevel=.06)
-    for y in (-.41, .41):
-        for r, c in ((.48, "#f0d27c"), (.34, "#dcb34c"), (.2, "#f0d27c"), (.08, "#c99c3c")):
-            m.cyl(r, r, .015, (0, y + (0 if y < 0 else .0), .53), c, rot=(pi / 2, 0, 0), seg=18)
-    for i in range(14):
-        a = rnd.uniform(0, 6.3)
-        blade(m, .5 * math.cos(a), .45 * math.sin(a), a, rnd.uniform(.1, .2), .015, .16, "#d9ad52", "#f2d680")
-    m.finish()
-
-    m = Mesh("ladder")  # leans towards +Y
-    for x in (-.2, .2):
-        m.tube([(x, -.45, 0), (x * .8, .15, 1.9)], .035, WOOD_L, seg=6)
-    for k in range(6):
-        t = (k + .7) / 6.4
-        m.tube([(-.2 + .04 * t, -.45 + .6 * t, 1.9 * t), (.2 - .04 * t, -.45 + .6 * t, 1.9 * t)], .025, WOOD_L, seg=6)
-    m.finish()
-
-
 # ─────────────────────────────── run ───────────────────────────────
+# ─────────────────────────────── things for the hand, and things to look at closely ───────────────────────────────
+def ring(m, c, r, thick, color, axis='Z', n=16, **k):
+    c = Vector(c)
+    at = {'X': lambda a: Vector((0, r * math.cos(a), r * math.sin(a))), 'Y': lambda a: Vector((r * math.cos(a), 0, r * math.sin(a))), 'Z': lambda a: Vector((r * math.cos(a), r * math.sin(a), 0))}[axis]
+    m.tube([c + at(2 * pi * i / n) for i in range(n + 1)], thick, color, seg=5, **k)
+
+
+def paw(m, p, s, color, side=0, out=.004):
+    """A paw print lying on a wall: `side` turns it about Z (0 faces -Y)."""
+    t = Mesh("t")
+    t.ball(s * .5, (0, -out, -s * .12), color, scale=(1.05, .25, .85), sub=2, grad=0)
+    for x, z in ((-.56, .3), (-.2, .58), (.2, .58), (.56, .3)):
+        t.ball(s * .2, (x * s, -out, z * s), color, scale=(.9, .5, 1.2), sub=1, grad=0)
+    merge(m, t, T(p, (0, 0, side)))
+
+
+def watering_can(name, body, dark, trim, k=1.0):
+    t = Mesh("t")
+    t.lathe([(.15, 0), (.168, .012), (.168, .034), (.156, .044), (.15, .2), (.158, .208), (.158, .228), (.148, .236), (.138, .255), (.1, .28), (.092, .282)], body, seg=24, grad=.2, color2=body)
+    ring(t, (0, 0, .023), .167, .013, trim, n=24)
+    ring(t, (0, 0, .218), .157, .012, trim, n=24)
+    for i in range(10):     # rivets
+        a = 2 * pi * i / 10 + .3
+        t.ball(.009, (.153 * math.cos(a), .153 * math.sin(a), .19), trim, sub=1)
+    # half of the top is open, and there is water in it
+    t.cyl(.096, .096, .012, (0, 0, .272), dark, seg=20)
+    t.cyl(.084, .084, .008, (0, 0, .279), "#7fd0e8", seg=20, grad=0)
+    ring(t, (0, 0, .286), .093, .011, trim, n=20)
+    # the spout, its brace, and the rose with its holes
+    t.tube([(0, -.13, .055), (0, -.2, .08), (0, -.29, .17), (0, -.4, .33)], [.042, .036, .027, .023], body, seg=12, smooth=4)
+    ring(t, (0, -.136, .06), .045, .009, trim, 'Y', n=12)
+    t.tube([(0, -.15, .215), (0, -.245, .225), (0, -.325, .222)], .009, trim, seg=5, smooth=3)
+    a = .78
+    d = Vector((0, -math.sin(a), math.cos(a)))
+    tip = Vector((0, -.4, .33))
+    t.cyl(.026, .082 * k, .085, tip - d * .012, trim, rot=(a, 0, 0), seg=20)
+    t.ball(.084 * k, tip + d * .074, trim, scale=(1, 1, .34), rot=(a, 0, 0), sub=3)
+    side = Vector((1, 0, 0))
+    up = d.cross(side)
+    for r, n in ((0, 1), (.032 * k, 6), (.06 * k, 11)):
+        for i in range(n):
+            q = 2 * pi * i / n
+            h = .028 * k * math.sqrt(max(0, 1 - (r / (.086 * k)) ** 2))
+            t.ball(.0085, tip + d * (.074 + h) + side * r * math.cos(q) + up * r * math.sin(q), dark, sub=1, grad=0)
+    # one handle to carry it, one to tip it
+    arch = [(0, -.085, .25), (0, -.085, .37), (0, -.03, .435), (0, .05, .44), (0, .115, .38), (0, .135, .24)]
+    t.tube(arch, .014, trim, seg=8, smooth=4)
+    t.tube([(0, -.035, .433), (0, .01, .443), (0, .055, .438)], .024, WOOD_L, seg=9, smooth=2)
+    t.tube([(0, .148, .2), (0, .235, .215), (0, .275, .15), (0, .235, .075), (0, .15, .055)], .013, trim, seg=8, smooth=4)
+    # painted on both sides: a daisy and a paw
+    for s in (-1, 1):
+        for i in range(7):
+            q = 2 * pi * i / 7
+            t.ball(.019, (s * .152, .045 + .029 * math.cos(q), .125 + .029 * math.sin(q)), "#fffdf4", scale=(.35, 1, 1), sub=1, grad=0)
+        t.ball(.016, (s * .156, .045, .125), "#ffcf4d", scale=(.5, 1, 1), sub=1, grad=0)
+        paw(t, (s * .15, -.055, .11), .045, "#fffdf4", s * pi / 2)
+    m = Mesh(name)
+    merge(m, t, T((0, -.01, -.44)))     # the grip lies at the origin, where the paw holds it
+    m.finish(ground=False, ao=.4)
+
+
+def build_tools():
+    dice = rnd.getstate()
+    rnd.seed(5)
+    watering_can("can", "#57a9c9", "#25506a", "#eabf55")
+    watering_can("can2", "#dc8b52", "#6e3520", "#ffe0a0", 1.3)
+
+    m = Mesh("trowel")      # hangs down from the paw
+    m.tube([(0, .015, .07), (0, 0, 0), (0, -.005, -.07)], [.02, .027, .022], "#c9683f", seg=10, smooth=3)
+    m.ball(.026, (0, .017, .078), "#a94f2c", sub=2)
+    ring(m, (0, -.005, -.072), .021, .008, "#ffe0a0", n=12)
+    m.tube([(0, -.005, -.07), (0, .018, -.115), (0, -.004, -.15)], [.012, .011, .015], "#aeb9c2", seg=8, smooth=3)
+    m.ball(.075, (0, -.004, -.225), "#cfd8df", scale=(.78, .2, 1.35), sub=3, shape=lambda v: Vector((v.x * (1 if v.z > 0 else 1 + v.z * 5), v.y + v.x * v.x * 4, v.z)))
+    m.finish(ground=False, ao=.3)
+
+    m = Mesh("ladle")       # a wooden spoon with a painted end
+    m.tube([(0, 0, .1), (0, 0, 0), (0, 0, -.27)], [.017, .015, .013], WOOD_L, seg=8)
+    m.tube([(0, 0, .055), (0, 0, .112)], .02, "#d8534a", seg=9)
+    m.ball(.066, (0, 0, -.32), "#cc9a62", scale=(.85, .5, 1.15), sub=3)
+    m.ball(.05, (0, -.018, -.318), "#a5733f", scale=(.85, .45, 1.15), sub=2)
+    m.finish(ground=False, ao=.3)
+
+    m = Mesh("rod")
+    path = [Vector(p) for p in ((0, 0, -.12), (0, -.2, .35), (0, -.55, .95), (0, -1.0, 1.4))]
+    m.tube(path, [.02, .019, .013, .006], "#a9683a", seg=8, smooth=6)
+    m.tube([(0, .055, -.26), (0, 0, -.12), (0, -.055, .02)], [.03, .034, .027], "#e0b983", seg=10, smooth=3)      # cork
+    for z, y in ((-.26, .055), (.02, -.055)):
+        m.ball(.034, (0, y, z), "#5b3a2a", scale=(1, 1, .5), sub=2)
+    for q in (.16, .19, .42, .72, 1.0):      # whippings of red thread
+        i = 0 if q < .35 else 1
+        a, b = path[i], path[i + 1]
+        p = a.lerp(b, (q - a.z) / (b.z - a.z))
+        d = (b - a).normalized() * .014
+        m.tube([p - d, p + d], .023 if q < .5 else .018, "#d8433c", seg=8)
+    for q, r in ((.45, .036), (.75, .029), (1.05, .023), (1.38, .016)):      # the line runs through these
+        i = 0 if q < .35 else 1 if q < .95 else 2
+        a, b = path[i], path[i + 1]
+        p = a.lerp(b, (q - a.z) / (b.z - a.z))
+        ring(m, p + Vector((0, -r * .9, -r * .75)), r, .005, "#f3d27a", 'X', n=10)
+    # the reel, with a crank to turn
+    c = Vector((0, -.075, -.03))
+    m.tube([c + Vector((0, .035, .01)), c], .012, "#8d99a3", seg=6)
+    m.cyl(.058, .058, .014, c + Vector((-.045, 0, -.01)), "#eabf55", rot=(0, pi / 2, 0), seg=18, bevel=.004)
+    m.cyl(.036, .036, .07, c + Vector((-.035, 0, -.01)), "#fff7e6", rot=(0, pi / 2, 0), seg=16)
+    m.cyl(.058, .058, .014, c + Vector((.031, 0, -.01)), "#eabf55", rot=(0, pi / 2, 0), seg=18, bevel=.004)
+    m.tube([c + Vector((.05, 0, -.01)), c + Vector((.066, 0, -.01)), c + Vector((.066, -.03, -.055))], .008, "#8d99a3", seg=6)
+    m.ball(.016, c + Vector((.082, -.03, -.055)), "#d8433c", scale=(1.3, 1, 1), sub=2)
+    m.finish(ground=False, ao=.3)
+
+    m = Mesh("bobber")
+    m.lathe([(.012, -.1), (.05, -.08), (.085, -.035), (.095, .0)], "#fffaf0", seg=20)
+    m.lathe([(.096, .0), (.085, .045), (.05, .085), (.02, .1)], "#e8413a", seg=20)
+    ring(m, (0, 0, 0), .096, .008, "#8f2420", n=20)
+    m.cyl(.012, .009, .13, (0, 0, .09), "#fffaf0", seg=8)
+    m.ball(.02, (0, 0, .225), "#ffcf4d", sub=2)
+    m.finish(ground=False, ao=.2)
+
+    m = Mesh("bed")  # one farm tile, 1.5 x 1.5: planks around dark crumbly soil
+    m.box((1.34, 1.34, .2), (0, 0, .03), "#5d3a27", bevel=.04, seg=2, grad=.1)
+    for i in range(4):
+        y = -.48 + i * .32
+        m.tube([(-.6, y, .115), (-.2, y + .015, .145), (.25, y - .015, .14), (.6, y, .115)], .1, jitter(lin("#7d5238"), .08), seg=8, smooth=2)
+        for _ in range(9):   # clods, and a pebble here and there
+            m.ball(rnd.uniform(.022, .042), (rnd.uniform(-.58, .58), y + rnd.uniform(-.09, .09), .2), jitter(lin("#8f6243" if rnd.random() < .85 else "#c9b9a2"), .12), scale=(1.2, 1, .6), sub=1)
+    for s in (-1, 1):
+        for L, at, turn in ((1.5, (0, s * .7, .1), 0), (1.36, (s * .7, 0, .1), pi / 2)):
+            m.box((L, .085, .2), at, jitter(lin("#b07a48"), .1), rot=(0, rnd.uniform(-.008, .008), turn), bevel=.022)
+            m.box((L * .96, .02, .012), (at[0], at[1], .203), "#d3a067", rot=(0, 0, turn), bevel=.004)
+        for q in (-1, 1):
+            m.cyl(.062, .055, .27, (s * .7, q * .7, -.01), WOOD, seg=9, bevel=.012)
+            m.ball(.05, (s * .7, q * .7, .262), "#c98f56", scale=(1, 1, .45), sub=2)
+    for x, y, r in ((-.77, -.35, .3), (.77, .4, -.4), (.35, -.78, .2)):      # grass that crept up to the planks
+        for k in range(4):
+            a = r + k * 1.5
+            blade(m, x + .03 * math.cos(a), y + .03 * math.sin(a), a, rnd.uniform(.12, .2), .02, .05, LEAF, LEAF_L)
+    m.finish(ao=.7)
+
+    SPOTS = [(-.38, -.38), (.38, -.38), (-.38, .38), (.38, .38), (0, 0)]
+    m = Mesh("crop_seed")
+    for x, y in SPOTS:
+        m.ball(.115, (x, y, .17), "#94673f", scale=(1, 1, .5), sub=3, bump=.18)
+        ring(m, (x, y, .175), .1, .016, "#7d5238", n=10)
+        for k in range(3):
+            a = k * 2.1 + x
+            m.ball(.024, (x + .03 * math.cos(a), y + .03 * math.sin(a), .226), "#f3dfa6", scale=(1.35, .8, .6), rot=(0, 0, a), sub=2)
+    # a label, so one remembers what was sown
+    m.box((.03, .02, .3), (.55, -.5, .3), WOOD_L, bevel=.006)
+    m.box((.17, .022, .12), (.55, -.512, .41), "#fff3d6", bevel=.012, rot=(0, .08, 0))
+    paw(m, (.55, -.523, .41), .042, "#6da544")
+    m.finish(ao=.3)
+
+    m = Mesh("crop_sprout")
+    for x, y in SPOTS:
+        m.ball(.1, (x, y, .16), "#8f6243", scale=(1, 1, .42), sub=2, bump=.15)
+        h = .15 + rnd.uniform(-.02, .03)
+        m.tube([(x, y, .16), (x + .012, y, .16 + h * .6), (x, y, .16 + h)], [.014, .012, .01], LEAF_L, seg=6, smooth=2)
+        a = rnd.uniform(-.5, .5)
+        for s in (-1, 1):
+            m.ball(.068, (x + s * .066 * math.cos(a), y + s * .066 * math.sin(a), .19 + h), "#a9dd58", scale=(1.25, .72, .2), rot=(0, -s * .55, a), sub=2)
+            m.ball(.02, (x + s * .06 * math.cos(a), y + s * .06 * math.sin(a), .2 + h), "#d6f39a", scale=(2.2, .4, .3), rot=(0, -s * .55, a), sub=1)
+        m.ball(.026, (x, y, .2 + h), "#c9ee7c", scale=(.7, .5, 1.4), sub=1)
+    m.finish(ao=.25)
+
+    m = Mesh("mailbox")
+    m.box((.13, .13, .9), (0, .02, .45), WOOD, bevel=.03)
+    m.box((.36, .1, .07), (0, .02, .8), WOOD_D, bevel=.02)
+    for s in (-1, 1):
+        m.tube([(s * .15, .02, .78), (s * .05, .02, .6)], .022, WOOD_D, seg=6)
+    arc = [(.2 * math.cos(a), .16 + .2 * math.sin(a)) for a in [pi * i / 12 for i in range(13)]]
+    m.poly([(-.2, 0), (.2, 0)] + arc, .52, "#d8534a", (0, 0, .85), bevel=.015)
+    for y in (-.262, .262):
+        m.poly([(x * 1.08, z * 1.05 - .005) for x, z in [(-.2, 0), (.2, 0)] + arc], .03, "#a5362f", (0, y, .85), bevel=.008)
+    m.poly([(x * .84, .025 + z * .86) for x, z in [(-.2, 0), (.2, 0)] + arc], .02, "#f3efe4", (0, -.282, .85), bevel=.006)
+    paw(m, (0, -.294, 1.0), .085, "#d8534a")
+    m.ball(.02, (0, -.31, 1.155), "#eabf55", sub=2)
+    # the flag, and the edge of a letter
+    m.cyl(.022, .022, .03, (.205, .06, 1.02), "#eabf55", rot=(0, pi / 2, 0), seg=10)
+    m.box((.016, .035, .3), (.228, .06, 1.16), "#eabf55", bevel=.006)
+    m.box((.018, .16, .1), (.228, -.005, 1.27), "#ffd75c", bevel=.01)
+    # ivy and flowers at the foot
+    for i in range(9):
+        a = i * 1.35
+        z = .06 + i * .075
+        m.ball(.05, (.085 * math.cos(a), .02 + .085 * math.sin(a), z), jitter(lin(LEAF), .14), scale=(1, 1, .55), rot=(.5 * math.sin(a), .5 * math.cos(a), 0), sub=1)
+    for i in range(11):
+        a = i * .571
+        r = rnd.uniform(.16, .26)
+        p = (r * math.cos(a), r * math.sin(a))
+        m.ball(.06, (*p, .04), jitter(lin(LEAF), .16), scale=(1, 1, .7), sub=1)
+        if i % 2:
+            fl(m, (*p, .12), ("#ffffff", "#ff9fbd", "#ffcf4d")[i // 2 % 3], .035)
+    m.finish()
+
+    m = Mesh("letter")      # stands upright, for a hand, a picture, or to float over the mailbox
+    m.box((.5, .03, .34), (0, 0, .2), "#fff6e2", bevel=.012)
+    m.poly([(-.25, .36), (.25, .36), (.02, .16), (-.02, .16)], .012, "#f3e2bd", (0, -.018, 0), bevel=.003)
+    for s in (-1, 1):
+        m.tube([(s * .24, -.02, .042), (s * .03, -.02, .185)], .004, "#d9c08c", seg=4, grad=0)
+        m.tube([(s * .245, -.026, .358), (s * .015, -.026, .162)], .005, "#d9c08c", seg=4, grad=0)
+    m.ball(.058, (0, -.026, .175), "#d8433c", scale=(1, .32, 1), sub=3, bump=.1)
+    paw(m, (0, -.044, .172), .045, "#ffb3a6")
+    m.finish(ground=False, ao=.15)
+
+    m = Mesh("giftbox")
+    m.box((.52, .52, .36), (0, 0, .19), "#ff9fbd", bevel=.03)
+    m.box((.58, .58, .12), (0, 0, .42), "#f07fa4", bevel=.03)
+    for r in (0, pi / 2):
+        m.box((.1, .535, .37), (0, 0, .19), "#fff4d8", rot=(0, 0, r), bevel=.012)
+        m.box((.105, .595, .125), (0, 0, .422), "#fff4d8", rot=(0, 0, r), bevel=.012)
+    for i in range(18):
+        s, x, z = (-1, 1)[i % 2], rnd.uniform(-.2, .2), rnd.uniform(.07, .32)
+        if abs(x) > .08:
+            m.ball(.02, (x, s * .262, z) if i % 4 < 2 else (s * .262, x, z), "#ffffff", scale=(1, 1, 1), sub=1, grad=0)
+    for a in (0, pi / 2, pi, 1.5 * pi):      # four loops and two tails
+        q = Vector((math.cos(a + .78), math.sin(a + .78), 0))
+        m.tube([(0, 0, .5), q * .13 + Vector((0, 0, .62)), q * .22 + Vector((0, 0, .56)), q * .13 + Vector((0, 0, .5)), (0, 0, .5)], [.02, .042, .046, .036, .02], "#ffd75c", seg=8, smooth=4)
+    m.ball(.05, (0, 0, .52), "#ffe694", sub=2)
+    m.finish(ao=.4)
+
+    m = Mesh("notice")      # the notice board on the square
+    for s in (-1, 1):
+        m.box((.13, .13, 1.75), (s * .82, 0, .87), WOOD_D, bevel=.03)
+        m.ball(.09, (s * .82, 0, 1.78), "#eabf55", sub=2)
+        for i in range(5):
+            m.ball(.07, (s * .82 + rnd.uniform(-.14, .14), rnd.uniform(-.14, .12), .05), jitter(lin(LEAF), .15), scale=(1, 1, .7), sub=1)
+        fl(m, (s * .74, -.13, .13), "#ff9fbd", .04)
+        fl(m, (s * .92, -.11, .11), "#ffffff", .035)
+    m.box((1.62, .07, .98), (0, 0, 1.08), "#c79a63", bevel=.02)
+    for z in (.6, 1.57):
+        m.box((1.74, .12, .1), (0, -.01, z), WOOD, bevel=.025)
+    for i in range(4):
+        m.box((1.55, .012, .012), (0, -.036, .77 + i * .2), "#a77745", bevel=.003)
+    # a little roof of shingles
+    for s in (-1, 1):
+        for row in range(3):
+            for i in range(9 + row % 2):
+                m.box((.22, .2, .035), ((i - 4 - (row % 2) * .5) * .215, s * (.3 - row * .105), 1.68 + row * .085), jitter(lin(PURPLE), .13), rot=(-s * .68, 0, rnd.uniform(-.03, .03)), bevel=.012, seg=1)
+    m.tube([(-1.0, 0, 1.96), (1.0, 0, 1.96)], .04, PURPLE_D, seg=8)
+    sheets = [(-.52, 1.24, .36, .44, "#fff8e6", -.06), (-.04, 1.18, .38, .5, "#ffeeb8", .04), (.48, 1.26, .36, .4, "#ffe0e6", -.03), (.5, .82, .3, .26, "#dff2ff", .07), (-.5, .82, .32, .24, "#e6f7cf", .05)]
+    for i, (x, z, w, h, c, r) in enumerate(sheets):
+        t = Mesh("t")
+        t.box((w, .014, h), (0, 0, 0), c, bevel=.004, grad=.04)
+        for k in range(int(h / .085) - 1):
+            t.box((w * (.7 if k % 3 else .5), .004, .014), (-w * .06, -.009, h * .5 - .12 - k * .075), "#b79f7c", bevel=0, grad=0)
+        t.ball(.026, (0, -.02, h * .5 - .035), ("#d8433c", "#4a7fc4", "#5c8a3a", "#eabf55", "#7e5bb0")[i], sub=2)
+        merge(m, t, T((x, -.05, z), (0, r, 0)))
+    paw(m, (-.04, -.06, 1.06), .1, "#d8534a")
+    m.finish()
+    rnd.setstate(dice)
+
+
+def build_keepsakes():
+    """Twelve small finds, about 0.35 across, lying or leaning as one would come upon them."""
+    def ks(name):
+        return Mesh(f"find_{name}")
+    # from the shore
+    m = ks("shell")
+    for i in range(9):
+        a = -.95 + i * .2375
+        m.tube([(0, -.01, .03), (.1 * math.sin(a), -.035, .03 + .12 * math.cos(a)), (.2 * math.sin(a), 0, .03 + .24 * math.cos(a))], [.012, .03, .036], "#ffc9b0" if i % 2 else "#fff0e2", seg=7, smooth=3)
+    m.ball(.045, (0, -.01, .035), "#f7a98c", scale=(1.6, .8, .7), sub=2)
+    m.finish(ao=.3)
+    m = ks("starfish")
+    for i in range(5):
+        a = 2 * pi * i / 5 + pi / 2
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        m.tube([(0, 0, .2), Vector((0, 0, .2)) + d * .1, Vector((0, 0, .2)) + d * .2], [.07, .05, .018], "#f58a5b", seg=8, smooth=3)
+        for k in (.05, .1, .15):
+            m.ball(.012, Vector((0, -.058 + k * .14, .2)) + d * k, "#ffe2b8", sub=1)
+    m.finish(ao=.2)
+    m = ks("seaglass")
+    for p, r, c, s in (((0, 0, .13), .14, "#5cc9b6", (1, .42, .85)), ((.13, -.06, .06), .07, "#7cc8ea", (1, .6, .8)), ((-.13, -.05, .05), .06, "#a9dd86", (1.1, .6, .8))):
+        m.ball(r, p, c, scale=s, sub=2, bump=.28, grad=.22)
+    m.finish(ao=.15)
+    m = ks("bottle")
+    m.lathe([(.075, 0), (.09, .02), (.09, .19), (.07, .235), (.035, .26), (.035, .32), (.045, .325), (.045, .345)], "#8edcc8", loc=(0, 0, .02), seg=18, color2="#d8fff2")
+    m.cyl(.032, .036, .055, (0, 0, .35), "#c98f56", seg=10, bevel=.006)
+    m.tube([(0, -.088, .07), (0, -.088, .17)], .034, "#fff3d6", seg=10)
+    ring(m, (0, -.088, .12), .036, .008, "#d8433c", n=12)
+    m.finish(ao=.15)
+    # from the woods
+    m = ks("acorn")
+    m.ball(.11, (0, 0, .13), "#c98a3e", scale=(1, 1, 1.25), sub=3, color2="#e8b567")
+    m.ball(.02, (0, 0, .0), "#7a4b25", sub=1)
+    m.ball(.125, (0, 0, .215), "#84552e", scale=(1, 1, .62), sub=3)
+    for i in range(26):
+        a, z = i * 2.4, i / 26
+        r = .124 * math.sqrt(1 - z * z)
+        m.ball(.019, (r * math.cos(a), r * math.sin(a), .215 + z * .076), "#a87443", sub=1)
+    m.tube([(0, 0, .28), (.01, 0, .33), (.035, 0, .355)], .012, "#6b4326", seg=6, smooth=2)
+    m.finish(ao=.3)
+    m = ks("feather")
+    m.tube([(-.1, 0, .0), (-.02, 0, .16), (.1, 0, .4)], [.008, .007, .003], "#fff7e6", seg=5, smooth=4)
+    for i in range(13):
+        t = i / 12
+        c = Vector((-.07 + .16 * t + .02 * t * t, 0, .08 + .31 * t))
+        w = .085 * math.sin(pi * (.18 + .78 * t))
+        for s in (-1, 1):
+            m.ball(w * .62, c + Vector((s * w * .5, 0, .012 + w * .3)), "#4f9fd0" if t < .7 else "#f3c24a", scale=(.95, .12, .5), rot=(0, -s * .8 + .35, 0), sub=2, grad=.05)
+    m.finish(ao=.1)
+    m = ks("pinecone")
+    for k in range(9):
+        z, r = .03 + k * .034, .115 * math.sin(pi * (.24 + .72 * k / 9))
+        n = max(4, round(r * 75))
+        for i in range(n):
+            a = 2 * pi * (i + .5 * (k % 2)) / n
+            m.ball(.036, (r * math.cos(a), r * math.sin(a), z), jitter(lin("#a06a3c"), .12), scale=(.75, .75, .42), rot=(.5 * math.sin(a), -.5 * math.cos(a), 0), sub=1)
+    m.ball(.07, (0, 0, .15), "#6b4326", scale=(1, 1, 1.7), sub=2)
+    m.finish(ao=.45)
+    m = ks("clover")
+    m.tube([(.03, 0, 0), (0, 0, .1), (0, 0, .2)], .012, LEAF, seg=6, smooth=3)
+    m.ball(.05, (0, 0, .22), "#5fb548", scale=(1, .22, 1), sub=2, grad=.1)
+    for i in range(4):
+        a = pi / 4 + i * pi / 2
+        m.ball(.05, (.05 * math.cos(a), 0, .22 + .05 * math.sin(a)), "#5fb548", scale=(1, .24, 1), sub=2, grad=.1)
+        for s in (-1, 1):
+            q = a + s * .3
+            m.ball(.062, (.095 * math.cos(q), 0, .22 + .095 * math.sin(q)), "#5fb548", scale=(1, .22, 1), sub=2, grad=.12)
+        m.ball(.02, (.075 * math.cos(a), -.013, .22 + .075 * math.sin(a)), "#b8e986", scale=(1, .4, 1), sub=1)
+    m.finish(ao=.15)
+    # out of Grandpa's pockets
+    m = ks("key")
+    ring(m, (0, 0, .31), .07, .02, "#f0bf4c", 'Y', n=18)
+    paw(m, (0, .004, .305), .05, "#f0bf4c", 0, 0)
+    m.tube([(0, 0, .24), (0, 0, .02)], .019, "#f0bf4c", seg=9)
+    ring(m, (0, 0, .225), .024, .01, "#ffe39a", n=10)
+    for z, w in ((.045, .085), (.1, .065)):
+        m.box((w, .026, .032), (w / 2, 0, z), "#f0bf4c", bevel=.006)
+    m.finish(ao=.2)
+    m = ks("button")
+    t = Mesh("t")
+    t.lathe([(.13, 0), (.15, .012), (.15, .034), (.135, .046), (.115, .034), (.02, .03)], "#7e5bb0", seg=26)
+    for x, y in ((-.035, -.035), (.035, -.035), (-.035, .035), (.035, .035)):
+        t.cyl(.016, .016, .01, (x, y, .029), "#3b2560", seg=8, grad=0)
+    t.tube([(-.035, -.035, .042), (.035, .035, .042)], .009, "#ffd75c", seg=5)
+    t.tube([(.035, -.035, .042), (-.035, .035, .042)], .009, "#ffd75c", seg=5)
+    merge(m, t, T((0, .02, .15), (pi / 2 - .25, 0, 0)))
+    m.finish(ao=.25)
+    m = ks("bell")
+    m.lathe([(.135, .03), (.14, .045), (.115, .075), (.095, .13), (.085, .2), (.06, .24), (.012, .255)], "#f0bf4c", seg=22, color2="#ffe08a")
+    ring(m, (0, 0, .045), .137, .01, "#fff0b8", n=22)
+    m.ball(.034, (0, 0, .03), "#a8772a", sub=2)
+    ring(m, (0, 0, .285), .032, .011, "#d8433c", 'Y', n=12)
+    for s in (-1, 1):
+        m.ball(.045, (s * .05, -.01, .262), "#d8433c", scale=(1.1, .5, .7), rot=(0, s * .4, 0), sub=2)
+    m.finish(ao=.25)
+    m = ks("compass")
+    t = Mesh("t")
+    t.lathe([(.12, 0), (.15, .012), (.155, .04), (.145, .055), (.128, .048)], "#d9a43c", seg=26)
+    t.cyl(.128, .128, .01, (0, 0, .042), "#fff8e6", seg=26, grad=0)
+    for i in range(8):
+        a = i * pi / 4
+        t.ball(.009 if i % 2 else .014, (.103 * math.cos(a), .103 * math.sin(a), .054), "#7d5b43", scale=(1, 1, .4), sub=1, grad=0)
+    for s, c in ((1, "#d8433c"), (-1, "#4a5f80")):
+        t.poly([(-.022, 0), (.022, 0), (0, s * .088)] if s > 0 else [(.022, 0), (-.022, 0), (0, -.088)], .01, c, (0, 0, .06), rot=(-pi / 2, 0, .5), grad=0)
+    t.ball(.014, (0, 0, .066), "#ffe08a", sub=1)
+    ring(t, (0, .175, .03), .028, .01, "#d9a43c", n=12)
+    merge(m, t, T((0, .02, .155), (pi / 2 - .3, 0, 0)))
+    m.finish(ao=.2)
+
+
+def star(m, p, r, color, **k):
+    pts = [(r * (1 if i % 2 == 0 else .48) * math.sin(pi * i / 5), r * (1 if i % 2 == 0 else .48) * math.cos(pi * i / 5)) for i in range(10)]
+    m.poly(pts, r * .42, color, p, bevel=r * .08, **k)
+
+
+def build_wishes():
+    """The wish tree by the garden gate, from a sprout to a tree full of blossom and lights."""
+    dice = rnd.getstate()
+    PINK, PINK_L, ROSE = "#ff9fc0", "#ffd9e6", "#ee6f9c"
+    for k in range(5):
+        rnd.seed(40 + k)
+        m = Mesh(f"wish{k}")
+        # a ring of stones, soil, and flowers between them
+        m.ball(.62, (0, 0, .0), "#7d5238", scale=(1, 1, .16), sub=2, bump=.08)
+        for i in range(11):
+            a = 2 * pi * i / 11
+            m.ball(.13, (.66 * math.cos(a), .66 * math.sin(a), .05), jitter(lin(STONE), .16), scale=(1, .85, .75), rot=(0, 0, a), sub=1, bump=.2)
+        for i in range(3 + k * 3):
+            a = i * 2.4 + .4
+            r = rnd.uniform(.34, .52)
+            m.ball(.055, (r * math.cos(a), r * math.sin(a), .11), jitter(lin(LEAF), .15), scale=(1, 1, .7), sub=1)
+            fl(m, (r * math.cos(a), r * math.sin(a), .19), (PINK, "#ffffff", "#ffcf4d")[i % 3], .036)
+        if k == 0:
+            m.tube([(0, 0, .05), (.02, 0, .22), (0, 0, .4)], [.026, .02, .016], LEAF, seg=8, smooth=3)
+            for i, (a, z, r) in enumerate(((0, .4, .13), (pi, .38, .13), (1.7, .28, .1), (4.6, .3, .1))):
+                m.ball(r, (r * .95 * math.cos(a), r * .95 * math.sin(a), z), "#9ad84e", scale=(1.1, .62, .18), rot=(.45 * math.sin(a), -.45 * math.cos(a), a), sub=2)
+            m.ball(.045, (0, 0, .46), PINK, scale=(.8, .8, 1.3), sub=2)
+            m.finish()
+            continue
+        H = (0, 1.0, 1.5, 2.0, 2.4)[k]
+        R = (0, .3, .5, .75, 1.0)[k]
+        w = (0, .045, .075, .12, .16)[k]
+        bark = "#9a6a4c"
+        m.tube([(0, 0, .02), (.06 * k * .4, 0, H * .35), (-.05 * k * .4, .02, H * .7), (0, 0, H)], [w * 1.5, w, w * .85, w * .5], bark, seg=11, smooth=4)
+        if k > 2:       # roots
+            for i in range(5):
+                a = i * 1.26 + .3
+                m.tube([(w * .7 * math.cos(a), w * .7 * math.sin(a), .22), (w * 2 * math.cos(a), w * 2 * math.sin(a), .09), (w * 3 * math.cos(a), w * 3 * math.sin(a), .05)], [w * .5, w * .35, w * .12], bark, seg=7, smooth=2)
+        balls = [((0, 0, H + R * .25), R)]
+        for i in range((0, 2, 4, 5, 7)[k]):
+            a = i * 2.4 + .5
+            q = Vector((R * .78 * math.cos(a), R * .78 * math.sin(a), H - R * .08 + (i % 3) * R * .22))
+            balls.append((tuple(q), R * .62))
+            m.tube([(0, 0, H * .72), q * .6 + Vector((0, 0, H * .32)), q], [w * .5, w * .35, w * .15], bark, seg=6)
+        cols = ("#79b84a", "#a5d860", "#c9ee7c") if k < 3 else ("#e2789f", PINK, PINK_L)
+        canopy(m, balls, cols[:2], leaves=(0, 40, 70, 90, 120)[k], sub=2 if k > 2 else 3, tip=cols[2])
+        for i in range((0, 5, 16, 34, 56)[k]):       # blossom on the outside
+            p, r = balls[i % len(balls)]
+            d = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1) - .5, rnd.gauss(.2, .8))).normalized()
+            q = Vector(p) + d * r * 1.02
+            t = Mesh("t")
+            fl(t, (0, 0, 0), ("#ffffff", PINK_L, ROSE)[i % 3] if k > 2 else (PINK, "#ffffff")[i % 2], .05 if k < 3 else .06)
+            merge(m, t, Matrix.Translation(q) @ Vector((0, 0, 1)).rotation_difference(d).to_matrix().to_4x4())
+        # wishes on ribbons; the grown tree has stars that glow
+        for i in range((0, 1, 3, 5, 8)[k]):
+            a = i * 2 * pi / (0, 1, 3, 5, 8)[k] - pi / 2 + .25
+            x, y, z = R * 1.05 * math.cos(a), R * 1.05 * math.sin(a), H - R * .28 - (i % 2) * .12
+            L = .16 + (i % 3) * .06
+            m.tube([(x, y, z + .12), (x, y, z - L)], .007, "#fff7e6", seg=4)
+            if k > 2 and i % 2 == 0:
+                star(m, (x, y, z - L - .09), .1, "#ffe07a", glow=True, grad=0)
+            else:
+                m.box((.1, .014, .17), (x, y, z - L - .08), ("#ffeeb8", "#dff2ff", "#e6f7cf")[i % 3], bevel=.006)
+                m.box((.1, .018, .03), (x, y, z - L), ROSE, bevel=.004)
+        m.finish()
+    rnd.setstate(dice)
+
+
 def run():
     global scene
     import logging
@@ -1565,7 +1804,7 @@ def run():
     build_stall("stall", "#cf4a48", "#f7ead0")
     build_stall("stall2", "#5c8f4a", "#f7ead0", 2.4)
     build_stall("stall3", "#7a55a5", "#f3e4c8", 2.4)
-    build_props(); build_plants(); build_crops(); build_items(); build_folk(); build_meadow(); build_outskirts()
+    build_props(); build_plants(); build_crops(); build_items(); build_folk(); build_meadow(); build_outskirts(); build_tools(); build_keepsakes(); build_wishes(); build_finer()
     scene.view_layers[0].update()
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     kw = dict(filepath=OUT, export_format='GLB', use_active_scene=True, export_yup=True, export_apply=False,
@@ -1587,7 +1826,7 @@ def run():
         row = max(row, o.dimensions.y, 1.4)
     tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in scene.objects if o.type == 'MESH'}
     return {"objects": len(tris), "tris": sum(tris.values()), "bytes": os.path.getsize(OUT),
-            "heaviest": sorted(tris.items(), key=lambda t: -t[1])[:14]}
+            "heaviest": sorted(tris.items(), key=lambda t: -t[1])[:14], "all": tris}
 
 
 if globals().get("LPT_RUN", True):  # build_folk.py borrows the helpers above without rebuilding the town

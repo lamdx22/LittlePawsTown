@@ -1,0 +1,41 @@
+// What the people of the city do all day, and what they say.
+import { PLAZA, RIVER, STATIONS } from '../../core/citymap';
+import type { Pose } from '../../core/actors';
+
+/** What somebody can be doing. The four numbers say how much they feel like it in the morning, at noon, in the afternoon and in the evening. */
+export type Doing = 'shop' | 'water' | 'wait' | 'cafe' | 'bench' | 'chat' | 'fish' | 'play' | 'stroll' | 'home';
+export const DAY: Record<Doing, [number, number, number, number]> = {
+  shop: [3, 1.2, 2, 1], water: [3, 0.8, 0.6, 1], wait: [2, 1, 1.6, 1.6], cafe: [1, 4, 2.4, 2], bench: [1, 2, 2, 3.4], chat: [1.6, 2, 3, 2.4], fish: [2, 1, 2, 1.4], play: [2, 2, 5, 2], stroll: [1.6, 1.4, 1.6, 1.6], home: [0.1, 0.5, 0.2, 1.4],
+};
+/** Children play, sit and run about; the rest is for grown-ups. */
+export const CHILDISH: Doing[] = ['play', 'bench', 'stroll', 'home'];
+
+export interface Spot { doing: Doing; x: number; z: number; heading: number; /** how long it takes, in seconds */ time: [number, number]; pose?: Pose; tool?: string; /** a seat: its height, and where one stands up from it */ seat?: number; from?: [number, number]; /** run around it, so many metres away */ run?: number }
+
+const chats: [number, number][] = [[72.4, 6.6], [83, 13.2], [74.8, 4.2], [63.2, 15], [90.1, 30.4], [80.9, 24.6], [93.9, 9.4], [94, 38.6], [72.6, 43.8], [109.6, -7.4], [124.2, -8.2], [110.6, 8.9], [109, 25.4], [120.6, 36.6], [118, 48.2], [92.4, 63.6], [104, 74.6], [119.2, 62], [-7.5, 61], [12, 61.4], [-22, 56.4], [30, 67.4], [46, 73], [-20, 79]];
+const lawns: [number, number, number][] = [[91.4, 38.4, 1.7], [68, 23, 1.7], [8.2, 73, 1.9], [-1, 59, 1.6], [113, 41, 1.8], [98.6, 62.4, 1.7], [28, 58.8, 1.5], [122, 16.6, 1.6], [117.6, 7.4, 1.2]];
+export const SPOTS: Spot[] = [
+  ...chats.flatMap(([x, z], i): Spot[] => { const a = i * 1.3; return [0, Math.PI].map((o) => ({ doing: 'chat', x: x + Math.sin(a + o) * 0.55, z: z + Math.cos(a + o) * 0.55, heading: a + o + Math.PI, time: [14, 30] })); }),
+  ...lawns.flatMap(([x, z, r]): Spot[] => [0, 1, 2].map((k) => ({ doing: 'play', x: x + Math.sin(k * 2.1) * r, z: z + Math.cos(k * 2.1) * r, heading: 0, time: [12, 24], run: r }))),
+  ...[112, 116.8, 123.6, 126.4, 131.4].map((x): Spot => ({ doing: 'fish', x, z: -10.35, heading: Math.PI, time: [30, 60], pose: 'fish', tool: 'rod' })),
+  ...[9, 27, 36].map((z): Spot => ({ doing: 'fish', x: RIVER.x(z) + RIVER.half + 1.1, z, heading: -Math.PI / 2, time: [30, 60], pose: 'fish', tool: 'rod' })),
+  ...STATIONS.flatMap((s): Spot[] => [-1.6, 1.9].map((o) => ({ doing: 'wait', x: s.x + (s.rot ? (s.at[0] - s.x) * 1.2 : o), z: s.z + (s.rot ? o : (s.at[1] - s.z) * 1.6), heading: s.rot, time: [12, 26] }))),
+  // whoever waters the flower beds on the square
+  ...[0, 2, 4, 6].map((i): Spot => { const a = (i + 0.5) * (Math.PI / 4); return { doing: 'water', x: PLAZA.x + Math.sin(a) * (PLAZA.r - 0.5), z: PLAZA.z + Math.cos(a) * (PLAZA.r - 0.5), heading: a + Math.PI, time: [8, 16], pose: 'water', tool: 'can' }; }),
+];
+
+/** Over their heads as the player comes by. */
+export const HELLOS = ['Hello!', 'Lovely day!', 'Oh, hi!', 'Good to see you!', 'Hi there!', 'Nice hat!', 'Hello, you!', 'What a day!'];
+export const TALK: Record<'any' | DistrictKey | 'child', string[]> = {
+  any: [
+    'Is it you who sells those carrots? My whole street talks about them.', 'I have lived here for years, and I still take the long way home.', 'When the train whistles, my kettle whistles back.', 'I counted the windows on the town hall once. I got a different number each time.',
+    'Nobody hurries here. We tried it once, it did not suit us.', 'If you see a purple button somewhere, it is mine. Or it was.', 'They say that a new house brings luck to the ones on both sides.', 'I am on my way to the café. I have been on my way since breakfast.', 'My neighbour hums while he waters the flowers. The flowers like it more than I do.',
+  ],
+  market: ['Meet you at the fountain? Everybody says that, and then nobody finds each other.', 'The bread van comes by at eight. Or at ten. It smells the same.', 'I toss a coin into the fountain every week. I am saving up for a second wish.', 'Smell that? The bakery has the window open.'],
+  garden: ['I painted my fence white. Now the grass looks greener.', 'We swap seeds over the hedge here. Come by with some!', 'The brook sounds different in every season.', 'My roses are taller than I am. I am very proud, and a little afraid.'],
+  harbour: ['The one with the red sail always wins. It does not know that it is a race.', 'You get used to the smell of fish. Then you begin to like it.', 'Three knots a day, that is how I learned them all.', 'On a clear day you can see Grandpa\'s street from here. On other days you can imagine it.'],
+  blossom: ['Every petal falls at its own pace. I find that very restful.', 'The swans are called Left and Right. They keep changing places.', 'Walk over the red bridge three times and you forget what you were cross about.', 'I came for the blossoms once. That was eleven years ago.'],
+  maple: ['On this hill it is always October. We do not ask why.', 'I rake the leaves into a pile, then somebody jumps into it. Usually me.', 'At night the stars come so close up here that you want to offer them tea.', 'Good boots, warm scarf, hot cider. That is the whole secret.'],
+  child: ['Tag! You are it!', 'I can hold my breath from here to the lamp post.', 'Do you know what is under the bridge? Me, yesterday!', 'The train waved at me. The TRAIN!', 'When I grow up I want to be a duck.', 'I have a stone. Do you want to see my stone?'],
+};
+type DistrictKey = 'market' | 'garden' | 'harbour' | 'blossom' | 'maple';

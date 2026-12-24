@@ -69,7 +69,9 @@ function plant(i: number, crop: CropId): void {
   farm.beds[i] = { crop, wet: false, t: 0 };
   farm.seed = crop;
   touch();
+  count('planted');
   burst(spot(i), ['#7d5238', '#94693f'], 9);
+  burst(spot(i), ['#f3dfa6'], 5, { y: 0.7, up: 0.5, out: 0.6, size: 0.035 });
   sfx('dig');
 }
 function water(i: number): void {
@@ -79,10 +81,17 @@ function water(i: number): void {
     // the copper can reaches the beds around it too
     if (!b || b.wet || (k !== i && (!level('can') || spot(k).distanceTo(at) > FARM.pitch * 1.5))) continue;
     b.wet = true;
-    burst(spot(k), ['#8fd6ef', '#d8f3ff'], 10, { y: 0.9, up: 0.6, out: 0.9, size: 0.045, spread: 0.35 });
+    count('watered');
+    burst(spot(k), ['#8fd6ef', '#d8f3ff'], k === i ? 6 : 12, { y: k === i ? 0.3 : 0.9, up: k === i ? 1.4 : 0.6, out: 0.9, size: 0.04, spread: 0.35 });
   }
   touch();
   sfx('water');
+}
+/** What falls from the rose while the can is tipped. */
+function pour(): void {
+  if (me.pose !== 'water' || me.t < 0.2 || me.t > 0.56) return;
+  const at = me.toolPoint(0, -0.05, 0.47);
+  if (at) burst(at, ['#8fd6ef', '#d8f3ff', '#ffffff'], 4, { y: 0, up: 0.5, out: 0.85, size: 0.04, spread: 0.07, life: 0.6 });
 }
 function harvest(i: number, b: Bed): void {
   if (farm.beds[i] !== b) return;
@@ -113,11 +122,11 @@ function bedAct(i: number): Act {
     const c = nextSeed(), own = ownSeeds();
     if (!c) return { ...act, img: 'seed_carrot', text: 'No seeds left', off: true, run: () => toast('Bruno sells seeds at the store with the red roof') };
     return {
-      ...act, img: seedOf(c), text: 'Plant', run: doing('dig', '', 0.36, () => plant(i, c)),
+      ...act, img: seedOf(c), text: 'Plant', run: doing('dig', 'trowel', 0.4, () => plant(i, c)),
       extra: own.length > 1 ? { sig: c + own.map((q) => q + has(seedOf(q))).join(), draw: () => seedRow(own, c) } : undefined,
     };
   }
-  if (!b.wet) return { ...act, img: 'up_can', text: 'Water', run: doing('water', 'can', 0.5, () => water(i)) };
+  if (!b.wet) return { ...act, img: level('can') ? 'can2' : 'can', text: 'Water', run: doing('water', level('can') ? 'can2' : 'can', 0.62, () => water(i)) };
   if (grown(b) < 1) return { ...act, img: b.crop, text: `Growing, ${Math.ceil((CROPS[b.crop].grow - b.t) / speed())}s`, off: true, run: () => {} };
   return { ...act, img: b.crop, text: 'Harvest', run: doing('dig', '', 0.34, () => harvest(i, b)) };
 }
@@ -146,7 +155,9 @@ export const farmModule: GameModule = {
   icons() {
     CROP_IDS.forEach(drawPacket);
     shot('up_beds', ['bed'], 0.5, 0.7);
-    shot('up_can', ['can'], 1.2, 0.35);
+    shot('can', ['can'], 1.2, 0.35);
+    shot('can2', ['can2'], 0.9, 0.45);
+    icons.up_can = icons.can2;
   },
   init() {
     makes.add(CROP_IDS);
@@ -161,6 +172,7 @@ export const farmModule: GameModule = {
   // what was watered kept growing while the player was away
   away(seconds) { for (const b of farm.beds) if (b?.wet) b.t += seconds; },
   tick(dt) {
+    pour();
     const n = bedCount();
     for (let i = 0; i < n; i++) {
       const b = farm.beds[i];

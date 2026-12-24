@@ -1,5 +1,6 @@
 // What the neighbours ask for: a bubble over the head, a better price than at the stall, and a friend for it.
 import { sfx } from '../../core/audio';
+import { place } from '../../core/module';
 import type { GameModule } from '../../core/module';
 import { slice, touch } from '../../core/save';
 import { button, el, icon, price } from '../../core/ui';
@@ -46,6 +47,8 @@ function deliver(id: NpcId): boolean {
 
 export const ordersModule: GameModule = {
   id: 'orders',
+  // whoever can be served now stands first there
+  places: { order: { at: () => place('town')!.at() } },
   needs: ['neighbours'],
   init() {
     errands.add({
@@ -56,7 +59,7 @@ export const ordersModule: GameModule = {
         if (!o) return null;
         const ok = isReady(o);
         const done = (): void => { if (deliver(id)) say('Just what I was hoping for. Thank you!'); redraw(); };
-        return el('div', { class: 'item' }, icon(o.item), el('div', {}, el('b', {}, `${o.n} × ${ITEMS[o.item].name}`), el('small', {}, `You have ${has(o.item)}`)), button(price(o.pay), done, ok ? '' : 'plain', !ok));
+        return el('div', { class: 'item' }, icon(o.item), el('div', {}, el('b', {}, `${o.n} × ${ITEMS[o.item].name}`), el('small', {}, `You have ${has(o.item)}`)), button(price(o.pay), done, ok ? 'main' : '', !ok));
       },
     });
   },

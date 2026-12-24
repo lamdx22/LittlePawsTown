@@ -22,11 +22,11 @@ export function openFromHud(open: () => void): void {
   sfx('tap');
   open();
 }
-/** A round button at the top right; `path` is an SVG path on a 24 by 24 grid. */
-export function addTool(name: string, path: string, open: () => void): void {
-  const b = el('button', { class: 'tool', 'aria-label': name, onclick: () => openFromHud(open) });
-  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+/** A button at the top right; `img` is an icon that exists by now. The class `new` puts a dot on it, `on` lights it up. */
+export function addTool(name: string, img: string, open: () => void): HTMLElement {
+  const b = el('button', { class: 'tool', 'aria-label': name, onclick: () => openFromHud(open) }, icon(img));
   tools.append(b);
+  return b;
 }
 
 /** A button that acts the moment it is touched, and still answers a keyboard or a screen reader. */

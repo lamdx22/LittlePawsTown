@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { hero, make, model } from './assets';
 import { BOUNDS } from './map';
 import { icons } from './ui';
-import { SPAWN, scene, sun, thinMeadow } from './world';
+import { SPAWN, cullAround, floor, scene, sun, thinMeadow } from './world';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -15,6 +15,8 @@ let dpr = Math.min(window.devicePixelRatio || 1, 2);
 const look = new THREE.Vector3().copy(SPAWN);
 let dist = 20;
 let intro = 0;
+/** How high the ground is under what the camera follows. */
+let ground = 0;
 const SUN = new THREE.Vector3(-0.7, 0.92, 0.62).normalize();
 
 export function resize(): void {
@@ -35,24 +37,29 @@ export function useShadows(): void {
 /** Start above the player and glide down. */
 export function flyIn(): void { look.copy(SPAWN); intro = 1; }
 
-export function moveCamera(dt: number, t: THREE.Vector3): void {
+let zoom = 1;
+export function moveCamera(dt: number, t: THREE.Vector3, away = 1): void {
+  zoom += (away - zoom) * Math.min(1, dt * 1.6);
   const k = Math.min(1, dt * 4.5);
   look.x += (THREE.MathUtils.clamp(t.x, BOUNDS.x0 + 4.5, BOUNDS.x1 - 4.5) - look.x) * k;
   look.z += (THREE.MathUtils.clamp(t.z, BOUNDS.z0 + 3, BOUNDS.z1 - 2.5) - look.z) * k;
   intro = Math.max(0, intro - dt / 1.8);
   const e = intro * intro * (3 - 2 * intro);
-  const d = dist * (1 + 0.45 * e), pitch = 0.6 - 0.13 * e;
-  camera.position.set(look.x, 0.7 + Math.sin(pitch) * d, look.z + Math.cos(pitch) * d);
-  camera.lookAt(look.x, 0.9 + e * 1.5, look.z - 0.6);
+  const d = dist * zoom * (1 + 0.45 * e), pitch = 0.6 - 0.13 * e;
+  ground += (Math.max(t.y, floor(t.x, t.z)) - ground) * Math.min(1, dt * 3);
+  camera.position.set(look.x, ground + 0.7 + Math.sin(pitch) * d, look.z + Math.cos(pitch) * d);
+  camera.lookAt(look.x, ground + 0.9 + e * 1.5, look.z - 0.6);
   camera.updateMatrixWorld();
-  hero.value.set(t.x, 0.75, t.z).applyMatrix4(camera.matrixWorldInverse);
+  cullAround(look.x, look.z - 8);
+  hero.value.set(t.x, ground + 0.75, t.z).applyMatrix4(camera.matrixWorldInverse);
   // the shadow map moves in whole texels, so edges do not crawl
   const s = 38 / 2048 * 8;
   sun.target.position.set(Math.round(look.x / s) * s, 0, Math.round((look.z - 3) / s) * s);
   sun.position.copy(sun.target.position).addScaledVector(SUN, 34);
 }
 
-let shade = false;
+/** Shadows are drawn anew once in so many frames. */
+let every = 2, turn = 0;
 let slow = 0;
 let frames = 0;
 /** How long a frame takes, on average. */
@@ -64,9 +71,9 @@ let givenUp = false;
 /** `raw`: seconds since the last frame. */
 export function render(raw: number): void {
   // shadows are redrawn every other frame: nobody sees it, and it halves their cost
-  if ((shade = !shade)) renderer.shadowMap.needsUpdate = true;
+  if (++turn % every === 0) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
-  // a phone that cannot keep up gets fewer pixels and thinner grass
+  // a phone that cannot keep up gets fewer pixels, thinner grass and calmer shadows
   if (givenUp || raw >= 0.25) return;
   pace = pace ? pace + (raw - pace) * 0.05 : raw;
   if (++frames <= 40) return;
@@ -76,14 +83,39 @@ export function render(raw: number): void {
     // it did not help: the screen itself runs at 30 a second (battery saver), so have the full picture back
     givenUp = true;
     dpr = sharp;
+    every = 2;
     thinMeadow(1);
   } else if (dpr > 0.9 || !before) {
     before = pace;
     dpr = Math.max(Math.min(0.9, sharp), dpr * 0.82);
     thinMeadow(0.67);
+    every = 3;
   } else return;
   slow = frames = 0;
   resize();
+}
+
+/** Something else instead of the town: a small scene that takes no such care. */
+export function renderSet(set: THREE.Scene, eyes: THREE.Camera): void {
+  renderer.shadowMap.needsUpdate = true;
+  renderer.render(set, eyes);
+}
+
+/** What `eyes` see of a set inside a part of the screen, as a photograph `w` pixels wide. */
+export function photograph(set: THREE.Scene, eyes: THREE.PerspectiveCamera, part: DOMRect, w: number): string {
+  const h = Math.round((w * part.height) / part.width);
+  eyes.setViewOffset(innerWidth, innerHeight, part.x, part.y, part.width, part.height);
+  // twice as large, then made smaller: no jagged edges
+  renderer.setPixelRatio(1);
+  renderer.setSize(w * 2, h * 2, false);
+  renderSet(set, eyes);
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  c.getContext('2d')!.drawImage(canvas, 0, 0, w, h);
+  eyes.clearViewOffset();
+  resize();
+  return c.toDataURL('image/jpeg', 0.82);
 }
 
 // ───────── pictures for the UI ─────────
@@ -94,7 +126,9 @@ lamp.position.set(-2, 4, 5);
 studio.add(lamp);
 const eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50);
 
-/** The whole town from straight above, `w` pixels wide; `hide` stays out of the picture. */
+/** Goes up whenever a building appears or goes, so that whoever keeps a picture of the city knows it is an old one. */
+export const skyline = { v: 0 };
+/** The whole city from straight above, `w` pixels wide; `hide` stays out of the picture. */
 export function aerial(w: number, hide: THREE.Object3D[]): string {
   const bw = BOUNDS.x1 - BOUNDS.x0 + 4, bd = BOUNDS.z1 - BOUNDS.z0 + 6;
   const cx = (BOUNDS.x0 + BOUNDS.x1) / 2, cz = (BOUNDS.z0 + BOUNDS.z1) / 2 - 1;
@@ -104,6 +138,7 @@ export function aerial(w: number, hide: THREE.Object3D[]): string {
   cam.lookAt(cx, 0, cz);
   const fog = scene.fog, seen = hide.map((o) => o.visible);
   scene.fog = null;
+  cullAround(0, 0, true);
   for (const o of hide) o.visible = false;
   const shadows = renderer.shadowMap.enabled, h = hero.value.clone();
   hero.value.set(0, 0, 1e4);
@@ -124,13 +159,17 @@ const PIC = { x: BOUNDS.x0 - 2, z: BOUNDS.z0 - 4, w: BOUNDS.x1 - BOUNDS.x0 + 4, 
 export const toMap = (x: number, z: number): [number, number] => [(x - PIC.x) / PIC.w, (z - PIC.z) / PIC.d];
 export const fromMap = (u: number, v: number): [number, number] => [PIC.x + u * PIC.w, PIC.z + v * PIC.d];
 
-/** Draw some models into `icons[id]`, seen from the angle (yaw, pitch). For use in a module's `icons`. */
-export function shot(id: string, parts: string[], yaw = 0.5, pitch = 0.45): void {
-  renderer.setPixelRatio(1);
-  renderer.setSize(160, 160, false);
-  renderer.setClearColor(0, 0);
+/** Draw some models into `icons[id]`, seen from the angle (yaw, pitch). For use in a module's `icons`; `build` makes them in other colours. */
+export function shot(id: string, parts: string[], yaw = 0.5, pitch = 0.45, build: (part: string) => THREE.Object3D = make): void {
   const g = new THREE.Group();
-  for (const p of parts) { const m = make(p); m.position.copy(model(p).pivot); g.add(m); }
+  for (const p of parts) { const m = build(p); m.position.copy(model(p).pivot); g.add(m); }
+  snap(id, g, yaw, pitch);
+}
+/** The same for something that was put together by hand. */
+export function snap(id: string, g: THREE.Object3D, yaw = 0.5, pitch = 0.45): void {
+  renderer.setPixelRatio(1);
+  renderer.setSize(256, 256, false);
+  renderer.setClearColor(0, 0);
   studio.add(g);
   const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3());
   const d = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
@@ -151,3 +190,6 @@ export function shot(id: string, parts: string[], yaw = 0.5, pitch = 0.45): void
   icons[id] = canvas.toDataURL('image/png');
   studio.remove(g);
 }
+/** The same while the game is running. */
+export function shotNow(...about: Parameters<typeof shot>): void { shot(...about); resize(); }
+export function snapNow(...about: Parameters<typeof snap>): void { snap(...about); resize(); }

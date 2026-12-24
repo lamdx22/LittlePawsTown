@@ -1,0 +1,96 @@
+// The strip at the bottom of the screen: somebody speaks, line after line, or a tip stays there until it is followed.
+// It never stops the game: one can walk and work while it is up, and a line moves on by itself after a while.
+import { sfx, unlock } from './audio';
+import { currentMode, flow } from './flow';
+import { miniOpen } from './mini';
+import { el, hudLayer, icon, panelOpen } from './ui';
+
+export interface Line { img: string; name: string; text: string }
+/** What to do next. `step`: this one, of how many. `skip`: the player knows it already. */
+export interface Hint { id: string; img: string; name: string; text: string; step?: [number, number]; skip?(): void }
+interface Speech { lines: Line[]; begin?(l: Line): void; done?(): void }
+
+const LETTERS_A_SECOND = 46;
+const queue: Speech[] = [];
+let line: Line | null = null;
+let shown = 0;
+/** seconds until the next line comes without a tap */
+let rest = 0;
+let tip: Hint | null = null;
+let sig = '';
+
+const said = el('span'), unsaid = el('span', { class: 'unsaid', 'aria-hidden': 'true' });
+const face = el('div', { class: 'face' });
+const name = el('b');
+const more = el('i', { class: 'more' });
+const words = el('button', { class: 'words', onclick: () => { unlock(); if (line) next(); } }, face, el('div', {}, name, el('p', {}, said, unsaid)), more);
+const side = el('button', { class: 'aside', onclick: () => { unlock(); sfx('tap'); if (line) drop(); else tip?.skip?.(); } });
+const strip = el('div', { class: 'strip', role: 'status', hidden: true }, words, side);
+hudLayer.append(strip);
+// whatever sits at the bottom moves up by as much as the strip needs
+new ResizeObserver(() => hudLayer.style.setProperty('--strip', `${strip.offsetHeight ? strip.offsetHeight + 16 : 0}px`)).observe(strip);
+
+/** Somebody is speaking, or is about to. */
+export const talking = (): boolean => queue.length > 0;
+export function speak(lines: Line[], on: { begin?(l: Line): void; done?(): void } = {}): void {
+  if (lines.length) queue.push({ lines: [...lines], ...on });
+}
+/** The tip that stays up while nobody speaks; null takes it away. */
+export function hint(h: Hint | null): void { tip = h; }
+/** End everything that is being said: what waits behind it is not said either. */
+export function hush(): void { queue.length = 0; line = null; }
+
+function drop(): void {
+  const s = queue.shift();
+  line = null;
+  s?.done?.();
+}
+function next(): void {
+  // the first tap shows the whole line, the second goes on
+  if (line && shown < line.text.length) { shown = line.text.length; return; }
+  const s = queue[0];
+  sfx('page');
+  s.lines.shift();
+  line = null;
+  if (!s.lines.length) drop();
+}
+
+export function tickTalk(dt: number): void {
+  const away = !flow.playing || panelOpen() || miniOpen();
+  // nobody talks into somebody's fishing, but a tip about it may stay
+  if (!away && currentMode()?.still) { if (line) { line = null; } }
+  else if (!away && !line && queue.length) {
+    line = queue[0].lines[0];
+    shown = 0;
+    rest = 3.4 + line.text.length * 0.045;
+    queue[0].begin?.(line);
+  }
+  const now = away ? '' : line ? `say ${line.text}` : tip ? `tip ${tip.id} ${tip.text} ${tip.step}` : '';
+  if (now !== sig) {
+    sig = now;
+    strip.hidden = !now;
+    const q = line ?? tip;
+    if (now && q) {
+      strip.classList.toggle('tip', !line);
+      strip.style.animation = 'none';
+      void strip.offsetWidth;
+      strip.style.animation = '';
+      face.replaceChildren(icon(q.img));
+      name.textContent = line ? q.name : tip!.step ? `${q.name} · step ${tip!.step[0]} of ${tip!.step[1]}` : q.name;
+      said.textContent = line ? '' : q.text;
+      unsaid.textContent = line ? q.text : '';
+      side.textContent = line ? 'Skip' : 'Got it';
+      side.hidden = line ? false : !tip!.skip;
+      words.disabled = !line;
+    }
+  }
+  if (away || !line) { more.hidden = true; return; }
+  const before = Math.floor(shown);
+  if (shown < line.text.length) {
+    shown = Math.min(line.text.length, shown + dt * LETTERS_A_SECOND);
+    const n = Math.floor(shown);
+    if (n !== before && n % 4 === 0) sfx('voice');
+  } else if ((rest -= dt) <= 0) { next(); return; }
+  if (Math.floor(shown) !== said.textContent!.length) { said.textContent = line.text.slice(0, shown); unsaid.textContent = line.text.slice(shown); }
+  more.hidden = shown < line.text.length;
+}

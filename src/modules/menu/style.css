@@ -1,0 +1,4 @@
+.flips { display: grid; grid-template-columns: 1fr 1fr; }
+#ui .item.flip { grid-template-columns: 1fr auto; padding: .7em .9em .7em 1.1em; }
+.flips .item + .item { box-shadow: -1.5px 0 0 var(--line); }
+#ui .item.flip:only-child { grid-column: 1 / -1; }

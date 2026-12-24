@@ -1,0 +1,8 @@
+/* ── the ends of the sliding tray (town/tray.ts): under its corners, where the thumbs are ── */
+#ui .tray-arrow { position: absolute; z-index: 1; width: 3em; height: 3em; border-radius: 50%; background: var(--card); box-shadow: var(--lift); }
+#ui .tray-arrow.left { left: calc(var(--left) + .1em); }
+#ui .tray-arrow.right { right: calc(var(--right) + .1em); }
+.tray-arrow::before { content: ''; position: absolute; left: 50%; top: 50%; width: .7em; height: .7em; margin: -.35em; border: solid var(--ink); border-width: 0 0 .26em .26em; border-radius: .08em; rotate: 45deg; translate: .12em 0; }
+.tray-arrow.right::before { rotate: 225deg; translate: -.12em 0; }
+#ui .tray-arrow.beckons { background: var(--red); animation: more .9s ease-in-out infinite; }
+.tray-arrow.beckons::before { border-color: #fff; }

@@ -1,0 +1,10 @@
+.memory { margin: .4em auto .9em; padding: .8em .8em .5em; width: min(19em, 92%); background: #fffdf8; border-radius: .5em; box-shadow: 0 .3em 1.1em #2a1c2e33; rotate: -1.5deg; text-align: center; }
+.memory img { display: block; width: 100%; height: 12em; object-fit: contain; border-radius: .3em; background: linear-gradient(#e4f3fb, #eef6d6); }
+.memory.photo img { height: auto; aspect-ratio: 7/5; object-fit: cover; }
+.memory figcaption { padding: .55em .3em .3em; }
+.memory b { display: block; font: 800 1.15em/1.2 Baloo, sans-serif; }
+.memory span { color: var(--soft); text-wrap: balance; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6em, 1fr)); gap: .5em; }
+.memory .blank, .shelf .blank { opacity: 0; }
+.shelf img { transition: opacity .2s; }
+#ui button.cell.on { box-shadow: 0 0 0 .18em var(--red); }

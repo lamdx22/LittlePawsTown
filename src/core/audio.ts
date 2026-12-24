@@ -38,6 +38,9 @@ function noise(at: number, len: number, vol: number, f0: number, f1: number): vo
 }
 
 const SFX = {
+  voice: (t: number) => pluck(74 + Math.random() * 7, t, 0.05, 0.035, 'sine'),
+  page: (t: number) => noise(t, 0.09, 0.09, 1500, 3200),
+  gift: (t: number) => [67, 74, 79, 83, 86, 91].forEach((n, i) => pluck(n, t + i * 0.07, 0.5, 0.13)),
   tap: (t: number) => pluck(79, t, 0.08, 0.1),
   dig: (t: number) => { noise(t, 0.14, 0.35, 500, 160); pluck(50, t, 0.12, 0.2, 'sine'); },
   water: (t: number) => { noise(t, 0.4, 0.16, 2400, 1200); for (let i = 0; i < 4; i++) pluck(84 + ((i * 5) % 9), t + i * 0.07, 0.07, 0.05, 'sine'); },
@@ -48,6 +51,14 @@ const SFX = {
   bite: (t: number) => { pluck(86, t, 0.1, 0.22, 'square'); pluck(86, t + 0.13, 0.1, 0.22, 'square'); },
   good: (t: number) => [72, 76, 79].forEach((n, i) => pluck(n, t + i * 0.06, 0.3, 0.16)),
   heart: (t: number) => [76, 81, 88].forEach((n, i) => pluck(n, t + i * 0.09, 0.4, 0.13, 'sine')),
+  bell: (t: number) => [86, 81, 86].forEach((n, i) => pluck(n, t + i * 0.16, 0.6, 0.12, 'sine')),
+  whistle: (t: number) => [0, 0.34].forEach((d, i) => { pluck(77, t + d, 0.3 + i * 0.3, 0.09, 'square'); pluck(81, t + d, 0.3 + i * 0.3, 0.07, 'square'); noise(t + d, 0.2 + i * 0.2, 0.05, 3000, 2600); }),
+  honk: (t: number) => { pluck(65, t, 0.12, 0.09, 'square'); pluck(69, t + 0.15, 0.16, 0.09, 'square'); },
+  ring: (t: number) => [0, 0.09, 0.2, 0.29].forEach((d) => pluck(96, t + d, 0.16, 0.07, 'sine')),
+  quack: (t: number) => [0, 0.17].forEach((d) => { pluck(62, t + d, 0.09, 0.05, 'sawtooth'); noise(t + d, 0.08, 0.05, 1200, 700); }),
+  knock: (t: number) => [0, 0.19, 0.38].forEach((d) => { noise(t + d, 0.06, 0.4, 420, 160); pluck(47, t + d, 0.09, 0.3, 'sine'); }),
+  door: (t: number) => { noise(t, 0.05, 0.2, 1400, 700); pluck(55, t + 0.02, 0.1, 0.14, 'sine'); noise(t + 0.09, 0.34, 0.05, 500, 900); },
+  hammer: (t: number) => [0, 0.22].forEach((d) => { noise(t + d, 0.05, 0.16, 1800, 900); pluck(70, t + d, 0.06, 0.1, 'square'); }),
   win: (t: number) => [67, 72, 76, 79, 84, 79, 84, 88].forEach((n, i) => { pluck(n, t + i * 0.12, 0.6, 0.18); pluck(n - 12, t + i * 0.12, 0.5, 0.08, 'sine'); }),
 };
 export function sfx(k: keyof typeof SFX): void { if (ctx && on && !held) SFX[k](ctx.currentTime + 0.005); }

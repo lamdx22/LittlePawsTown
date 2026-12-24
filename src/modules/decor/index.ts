@@ -12,17 +12,16 @@ import { me } from '../../core/player';
 import { slice } from '../../core/save';
 import { closePanel, coin, el, fly, icon, openPanel, price, toast } from '../../core/ui';
 import { shot } from '../../core/view';
-import { isFree, scene } from '../../core/world';
+import { HOME, floor, isFree, scene } from '../../core/world';
 import { addCoins, bag, pay } from '../../town/bag';
 import { stallNotes } from '../../town/slots';
 import { count } from '../../town/stats';
 import { CHARM, DECOR, MAX_DECOR } from './data';
 
-const FLOWER = 'M12 2a3.200 3.200 0 013.100 2.500A3.200 3.200 0 0117.500 10 3.200 3.200 0 0113 13.600V15h6l-1.500 6.100a1.200 1.200 0 01-1.200.9H7.700a1.200 1.200 0 01-1.200-.9L5 15h6v-1.400A3.200 3.200 0 016.500 10a3.200 3.200 0 012.400-5.500A3.200 3.200 0 0112 2zm0 5.200a1.900 1.900 0 100 3.800 1.900 1.900 0 000-3.800z';
 
 interface Placed { k: string; x: number; z: number; r: number }
 const decor = slice('decor', () => ({ placed: [] as Placed[] }));
-const HOME = new THREE.Vector3(-16.6, 0, 0.35);
+const WALL = new THREE.Vector3(HOME.x + 0.6, 0, HOME.z + 2.9);
 const charm = (): number => Math.min(CHARM.most, decor.placed.length * CHARM.each);
 
 const meshes = new THREE.Group();
@@ -30,7 +29,7 @@ function draw(): void {
   meshes.clear();
   for (const d of decor.placed) {
     const m = make(d.k);
-    m.position.set(d.x, 0, d.z);
+    m.position.set(d.x, floor(d.x, d.z), d.z);
     m.rotation.y = d.r;
     meshes.add(m);
   }
@@ -61,7 +60,8 @@ function carry(k: string): void {
   let ok = false;
   const follow = (): void => {
     const d = 1.1 + r;
-    ghost.position.set(Math.round((me.pos.x + Math.sin(me.heading) * d) * 2) / 2, 0.25, Math.round((me.pos.z + Math.cos(me.heading) * d) * 2) / 2);
+    ghost.position.set(Math.round((me.pos.x + Math.sin(me.heading) * d) * 2) / 2, 0, Math.round((me.pos.z + Math.cos(me.heading) * d) * 2) / 2);
+    ghost.position.y = floor(ghost.position.x, ghost.position.z) + 0.25;
     ok = fits(k, ghost.position.x, ghost.position.z);
     ghost.traverse((o) => { if (o instanceof THREE.Mesh) o.material = ok ? okMat : noMat; });
   };
@@ -94,26 +94,35 @@ function openDecor(): void {
   openPanel('Decorate the town', (b) => {
     const full = decor.placed.length >= MAX_DECOR;
     b.append(
-      el('p', {}, 'You have ', price(bag.coins), `. ${decor.placed.length} of ${MAX_DECOR} placed.`),
       el('div', { class: 'grid' }, ...Object.entries(DECOR).map(([k, d]) => el('button', { class: 'cell', style: bag.coins < d.price ? 'opacity:.5' : '', disabled: bag.coins < d.price || full, onclick: () => { closePanel(); carry(k); } },
-        icon(k), el('span', {}, d.name), el('span', {}, price(d.price))))),
-      el('p', {}, el('small', {}, 'Stand next to something you placed to pick it up again; you get its price back.')));
-  });
+        icon(k), el('span', {}, d.name), el('small', {}, price(d.price))))),
+      el('p', { class: 'aside-note' }, 'Stand next to something you placed to pick it up again. You get its price back.'));
+  }, { img: 'planter', tone: 'var(--leaf)', spend: true, sub: `Pretty streets bring more customers. ${decor.placed.length} of ${MAX_DECOR} placed.` });
 }
 
 export const decorModule: GameModule = {
   id: 'decor',
-  places: { home: { at: () => HOME, front: 0 } },
+  places: { home: { at: () => WALL, front: 0 } },
   icons() { for (const k of Object.keys(DECOR)) shot(k, [k], 0.5, 0.35); },
   init() {
     scene.add(meshes);
-    addTool('Decorate', FLOWER, openDecor);
+    addTool('Decorate', 'planter', openDecor);
     addBonus('customers', (v) => v * (1 + charm()));
     stallNotes.add(() => (decor.placed.length ? `Your decorations bring ${Math.round(charm() * 100)}% more customers.` : null));
   },
-  reset: draw,
+  reset() {
+    // the town was rebuilt since: what stands inside a wall or in a garden bed now goes back, and so does its price
+    setObstacles('decor', []);
+    const lost = decor.placed.filter((d) => !isFree(d.x, d.z, DECOR[d.k].r * 0.6));
+    if (lost.length) {
+      decor.placed = decor.placed.filter((d) => !lost.includes(d));
+      addCoins(lost.reduce((sum, d) => sum + DECOR[d.k].price, 0));
+      count('placed', -lost.length);
+    }
+    draw();
+  },
   acts: () => [
-    { key: 'home', at: HOME, r: 1.5, img: 'planter', text: 'Decorate', run: openDecor },
+    { key: 'home', at: WALL, r: 1.1, img: 'planter', text: 'Decorate', run: openDecor },
     ...decor.placed.map((d, i) => ({ key: `decor${i}`, at: new THREE.Vector3(d.x, 0, d.z), r: 0.75 + DECOR[d.k].r, img: d.k, text: 'Pick up', low: true as const, run: () => pickUp(d) })),
   ],
 };

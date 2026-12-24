@@ -1,0 +1,14 @@
+/* what the present tip is about lights up */
+#ui[data-guide="stock"] .panel .grid .cell:first-child,
+#ui[data-guide="gift"] .tool[aria-label="Today"],
+#ui[data-guide="place"] .tool[aria-label="Decorate"],
+#ui[data-guide="bike"] .tool[aria-label="Bicycle"],
+#ui[data-guide="rent"] .tool[aria-label="My city"],
+#ui[data-guide="plant"] .go, #ui[data-guide="water"] .go, #ui[data-guide="harvest"] .go:not(.off) { animation: lookhere 1.1s ease-in-out infinite; }
+@keyframes lookhere { 50% { box-shadow: 0 0 0 .32em #ffd75c, 0 0 1.2em .3em #ffd75ccc; } }
+.help details + details { box-shadow: 0 -1.5px 0 var(--line); }
+.help summary { list-style: none; cursor: pointer; pointer-events: auto; }
+.help summary::-webkit-details-marker { display: none; }
+.help .item .row::after { transition: rotate .15s; }
+.help [open] .item .row::after { rotate: 135deg; }
+.panel .help p { margin: 0; padding: 0 1.1em 1em 4.8em; color: var(--soft); }

@@ -1,0 +1,5 @@
+.stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3em; margin: .9em 0 .2em; }
+.stages div { text-align: center; }
+.stages img { width: min(3.6em, 90%); height: auto; margin: 0 auto; filter: brightness(0); opacity: .13; }
+.stages .on img { filter: none; opacity: 1; }
+.stages small { font-size: .76em; }

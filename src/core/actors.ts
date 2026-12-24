@@ -1,9 +1,9 @@
 // The townsfolk: painted parts per animal, moved by hand-written motion (no skeleton needed).
 import * as THREE from 'three';
-import { hasModel, make, model } from './assets';
+import { clothed, hasModel, make, model } from './assets';
 import { collide, floor, scene } from './world';
 
-export type Pose = 'none' | 'dig' | 'water' | 'fish' | 'cheer' | 'talk' | 'stir';
+export type Pose = 'none' | 'dig' | 'water' | 'fish' | 'cheer' | 'talk' | 'stir' | 'sit' | 'ride';
 
 export class Actor {
   readonly g = new THREE.Group();
@@ -11,20 +11,31 @@ export class Actor {
   heading = 0;
   speed = 0;
   pose: Pose = 'none';
+  /** what they do when they do nothing: on a bicycle that is riding it */
+  gait: Pose = 'none';
+  /** how far their feet are above the ground */
+  perch = 0;
+  /** fast asleep, with closed eyes */
+  asleep = false;
   /** seconds the pose has been held */
   t = 0;
   /** top of the head and hat above the ground, where a bubble may float */
   readonly top: number;
   private walk = 0;
+  private pedal = 0;
   private blink = 1 + Math.random() * 4;
   private seed = Math.random() * 9;
   private part: Record<string, THREE.Group> = {};
   private rest: Record<string, THREE.Vector3> = {};
   private tools: Record<string, THREE.Group> = {};
+  private held = '';
 
-  constructor(readonly kind: string, x: number, z: number, scale = 1) {
+  /** `turn`: the colours of the clothes, as for `clothed`. `set`: a place outside the town, and how high its ground is. */
+  constructor(readonly kind: string, x: number, z: number, readonly scale = 1, turn = 0, private readonly set?: { on: THREE.Object3D; y: number }) {
+    const dress = (o: THREE.Group, p: string): void => { if (turn) (o.children[0] as THREE.Mesh).geometry = clothed(kind, p, turn)!; };
     for (const p of ['body', 'head', 'armL', 'armR', 'legL', 'legR']) {
       const o = make(`${kind}_${p}`);
+      dress(o, p);
       o.position.copy(model(`${kind}_${p}`).pivot);
       this.rest[p] = o.position.clone();
       this.part[p] = o;
@@ -36,28 +47,46 @@ export class Actor {
       const name = `${kind}_${p}`;
       if (!hasModel(name)) continue;
       const o = make(name, undefined, p === 'tail');
+      if (p === 'tail') dress(o, p);
       o.position.copy(model(name).pivot).sub(this.rest[on]);
       this.part[p] = o;
       this.part[on].add(o);
     }
     this.g.scale.setScalar(scale);
-    this.pos.set(x, 0, z);
-    scene.add(this.g);
+    this.pos.set(x, set?.y ?? 0, z);
+    (set?.on ?? scene).add(this.g);
+    if (!set) Actor.all.add(this);
   }
+  /** Everybody there is, for whoever has to stop for them. */
+  static readonly all = new Set<Actor>();
+  leave(): void { this.g.removeFromParent(); Actor.all.delete(this); }
+  /** Sit down on something `seat` metres high; `pose` ride: on a saddle. */
+  sit(seat: number, pose: 'sit' | 'ride' = 'sit'): void {
+    this.perch = seat - this.rest.legL.y * this.scale + 0.03;
+    this.gait = pose;
+    this.strike('none');
+  }
+  stand(): void { this.perch = 0; this.gait = 'none'; this.strike('none'); }
 
   tool(name: string): void {
+    this.held = name;
     for (const k of Object.keys(this.tools)) this.tools[k].visible = k === name;
     if (!name || this.tools[name]) return;
     const o = make(name);
-    // the hand hangs 0.24 below the shoulder
+    // the hand hangs 0.24 below the shoulder; every tool has its grip at its origin
     o.position.set(-0.06, -0.26, 0.05);
-    if (name === 'can') { o.scale.setScalar(1.15); o.rotation.x = 1.4; }
+    if (name.startsWith('can')) o.scale.setScalar(1.12);
     if (name === 'rod') o.rotation.x = 1.2;
     this.tools[name] = o;
     this.part.armR.add(o);
   }
 
-  strike(pose: Pose): void { this.pose = pose; this.t = 0; }
+  /** Where a point of the tool in hand is in the world; null when the paws are empty. */
+  toolPoint(x: number, y: number, z: number): THREE.Vector3 | null {
+    return this.held ? this.tools[this.held].localToWorld(new THREE.Vector3(x, y, z)) : null;
+  }
+
+  strike(pose: Pose): void { this.pose = pose === 'none' ? this.gait : pose; this.t = 0; }
 
   face(x: number, z: number): void { this.heading = Math.atan2(x - this.pos.x, z - this.pos.z); }
 
@@ -68,7 +97,7 @@ export class Actor {
     this.heading = Math.atan2(dx, dz);
     this.pos.x += (dx / l) * speed * dt;
     this.pos.z += (dz / l) * speed * dt;
-    collide(this.pos, 0.3);
+    if (!this.set) collide(this.pos, 0.3);
     this.speed = speed;
   }
 
@@ -77,9 +106,11 @@ export class Actor {
     this.t += dt;
     const d = Math.atan2(Math.sin(this.heading - this.g.rotation.y), Math.cos(this.heading - this.g.rotation.y));
     this.g.rotation.y += d * Math.min(1, dt * 11);
-    this.pos.y += (floor(this.pos.x, this.pos.z) - this.pos.y) * Math.min(1, dt * 14);
+    this.pos.y += ((this.set?.y ?? floor(this.pos.x, this.pos.z)) + this.perch - this.pos.y) * Math.min(1, dt * 14);
 
-    const go = Math.min(1, this.speed / 2.4);
+    const seated = this.pose === 'sit' || this.pose === 'ride' || this.perch > 0.1;
+    const go = seated ? 0 : Math.min(1, this.speed / 2.4);
+    if (this.pose === 'ride') this.pedal += dt * this.speed * 2.1;
     this.walk += dt * (5.2 + this.speed * 1.9) * (go > 0 ? 1 : 0);
     if (go === 0) this.walk *= Math.max(0, 1 - dt * 12);
     const s = Math.sin(this.walk), hop = Math.abs(Math.cos(this.walk)) * 0.07 * go;
@@ -94,6 +125,8 @@ export class Actor {
       case 'fish': { const cast = q < 0.45 ? Math.sin((q / 0.45) * Math.PI) * 1.3 : 0; armR = -1.0 - cast; armL = -0.8; spreadL = -0.35; break; }
       case 'cheer': { lift = Math.abs(Math.sin(q * 6.5)) * 0.24; armL = armR = -2.75 + Math.sin(q * 13) * 0.2; spreadL = spreadR = 0.35; nod = -0.14; break; }
       case 'talk': { armR = -0.55 + Math.sin(q * 6) * 0.25; nod = Math.sin(q * 7) * 0.06; break; }
+      case 'sit': { armL = armR = -0.42; nod = Math.sin(now * 0.7 + this.seed) * 0.09; break; }
+      case 'ride': { armL = armR = -1.18; bow = 0.2; spreadL = spreadR = 0.05; break; }
       case 'stir': { armR = -1.25 + Math.sin(q * 7) * 0.2; spreadR = Math.cos(q * 7) * 0.3; bow = 0.12; break; }
     }
     p.body.position.y = r.body.y + lift;
@@ -109,15 +142,20 @@ export class Actor {
     if (p.eyes) {
       this.blink -= dt;
       if (this.blink < -0.14) this.blink = Math.random() < 0.2 ? 0.12 : 2 + Math.random() * 3.5;     // now and then twice
-      const shut = this.blink < 0 ? Math.sin((-this.blink / 0.14) * Math.PI) : 0;
+      const shut = this.asleep ? 1 : this.blink < 0 ? Math.sin((-this.blink / 0.14) * Math.PI) : 0;
       p.eyes.scale.y = 1 - 0.92 * Math.min(1, shut * 1.4);
     }
     if (p.tail) {
       const glad = this.pose === 'cheer' ? 1 : this.pose === 'talk' ? 0.6 : 0;
       p.tail.rotation.set(Math.sin(now * 1.3 + this.seed) * 0.06, Math.sin(now * (glad ? 13 : 2.2 + go * 5) + this.seed) * (0.16 + 0.1 * go + 0.25 * glad), 0);
     }
-    p.legL.rotation.x = s * 0.75 * go;
-    p.legR.rotation.x = -s * 0.75 * go;
+    // a can hangs level until it is tipped, a spoon stands in the pot and ice cream stays in its cone, whatever the arm does
+    const inHand = this.held && this.tools[this.held];
+    if (inHand && this.held.startsWith('can')) inHand.rotation.x = -armR + 0.75 * Math.min(1, Math.max(0, (q - 0.1) / 0.16));
+    if (inHand && (this.held === 'ladle' || this.held === 'icecream')) inHand.rotation.x = -armR;
+    const kick = this.pose === 'ride' ? Math.sin(this.pedal) * 0.5 : Math.sin(now * 1.7 + this.seed) * 0.08;
+    p.legL.rotation.x = seated ? (this.pose === 'ride' ? -0.75 : -1.35) + kick : s * 0.75 * go;
+    p.legR.rotation.x = seated ? (this.pose === 'ride' ? -0.75 : -1.35) - kick : -s * 0.75 * go;
     p.legL.position.y = r.legL.y + Math.max(0, -s) * 0.05 * go + (this.pose === 'cheer' ? lift : 0);
     p.legR.position.y = r.legR.y + Math.max(0, s) * 0.05 * go + (this.pose === 'cheer' ? lift : 0);
   }

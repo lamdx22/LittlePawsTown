@@ -4,9 +4,9 @@ import { bonus } from '../../core/bonus';
 import { burst } from '../../core/fx';
 import type { GameModule } from '../../core/module';
 import { celebrate, me } from '../../core/player';
-import { button, closePanel, el, fly, openPanel } from '../../core/ui';
+import { button, closePanel, el, fly, icon, openPanel } from '../../core/ui';
 import { STOVE } from '../../core/world';
-import { give, has, take, worth } from '../../town/bag';
+import { give, has, take } from '../../town/bag';
 import { row } from '../../town/cells';
 import { ITEMS } from '../../town/items';
 import type { ItemId } from '../../town/items';
@@ -26,6 +26,7 @@ function cook(r: Recipe): void {
   for (const [i, n] of parts(r)) take(i, n);
   me.face(STOVE.x, STOVE.z - 0.9);
   me.strike('stir');
+  me.tool('ladle');
   stirPot(ITEMS[r.out].name, r.out, r.broth, (portions) => {
     const n = bonus('portions', portions);
     give(r.out, n);
@@ -37,12 +38,17 @@ function cook(r: Recipe): void {
     sfx('good');
   });
 }
+/** What goes into the pot, as pictures; what is missing stands out. */
+const needs = (r: Recipe): HTMLElement => el('span', { class: 'needs' }, ...parts(r).map(([i, n]) => el('span', { class: has(i) < n ? 'less' : '', title: ITEMS[i].name }, icon(i), has(i) < n ? `${has(i)}/${n}` : `${n}`)));
 function openKitchen(): void {
   openPanel('Truffle\'s stove', (b) => {
-    b.append(el('p', {}, 'The better you stir, the more portions you get.'), el('div', { class: 'list' }, ...RECIPES.filter((r) => r.from <= chapter()).map((r) =>
-      row(r.out, ITEMS[r.out].name, [parts(r).map(([i, n]) => `${ITEMS[i].name} ${Math.min(has(i), 99)}/${n}`).join(', '), `Sells for ${worth(r.out)}`],
-        button('Cook', () => { closePanel(); cook(r); }, 'red', !hasAll(r))))));
-  });
+    const list = RECIPES.filter((r) => r.from <= chapter()).sort((x, y) => Number(hasAll(y)) - Number(hasAll(x)));
+    b.append(el('div', { class: 'list' }, ...list.map((r) => {
+      const e = row(r.out, ITEMS[r.out].name, needs(r), button('Cook', () => { closePanel(); cook(r); }, '', !hasAll(r)));
+      if (!hasAll(r)) e.classList.add('later');
+      return e;
+    })));
+  }, { img: 'face_pig', tone: '#e0954a', sub: 'The better you stir, the more portions you get' });
 }
 
 export const kitchenModule: GameModule = {

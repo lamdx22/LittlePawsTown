@@ -127,6 +127,7 @@ function fill(id: ItemId): void {
   const n = Math.min(has(id), TRAY_SIZE - t.n);
   take(id, n);
   t.n += n;
+  count('stocked', n);
   sfx('pop');
   drawShelf();
 }
@@ -138,6 +139,7 @@ function empty(t: Tray): void {
   drawShelf();
 }
 function openStall(): void {
+  const notes = stallNotes.all().map((f) => f()).filter((s) => s !== null);
   openPanel('Your stall', (b, redraw) => {
     const trays = Array.from({ length: trayCount() }, (_, i) => {
       const t = stall.trays[i];
@@ -147,14 +149,12 @@ function openStall(): void {
         el('div', { class: 'seg', role: 'group', 'aria-label': 'Price' }, ...PRICES.map((p, k) => el('button', { class: k === t.price ? 'sel' : '', onclick: () => { t.price = k; touch(); sfx('tap'); redraw(); } }, p.name))));
     });
     const g = goods();
-    const notes = stallNotes.all().map((f) => f()).filter((s) => s !== null);
     b.append(
       el('div', { class: 'trays' }, ...trays),
-      el('h3', {}, 'In your basket. Tap to put on the stall'),
-      ...(g.length ? [] : [el('p', {}, 'Nothing to sell yet.')]),
+      el('h3', {}, g.length ? 'Touch something to put it on the stall' : 'Nothing in your basket to sell yet'),
       el('div', { class: 'grid' }, ...g.map((i) => cell(i, has(i), () => { fill(i); redraw(); }))),
-      el('p', {}, el('small', {}, notes.join(' ') || 'Tap a tray to take the goods back.')));
-  });
+      el('p', { class: 'aside-note' }, 'Touch a tray to take the goods back.'));
+  }, { img: 'up_stall', tone: 'var(--red)', sub: () => notes[0] ?? 'What would you like to sell?' });
 }
 
 export const stallModule: GameModule = {

@@ -1,0 +1,11 @@
+.letter { background: var(--card); border-radius: 1.4em; padding: 1.2em 1.4em .9em; font-size: 1.05em; line-height: 1.38; }
+.letter p { margin: 0 0 .55em; }
+.letter .sign { display: flex; align-items: center; gap: .5em; justify-content: flex-end; margin: 0; font-weight: 800; color: var(--soft); font-size: 1.1em; }
+.letter .sign img { width: 2.4em; height: 2.4em; }
+.quote { display: grid; grid-template-columns: 3em 1fr; gap: .6em; align-items: start; margin: .5em 0; text-align: left; }
+.quote img { width: 3em; height: 3em; border-radius: .95em; background: #dcebc0; }
+.panel .quote p { margin: 0; line-height: 1.28; }
+.quote b { display: block; font: 800 .88em/1.2 Baloo, sans-serif; color: var(--soft); }
+.quote.last { grid-template-columns: 4em 1fr; background: var(--card); border-radius: 1.4em; padding: .7em 1em .7em .7em; align-items: center; }
+.quote.last img { width: 4em; height: 4em; }
+.chapter { padding-bottom: .4em; }

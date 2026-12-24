@@ -10,14 +10,25 @@ const shut = new Uint8Array(W * H);
 const p = new THREE.Vector3();
 const blocked = (x: number, z: number): boolean => { p.set(x, 0, z); collide(p, 0.31); return Math.hypot(p.x - x, p.z - z) > 0.03; };
 
-export function rebuildPaths(): void {
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) shut[j * W + i] = blocked(X0 + i * C, Z0 + j * C) ? 1 : 0;
+const clampTo = (v: number, most: number): number => Math.min(most - 1, Math.max(0, v));
+let mapped = false;
+/** Look again where one can walk, everywhere or only around some circles. */
+export function rebuildPaths(around?: Circle[]): void {
+  if (!around) mapped = true;
+  for (const c of around ?? [{ x: 0, z: 0, r: 1e4 }]) {
+    const r = c.r + 1.2, i1 = clampTo(Math.ceil((c.x + r - X0) / C), W), j1 = clampTo(Math.ceil((c.z + r - Z0) / C), H);
+    for (let j = clampTo(Math.floor((c.z - r - Z0) / C), H); j <= j1; j++) for (let i = clampTo(Math.floor((c.x - r - X0) / C), W); i <= i1; i++) shut[j * W + i] = blocked(X0 + i * C, Z0 + j * C) ? 1 : 0;
+  }
 }
 /** Tell the walkers about things a module has put down; an empty list takes them away again. */
 export function setObstacles(owner: string, list: Circle[]): void {
+  const key = (c: Circle): string => `${c.x} ${c.z} ${c.r}`, was = obstacles.get(owner) ?? [], old = new Set(was.map(key)), now = new Set(list.map(key));
+  const changed = [...was.filter((c) => !now.has(key(c))), ...list.filter((c) => !old.has(key(c)))];
+  if (!changed.length) return;
   obstacles.set(owner, list);
-  rebuildPaths();
-  mowMeadow();
+  // before the start everything is looked at once anyway
+  if (mapped) rebuildPaths(changed);
+  mowMeadow(changed);
 }
 const cell = (x: number, z: number): number => {
   const ci = Math.min(W - 1, Math.max(0, Math.round((x - X0) / C))), cj = Math.min(H - 1, Math.max(0, Math.round((z - Z0) / C)));
@@ -41,19 +52,20 @@ const clear = (ax: number, az: number, bx: number, bz: number): boolean => {
   return true;
 };
 
+const cost = new Float32Array(W * H), came = new Int32Array(W * H), seen = new Uint8Array(W * H);
 export function findPath(from: THREE.Vector3, x: number, z: number): THREE.Vector3[] {
   const goal = new THREE.Vector3(x, 0, z);
   if (blocked(x, z)) collide(goal, 0.31);
   if (clear(from.x, from.z, goal.x, goal.z)) return [goal];
   const s = cell(from.x, from.z), e = cell(goal.x, goal.z);
   if (s < 0 || e < 0) return [goal];
-  const g = new Float32Array(W * H).fill(1e9), prev = new Int32Array(W * H).fill(-1), done = new Uint8Array(W * H);
+  const g = cost.fill(1e9), prev = came.fill(-1), done = seen.fill(0);
   const h = (k: number): number => Math.hypot((k % W) - (e % W), ((k / W) | 0) - ((e / W) | 0));
   // a heap of [cost so far + way to go, cell], cheapest on top
   const open: [number, number][] = [];
-  const push = (cost: number, k: number): void => {
-    let i = open.push([cost, k]) - 1;
-    for (let up; i && open[(up = (i - 1) >> 1)][0] > cost; i = up) { open[i] = open[up]; open[up] = [cost, k]; }
+  const push = (c: number, k: number): void => {
+    let i = open.push([c, k]) - 1;
+    for (let up; i && open[(up = (i - 1) >> 1)][0] > c; i = up) { open[i] = open[up]; open[up] = [c, k]; }
   };
   const pop = (): number => {
     const top = open[0][1], last = open.pop()!;

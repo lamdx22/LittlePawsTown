@@ -34,7 +34,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Open for business', intro: 'Neighbours with a bubble want something. Bring it to them.', coins: 40,
     gift: { seed_strawberry: 3 },
     goals: [
-      { stat: 'delivered', n: 2, text: 'Fill neighbours\' orders', at: 'town' },
+      { stat: 'delivered', n: 2, text: 'Fill neighbours\' orders', at: 'order' },
       { stat: 'harvest_strawberry', n: 4, text: 'Harvest strawberries', at: 'farm' },
     ],
   },
@@ -47,7 +47,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    title: 'By the pond', intro: 'Biscuit left you a rod on the dock. Then choose your trade.', coins: 60,
+    title: 'By the pond', intro: 'Biscuit left you a rod on the dock. The fish here are polite.', coins: 60,
     goals: [
       { stat: 'caught', n: 3, text: 'Catch fish', at: 'pond' },
       { stat: 'career', n: 1, text: 'Choose a trade at the store', at: 'shop' },
@@ -58,14 +58,14 @@ export const CHAPTERS: Chapter[] = [
     goals: [
       { stat: 'placed', n: 3, text: 'Place decorations', at: 'home' },
       { stat: 'upgrades', n: 1, text: 'Buy an upgrade', at: 'shop' },
-      { stat: 'earned', n: 250, text: 'Earn coins', at: 'stall' },
+      { stat: 'buildings', n: 1, text: 'Build a house across the brook', at: 'plot' },
     ],
   },
   {
     title: 'Good neighbours', intro: 'Talk, bring gifts, remember what everyone likes.', coins: 120,
     goals: [
       { stat: 'friends', n: 2, text: 'Neighbours with 2 hearts', at: 'town' },
-      { stat: 'delivered', n: 4, text: 'Fill neighbours\' orders', at: 'town' },
+      { stat: 'delivered', n: 4, text: 'Fill neighbours\' orders', at: 'order' },
     ],
   },
   {
@@ -80,8 +80,40 @@ export const CHAPTERS: Chapter[] = [
     title: 'The town fair', intro: 'Fill the stall. Everyone is coming to the square.', coins: 250, crowd: 1.6,
     goals: [
       { stat: 'sold', n: 20, text: 'Sell at your stall', at: 'stall' },
-      { stat: 'delivered', n: 4, text: 'Fill neighbours\' orders', at: 'town' },
+      { stat: 'delivered', n: 4, text: 'Fill neighbours\' orders', at: 'order' },
       { stat: 'earned', n: 800, text: 'Earn coins', at: 'stall' },
+    ],
+  },
+  {
+    title: 'Across the brook', intro: 'People came for the fair, and now they want to stay. They need houses.', coins: 250,
+    goals: [
+      { stat: 'buildings', n: 3, text: 'Buildings in your city', at: 'plot' },
+      { stat: 'rides', n: 1, text: 'Ride the little train', at: 'station' },
+      { stat: 'greeted', n: 4, text: 'Say hello to people in the city', at: 'citizens' },
+    ],
+  },
+  {
+    title: 'Market days', intro: 'Homes need a shop around the corner. Market Square is waiting.', coins: 350, crowd: 1.2,
+    goals: [
+      { stat: 'buildings', n: 7, text: 'Buildings in your city', at: 'plot' },
+      { stat: 'shops', n: 1, text: 'Open a shop', at: 'plot' },
+      { stat: 'rent', n: 40, text: 'Collect rent', at: 'rent' },
+    ],
+  },
+  {
+    title: 'Salt and petals', intro: 'The Harbour is awake, and the skyline wants something to look up to.', coins: 500, crowd: 1.2,
+    goals: [
+      { stat: 'buildings', n: 12, text: 'Buildings in your city', at: 'plot' },
+      { stat: 'landmarks', n: 1, text: 'Build a landmark', at: 'landmark' },
+      { stat: 'flights', n: 1, text: 'Fly in the balloon', at: 'balloon' },
+    ],
+  },
+  {
+    title: 'The city of little paws', intro: 'One more season of roofs. And why does Grandpa keep walking to the station?', coins: 1000, crowd: 1.5,
+    goals: [
+      { stat: 'buildings', n: 17, text: 'Buildings in your city', at: 'plot' },
+      { stat: 'greeted', n: 8, text: 'Say hello to people in the city', at: 'citizens' },
+      { stat: 'earned', n: 1500, text: 'Earn coins', at: 'stall' },
     ],
   },
 ];

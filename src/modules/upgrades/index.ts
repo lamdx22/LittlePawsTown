@@ -5,7 +5,7 @@ import type { GameModule } from '../../core/module';
 import { button, el, price } from '../../core/ui';
 import { shot } from '../../core/view';
 import { bag, pay } from '../../town/bag';
-import { row } from '../../town/cells';
+import { row, tick } from '../../town/cells';
 import { level, raise } from '../../town/levels';
 import { gauges, storeTabs, upgrades } from '../../town/slots';
 import { count } from '../../town/stats';
@@ -25,7 +25,7 @@ export const upgradesModule: GameModule = {
       draw(b, redraw) {
         b.append(el('div', { class: 'list' }, ...upgrades.all().map((u) => {
           const n = level(u.id), cost = u.cost[n];
-          if (!cost) return row(`up_${u.id}`, u.name, 'All yours', el('b', {}, '✓'));
+          if (!cost) return row(`up_${u.id}`, u.name, 'All yours', tick());
           return row(`up_${u.id}`, u.name, u.text[n], button(price(cost), () => {
             if (!pay(cost)) return;
             count('upgrades');

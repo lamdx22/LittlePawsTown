@@ -6,6 +6,7 @@ import { miniOpen, pressMini } from './mini';
 import { control, goTo, primary } from './player';
 import { closePanel, el, hudLayer, panelOpen } from './ui';
 import { camera, renderer } from './view';
+import { floor } from './world';
 
 const canvas = renderer.domElement;
 const keys = new Set<string>();
@@ -27,6 +28,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (!flow.playing || flow.paused || stick) return;
   const m = currentMode();
   if (m?.still) { m.press(); return; }
+  if (m?.ride) return;
   stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, t: performance.now(), e: null };
   canvas.setPointerCapture(e.pointerId);
 });
@@ -55,7 +57,10 @@ function lift(e: PointerEvent): void {
   stick = null;
   if (!tapped || !flow.playing || flow.paused) return;
   ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), camera);
-  if (ray.ray.intersectPlane(flat, hit)) goTo(hit.x, hit.z, ray.ray);
+  if (!ray.ray.intersectPlane(flat, hit)) return;
+  // the ground is not level everywhere: look again at the height one has hit
+  for (let i = 0; i < 3; i++) ray.ray.at((floor(hit.x, hit.z) + 0.25 - ray.ray.origin.y) / ray.ray.direction.y, hit);
+  goTo(hit.x, hit.z, ray.ray);
 }
 canvas.addEventListener('pointerup', lift);
 canvas.addEventListener('pointercancel', lift);

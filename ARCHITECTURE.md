@@ -6,18 +6,23 @@ module không làm hỏng module khác.
 ```
 src/
   game.ts          ghép game lại và nối với Falcon SDK
-  core/            máy móc chung: vòng lặp, camera, điều khiển, lưu game, âm thanh, giao diện, bản đồ
-  town/            luật chung của thị trấn: hàng hoá, túi đồ, cư dân, độ thân, và các "ổ cắm" (slots.ts)
+  core/            máy móc chung: vòng lặp, camera, điều khiển, lưu game, âm thanh, giao diện, lời thoại, bản đồ
+  town/            luật chung của thị trấn: hàng hoá, túi đồ, cư dân, độ thân, ngày chơi, và các "ổ cắm" (slots.ts)
   modules/         từng gameplay; index.ts là danh sách module đang bật
 ```
 
-Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`. `npm run check` (chạy sẵn trong `npm run build`) sẽ báo lỗi
-nếu một file gọi sai chiều hoặc một module gọi thẳng module khác.
+Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`. `npm run check` (chạy sẵn trong `npm run build`) kiểm tra ba thứ:
+
+- `tools/check-modules.mjs`: báo lỗi nếu một file gọi sai chiều hoặc một module gọi thẳng module khác.
+- `tools/check-traffic.mjs`: cho xe chạy thử nửa giờ (tính nhanh, mất vài giây), báo lỗi nếu có xe ra khỏi đường, chạm xe khác hoặc
+  bị kẹt; thuyền và đàn vịt cũng phải tránh nhau.
+- `tsc`: kiểm tra kiểu dữ liệu.
 
 ## Các module
 
 | Module | Làm gì | Chỉnh số liệu ở |
 |---|---|---|
+| `home` | căn phòng của mèo, nơi mỗi lần mở game bắt đầu: ngủ dậy, đi lại, pha trà, ra cửa | `home/plan.ts` (đồ đạc, chỗ đứng, camera) |
 | `farm` | trồng, tưới, thu hoạch | `farm/data.ts` |
 | `stall` | quầy hàng, khách mua | `stall/data.ts` |
 | `kitchen` | nấu ăn, mini game khuấy nồi | `kitchen/data.ts` |
@@ -27,9 +32,25 @@ nếu một file gọi sai chiều hoặc một module gọi thẳng module khá
 | `orders` | đơn hàng của cư dân (cần `neighbours`) | `orders/index.ts` |
 | `store` | cửa hàng của Bruno | mỗi module tự khai món mình bán |
 | `upgrades` | thẻ nâng cấp (cần `store`) | module nào được nâng cấp thì khai ở đó |
-| `trade` | chọn nghề (cần `store`) | `trade/index.ts` |
-| `chapters` | 8 chương, mục tiêu, thắng / chơi lại | `chapters/data.ts` |
+| `trade` | buổi sáng đầu tiên: nhận chìa khoá, chọn và làm thử một nghề; đổi nghề ở cửa hàng (cần `store`) | `trade/data.ts`; ba màn làm thử ở `trade/morning.ts` |
+| `tea` | ca làm ở quầy trà: pha đúng ly khách gọi | `tea/data.ts` |
+| `flowers` | ca làm ở xe hoa: bó hoa, thắt nơ, viết thiệp | `flowers/data.ts` |
+| `cake` | ca làm ở bàn bánh: đánh bột, nướng, phết kem, trang trí | `cake/data.ts` |
+| `reunion` | chuyến tàu bốn giờ: đón mẹ của Pip, hai cách chơi, chụp ảnh | `reunion/data.ts` |
+| `memories` | sổ kỷ niệm: tấm ảnh, các bó hoa và chiếc bánh đã làm | đọc từ `town/made.ts` |
+| `chapters` | 12 chương, mục tiêu, thắng / chơi lại | `chapters/data.ts` |
 | `map` | bản đồ, chạm để đi tới | `core/map.ts` |
+| `story` | kịch bản: cảnh thoại, thư của ông, nhật ký | `story/data.ts` |
+| `guide` | mẹo hướng dẫn từng bước, dấu chân dẫn đường, trang "How to play" | `guide/data.ts` |
+| `daily` | trang "Today": quà, hôm nay muốn làm gì, 3 việc nhỏ, món được ưa chuộng | `daily/data.ts`; lịch trong tuần ở `town/week.ts` |
+| `wishtree` | cây điều ước, tưới mỗi ngày một lần | `wishtree/data.ts` |
+| `finds` | kỷ vật rải trong thung lũng, bộ sưu tập 12 món | `finds/data.ts` |
+| `city` | mua lô đất, xây và sơn nhà, tiền thuê, cấp thành phố | `city/data.ts` |
+| `citizens` | người dân thành phố: đi chợ, ngồi quán, chờ tàu, về nhà | `citizens/data.ts` |
+| `train` | tàu hoả chạy vòng quanh, đi nhờ tàu | đầu file `train/index.ts`; đường ray và ga ở `core/citymap.ts` |
+| `balloon` | khinh khí cầu giữa các khu | đầu file `balloon/index.ts`; các bến ở `core/citymap.ts` |
+| `bike` | xe đạp của người chơi | đầu file `bike/index.ts` |
+| `traffic` | xe tải, người đạp xe, thuyền buồm, đàn vịt | `traffic/data.ts`; làn xe và luật nhường đường ở `core/roads.ts` |
 | `bag`, `menu` | túi đồ, menu | |
 
 ## Muốn thêm gì thì sửa ở đâu
@@ -41,10 +62,32 @@ nếu một file gọi sai chiều hoặc một module gọi thẳng module khá
 | Món ăn | một dòng trong `kitchen/data.ts` và món hàng cùng tên |
 | Loại cá | một dòng trong `fishing/data.ts` và món hàng cùng tên |
 | Đất rộng hơn, lối đi, hồ, cây, mảng hoa, địa điểm có tên | `core/map.ts` (chỉ có số liệu; `world.ts` dựng theo đó) |
+| Phố, nhà hàng xóm và quảng trường nhỏ quanh nhà của mèo | `TOWN_STREETS`, `TOWN_HOUSES`, `GREEN` trong `core/map.ts` |
+| Đồ đạc trong nhà | một dòng trong `FURNITURE` của `home/plan.ts`; model dựng ở `tools/art/build_room.py` |
+| Một thứ để xem hoặc làm trong nhà (trên bàn, trên kệ, trên tường) | ổ `roomThings` trong `town/slots.ts` |
+| Người gõ cửa buổi sáng | ổ `visitors` trong `town/slots.ts` |
+| Loại nhà, cửa hàng, công trình lớn | một mục trong `BUILDINGS` của `city/data.ts`, chỗ đứng trong `SIZE` và cửa trong `DOOR` của `core/citymap.ts`, model cùng tên |
+| Cấp thành phố, tiền thưởng, khu nào mở lúc nào | `RANKS` trong `city/data.ts` |
+| Lô đất, nhà có sẵn, đường phố, cầu, ga tàu, bến khinh khí cầu | `core/citymap.ts` (chỉ có số liệu; `city.ts` dựng theo đó) |
+| Một khu mới | `DISTRICTS`, đường, nhà và lô đất trong `core/citymap.ts`, rồi cho một cấp trong `RANKS` mở khu đó |
+| Xe, người đạp xe, thuyền, đàn vịt | một dòng trong `traffic/data.ts`; `npm run check` sẽ cho chạy thử |
+| Chỗ người dân hay tới, câu họ nói | `SPOTS`, `TALK` trong `citizens/data.ts`; câu riêng của chủ một cửa hàng là `line` trong `city/data.ts` |
 | Đồ trang trí | một dòng trong `decor/data.ts` và model cùng tên |
 | Cư dân | một mục trong `town/people.ts` và bộ model `<id>_head`, `<id>_body`… |
-| Nghề | một mục trong `trade/index.ts` |
-| Chương, mục tiêu | `chapters/data.ts` |
+| Nghề | một mục trong `trade/data.ts` và một màn làm thử trong `trade/morning.ts` |
+| Loại trà, câu khách nói | `tea/data.ts` |
+| Nguyên liệu mới trên khay của quầy trà | trong `tea/index.ts`: khai hình và tên ở `LOOKS`, thêm vào cuối `TRAY`, thêm một chỗ trong `TRAY_LOOK.wide`; đừng đổi thứ tự các món cũ |
+| Loại hoa, đồ trang trí bánh, màu kem | `town/made.ts` (dùng chung cho quầy, sổ kỷ niệm và sân ga) |
+| Dịp tặng hoa, đơn bánh | `flowers/data.ts`, `cake/data.ts` |
+| Ca làm mới | một module cắm một `Shift` vào ổ `shifts` (`town/shifts.ts`), xem mục dưới |
+| Một lựa chọn trên trang "Today" | ổ `todayCards` trong `town/slots.ts` |
+| Hoạt động theo ngày trong tuần | `town/week.ts` |
+| Chương, mục tiêu | `chapters/data.ts`, kèm một phần cùng thứ tự trong `story/data.ts` |
+| Lời thoại, thư, câu tán gẫu | `story/data.ts` |
+| Mẹo hướng dẫn, trang "How to play" | `STEPS` và `PAGES` trong `guide/data.ts` |
+| Quà hằng ngày, việc trên bảng tin | `GIFTS` và `JOBS` trong `daily/data.ts` |
+| Lời chúc trên cây điều ước | `WISHES` trong `wishtree/data.ts` |
+| Kỷ vật | một dòng trong `finds/data.ts` và model `find_<id>` |
 | Gameplay mới | một thư mục trong `modules/` và khai báo trong `modules/index.ts` |
 
 Tên trong mã (`carrot`, `bear`…) được lưu trong save của người chơi. Đổi tên hiển thị thì thoải mái, đừng đổi tên trong mã.
@@ -54,7 +97,11 @@ Tên trong mã (`carrot`, `bear`…) được lưu trong save của người ch�
 Không import nhau, mà qua bốn chỗ chung:
 
 1. **Ổ cắm** (`town/slots.ts`): thêm một phần vào chỗ của module khác. Ví dụ `farm` cắm hạt giống vào `storeGoods`, cửa hàng
-   tự hiện ra mà không cần biết `farm` là gì. Có ổ cho món bán, thẻ cửa hàng, nâng cấp, việc với cư dân, menu…
+   tự hiện ra mà không cần biết `farm` là gì. Có ổ cho món bán, thẻ cửa hàng, nâng cấp, việc với cư dân, menu, trang "Today"
+   (`todayParts`), câu tán gẫu (`smallTalk`), trang cuối chương (`endNotes`), hình nhỏ trên bản đồ (`mapPins`)…
+   Căn phòng của mèo cũng chỉ là chỗ cắm: cuốn sổ trên bàn là của `daily`, kỷ vật trên kệ là của `finds`, tấm ảnh trên tường là của
+   `memories`, người đưa thư gõ cửa là của `trade`. Tắt module nào thì chỉ thứ đó biến mất.
+   Người dân thành phố cũng vậy: ai có nhà cho họ ở thì thêm vào ổ `residents` (`town/residents.ts`).
 2. **Hệ số** (`core/bonus.ts`): đổi một con số của module khác. `farm` hỏi `bonus('growth', 1)`; nghề nông dân đăng ký nhân 1,34.
 3. **Bộ đếm** (`town/stats.ts`): `count('harvest')` ghi lại việc đã làm; mục tiêu chương hay module mới đọc bằng `stat('harvest')`.
 4. **Đồ dùng chung** trong `town/`: túi đồ, tiền, cư dân (`sendOn` nhờ một cư dân làm việc gì đó), độ thân.
@@ -75,10 +122,60 @@ Khai báo theo `GameModule` trong `core/module.ts`; phần nào không cần th�
 | `needs` | module bắt buộc phải có |
 
 Dữ liệu lưu: `slice('tên', () => giá trị ban đầu)`. Mỗi module một ngăn riêng. Thêm trường mới thì save cũ tự nhận giá trị
-ban đầu. Đổi dữ liệu xong thì gọi `touch()`.
+ban đầu. Đổi dữ liệu xong thì gọi `touch()`. Thêm `{ keep: true }` cho những gì phải còn lại khi người chơi chơi lại chương
+(quà, cây điều ước, bộ sưu tập, phần truyện đã xem).
 
 Việc kéo dài và chiếm nút bấm (thả câu, cầm đồ đi đặt) dùng `enterMode` trong `core/flow.ts`. Mini game phủ màn hình dùng
-`playMini` trong `core/mini.ts`.
+`playMini` trong `core/mini.ts`. Khi có thứ chở người chơi đi (tàu, khinh khí cầu) thì đặt `ride: true`: người chơi không tự đi
+được, và chương đợi họ xuống mới báo thắng. `focus` và `zoom` cho camera đi theo thứ khác và lùi ra xa.
+
+### Ca làm và cảnh diễn
+
+Hai kiểu trải nghiệm nhập vai dùng chung một nền là `Stage` (`core/stage.ts`): một cảnh 3D riêng, camera có khung hình cho màn
+dọc và màn ngang, đồ vật cầm được bằng ngón tay. Mỗi đồ vật có một nút trong suốt nằm trên nó, nên bàn phím và máy kiểm tra cũng
+dùng được.
+
+- **Ca làm** (`town/shop.ts`): một quầy hàng, khách tới, nói điều mình muốn, có phiếu ghi món. Module cắm một `Shift` vào ổ `shifts`;
+  trang "Today", cấp tay nghề, tiền công và trang tổng kết (`finishShift`) có sẵn. Mỗi khách xong là lưu ngay, nên bỏ dở giữa
+  chừng rồi quay lại vẫn còn nguyên.
+- **Khay kéo trên quầy** (`town/tray.ts`): `new Tray(stage, quầy, { gap, z, wide })` cho một hàng chỗ cố định. Màn hẹp thì kéo sang
+  trái, phải hoặc bấm mũi tên; màn rộng thì mọi món nằm sẵn trước mặt. Hiện quầy trà dùng khay này, quầy khác cắm vào được ngay.
+- **Cảnh diễn** (`town/scene.ts`): lớp `Play` cho nhân vật đi lại, nói, hỏi. Cả cảnh viết thành một hàm `async`, đọc từ trên xuống
+  dưới như kịch bản: `await play.go(…)`, `await play.say(…)`, `const chọn = await play.ask(…)`. Ví dụ: `reunion/index.ts`,
+  `trade/morning.ts`.
+
+Vài điều cần nhớ:
+
+- Dụng cụ trên quầy có chỗ cố định từ ca đầu tiên và không biến mất giữa chừng. Món chưa mở thì chừa sẵn chỗ kèm cấp sẽ mở; món mới
+  được giới thiệu đúng một lần. Bấm nhầm thứ tự thì nhắc nhẹ ("Lid first"), không khoá, không giấu.
+- Thời gian trong cảnh phải đi qua `stage.wait` và `stage.glide`, đừng dùng `setTimeout`: game tạm dừng thì cảnh cũng dừng.
+- Người chơi thoát giữa chừng thì các lệnh `await` còn lại không bao giờ chạy tiếp. Vì vậy thưởng và lưu phải làm ngay khi việc
+  xong, đừng để dồn tới cuối.
+- Trong cảnh dùng chất liệu `paint`, không dùng `houseMat` (loại này tự mờ đi quanh nhân vật chính ở thị trấn).
+- Thứ người chơi tự làm ra (bó hoa, bánh) lưu bằng vài con số trong `town/made.ts` và dựng lại được ở bất cứ đâu.
+
+### Giao diện của module
+
+Nguyên tắc: **mỗi màn hình một điểm nhấn**. Một bảng có một hình lớn, một câu cho biết bảng để làm gì, và nhiều nhất một nút màu
+san hô. Phần còn lại để phẳng, không khung, không viền.
+
+- Nút ở góc màn hình: `addTool(tên, id biểu tượng, mở)`; biểu tượng là hình chụp model, khai trong `icons`.
+- Bảng: `openPanel(tiêu đề, vẽ, { img, tone, sub, spend, foot })`. `img` là hình lớn trên cùng, `tone` là sắc màu ở phần đầu
+  (`var(--leaf)`…), `sub` là câu dưới tiêu đề, `spend: true` giữ túi tiền sáng khi bảng có thứ để mua, `foot` là các nút luôn nằm
+  ở cuối bảng. Tiêu đề, `img` và `sub` có thể là hàm nếu thay đổi khi bảng đang mở.
+- Nút: `button(chữ, việc)` là nút nhẹ. Thêm `'main'` cho việc chính (mỗi bảng một nút), `'gold'` cho phần thưởng chờ nhận, `'plain'`
+  cho việc phụ.
+- Dòng và ô có sẵn trong `town/cells.ts`: `row` (dòng có nút), `link` (chạm cả dòng để đi tới), `cell` (ô món đồ), `tick` (đã xong).
+  Xếp các dòng vào một `el('div', { class: 'list' }, …)`. Dùng chúng trước khi viết kiểu dáng mới.
+- Thêm vào menu: `menuParts` nhận trang (`pages`), công tắc (`switches`) và nút phụ (`buttons`). Thêm vào trang "Today": `todayParts`
+  nhận một dòng `row` hoặc `link`.
+
+Ba công cụ nữa mà module nào cũng dùng được:
+
+- `speak([...])` trong `core/talk.ts`: cho cư dân nói ở dải lời thoại phía dưới; `hint({...})` hiện một mẹo cho tới khi gỡ.
+- `today` trong `town/today.ts`: hôm nay là ngày thứ mấy, người chơi đã ghé bao nhiêu ngày. `dice(ngày)` cho số ngẫu nhiên
+  giống nhau suốt cả ngày, nên mở lại game không đổi được quà hay việc.
+- `lead.at` trong `town/lead.ts`: tạm dời mũi tên chỉ đường khỏi mục tiêu của chương.
 
 ### Ví dụ: bụi dâu dại
 
@@ -135,12 +232,31 @@ export const forageModule: GameModule = {
 Thêm vào `src/modules/index.ts` một dòng `import` và một dòng trong `MODULES` là xong. Muốn chương nào đó yêu cầu hái dâu dại,
 thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawberries', at: 'wild' }`.
 
+## Thành phố dựng từ đâu
+
+- `core/citymap.ts` là toàn bộ số liệu: sông, cầu, đường, ray, ga, nhà có sẵn, lô đất. `x` sang phải, `z` về phía camera, nhà nhìn về phía camera.
+- `core/city.ts` dựng cảnh theo số liệu đó. `core/lines.ts` lo những thứ chạy theo đường: vị trí trên ray, khoảng cách tới phố.
+- Model nằm trong `src/assets/city.glb`, dựng bằng `tools/art/build_city.py`. Xe và tàu ở `build_rides.py`, đồ đạc ngoài phố ở
+  `build_street.py`, phần dùng chung (bo góc, bánh xe, vải…) ở `parts.py`; các file này được gọi từ script chính. Phần mái và phần tường tô màu riêng, nên một model
+  nhà dùng được với mọi màu.
+- Chỉ người dân ở quanh người chơi mới thật sự có trong cảnh (nhiều nhất 13), nên thêm nhà không làm game chậm vì đông người.
+- Tên lô đất (`m1`, `g2`…) và tên loại nhà được lưu trong save: thêm thì được, đừng đổi tên hay dùng lại tên cũ cho chỗ khác.
+
+### Xe cộ chạy thế nào
+
+- `core/roads.ts` tự dựng làn xe từ đường trong `citymap.ts`: mỗi đường hai làn, đi bên phải, qua ngã tư theo đường cong. File này chỉ
+  tính toán, không vẽ gì, nên kiểm tra được mà không cần mở game.
+- Xe giữ khoảng cách với xe trước, nhường nhau ở ngã tư và dừng khi có người đứng trên đường, kể cả mèo.
+- `modules/traffic` chỉ khai báo ai chạy, bắt đầu ở đâu, rồi đặt model vào chỗ mà `core/roads.ts` tính ra.
+- Thêm hoặc sửa đường trong `citymap.ts` thì làn xe tự đổi theo. Nếu có chỗ đi không được, `npm run check` chỉ ra làn nào.
+
 ## Khi có lỗi
 
 - Một module bị lỗi thì chỉ module đó dừng; lỗi được báo một lần trong console kèm tên module, phần còn lại vẫn chạy.
 - Thử game khi thiếu một module: `npm run dev` rồi mở `?off=fishing` (nhiều module thì cách nhau dấu phẩy). Mục tiêu chương cần
   module đó sẽ tự được bỏ qua. Chỉ có tác dụng khi phát triển.
 - Mỗi module có file `style.css` riêng nếu cần; kiểu dáng dùng chung nằm ở `core/ui.css`.
+- Preview trong Falcon IDE báo một lỗi mà `npm run dev` không có: máy chủ Preview đang giữ bản cũ của một file. Lưu lại file đó một lần.
 
 ## Save của bản đầu tiên
 

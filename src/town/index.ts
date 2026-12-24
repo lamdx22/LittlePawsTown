@@ -3,9 +3,10 @@ import type { GameModule } from '../core/module';
 import { shot } from '../core/view';
 import { folkService } from './folk';
 import { ITEM_IDS } from './items';
+import { todayService } from './today';
 
 const itemsService: GameModule = {
   id: 'items',
   icons() { for (const i of ITEM_IDS) shot(i, [`item_${i}`], 0.35, 0.5); },
 };
-export const TOWN: GameModule[] = [itemsService, folkService];
+export const TOWN: GameModule[] = [itemsService, todayService, folkService];

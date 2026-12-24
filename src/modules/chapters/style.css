@@ -1,9 +1,14 @@
-#ui .goals { margin-top: .5em; padding: .5em .7em .6em; border-radius: .8em; background: #fffaebeb; box-shadow: 0 2px 8px #2f5a4a40; width: 100%; text-align: left; display: block; }
-.goals h2 { margin: 0 0 .25em; font: 800 .95em/1.2 Baloo, sans-serif; color: var(--plum); }
-.goal { display: grid; grid-template-columns: 1fr auto; gap: 0 .5em; font-size: .88em; padding: .12em 0; }
-.goal b { font-weight: 800; }
-.goal i { grid-column: 1/3; height: .32em; border-radius: 1em; background: #e2cba0; overflow: hidden; display: block; }
-.goal i::after { content: ''; display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: 1em; background: var(--leaf); transition: width .4s; }
-.goal.done { color: var(--leaf2); }
-.goal.lead > span::before { content: ''; display: inline-block; width: 0; height: 0; border: .32em solid transparent; border-left: .5em solid var(--red); margin-right: .1em; }
-.end .prize { font: 800 1.7em Baloo, sans-serif; display: inline-flex; align-items: center; gap: .3em; }
+/* one goal at a time: the next one, and a touch leads there */
+#ui .goals { max-width: 100%; padding: .55em 1em .55em .7em; border-radius: 1.4em; background: var(--card); box-shadow: var(--lift); text-align: left; transition: opacity .4s; }
+#ui .goals:not(:has(.lead)), .goals .goal:not(.lead) { display: none; }
+.goal { display: grid; grid-template-columns: 1.5em 1fr auto; align-items: center; gap: .6em; line-height: 1.15; }
+.goal b { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--soft); }
+.goal i { width: 1.5em; height: 1.5em; border-radius: 50%; background: radial-gradient(circle, var(--card) 47%, #0000 50%), conic-gradient(var(--leaf) calc(var(--p) * 1turn), #3b2a241f 0); }
+.goal.done i { background: var(--leaf); display: grid; place-items: center; }
+.goal.done i::after { content: ''; width: .36em; height: .68em; margin-top: -.14em; border: solid #fff; border-width: 0 .19em .19em 0; rotate: 42deg; }
+.todo .goal { padding: .7em 1.1em; }
+.todo .goal + .goal { box-shadow: 0 -1.5px 0 var(--line); }
+.todo .goal.done { color: var(--soft); }
+.end .prize { font: 800 2.1em Baloo, sans-serif; display: inline-flex; align-items: center; gap: .3em; margin: .35em 0 .3em; }
+/* the title of the chapter has the screen to itself */
+#ui > div:has(.title) .goals { opacity: 0; }

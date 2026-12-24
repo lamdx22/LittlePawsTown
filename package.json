@@ -6,11 +6,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "check": "node tools/check-modules.mjs && tsc",
+    "check": "node tools/check-modules.mjs && node tools/check-traffic.mjs && tsc",
     "build": "npm run check && vite build",
     "preview": "vite preview",
     "art:pack": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/town.raw.glb src/assets/town.glb --level medium",
-    "art:pack-folk": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/folk.raw.glb src/assets/folk.glb --level medium"
+    "art:pack-folk": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/folk.raw.glb src/assets/folk.glb --level medium",
+    "art:pack-city": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/city.raw.glb src/assets/city.glb --level medium",
+    "art:pack-shop": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/shop.raw.glb src/assets/shop.glb --level medium",
+    "art:pack-room": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/room.raw.glb src/assets/room.glb --level medium"
   },
   "dependencies": {
     "@falcongames/game-client-sdk": "^2.1.0",

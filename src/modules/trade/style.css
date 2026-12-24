@@ -1,0 +1,8 @@
+/* the three cards in Grandpa's letter */
+#ui .trades .answer { padding: .55em .35em .65em; }
+.trades .answer img { width: 3.9em; height: 3.9em; }
+.trades .answer small { min-height: 2.4em; }
+#ui .prize-trade { display: grid; justify-items: center; gap: .3em; padding: .4em 0 1em; text-align: center; }
+.prize-trade img { width: 7em; height: 7em; object-fit: contain; }
+.prize-trade p { margin: 0; font-size: 1.12em; line-height: 1.3; text-wrap: balance; }
+@media (min-aspect-ratio: 1/1) { .trades .answer small { min-height: 0; } .trades .answer img { width: 3em; height: 3em; } #ui .prize-trade > img { display: none; } }

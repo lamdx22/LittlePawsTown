@@ -1,4 +1,4 @@
-# The second cast of Little Paws Town: eleven animals, each with a face, a build and clothes of their own.
+# The second cast of Little Paws Town: twelve animals, each with a face, a build and clothes of their own.
 # Builds them into tools/art/folk.raw.glb; `npm run art:pack-folk` compresses that to src/assets/folk.glb.
 #
 # The first cast stays where it was (build_town.py, town.glb). This script only borrows that file's modelling helpers
@@ -478,6 +478,54 @@ def face_cat(m, e, c):
     return h.on(0, 0, -.03)
 
 
+def face_grandpa(m, e, c):
+    """An old cat home from the sea: spectacles, a proud moustache, a knitted cap."""
+    h = Head(m, .41, .36, .335, .12)
+    h.skin(c["fur"], lambda p: mix(c["fur"], c["light"], ss(.06, -.3, p.z + abs(p.x) * .3) * ss(.05, .4, -p.y)))
+    m.ball(.13, h.on(0, -.32, -.052), c["light"], scale=(1.4, .8, .84), sub=3)
+    m.ball(.036, h.on(0, -.13, .036), "#d98088", scale=(1.35, .8, .85), sub=2)
+    for s in (-1, 1):
+        ear_cone(m, h, s, c["fur"], "#f0c4bc", (.15, .27), (.46, .74), .42)
+        eye(e, h.on(s * .47, -.02, -.012), s * .47, "#5b8fc9", .074, s, tall=1.05)
+        # brows and the moustache, all in soft tufts
+        for k in range(4):
+            m.ball(.036, h.on(s * (.26 + k * .13), .43 - k * k * .012, .024), "#ffffff", scale=(1.3, .7, .62), rot=(0, s * (.25 + k * .1), 0), sub=2)
+        for k in range(6):
+            m.ball(.052 - k * .005, h.on(s * (.08 + k * .105), -.31 - math.sin(k * .55) * .06, .066 - k * .006), "#ffffff", scale=(1.25, .75, .8), rot=(0, s * (.5 - k * .12), 0), sub=2)
+        # round spectacles
+        g = Vector(h.on(s * .47, -.02, .055))
+        r = .108
+        side = Vector((cos(s * .47), sin(s * .47), 0))
+        m.tube([g + side * (r * cos(a)) + Vector((0, 0, r * sin(a))) for a in [2 * pi * i / 22 for i in range(23)]], .0115, "#d9a43c", seg=6, grad=0)
+        m.tube([g + side * (s * r), h.on(s * 1.05, .03, .02), h.on(s * 1.45, .06, .0)], .009, "#d9a43c", seg=5, grad=0)
+    a, b = Vector(h.on(-.47, -.02, .055)), Vector(h.on(.47, -.02, .055))
+    m.tube([a + Vector((cos(-.47) * .108, sin(-.47) * .108, 0)), (0, min(a.y, b.y) - .055, a.z + .03), b - Vector((cos(.47) * .108, sin(.47) * .108, 0))], .0105, "#d9a43c", seg=6, smooth=3, grad=0)
+    whiskers(m, h, "#ffffff")
+    for x in (-.05, .0, .05):
+        m.ball(.05, h.on(x * 2.6, -.62, .0), "#ffffff", scale=(.7, .6, 1.25), sub=2)       # a short beard
+    t = Mesh("hat")
+    t.lathe([(.275, .0), (.3, .02), (.302, .075), (.282, .09)], "#f3efe4", seg=28)
+    for i in range(28):
+        a = 2 * pi * i / 28
+        t.tube([(.3 * cos(a), .3 * sin(a), .012), (.302 * cos(a), .302 * sin(a), .08)], .012, "#fffdf4", seg=4, grad=0)
+    t.lathe([(.276, .08), (.27, .14), (.235, .205), (.16, .25), (.06, .27), (.01, .272)], c["b"], seg=28)
+    for z, r in ((.125, .275), (.17, .258), (.21, .23)):
+        t.tube([(r * cos(a), r * sin(a), z) for a in [2 * pi * i / 24 for i in range(25)]], .008, "#2f5488", seg=4, grad=0)
+    t.ball(.062, (0, 0, .295), "#fffdf4", sub=2, bump=.25)
+    merge(m, t, T((0, .035, h.up + .235), (-.16, 0, .06)))
+    return h.on(0, 0, -.03)
+
+
+def wear_grandpa(m, c):
+    wear_waistcoat(m, c)
+    # a striped scarf from his sister
+    for i in range(20):
+        a = 2 * pi * i / 20
+        m.ball(.05, m.at(a, .425, .02), "#e8a23c" if i // 2 % 2 else "#fff4e0", scale=(1, 1, .85), sub=2)
+    for i in range(6):
+        m.box((.1, .035, .045), m.at(.42, .37 - i * .042, .045), "#e8a23c" if i % 2 else "#fff4e0", rot=(0, 0, .42), bevel=.012)
+
+
 def face_bunny(m, e, c):
     h = Head(m, .375, .345, .335, .17)
     h.skin(c["fur"], lambda p: mix(c["fur"], "#ffffff", ss(.1, -.35, p.z) * ss(.0, .5, -p.y)))
@@ -747,6 +795,8 @@ def build():
            wear_postman, face_raccoon, cuff="#f3c24a", pants="#33416b", boot="#4b3a3a", hand="#4a4656", tail=tail_ringed, fat=.98, leg=.02)
     animal("duck", dict(fur="#fffdf4", light="#ffffff", dark="#e0d4b8", a="#a9d8e6", b="#c2486a", t="#f3a24a"),
            wear_smock, face_duck, wing="#fffdf4", web="#f79a33", tail=tail_duck, fat=1.08, leg=-.06)
+    animal("grandpa", dict(fur="#8f96a8", light="#f7f7fa", dark="#666d80", a="#4d7a5a", b="#3f6aa3", t="#e8a23c"),
+           wear_grandpa, face_grandpa, sleeve="#fff6e6", pants="#6b5442", boot="#5a3a2a", tail=tail_cat, fat=1.12, leg=-.03)
 
 
 def run():

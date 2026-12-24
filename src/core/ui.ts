@@ -97,20 +97,41 @@ export function closePanel(): void {
   closed = undefined;
   f?.();
 }
-/** `draw` fills the body and is called again by the returned function after something changes. */
-export function openPanel(heading: string, draw: (body: HTMLElement, redraw: () => void) => void, opts: { fixed?: boolean; wide?: boolean; onClose?: () => void } = {}): () => void {
+export interface PanelLook {
+  /** no way out but the buttons on the page */
+  fixed?: boolean;
+  wide?: boolean;
+  /** the one picture the page is about, by its icon id */
+  img?: string | (() => string);
+  /** a hint of colour at the top, as a CSS colour or one of the kit's variables: `var(--leaf)` */
+  tone?: string;
+  /** one line under the heading: what this page is for, or how things stand */
+  sub?: string | (() => Node | string);
+  /** something can be bought here: the purse stays in sight */
+  spend?: boolean;
+  /** What to do here, always in sight at the foot of the page. One of them may be a `main` button. */
+  foot?: (redraw: () => void) => (HTMLElement | null | false | undefined)[];
+  onClose?: () => void;
+}
+const said = <T>(v: T | (() => T)): T => (typeof v === 'function' ? (v as () => T)() : v);
+/** `draw` fills the body. It, the heading and the foot are drawn again by the returned function after something changes. */
+export function openPanel(heading: string | (() => string), draw: (body: HTMLElement, redraw: () => void) => void, opts: PanelLook = {}): () => void {
   closePanel();
   closed = opts.onClose;
-  const body = el('div', { class: 'body' });
+  const head = el('header'), body = el('div', { class: 'body' }), foot = el('div', { class: 'foot' });
+  const panel = el('div', { class: opts.wide ? 'panel wide' : 'panel', role: 'dialog', style: opts.tone ? `--tone:${opts.tone}` : '' }, head, body);
   const redraw = (): void => {
-    const y = body.scrollTop;
+    const y = body.scrollTop, name = said(heading), img = said(opts.img), sub = opts.sub && said<Node | string>(opts.sub);
+    panel.setAttribute('aria-label', name);
+    head.replaceChildren(...[img && icons[img] ? icon(img) : null, el('h1', {}, name), sub ? el('div', { class: 'sub' }, sub) : null, opts.fixed ? null : el('button', { class: 'x', 'aria-label': 'Close', onclick: closePanel }, '✕')].filter((e) => e !== null));
     body.replaceChildren();
     draw(body, redraw);
     body.scrollTop = y;
+    const buttons = (opts.foot?.(redraw) ?? []).filter((e): e is HTMLElement => !!e);
+    foot.replaceChildren(...buttons);
+    if (buttons.length) panel.append(foot); else foot.remove();
   };
-  const panel = el('div', { class: opts.wide ? 'panel wide' : 'panel', role: 'dialog', 'aria-label': heading },
-    el('header', {}, el('h1', {}, heading), !opts.fixed && el('button', { class: 'x', 'aria-label': 'Close', onclick: closePanel }, '✕')), body);
-  veil = el('div', { class: 'veil' }, panel);
+  veil = el('div', { class: opts.spend ? 'veil spend' : 'veil' }, panel);
   // The touch that opened the panel ends with a click, and that click lands on whatever is under the finger by then:
   // ignore clicks until a press has begun on the panel itself (a click from the keyboard or a script has detail 0).
   let pressed: EventTarget | null = null;

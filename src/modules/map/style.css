@@ -1,6 +1,16 @@
-.map { position: relative; border-radius: .9em; overflow: hidden; border: .22em solid #fffdf4; box-shadow: 0 2px 8px #2f5a4a40; cursor: pointer; pointer-events: auto; }
+.map { position: relative; border-radius: 1.4em; overflow: hidden; cursor: pointer; pointer-events: auto; }
 .map img { width: 100%; height: auto; }
-#ui .map button { position: absolute; transform: translate(-50%, -50%); padding: .1em .55em; border-radius: 1em; background: #fffaeb; color: #2f6d74; font: 800 .82em/1.45 Baloo, sans-serif; white-space: nowrap; box-shadow: 0 1px 4px #2f5a4a66; }
-.map i { position: absolute; width: 1em; height: 1em; margin: -.5em; border-radius: 50%; background: var(--red); border: .2em solid #fff; box-shadow: 0 1px 5px #0006; animation: here 1.4s ease-in-out infinite; pointer-events: none; }
+#ui .map button { position: absolute; transform: translate(-50%, -50%); padding: .1em .7em; border-radius: 1em; background: var(--card); color: var(--ink); font: 800 .84em/1.5 Baloo, sans-serif; white-space: nowrap; box-shadow: 0 .1em .35em #2f3a4a80; z-index: 1; }
+#ui .map .pin { padding: 0; width: 1.9em; height: 1.9em; border-radius: 50%; display: grid; place-items: center; z-index: 0; }
+#ui .map .pin img { width: 1.55em; height: 1.55em; }
+#ui .map .pin.plot { width: 1.25em; height: 1.25em; background: #ffe9a8; }
+#ui .map .pin.plot img { width: 1em; height: 1em; }
+.legend { display: flex; flex-wrap: wrap; gap: .3em 1.1em; justify-content: center; margin-top: .6em; font-size: .92em; color: var(--soft); }
+.legend span { display: inline-flex; align-items: center; gap: .35em; }
+.legend img { width: 1.5em; height: 1.5em; }
+.legend i { width: .85em; height: .85em; border-radius: 50%; background: var(--red); border: .16em solid #fff; box-shadow: 0 0 0 .08em var(--edge); }
+.map i { z-index: 2; position: absolute; width: 1em; height: 1em; margin: -.5em; border-radius: 50%; background: var(--red); border: .2em solid #fff; box-shadow: 0 1px 5px #0006; animation: here 1.4s ease-in-out infinite; pointer-events: none; }
 @keyframes here { 50% { transform: scale(1.3); } }
-@media (max-width: 520px) { #ui .map button { font-size: .66em; padding: .1em .4em; } }
+.atlas { overflow-x: auto; margin: 0 -1.1em; padding: 0 1.1em; scrollbar-width: none; pointer-events: auto; }
+.atlas::-webkit-scrollbar { display: none; }
+@media (max-aspect-ratio: 1/1) { .map { width: 215%; } }

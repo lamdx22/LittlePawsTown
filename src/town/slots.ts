@@ -1,5 +1,6 @@
 // The sockets of the town: how a module adds to a place that belongs to another one, without either knowing the other.
 // Plug in from a module's `init`. (Numbers are changed through core/bonus.ts instead.)
+import type { Object3D } from 'three';
 import { slot } from '../core/slot';
 import type { ItemId } from './items';
 import type { NpcId } from './people';
@@ -54,6 +55,71 @@ export interface Gauge {
 }
 export const gauges = slot<Gauge>();
 
+/** A row on the "Today" page: something a new day brings. */
+export interface TodayPart {
+  /** there is something to collect or to do right now */
+  waiting(): boolean;
+  /** one row, made with `row` or `link` from cells.ts */
+  draw(redraw: () => void): HTMLElement | null;
+}
+export const todayParts = slot<TodayPart>();
+
+/** One answer to "What would you like to do today?", besides the shifts. */
+export interface TodayCard {
+  img: string;
+  name: string;
+  text: string;
+  /** a word in the corner that makes it stand out */
+  badge?: string;
+  faces?: string[];
+  /** somebody counts on the player: it is shown first, and larger */
+  promised?: boolean;
+  /** what happens when it is chosen; the page is closed by then. Without it the card only tells what is coming */
+  run?(): void;
+}
+export const todayCards = slot<() => TodayCard | null>();
+
+/** Something a neighbour might say in a chat right now; null when nothing comes to mind. */
+export const smallTalk = slot<(id: NpcId) => string | null>();
+
+/** Something to add to the page at the end of a chapter (counted from 0). */
+export const endNotes = slot<(chapter: number) => HTMLElement | null>();
+
 /** A part of the menu, made anew each time the menu opens. */
-export interface MenuPart { text?(): string; buttons?(redraw: () => void): HTMLElement[]; note?(): string | null }
+export interface MenuPart {
+  /** the line under the heading */
+  text?(): string;
+  /** what stands on top of the page */
+  top?(): HTMLElement | null;
+  /** other pages one can open from here */
+  pages?: { img: string; name: string; open(): void }[];
+  switches?: { name: string; on(): boolean; flip(): void }[];
+  /** seldom needed: small, at the end */
+  buttons?(redraw: () => void): HTMLElement[];
+  note?(): string | null;
+}
 export const menuParts = slot<() => MenuPart>();
+
+/** A small picture on the map: a station, a plot for sale. Asked each time the map opens. */
+export interface MapPin { x: number; z: number; img: string; name: string }
+export const mapPins = slot<() => MapPin[]>();
+
+/** Where in the player's room something of a module can lie. */
+export type RoomSpot = 'table' | 'shelf' | 'wall';
+/** Something in the player's room that belongs to another module. The room knows where it goes, this says what it is. */
+export interface RoomThing {
+  spot: RoomSpot;
+  name: string;
+  /** left out: always there */
+  shown?(): boolean;
+  /** something in it waits for the player */
+  waiting?(): boolean;
+  open(): void;
+  /** models to put there, made anew each time the room is entered */
+  models?(): Object3D[];
+}
+export const roomThings = slot<RoomThing>();
+
+/** Somebody who comes to the player's door. `come` is what happens once it is open: the room is gone by then. */
+export interface Visitor { img: string; name: string; line: string; waiting(): boolean; come(): void }
+export const visitors = slot<Visitor>();

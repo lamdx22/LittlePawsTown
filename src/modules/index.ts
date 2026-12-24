@@ -2,19 +2,36 @@
 // Adding one: write its folder, add it here. Taking one out: remove its line. No other file has to change.
 import type { GameModule } from '../core/module';
 import { bagModule } from './bag';
+import { balloonModule } from './balloon';
+import { bikeModule } from './bike';
+import { cakeModule } from './cake';
 import { chaptersModule } from './chapters';
+import { citizensModule } from './citizens';
+import { cityModule } from './city';
+import { dailyModule } from './daily';
 import { decorModule } from './decor';
 import { farmModule } from './farm';
+import { findsModule } from './finds';
 import { fishingModule } from './fishing';
+import { flowersModule } from './flowers';
+import { guideModule } from './guide';
 import { kitchenModule } from './kitchen';
 import { mapModule } from './map';
+import { memoriesModule } from './memories';
+import { homeModule } from './home';
 import { menuModule } from './menu';
 import { neighboursModule } from './neighbours';
 import { ordersModule } from './orders';
+import { reunionModule } from './reunion';
 import { stallModule } from './stall';
 import { storeModule } from './store';
+import { storyModule } from './story';
+import { teaModule } from './tea';
 import { tradeModule } from './trade';
+import { trafficModule } from './traffic';
+import { trainModule } from './train';
 import { upgradesModule } from './upgrades';
+import { wishtreeModule } from './wishtree';
 
 export const MODULES: GameModule[] = [
   bagModule,
@@ -28,7 +45,24 @@ export const MODULES: GameModule[] = [
   tradeModule,
   kitchenModule,
   fishingModule,
+  teaModule,
+  flowersModule,
+  cakeModule,
+  reunionModule,
   decorModule,
   mapModule,
+  storyModule,
+  memoriesModule,
+  dailyModule,
+  wishtreeModule,
+  findsModule,
+  trainModule,
+  trafficModule,
+  balloonModule,
+  cityModule,
+  citizensModule,
+  bikeModule,
+  homeModule,
   menuModule,
+  guideModule,
 ];

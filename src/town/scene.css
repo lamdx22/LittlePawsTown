@@ -1,0 +1,23 @@
+/* ── a little play (town/scene.ts): what is said, what to answer, what to do ── */
+.scene-foot { position: absolute; left: 50%; bottom: var(--bottom); width: min(38em, 100% - 20px); translate: -50% 0; display: grid; gap: .6em; justify-items: center; }
+/* over whatever else lies on the set; the set keeps its layers to itself, so a page opens above them all */
+.scene-foot, .stage .shop-top { z-index: 2; }
+.scene-foot > * { animation: in .2s ease-out; }
+#ui .scene-foot .words { position: relative; text-wrap: pretty; }
+.scene-foot .words[disabled] .more { display: none; }
+#ui .scene-foot .words.task { background: #f4fae6; }
+.scene-foot > .btn { min-width: min(16em, 100%); }
+.answers { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .6em; width: 100%; }
+#ui .answer { display: grid; justify-items: center; align-content: start; gap: .25em; padding: .7em .6em .8em; border-radius: 1.5em; background: var(--card); color: var(--ink); box-shadow: 0 .3em 1.4em #2a1c2e4d; text-align: center; }
+#ui .answer:active { scale: .97; }
+.answer img { width: 3.6em; height: 3.6em; object-fit: contain; }
+.answer b { display: block; font: 800 1.05em/1.15 Baloo, sans-serif; text-wrap: balance; }
+.answer small { display: block; margin-top: .15em; font-size: .86em; line-height: 1.2; color: var(--soft); text-wrap: balance; }
+#ui .answer.on { box-shadow: 0 0 0 .2em var(--red), 0 .3em 1.4em #2a1c2e4d; }
+.page-turn { position: absolute; inset: 0; background: #fffaf0; animation: page-turn .36s ease-in both; pointer-events: none; }
+.page-turn.off { opacity: 0; transition: opacity .42s ease-out; animation: none; }
+@keyframes page-turn { from { opacity: 0; } to { opacity: 1; } }
+@media (min-aspect-ratio: 1/1) {
+  #ui .answer { grid-template-columns: auto 1fr; align-items: center; align-content: center; text-align: left; justify-items: start; }
+  #ui .answer:not(:has(img)) { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+}

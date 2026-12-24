@@ -12,7 +12,8 @@ import { ITEMS } from '../../town/items';
 import type { ItemId } from '../../town/items';
 import { NPCS } from '../../town/people';
 import type { NpcId } from '../../town/people';
-import { errands, gauges } from '../../town/slots';
+import { errands, gauges, smallTalk } from '../../town/slots';
+import { count } from '../../town/stats';
 import './style.css';
 
 /** Milliseconds until a chat, or a present, counts again. */
@@ -29,8 +30,9 @@ function talk(f: Folk): void {
   me.face(a.pos.x, a.pos.z);
   f.busy = true;
   if (a.pose === 'none') a.strike('talk');
-  if (since(lastTalk[id]) > CHAT_AGAIN) { lastTalk[id] = Date.now(); befriend(id, 1); }
-  let line = hearts(id) >= 1 && Math.random() < 0.45 ? `Between us? Nothing beats ${ITEMS[pick(n.likes)].name.toLowerCase()}.` : pick(n.lines);
+  if (since(lastTalk[id]) > CHAT_AGAIN) { lastTalk[id] = Date.now(); befriend(id, 1); count('talked'); }
+  const news = smallTalk.all().map((q) => q(id)).filter((s) => s !== null);
+  let line = news.length && Math.random() < 0.6 ? pick(news) : hearts(id) >= 1 && Math.random() < 0.45 ? `Between us? Nothing beats ${ITEMS[pick(n.likes)].name.toLowerCase()}.` : pick(n.lines);
   let gifting = false;
 
   const present = (item: ItemId): void => {
@@ -40,26 +42,29 @@ function talk(f: Folk): void {
     line = love ? `${ITEMS[item].name}! How did you know?` : 'For me? That is kind of you.';
     befriend(id, love ? 5 : 2);
     a.strike('cheer');
+    count('gifted');
     sfx(love ? 'heart' : 'good');
     gifting = false;
   };
   openPanel(n.name, (b, redraw) => {
-    b.append(el('div', { class: 'who' }, icon(`face_${id}`), el('div', {},
-      el('small', {}, n.job),
-      el('div', { class: 'hearts', 'aria-label': `${hearts(id)} of ${MAX_HEARTS} hearts` }, el('b', {}, '♥'.repeat(hearts(id))), '♥'.repeat(MAX_HEARTS - hearts(id))),
-      el('p', { class: 'say' }, line))));
+    b.append(el('p', { class: 'say' }, line));
     if (gifting) {
-      b.append(el('h3', {}, 'Give one as a present'), el('div', { class: 'grid' }, ...goods().map((i) => cell(i, has(i), () => { present(i); redraw(); }))),
-        el('div', { class: 'foot' }, button('Back', () => { gifting = false; redraw(); }, 'plain')));
+      b.append(el('h3', {}, 'Give one as a present'), el('div', { class: 'grid' }, ...goods().map((i) => cell(i, has(i), () => { present(i); redraw(); }))));
       return;
     }
-    const wait = since(lastGift[id]) < GIFT_AGAIN;
-    b.append(
-      ...errands.all().map((e) => e.draw(id, (s) => { line = s; a.strike('cheer'); }, redraw)).filter((e) => e !== null),
-      el('div', { class: 'foot' },
-        button(wait ? 'Gift given' : 'Give a gift', () => { gifting = true; sfx('tap'); redraw(); }, 'plain', wait || !goods().length),
-        button('Bye!', closePanel)));
-  }, { onClose: () => { f.busy = false; if (a.pose === 'talk' || a.pose === 'cheer') a.strike('none'); } });
+    const asked = errands.all().map((e) => e.draw(id, (s) => { line = s; a.strike('cheer'); }, redraw)).filter((e) => e !== null);
+    if (asked.length) b.append(el('div', { class: 'list' }, ...asked));
+  }, {
+    img: `face_${id}`, tone: 'var(--leaf)',
+    sub: () => el('span', {}, n.job, el('span', { class: 'hearts', role: 'img', 'aria-label': `${hearts(id)} of ${MAX_HEARTS} hearts` }, el('b', {}, '♥'.repeat(hearts(id))), '♥'.repeat(MAX_HEARTS - hearts(id)))),
+    foot: (redraw) => {
+      if (gifting) return [button('Back', () => { gifting = false; redraw(); })];
+      const wait = since(lastGift[id]) < GIFT_AGAIN;
+      if (wait || !goods().length) return [button('Bye!', closePanel)];
+      // the coloured button is the order when there is something to deliver, else the present
+      return [button('Bye!', closePanel, 'plain'), button('Give a gift', () => { gifting = true; sfx('tap'); redraw(); }, ready(id) ? '' : 'main')];
+    },
+    onClose: () => { f.busy = false; if (a.pose === 'talk' || a.pose === 'cheer') a.strike('none'); } });
 }
 
 export const neighboursModule: GameModule = {

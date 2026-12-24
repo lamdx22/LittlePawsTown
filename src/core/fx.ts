@@ -13,6 +13,8 @@ const c = new THREE.Color();
 for (let i = 0; i < N; i++) mesh.setColorAt(i, c.set('#fff'));
 
 export function initFx(): void { scene.add(mesh); }
+/** Where they fly: in the town, or on a set of its own. */
+export function fxIn(place: THREE.Object3D = scene): void { place.add(mesh); for (const b of bits) b.life = 0; }
 export function burst(at: THREE.Vector3, colors: string[], n: number, k: { up?: number; out?: number; size?: number; life?: number; g?: number; y?: number; flat?: boolean; spread?: number } = {}): void {
   for (let i = 0; i < n; i++) {
     const b = bits[head], a = Math.random() * 6.28, r = (k.out ?? 1.2) * (0.3 + Math.random() * 0.7), w = k.spread ?? 0.15;

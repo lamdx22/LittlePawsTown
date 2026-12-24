@@ -1,0 +1,5 @@
+/* The room has a door: no second way out. The name of the chapter may hang on its wall. */
+.stage.room .shop-top { display: none; }
+.staged:has(.stage.room) .title { display: block; pointer-events: none; }
+@media (max-aspect-ratio: 1/1) { .staged:has(.stage.room) .title { top: calc(var(--top) + 1.2em); } }
+@media (min-aspect-ratio: 1/1) { .staged:has(.stage.room) .title { top: 5%; font-size: .82em; } }

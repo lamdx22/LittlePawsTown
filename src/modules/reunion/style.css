@@ -1,0 +1,24 @@
+/* what the camera sees, with the rest a little darker */
+.finder { position: absolute; left: 12px; right: 12px; top: 45%; aspect-ratio: 7/5; translate: 0 -50%; border: .22em solid #fffaf0; border-radius: .5em; box-shadow: 0 0 0 200vmax #2a1c2e59; pointer-events: none; }
+.finder::before, .finder::after { content: ''; position: absolute; left: 50%; top: 50%; background: #fffaf0b0; }
+.finder::before { width: 1.6em; height: .12em; translate: -50% -50%; }
+.finder::after { width: .12em; height: 1.6em; translate: -50% -50%; }
+.flash { position: absolute; inset: 0; background: #fff; animation: flash .6s ease-out both; pointer-events: none; }
+@keyframes flash { to { opacity: 0; } }
+.print { position: absolute; left: 50%; top: 40%; translate: -50% -50%; rotate: -2.5deg; width: min(24em, 100% - 40px); padding: .7em .7em .2em; background: #fffdf8; border-radius: .35em; box-shadow: 0 .8em 2.6em #2a1c2e73; animation: print .5s cubic-bezier(.2, 1.3, .5, 1); }
+.print img { display: block; width: 100%; aspect-ratio: 7/5; object-fit: cover; border-radius: .2em; }
+.print p { margin: .35em 0; text-align: center; font: 700 1.15em/1.4 Baloo, sans-serif; color: var(--soft); }
+.print.still { position: relative; left: auto; top: auto; translate: none; margin: .5em auto 1.1em; width: min(20em, 92%); box-shadow: 0 .3em 1.1em #2a1c2e33; }
+@keyframes print { from { opacity: 0; scale: .7; rotate: 6deg; } }
+.two { display: flex; gap: .6em; justify-content: center; width: 100%; }
+#ui .two .plain { background: var(--card); box-shadow: var(--lift); }
+.spots { font-size: .92em; }
+@media (min-aspect-ratio: 1/1) {
+  .finder { left: 50%; right: auto; top: 50%; width: calc(100% - 30em); max-width: calc((100vh - 24px) * 1.4); translate: -50% -50%; }
+  .print { top: 38%; width: min(24em, (100vh - 16em) * 1.4); }
+  .scene-foot:has(.spots) { left: auto; right: var(--right); translate: 0 0; width: 14em; }
+  .scene-foot:has(.spots) .spots { grid-auto-flow: row; }
+  #ui .scene-foot:has(.spots) .words { grid-template-columns: 3em 1fr; min-height: 0; padding-right: .8em; gap: .6em; }
+  .scene-foot:has(.spots) .face { width: 3em; height: 3em; }
+  #ui .scene-foot:has(.spots) .answer { padding: .45em .6em; }
+}

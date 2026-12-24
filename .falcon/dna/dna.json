@@ -2,10 +2,10 @@
   "schema": 1,
   "name": "Little Paws Town",
   "category": "CASUAL",
-  "pitch": "A cozy 3D village where a little cat farms, cooks, fishes and runs a market stall for its animal neighbours.",
-  "coreLoop": "Plant, water and harvest crops or catch fish, cook them into jam, cake and pie, then sell at your stall or deliver orders. Spend the coins on seeds, upgrades and decorations.",
-  "playerAction": "Walk the cat to a garden bed, stall, stove or neighbour and tap the action button to plant, harvest, cook, fish or sell",
-  "theme": "Bright storybook animal village by the sea, among flower meadows and stone paths, warm and unhurried",
+  "pitch": "A cozy 3D animal town where a little cat wakes up at home and chooses what to do each day: serve tea, tie bouquets, bake cakes, farm or fish, and helps a village grow into a whole city.",
+  "coreLoop": "Wake up in your own little house, open the page of the day and pick what you feel like: a short shift behind the tea stand, the flower cart or the cake table, the garden, the pond, or a promise to a neighbour. Coins from shifts and from Grandpa's old market stall buy plots, houses, shops and landmarks that make the town grow.",
+  "playerAction": "Tap and drag things on a counter to make what a guest asks for (tea, bouquets, cakes), and walk the cat to garden beds, stalls, neighbours and building plots",
+  "theme": "Bright storybook animal town by the sea, with a toy train, balloons and bicycles among flower meadows and stone streets, warm and unhurried",
   "palette": ["#9cc45c", "#7e5bb0", "#c65246", "#35aeae", "#ff9fbd", "#fbf0d7"],
   "icon": { "symbol": "a cat's face in a straw hat", "background": "#9cc45c" }
 }

@@ -17,3 +17,6 @@ dist
 .codex/config.toml
 tools/art/town.raw.glb
 tools/art/folk.raw.glb
+tools/art/city.raw.glb
+tools/art/shop.raw.glb
+tools/art/room.raw.glb

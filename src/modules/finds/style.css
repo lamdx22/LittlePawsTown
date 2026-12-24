@@ -1,0 +1,7 @@
+.album { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5em; }
+.unknown img { filter: brightness(0); opacity: .13; }
+#ui .cell.unknown { background: #3b2a2408; }
+.panel h3.set { display: flex; justify-content: space-between; gap: 1em; color: var(--ink); }
+.set span { color: var(--soft); font-weight: 600; text-align: right; }
+.set .whole { color: var(--leaf2); }
+.panel .tale { font-size: 1.1em; max-width: 23em; margin: .2em auto .6em; text-wrap: balance; }
