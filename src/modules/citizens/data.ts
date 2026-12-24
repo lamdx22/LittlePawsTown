@@ -22,9 +22,9 @@ const pair = (x: number, z: number, a: number): Spot[] => [0, Math.PI].map((o) =
 const ring = (x: number, z: number, r: number): Spot[] => [0, 1, 2].map((k) => ({ doing: 'play', x: x + Math.sin(k * 2.1) * r, z: z + Math.cos(k * 2.1) * r, heading: 0, time: [12, 24], run: r }));
 /** The pavement before the player's fence. */
 const GATE = HOME_LOT.front + 0.55;
-/** The player's street and Daisy Green: over the fence, around the fountain, at the little train; and everybody looks after their own garden. */
+/** The player's street, the little square behind it and Daisy Green: over the fence, around the fountain, at the little train; and wherever there are gardens, somebody waters them. */
 const HERE: Spot[] = [
-  ...[-5.4, 6.8, -13, 14].flatMap((x) => pair(HOME_LOT.x + x, GATE, Math.PI / 2)), ...pair(GREEN.x + 1.75, GREEN.z + 0.2, 0.3), ...pair(GREEN.x - 1.8, GREEN.z + 0.3, -0.2), ...pair(GREEN.x - 7, GREEN.z - 4.5, Math.PI / 2), ...pair(GREEN.x + 6.6, GREEN.z - 4.5, Math.PI / 2),
+  ...[-5.4, 4.5, -11.6, 15].flatMap((x) => pair(HOME_LOT.x + x, GATE, Math.PI / 2)), ...pair(80.6, 24.4, 0.5), ...pair(70.4, 23.4, 1.1), ...pair(88, 22.1, 1.4), ...pair(GREEN.x + 1.75, GREEN.z + 0.2, 0.3), ...pair(GREEN.x - 1.8, GREEN.z + 0.3, -0.2), ...pair(GREEN.x - 7, GREEN.z - 4.5, Math.PI / 2), ...pair(GREEN.x + 6.6, GREEN.z - 4.5, Math.PI / 2),
   ...[2.4, 4.4].map((x): Spot => ({ doing: 'wait', x: GREEN.x + x, z: GREEN.z - 1.85, heading: Math.PI, time: [10, 22] })),
   ...ring(GREEN.x - 4.7, GREEN.z + 1, 1),
   ...LOTS.filter((l) => l.back !== undefined && !l.mine).flatMap((l): Spot[] => [-1, 1].map((k) => ({ doing: 'water', x: l.x + k * 0.5, z: l.front - 3.7 + k * 1.2, heading: (k * Math.PI) / 2, time: [10, 20], pose: 'water', tool: 'can' }))),
@@ -62,8 +62,8 @@ export const TALK: Record<'any' | Resident['district'] | 'child', string[]> = {
     'Nobody hurries here. We tried it once, it did not suit us.', 'If you see a purple button somewhere, it is mine. Or it was.', 'They say that a new house brings luck to the ones on both sides.', 'I am on my way to the café. I have been on my way since breakfast.', 'My neighbour hums while he waters the flowers. The flowers like it more than I do.',
   ],
   green: [
-    'Hello, neighbour! Same fence, same gate, and still everybody knows which house is yours.', 'The little train passed me eleven times this morning. I waved eleven times.', 'Your grandpa built the gate with the roses. We all liked it so much that we wanted one, too.',
-    'Lean over the fence whenever you need sugar. Or company.', 'My carrots are taller than yours. I only say that because they are not.', 'I sit at the fountain with my tea. When the train whistles, I take a sip.',
+    'Hello, neighbour! Yours is the only garden on the street. We all look into it from upstairs.', 'The little train passed me eleven times this morning. I waved eleven times.', 'Your grandpa built the gate with the roses. The whole street slows down when it is in bloom.',
+    'I live three floors up. In the morning I can smell the bread and your strawberries.', 'The passage beside your fence is the shortest way to the square. We call it Carrot Lane.', 'I sit at the café with my tea. When the train whistles, I take a sip.',
   ],
   old: [
     'Once this was the whole town: a few houses, a pond and a clock. And look over the bridge now!', 'Here it is quiet enough to hear the clock think. It thinks slowly, and four minutes late.', 'The fish in our pond are as polite as ever. That is why everybody comes back here.',

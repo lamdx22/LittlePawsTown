@@ -22,8 +22,8 @@ export const SHOP_SPOT = new THREE.Vector3(STORE_STEP[0], 0, STORE_STEP[1]);
 export const STOVE = new THREE.Vector3(STOVE_STEP[0], 0, STOVE_STEP[1]);
 export const DOCK = { x: 13.6, z0: 2.9, z1: 6.75, w: 0.72 };
 export const FISH_SPOT = new THREE.Vector3(13.6, 0, 6.3);
-/** The game begins on the garden path, between the beds: the house behind, the gate and the street in front. */
-export const SPAWN = new THREE.Vector3(HOME_LOT.x, 0, HOME_LOT.front - 3.3);
+/** The game begins in the yard, beside the first garden bed: the house behind, the gate and the street in front. */
+export const SPAWN = new THREE.Vector3(HOME_LOT.x - 2.8, 0, HOME_LOT.front - 1.75);
 
 type Block = { x: number; z: number; r: number } | { x: number; z: number; hx: number; hz: number; a: number };
 /** What never moves, by squares of 4 m, so that a walker looks only at what is near. */
@@ -812,12 +812,12 @@ export function buildWorld(more: () => void): void {
 
   // chimney smoke and butterflies
   const puff = new THREE.IcosahedronGeometry(0.2, 2), at = (s: Stand, right: number, y: number, front: number): number[] => { const [x, z] = by(s, right, front); return [x, y, z]; };
-  for (const [x, y, z] of [[HOME.x + 1.35, 5.4, HOME.z - 0.6], at(kitchen, -1, 5.2, 0.52), at(kitchen, 3.41, 1.2, 1.04), [31.7, 0.7, 1.9]]) for (let i = 0; i < 4; i++) {
+  for (const [x, y, z] of [[HOME.x + 1.7, 4.1, HOME.z - 0.6], at(kitchen, -1, 5.2, 0.52), at(kitchen, 3.41, 1.2, 1.04), [31.7, 0.7, 1.9]]) for (let i = 0; i < 4; i++) {
     const m = new THREE.Mesh(puff, new THREE.MeshLambertMaterial({ color: '#fff6ea', emissive: '#6b6470', transparent: true }));
     smokes.push({ m, o: new THREE.Vector3(x, y, z), t: i / 4 }); scene.add(m);
   }
   const wing = new THREE.CircleGeometry(0.09, 8); wing.scale(1, 1.3, 1); wing.translate(0.08, 0, 0); wing.rotateX(-Math.PI / 2);
-  for (const [x, z, col] of [[GREEN.x - 2, GREEN.z + 3, '#fff3c4'], [HOME_LOT.x + 2.4, HOME_LOT.front - 2.4, '#f5a9c0'], [HOME_LOT.x - 3, HOME_LOT.front - 5, '#ffffff'], [GREEN.x + 4, GREEN.z - 0.6, '#d9c8ff'], [82.4, 6.6, '#ffe28a'], [3.4, 6, '#f5a9c0'], [-5, 7.4, '#fff3c4'], [9.6, 2.4, '#b9d4ff'], [5.4, 8, '#ffffff'], [4.2, 10.4, '#ffe28a'], [-4.4, 11.4, '#ffffff'], [17, -2.6, '#d9c8ff'], [8.4, 12.4, '#ffffff'], [-33, 2, '#fff3c4'], [-20, 27, '#d9c8ff'], [1.6, 30, '#f5a9c0'], [-4, 27.6, '#ffe28a'], [16.6, 24.6, '#b9d4ff'], [33, 4.4, '#ffffff']] as const) {
+  for (const [x, z, col] of [[GREEN.x - 2, GREEN.z + 3, '#fff3c4'], [HOME_LOT.x + 1.4, HOME_LOT.front - 1.4, '#f5a9c0'], [HOME_LOT.x - 7, HOME_LOT.front - 4, '#ffffff'], [GREEN.x + 4, GREEN.z - 0.6, '#d9c8ff'], [82.4, 6.6, '#ffe28a'], [3.4, 6, '#f5a9c0'], [-5, 7.4, '#fff3c4'], [9.6, 2.4, '#b9d4ff'], [5.4, 8, '#ffffff'], [4.2, 10.4, '#ffe28a'], [-4.4, 11.4, '#ffffff'], [17, -2.6, '#d9c8ff'], [8.4, 12.4, '#ffffff'], [-33, 2, '#fff3c4'], [-20, 27, '#d9c8ff'], [1.6, 30, '#f5a9c0'], [-4, 27.6, '#ffe28a'], [16.6, 24.6, '#b9d4ff'], [33, 4.4, '#ffffff']] as const) {
     const mat = new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide });
     const g = new THREE.Group();
     const a = new THREE.Mesh(wing, mat), b = new THREE.Mesh(wing, mat); b.scale.x = -1;

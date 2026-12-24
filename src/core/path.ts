@@ -15,7 +15,7 @@ const blocked = (x: number, z: number): boolean => { p.set(x, 0, z); collide(p, 
 const clampTo = (v: number, most: number): number => Math.min(most - 1, Math.max(0, v));
 /** Whose garden every cell belongs to: 0 is nobody's, the others count from 1 through LOTS. */
 const gardens = new Uint8Array(W * H);
-LOTS.forEach((l, n) => { for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const z = Z0 + j * C; if (Math.abs(X0 + i * C - l.x) < l.half && z < l.front && z > (l.back ?? l.z)) gardens[j * W + i] = n + 1; } });
+LOTS.forEach((l, n) => { for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const z = Z0 + j * C; if (X0 + i * C > l.x - (l.left ?? l.half) && X0 + i * C < l.x + l.half && z < l.front && z > (l.back ?? l.z)) gardens[j * W + i] = n + 1; } });
 const at = (x: number, z: number): number => clampTo(Math.round((z - Z0) / C), H) * W + clampTo(Math.round((x - X0) / C), W);
 const gardenAt = (x: number, z: number): number => gardens[at(x, z)];
 /** Where cars drive, but not the white stripes one crosses on. */

@@ -6,6 +6,7 @@ import { cropMat, make, paint, paintOf, wetMat } from '../../core/assets';
 import type { Dye } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { burst } from '../../core/fx';
+import { HOME_LOT } from '../../core/map';
 import type { Frame, Touch } from '../../core/stage';
 import { button, el, icon } from '../../core/ui';
 import { NPCS } from '../../town/people';
@@ -97,7 +98,7 @@ function scenery(s: THREE.Scene): (dt: number) => void {
   side.position.set(7.3, -0.1, 7.6);
   s.add(bank, side);
   flat(13, 1.5, '#ecd9b4', 0.6, 0, -0.35);
-  put('home', -1.1, -6.4, 0.12, 1);
+  put('cottage2', -1.1, -6.4, 0.12, 1, { roof: HOME_LOT.roof, wall: HOME_LOT.wall });
   put('mailbox', 1.35, -1.55, -0.2, 1, undefined, 0, true);
   for (let i = 0; i < 9; i++) if (i !== 4) put('picket', -8 + i * 2.05, -2.15, 0, 1, undefined, 0, true);
   for (const [n, x, z, k] of [['tree0', -7, -5.4, 0.8], ['tree1', 4.6, -5.8, 0.85], ['appletree', 8.0, -5.4, 0.85], ['tree0', 13, -6, 0.9], ['appletree', -11, -5, 0.9], ['cypress', 11, -8, 0.9], ['blossom', -5.2, -7.2, 0.9], ['cypress', -9, -7.6, 1], ['cypress', 3.4, -9, 1.1], ['tree1', 6.6, -8.4, 1], ['tree0', -13, -8.5, 1.1]] as const) put(n, x, z, x, k);

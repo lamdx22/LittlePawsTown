@@ -27,7 +27,7 @@ const STREET: [string, number, number, number, number?, Dye?][] = [
   ['cypress', -5.4, -18, 1.1], ['cypress', 2.6, -18.4, 1], ['tree1', 5.6, -9, 0.9, 2], ['tree1', -6.6, -8.4, 0.9], ['streetlamp', 0.95, -5.4, 0.9],
 ];
 /** The front door, in the town. */
-const DOOR = new THREE.Vector3(HOME.x - 0.75, 0, HOME.z + 1.7);
+const DOOR = new THREE.Vector3(DOORSTEP.x, 0, DOORSTEP.z - 0.9);
 
 interface Room { play: Play; cat: Actor; leaf: THREE.Object3D; busy: boolean; done: boolean }
 let room: Room | null = null;

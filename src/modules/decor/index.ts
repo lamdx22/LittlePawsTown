@@ -21,7 +21,7 @@ import { CHARM, DECOR, MAX_DECOR } from './data';
 
 interface Placed { k: string; x: number; z: number; r: number }
 const decor = slice('decor', () => ({ placed: [] as Placed[] }));
-const WALL = new THREE.Vector3(HOME.x + 0.6, 0, HOME.z + 2.9);
+const WALL = new THREE.Vector3(HOME.x + 2.05, 0, HOME.z + 2.75);
 const charm = (): number => Math.min(CHARM.most, decor.placed.length * CHARM.each);
 
 const meshes = new THREE.Group();

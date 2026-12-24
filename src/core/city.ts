@@ -151,7 +151,6 @@ function houses(): void {
     const { x, z } = houseOf(l), [hw, hd, back] = SIZE[l.m];
     put(l.m, x, z, 0, 1, houseMat, 0, l.roof ? { roof: l.roof, wall: l.wall } : undefined);
     box(x, z - back / 2, hw, hd + back / 2);
-    if (l.m === 'home') box(l.x, z + 1.85, 0.85, 0.5);
     furnish(yard(l.m, roomOf(l)), x, z, l.mine);
   }
   // the way up to the town hall
@@ -170,6 +169,16 @@ function plaza(): void {
   for (const [tx, tz, c] of [[65.4, 4.9, '#6bb0ae'], [68.6, 5.3, '#e0664a'], [65.8, 7.4, '#e8a942']] as const) set('terrace', tx, tz, tx, 0.88, 0.6, { roof: c });
   set('cart', 93.2, 12, -0.4, 1, 0.8, { roof: '#7ab35c' });
   for (const [px, pz] of [[70.6, 3.9], [85.6, 4]]) set('topiary', px, pz, 0, 1, 0.35);
+}
+/** The little square behind the player's house, and the pavement before the houses next door: tables, seats and trees between tall walls. */
+function pocket(): void {
+  for (const [x, z, k] of [[70.4, 26.9, 0.9], [79, 26.6, 0.85], [92.6, 27.4, 0.9], [64.8, 27.6, 0.95]] as const) { add('citytree', x, z, x, k, { roof: pick(LEAVES.spring) }, treeMat); wall(x, z, 0.35); }
+  for (const [x, z, r] of [[72.4, 25.4, Math.PI], [77, 25.4, Math.PI], [68.6, 22, 0]]) set('bench', x, z, r, 1, 0.5);
+  [[74.8, 25.5], [78.6, 21.9], [71.2, 21.9], [90.6, 26]].forEach(([x, z], i) => set('flowerbed', x, z, 0, 0.85, 0.7, { roof: PETALS[i] }));
+  // the café has tables in front and behind
+  for (const [x, z, c] of [[86.6, 24.6, '#e0664a'], [89.6, 23.4, '#6bb0ae'], [85.1, 34.7, '#e8a942'], [89.3, 34.7, '#e0664a']] as const) set('terrace', x, z, x, 0.82, 0.55, { roof: c });
+  for (const [x, z] of [[81.6, 26.6], [84.8, 26.6], [81.6, 20.9], [84.8, 20.9], [64.2, 34.9], [94, 34.9]]) set('topiary', x, z, 0, 1, 0.35);
+  for (let x = 63.9; x < 94; x += 1.9) if (Math.abs(x - 74.9) > 1.7 && Math.abs(x - 83.2) > 2.1) set('hedge', x, 20.55, 0, 0.9, 0.5);
 }
 /** A fountain with seats, topiaries and flower beds: the middle of both greens. */
 function fountain({ x, z }: { x: number; z: number }): void {
@@ -329,6 +338,7 @@ export function buildCity(): void {
   greens();
   meadow();
   plaza();
+  pocket();
   promenade();
   park();
   gardens();

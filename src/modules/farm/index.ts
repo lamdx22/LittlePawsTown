@@ -12,7 +12,6 @@ import { me, work } from '../../core/player';
 import { slice, touch } from '../../core/save';
 import { el, fly, icon, icons, toast } from '../../core/ui';
 import { shot } from '../../core/view';
-import { HOME_LOT } from '../../core/map';
 import { scene } from '../../core/world';
 import { PITCH, bedAt } from '../../core/yards';
 import { give, has, take, worth } from '../../town/bag';
@@ -31,7 +30,7 @@ const farm = slice('farm', () => ({ beds: [] as (Bed | null)[], seed: 'carrot' a
 
 const bedCount = (): number => BEDS[level('beds')];
 const speed = (): number => bonus('growth', 1);
-const spot = (i: number): THREE.Vector3 => { const { x, z } = bedAt(HOME_LOT, LAYOUT[i][0], LAYOUT[i][1]); return new THREE.Vector3(x, 0, z); };
+const spot = (i: number): THREE.Vector3 => { const { x, z } = bedAt(LAYOUT[i][0], LAYOUT[i][1]); return new THREE.Vector3(x, 0, z); };
 const grown = (b: Bed | null | undefined): number => (b?.wet ? Math.min(1, b.t / CROPS[b.crop].grow) : 0);
 
 // ───────── what stands in the beds ─────────
@@ -166,7 +165,7 @@ function drawPacket(c: CropId): void {
 
 export const farmModule: GameModule = {
   id: 'farm',
-  places: { farm: { at: () => new THREE.Vector3(HOME_LOT.x, 0, spot(0).z), front: 0 } },
+  places: { farm: { at: () => new THREE.Vector3(spot(0).x + 0.95, 0, spot(0).z), front: 0 } },
   icons() {
     CROP_IDS.forEach(drawPacket);
     shot('up_beds', ['bed'], 0.5, 0.7);

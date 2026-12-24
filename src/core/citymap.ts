@@ -95,7 +95,7 @@ export const CYCLES: Record<string, [number, number][]> = {
 /** One that leads over a single lane: `[…, 1]`. */
 export const ZEBRAS: [number, number, boolean, 1?][] = [[24.5, 0.6, false], [-17, -26, true], [8.7, -26, true], [-19.7, -48, true], [8.7, -48, true], [-7, -38.4, false], [24.5, -34, false], [-14.6, 23.1, true, 1], [-7.5, 35.3, true, 1], [-25.6, 23.1, true, 1], [68, 0.6, true], [87, 0.6, true], [97, 25.8, false], [97, 8.8, false], [60.4, 9.2, false],
   // from the player's back gate to the square, and from the front gate to Daisy Green
-  [74.9, 17.7, true], [86.4, 17.7, true], [78.7, 38.2, true], [64.4, 38.2, true], [88.9, 38.2, true],
+  [74.9, 17.7, true], [83.2, 17.7, true], [78.7, 38.2, true], [64.4, 38.2, true], [88.9, 38.2, true],
   [70, -14.5, true], [87.6, -14.5, true], [78, -32, true], [60.4, -7, false], [97, -7, false], [60.4, -23.4, false], [97, -23.4, false]];
 
 export interface Street { pts: [number, number][]; w: number }
@@ -168,12 +168,14 @@ export const BALLOONS: { name: string; x: number; z: number }[] = [
 /** Room a building takes: half its width, half its depth, and how far its yard reaches back. */
 export const SIZE: Record<string, [number, number, number]> = {
   cottage: [2.1, 1.75, 1.2], cottage2: [2.35, 1.95, 1.2], townhouse: [2.25, 1.95, 1.6], tallhouse: [1.8, 1.9, 1.8], bakery: [2.45, 1.8, 1.4], cafe: [2.35, 1.8, 1.4], bookshop: [2.0, 1.85, 1.4], florist: [2.65, 1.6, 1],
-  home: [2.3, 1.7, 2.4], inn: [3.4, 2.05, 0.9], school: [2.85, 1.9, 1.4], fishhall: [2.95, 2.1, 1.2], cityhall: [4.3, 2.2, 1.8], lighthouse: [1.6, 1.6, 0.4], teahouse: [2.75, 2.25, 0.8], observatory: [2.15, 2.15, 0.4], carousel: [2.75, 2.75, 0], greenhouse: [2.4, 1.75, 0.8],
+  inn: [3.4, 2.05, 0.9], school: [2.85, 1.9, 1.4], fishhall: [2.95, 2.1, 1.2], cityhall: [4.3, 2.2, 1.8], lighthouse: [1.6, 1.6, 0.4], teahouse: [2.75, 2.25, 0.8], observatory: [2.15, 2.15, 0.4], carousel: [2.75, 2.75, 0], greenhouse: [2.4, 1.75, 0.8],
 };
 /** Those that have always been there: model, x, z, turn, and which of the district's roof and wall colours. */
 export const HOUSES: { d: DistrictId; m: string; x: number; z: number; r?: number; roof: number; wall: number }[] = [
   { d: 'market', m: 'cityhall', x: 78, z: -5.6, roof: 1, wall: 0 },
   { d: 'market', m: 'tallhouse', x: 64.8, z: -4.2, roof: 0, wall: 3 }, { d: 'market', m: 'bookshop', x: 90.6, z: -4.2, roof: 4, wall: 0 },
+  // in the player's street, next door on both sides
+  { d: 'market', m: 'tallhouse', x: 66.2, z: 31.6, roof: 3, wall: 2 }, { d: 'market', m: 'cafe', x: 87, z: 31.7, roof: 1, wall: 0 }, { d: 'market', m: 'townhouse', x: 91.9, z: 31.5, roof: 4, wall: 3 },
   // behind the town hall: two streets of them
   { d: 'market', m: 'inn', x: 72, z: -19.4, roof: 0, wall: 0 }, { d: 'market', m: 'school', x: 84.3, z: -19.3, roof: 0, wall: 3 },
   { d: 'market', m: 'townhouse', x: 65.3, z: -36.8, roof: 1, wall: 2 }, { d: 'market', m: 'bakery', x: 76, z: -36.7, roof: 3, wall: 0 }, { d: 'market', m: 'townhouse', x: 86.6, z: -36.8, roof: 2, wall: 0 },
@@ -208,7 +210,7 @@ export const CITY_PLACES: { name: string; board: [number, number, number]; to: [
   { name: 'Maple Hill', board: [81.2, 60.4, 0.2], to: [84, 61], pin: [106, 69] },
 ];
 /** How far left or right of its middle the door of a house is. */
-export const DOOR: Record<string, number> = { home: -0.75, cottage: -0.85, cottage2: 0.45, townhouse: -0.95, tallhouse: -0.75, bakery: 1.45, cafe: 0, bookshop: -0.95, florist: -1.6, inn: 0, school: 0, fishhall: 0 };
+export const DOOR: Record<string, number> = { cottage: -0.85, cottage2: 0.45, townhouse: -0.95, tallhouse: -0.75, bakery: 1.45, cafe: 0, bookshop: -0.95, florist: -1.6, inn: 0, school: 0, fishhall: 0 };
 /** The first line of `lines` in front of (x, z), at most `far` metres on; null when there is none. */
 export function ahead(lines: [number, number][][], x: number, z: number, far = 9): number | null {
   let best: number | null = null;

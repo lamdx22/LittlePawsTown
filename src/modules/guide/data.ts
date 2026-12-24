@@ -21,7 +21,7 @@ const gauge = (name: string) => (): boolean => (gauges.all().find((g) => g.stat 
 
 export const STEPS: Step[] = [
   { id: 'walk', in: 0, who: 'bunny', img: 'face_bunny', text: 'Drag anywhere to walk, or tap the spot you want to go to. Try it!', done: did('strolled', 'planted', 'harvest') },
-  { id: 'plant', in: 0, who: 'bunny', img: 'seed_carrot', at: 'farm', text: 'Your garden is right here, beside the path. Stand at a bed and press Plant. Keep holding, and you do one bed after the other.', done: did('planted', 'harvest') },
+  { id: 'plant', in: 0, who: 'bunny', img: 'seed_carrot', at: 'farm', text: 'Your garden is right here, beside the house. Stand at a bed and press Plant. Keep holding, and you do one bed after the other.', done: did('planted', 'harvest') },
   { id: 'water', in: 0, who: 'bunny', img: 'can', at: 'farm', text: 'Dry seeds only sleep. Press Water at every bed you planted, and look at them wake up.', done: did('watered', 'harvest') },
   { id: 'harvest', in: 0, who: 'bunny', img: 'carrot', at: 'farm', text: 'Now the garden works for you. Carrots take a few seconds. When they are big and wobble, press Harvest.', done: did('harvest') },
   { id: 'stock', in: 0, who: 'bear', img: 'up_stall', at: 'stall', text: 'Bring the carrots to your stall on Market Square, right behind your house. Press Your stall, then tap the carrots to lay them on a tray.', done: did('stocked', 'sold') },

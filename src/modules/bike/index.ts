@@ -12,15 +12,16 @@ import { ride } from '../../core/rides';
 import type { Ride } from '../../core/rides';
 import { slice, touch } from '../../core/save';
 import { snap } from '../../core/view';
-import { HOME, collide, floor, scene } from '../../core/world';
+import { HOME_LOT } from '../../core/map';
+import { collide, floor, scene } from '../../core/world';
 import { chapter } from '../../town/progress';
 import { count, stat } from '../../town/stats';
 
 /** The chapter it comes with, from 0. */
 const OPENS = 1;
 const SADDLE = 0.75, FASTER = 1.9;
-/** Beside the wall of the house. */
-const HERE = { x: HOME.x - 3, z: HOME.z + 0.9, r: 0.3 };
+/** Inside the fence, right of the path. */
+const HERE = { x: HOME_LOT.x + 2, z: HOME_LOT.front - 1.7, r: 0.3 };
 const bike = slice('bike', () => ({ ...HERE, used: false }), { keep: true });
 const DYE = { roof: '#4f9fb5' };
 let it: Ride;

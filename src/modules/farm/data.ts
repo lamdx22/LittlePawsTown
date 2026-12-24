@@ -15,5 +15,5 @@ export const CROP_IDS = Object.keys(CROPS) as CropId[];
 
 /** Garden beds by the level of the `beds` upgrade. */
 export const BEDS = [6, 9, 12, 16];
-/** Column and row of every bed (core/yards.ts): the first six lie together left of the path, the next six right of it, and the last ones at the fence. */
-export const LAYOUT = [[1, 0], [1, 1], [1, 2], [0, 2], [0, 1], [0, 0], [2, 0], [2, 1], [2, 2], [3, 2], [3, 1], [3, 0], [0, 3], [1, 3], [2, 3], [3, 3]];
+/** Column and row of every bed (core/yards.ts): the first six lie together near the path, then the garden grows away from the house and at last to the back. */
+export const LAYOUT = [[0, 3], [0, 2], [0, 1], [1, 1], [1, 2], [1, 3], [2, 3], [2, 2], [2, 1], [3, 1], [3, 2], [3, 3], [3, 0], [2, 0], [1, 0], [0, 0]];
