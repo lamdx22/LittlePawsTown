@@ -1,6 +1,8 @@
 // Finds a way around buildings and water: A* on a half-metre grid, then the corners are cut where the line is clear.
 import * as THREE from 'three';
-import { BOUNDS } from './map';
+import { CYCLES, ZEBRAS } from './citymap';
+import { BOUNDS, LOTS } from './map';
+import { LANE, LANES_BY_ID } from './roads';
 import { mowMeadow, collide, obstacles } from './world';
 import type { Circle } from './world';
 
@@ -11,6 +13,18 @@ const p = new THREE.Vector3();
 const blocked = (x: number, z: number): boolean => { p.set(x, 0, z); collide(p, 0.31); return Math.hypot(p.x - x, p.z - z) > 0.03; };
 
 const clampTo = (v: number, most: number): number => Math.min(most - 1, Math.max(0, v));
+/** Whose garden every cell belongs to: 0 is nobody's, the others count from 1 through LOTS. */
+const gardens = new Uint8Array(W * H);
+LOTS.forEach((l, n) => { for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const z = Z0 + j * C; if (Math.abs(X0 + i * C - l.x) < l.half && z < l.front && z > (l.back ?? l.z)) gardens[j * W + i] = n + 1; } });
+const at = (x: number, z: number): number => clampTo(Math.round((z - Z0) / C), H) * W + clampTo(Math.round((x - X0) / C), W);
+const gardenAt = (x: number, z: number): number => gardens[at(x, z)];
+/** Where cars drive, but not the white stripes one crosses on. */
+const roadway = new Uint8Array(W * H);
+for (const l of LANES_BY_ID.values()) if (!(l.id in CYCLES)) for (const [x, z] of l.pts) {
+  const i = Math.round((x - X0) / C), j = Math.round((z - Z0) / C);
+  for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (Math.hypot(X0 + (i + a) * C - x, Z0 + (j + b) * C - z) < LANE.half) roadway[clampTo(j + b, H) * W + clampTo(i + a, W)] = 1;
+}
+for (const [x, z, down] of ZEBRAS) for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) if (Math.abs(down ? a : b) <= 1) roadway[clampTo(Math.round((z - Z0) / C) + b, H) * W + clampTo(Math.round((x - X0) / C) + a, W)] = 0;
 let mapped = false;
 /** Look again where one can walk, everywhere or only around some circles. */
 export function rebuildPaths(around?: Circle[]): void {
@@ -53,10 +67,21 @@ const clear = (ax: number, az: number, bx: number, bz: number): boolean => {
 };
 
 const cost = new Float32Array(W * H), came = new Int32Array(W * H), seen = new Uint8Array(W * H);
-export function findPath(from: THREE.Vector3, x: number, z: number): THREE.Vector3[] {
+/** The way from here to there. `polite`: on the pavement and over the white stripes where that is not too far, and not through other people's gardens. */
+export function findPath(from: THREE.Vector3, x: number, z: number, polite = false): THREE.Vector3[] {
   const goal = new THREE.Vector3(x, 0, z);
   if (blocked(x, z)) collide(goal, 0.31);
-  if (clear(from.x, from.z, goal.x, goal.z)) return [goal];
+  // the garden they are in, and the one they are going to
+  const theirs = [0, gardenAt(from.x, from.z), gardenAt(goal.x, goal.z)];
+  /** Straight on, with no more than so many steps on the roadway? */
+  const straight = (ax: number, az: number, bx: number, bz: number, steps: number): boolean => {
+    if (polite) for (let k = 0, n = Math.ceil(Math.hypot(bx - ax, bz - az) / C) || 1; k <= n; k++) {
+      const q = at(ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n);
+      if (!theirs.includes(gardens[q]) || (roadway[q] && --steps < 0)) return false;
+    }
+    return clear(ax, az, bx, bz);
+  };
+  if (straight(from.x, from.z, goal.x, goal.z, 0)) return [goal];
   const s = cell(from.x, from.z), e = cell(goal.x, goal.z);
   if (s < 0 || e < 0) return [goal];
   const g = cost.fill(1e9), prev = came.fill(-1), done = seen.fill(0);
@@ -95,18 +120,20 @@ export function findPath(from: THREE.Vector3, x: number, z: number): THREE.Vecto
       if ((!i && !j) || a < 0 || b < 0 || a >= W || b >= H) continue;
       const q = b * W + a;
       if (shut[q] || done[q] || (i && j && (shut[cj * W + a] || shut[b * W + ci]))) continue;
-      const c = g[k] + (i && j ? 1.414 : 1);
+      const c = g[k] + (i && j ? 1.414 : 1) + (polite ? (theirs.includes(gardens[q]) ? 0 : 40) + roadway[q] * 4 : 0);
       if (c < g[q]) { g[q] = c; prev[q] = k; push(c + h(q), q); }
     }
   }
   if (e !== s && prev[e] < 0) return [goal];
   const raw: THREE.Vector3[] = [goal];
   for (let k = e; k >= 0; k = prev[k]) raw.unshift(new THREE.Vector3(X0 + (k % W) * C, 0, Z0 + ((k / W) | 0) * C));
-  const out: THREE.Vector3[] = [];
+  const out: THREE.Vector3[] = [], onRoad = raw.map((q) => roadway[at(q.x, q.z)]);
   let a = from, i = 0;
   while (i < raw.length) {
     let j = raw.length - 1;
-    while (j > i && !clear(a.x, a.z, raw[j].x, raw[j].z)) j -= Math.max(1, (j - i) >> 3);
+    // cutting a corner may not lead over more of the roadway than going around it
+    const steps = (): number => { const n = onRoad.slice(i, j + 1).reduce((sum, v) => sum + v, 0); return n && n * 1.5 + 1; };
+    while (j > i && !straight(a.x, a.z, raw[j].x, raw[j].z, steps())) j -= Math.max(1, (j - i) >> 3);
     out.push(raw[j]);
     a = raw[j];
     i = j + 1;
@@ -114,6 +141,8 @@ export function findPath(from: THREE.Vector3, x: number, z: number): THREE.Vecto
   return out;
 }
 
+/** How long a path is from here. */
+export const lengthOf = (path: THREE.Vector3[], from: THREE.Vector3): number => path.reduce((sum, q, i) => sum + q.distanceTo(path[i - 1] ?? from), 0);
 /** The next direction along a path; drops the points already reached. */
 export function follow(path: THREE.Vector3[], pos: THREE.Vector3, near = 0.18): [number, number] | null {
   while (path.length && Math.hypot(path[0].x - pos.x, path[0].z - pos.z) < (path.length > 1 ? 0.3 : near)) path.shift();

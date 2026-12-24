@@ -4,7 +4,7 @@ import { Actor } from '../core/actors';
 import { flow } from '../core/flow';
 import { STROLLS } from '../core/hub';
 import type { GameModule } from '../core/module';
-import { findPath, follow } from '../core/path';
+import { findPath, follow, lengthOf } from '../core/path';
 import { awaited, me } from '../core/player';
 import { el, tag, untag } from '../core/ui';
 import type { Tag } from '../core/ui';
@@ -39,7 +39,7 @@ export const talkKey = (id: NpcId): string => `npc_${id}`;
 /** Neighbours who have time: not keeping shop, not talking, not already sent somewhere. */
 export const idlers = (): Folk[] => folk.filter((f) => !NPCS[f.id].home && !f.busy && !f.task);
 export function sendOn(f: Folk, x: number, z: number, task: Task): void {
-  f.path = findPath(f.a.pos, x, z);
+  f.path = findPath(f.a.pos, x, z, true);
   f.task = task;
   f.a.strike('none');
 }
@@ -80,10 +80,11 @@ function idle(f: Folk, dt: number): void {
   if (a.pose === 'cheer' && a.t > 0.9) a.strike('none');
   if (far < 1.8) a.face(me.pos.x, me.pos.z);
   if (f.t > 0) return;
-  const [x, z] = STROLLS[(Math.random() * STROLLS.length) | 0];
-  f.path = findPath(a.pos, x + Math.random() - 0.5, z + Math.random() - 0.5);
+  // mostly not too far: of two places the nearer one
+  const [x, z] = [0, 0].map(() => STROLLS[(Math.random() * STROLLS.length) | 0]).sort((p, q) => Math.hypot(p[0] - a.pos.x, p[1] - a.pos.z) - Math.hypot(q[0] - a.pos.x, q[1] - a.pos.z))[0];
+  f.path = findPath(a.pos, x + Math.random() - 0.5, z + Math.random() - 0.5, true);
   f.strolling = true;
-  f.t = 24;
+  f.t = lengthOf(f.path, a.pos) / 1.35;
 }
 
 export const folkService: GameModule = {

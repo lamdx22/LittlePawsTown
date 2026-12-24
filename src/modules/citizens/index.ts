@@ -114,7 +114,7 @@ function plan(b: Body): void {
   if (!s) { b.t = 3; b.there = true; return; }
   taken.add(s);
   b.spot = s;
-  b.path = findPath(b.a.pos, ...(s.from ?? [s.x, s.z] as [number, number]));
+  b.path = findPath(b.a.pos, ...(s.from ?? [s.x, s.z] as [number, number]), true);
   b.t = 60;
 }
 

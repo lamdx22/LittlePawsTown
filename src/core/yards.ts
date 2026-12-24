@@ -100,8 +100,8 @@ export function roomOf(l: Lot): Room {
 export const mailboxOf = (l: Lot): { x: number; z: number } => { const b = yard(l.m, roomOf(l)).find((p) => p.name === 'mailbox')!, h = houseOf(l); return { x: h.x + b.x, z: h.z + b.z }; };
 /** Where there are beds, left and right of the paths: middle, and half its width and depth. Nothing else grows there. */
 export const PATCHES = LOTS.filter((l) => l.front - l.z - SIZE[l.m][1] > DEEP).flatMap((l) => [-1, 1].map((k) => ({ x: l.x + (k * (COLS[2] + COLS[3])) / 2, z: l.front + (ROWS[0] + ROWS[3]) / 2, hx: 1.6, hz: 3.2, mine: l.mine })));
-/** Tilled earth: all of a neighbour's garden, but only the first beds of the player's. The rest is meadow until it is dug. */
-export const EARTH = PATCHES.map((p) => (p.mine ? { x: HOME_LOT.x + Math.sign(p.x - HOME_LOT.x) * COLS[2], z: p.z - PITCH / 2, hx: 0.62, hz: 2.3 } : p));
+/** Tilled earth: all of a neighbour's garden, but only the first beds of the player's, left of the path. The rest is meadow until it is dug. */
+export const EARTH = PATCHES.filter((p) => !p.mine || p.x < HOME_LOT.x).map((p) => (p.mine ? { x: p.x, z: p.z - PITCH / 2, hx: 1.24, hz: 2.32 } : p));
 /** A bed in the garden of a lot. */
 export const bedAt = (l: Lot, col: number, row: number): { x: number; z: number } => ({ x: l.x + COLS[col], z: l.front + ROWS[row] });
 

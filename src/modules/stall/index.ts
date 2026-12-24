@@ -83,7 +83,7 @@ function buy(f: Folk): void {
 }
 /** Walk up, look, buy or not, leave. */
 function visit(slot: number): Task {
-  let stage: 'come' | 'look' | 'leave' = 'come', t = 20;
+  let stage: 'come' | 'look' | 'leave' = 'come', t = 35;
   return (f, dt) => {
     t -= dt;
     if (stage === 'come') {
@@ -111,9 +111,10 @@ function visit(slot: number): Task {
 function callCustomer(): void {
   const slot = taken.indexOf(false), free = idlers();
   if (!stall.trays.length || slot < 0 || !free.length) return;
+  // the nearest one, or somebody from the nearer half: from the other side of the houses it is a long way around
   free.sort((a, b) => a.a.pos.distanceTo(FRONT) - b.a.pos.distanceTo(FRONT));
   taken[slot] = true;
-  sendOn(free[Math.random() < 0.6 ? 0 : free.length - 1], QUEUE[slot].x, QUEUE[slot].z, visit(slot));
+  sendOn(free[Math.random() < 0.6 ? 0 : (Math.random() * Math.ceil(free.length / 2)) | 0], QUEUE[slot].x, QUEUE[slot].z, visit(slot));
 }
 
 // ───────── the panel ─────────

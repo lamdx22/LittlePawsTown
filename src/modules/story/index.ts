@@ -86,7 +86,7 @@ function play(): void {
     e.came();
     touch();
     settle(e, e.from);
-    e.way = findPath(e.from, e.spot.x, e.spot.z);
+    e.way = findPath(e.from, e.spot.x, e.spot.z, true);
     sfx('gift');
   }
   const s = due[0];
