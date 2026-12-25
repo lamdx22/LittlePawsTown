@@ -100,6 +100,8 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Lời chúc trên cây điều ước | `WISHES` trong `wishtree/data.ts` |
 | Kỷ vật | một dòng trong `finds/data.ts` và model `find_<id>` |
 | Gameplay mới | một thư mục trong `modules/` và khai báo trong `modules/index.ts` |
+| Một bài test | một hàm trong `export default` của một file trong `tests/checks/`, xem mục "Bộ test" |
+| Việc và luật của một agent | file cùng tên trong `.claude/agents/`, xem mục "Đội agent" |
 
 Tên trong mã (`carrot`, `bear`…) được lưu trong save của người chơi. Đổi tên hiển thị thì thoải mái, đừng đổi tên trong mã.
 
@@ -154,6 +156,8 @@ dùng được.
 - **Cảnh diễn** (`town/scene.ts`): lớp `Play` cho nhân vật đi lại, nói, hỏi. Cả cảnh viết thành một hàm `async`, đọc từ trên xuống
   dưới như kịch bản: `await play.go(…)`, `await play.say(…)`, `const chọn = await play.ask(…)`. Ví dụ: `reunion/index.ts`,
   `trade/morning.ts`.
+- **Khung hình không bị lời thoại che** (chỉ trong cảnh diễn): thêm `clear: true` vào khung hình, camera lùi ra và đưa cả cảnh lên phần màn
+  hình phía trên khung lời thoại. Dùng khi người chơi phải nhìn thấy một thứ nhỏ, như phao câu: `WATCH` trong `trade/morning.ts`.
 
 Vài điều cần nhớ:
 
@@ -303,6 +307,49 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 - Xe giữ khoảng cách với xe trước, nhường nhau ở ngã tư và dừng khi có người đứng trên đường, kể cả mèo.
 - `modules/traffic` chỉ khai báo ai chạy, bắt đầu ở đâu, rồi đặt model vào chỗ mà `core/roads.ts` tính ra.
 - Thêm hoặc sửa đường trong `citymap.ts` thì làn xe tự đổi theo. Nếu có chỗ đi không được, `npm run check` chỉ ra làn nào.
+
+## Bộ test
+
+Các robot trong `tests/` mở game trong trình duyệt ẩn và chơi qua đúng những nút người chơi bấm. Lần đầu trên một máy mới, chạy
+`npm install --prefix tests`. Trình duyệt do công cụ falcon-browser mở; Falcon IDE cài sẵn công cụ này, nếu để chỗ khác thì đặt biến
+`FALCON_BROWSER`.
+
+```bash
+npm test -- --list                       # các nhóm bài, mỗi nhóm một câu mô tả
+npm test -- garden people                # chỉ chạy vài nhóm
+npm test -- chapters --only "chapter 4"  # chỉ chạy bài có chữ này trong tên
+npm test                                 # tất cả, trừ nhóm đo tốc độ
+npm test -- speed --base HEAD            # tốc độ và dung lượng, so với lần commit gần nhất
+```
+
+- Lệnh tự dựng game từ mã nguồn và giữ trong bộ nhớ, không đụng tới `dist/`. Mỗi lúc chỉ một lượt chạy, lượt sau tự xếp hàng.
+- Bài hỏng được chơi lại một lần ở cuối. Vẫn hỏng thì ảnh màn hình và trạng thái game nằm trong `tests/out/failed/`.
+- **Thêm một bài**: thêm một hàm vào nhóm gần nhất trong `tests/checks/`. Mỗi file ở đó là một nhóm, dòng chú thích đầu tiên là câu mô tả
+  cho `--list`. Xem mẫu ở `tests/checks/garden.mjs`; các động tác có sẵn (trồng, bán, nấu, câu, xây…) ở `tests/player.mjs`.
+- Robot hỏi game xem có thể làm gì, ở đâu, nên dời một quán hay một ngôi nhà không làm hỏng bài. Đừng ghi cứng toạ độ trong bài.
+- **Tự xem bằng mắt**: `node tests/look.mjs "go stall" "tap Your stall" "shot quay-hang"` làm từng bước rồi chụp ảnh vào `tests/out/look/`.
+  Đầu file đó ghi đủ các lệnh.
+- `npm run check:docs` kiểm tra tài liệu: file được nhắc phải tồn tại, tên bảng phải có trong file được nhắc, module nào cũng có một dòng ở
+  bảng đầu trang này.
+
+## Đội agent
+
+Năm agent của Claude Code nằm trong `.claude/agents/`, mỗi agent một file:
+
+| Agent | Làm gì | Được sửa |
+|---|---|---|
+| `dev` | thêm và sửa game | mã nguồn, `tools/`, cấu hình dựng game |
+| `test-func` | chạy các robot, tách lỗi của game khỏi lỗi của robot, viết bài mới | `tests/` |
+| `test-qa` | chơi thử như người, xem ảnh màn dọc và màn ngang | không sửa gì |
+| `test-perf` | đo tốc độ và dung lượng, so với một bản trước | không sửa gì |
+| `docs` | giữ tài liệu khớp với mã nguồn | ba file tài liệu ở thư mục gốc, thư mục docs, và `.falcon/dna/dna.json` |
+
+- **Gọi**: nói tự nhiên trong Claude Code ("cho test-qa chơi thử quán trà"), gõ `@agent-` rồi chọn tên, hoặc mở bằng
+  `claude --agent test-qa`.
+- **Thay đổi lớn**: `dev` → `test-func` và `test-qa` cùng lúc → `dev` sửa theo góp ý → `test-perf` chạy một mình → `docs` → cuộc trò chuyện
+  chính đọc lại, chạy `npm run check` rồi commit. Thay đổi nhỏ thì không cần agent. Luật đầy đủ ở cuối `CLAUDE.md`.
+- `.claude/hooks/lane.mjs` chặn agent dùng công cụ sửa file ở ngoài phần của mình, và chặn lệnh commit, push. Phần của mỗi agent là các đường dẫn
+  ghi sau tên hook, ở đầu file của agent đó.
 
 ## Khi có lỗi
 

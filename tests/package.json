@@ -1,0 +1,9 @@
+{
+  "name": "little-paws-town-tests",
+  "private": true,
+  "description": "Robots that play Little Paws Town. Kept apart, so that the game itself needs nothing of it.",
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

@@ -1,0 +1,26 @@
+// Every size of screen, upright and sideways: nothing on the screen covers anything else, and every page can be read and closed
+import { same } from '../player.mjs';
+
+/** Which of the things on the screen overlap, or hang over the edge. */
+const clashes = (p, sels) => p.evaluate((sels) => {
+  const all = sels.flatMap((s) => [...document.querySelectorAll(s)].filter((e) => e.offsetParent && getComputedStyle(e).visibility !== 'hidden').map((e) => { const r = e.getBoundingClientRect(); return { n: `${s}${e.ariaLabel ? ` ${e.ariaLabel}` : ''}`, l: r.left, t: r.top, r: r.right, b: r.bottom }; })).filter((q) => q.r > q.l && q.b > q.t), bad = [];
+  all.forEach((a, i) => {
+    if (a.l < -1 || a.t < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) bad.push(`${a.n} hangs over the edge (${[a.l, a.t, a.r, a.b].map(Math.round)})`);
+    all.slice(0, i).forEach((b) => { if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2) bad.push(`${a.n} and ${b.n} overlap`); });
+  });
+  return bad;
+}, sels);
+const HUD = ['.hud > *', '.side .tool', '.mini', '.act button'], PAGES = ['Basket', 'Map', 'Decorate', 'Today', 'My city', 'Menu'];
+const screen = (w, h) => async (t) => {
+  const p = await t.open({ level: 6, off: ['story', 'guide', 'trade'], size: [w, h], scale: 1, touch: true }); await p.wait(4.5);
+  await p.near('shop'); const bad = await clashes(p, HUD);
+  for (const page of PAGES) {
+    await p.press(page); await p.wait(0.5);
+    for (const b of await clashes(p, ['.panel'])) bad.push(`on the page ${page}: ${b}`);
+    if (await p.evaluate(() => document.querySelector('.panel') && document.querySelector('.panel').scrollWidth > document.querySelector('.panel').clientWidth + 2)) bad.push(`the page ${page} is wider than it can show`);
+    if (!(await p.click('Close', '.panel'))) bad.push(`the page ${page} cannot be closed`);
+    await p.wait(0.35);
+  }
+  same(bad, [], 'on the screen');
+};
+export default Object.fromEntries([[320, 568], [390, 844], [768, 1024], [568, 320], [844, 390], [1280, 720]].map(([w, h]) => [`${w} × ${h}`, screen(w, h)]));

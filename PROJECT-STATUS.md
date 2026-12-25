@@ -14,7 +14,16 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Khu nhà vườn quanh nhà mèo, và làng cũ giữ nét nông thôn** (đợt mới nhất)
+**Kỷ vật dễ thấy hơn, máy tự chơi thử và đội trợ lý AI** (đợt mới nhất)
+- Mười một kỷ vật từng bị lều, chòi, mái nhà hoặc tán cây che đã được dời ra chỗ nhìn thấy được.
+- Buổi sáng đầu tiên của nghề Angler: khi cầm ngang, khung lời thoại không còn che phao câu lúc chờ cá cắn.
+- Các robot chơi thử giờ nằm hẳn trong dự án, trước đây chỉ là file tạm. Một lệnh là chúng tự chơi 12 chương, buổi sáng đầu tiên, các ca làm,
+  chuyến tàu bốn giờ, save, bản đồ, các cỡ màn hình…, rồi báo bài nào hỏng, kèm ảnh chụp.
+- Có năm trợ lý AI chia việc: lập trình, chạy robot, chơi thử như người, đo tốc độ, viết tài liệu. Mỗi trợ lý chỉ được sửa phần file của mình
+  (chơi thử và đo tốc độ thì không sửa gì), và không tự lưu vào lịch sử dự án hay đưa gì lên mạng.
+- Có thêm một lệnh kiểm tra tài liệu còn khớp với mã nguồn hay không.
+
+**Khu nhà vườn quanh nhà mèo, và làng cũ giữ nét nông thôn**
 - Quanh nhà mèo có sáu nhà hàng xóm cùng một kiểu sân: rào trắng, cổng hoa hồng, bãi cỏ, cây cạnh nhà, ghế hoặc dây phơi hoặc tổ ong. Mỗi nhà
   một màu mái. Hai dãy nhà cách nhau một lối nhỏ, một góc sân có bàn thợ của Rusty. Nhà phố cao tầng và quán cà phê ở ô phố này đã bỏ.
 - Sân nhà mèo rộng hơn (khoảng 15 × 8 m), sân trước sâu hơn: vườn bên trái, bãi cỏ có cây và ghế bên phải.
@@ -150,6 +159,9 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Kết quả kiểm tra
 
+Lần chạy trọn bộ gần nhất, ngày 25/12/2026: đạt cả 95 bài, trong khoảng 9 phút (`npm test`). Hai bài phải chơi lại lần thứ hai vì robot vội, đã sửa robot và
+chơi lại ba lượt liền đều đạt. Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
+
 | Hạng mục | Kết quả |
 |---|---|
 | 12 chương, máy tự chơi (tăng tốc cây lớn, thêm tiền và nguyên liệu) | Đạt, thắng được cả 12 |
@@ -163,8 +175,9 @@ Game chưa nộp duyệt trên Falcon.
 | Bắt đầu trong vườn, vào nhà, ra lại | Đạt |
 | Trồng cây khi có 1, 2 hoặc 3 hàng xóm đứng sát luống | Đạt |
 | 10 giây đầu của người chơi mới, xem từng khung hình | Không còn khung hình trống |
+| 41 chỗ có thể có kỷ vật: nhìn từ 2.961 vị trí, màn dọc và màn ngang | Chỗ nào cũng thấy được, không chỗ nào nằm trên đường hay trong vườn nhà ai |
 | Khuôn viên: cổng, 16 luống, cửa, ghế, mọi chỗ người dân tới | Đi tới được hết |
-| Mười hàng xóm tự sinh hoạt vào sáng, trưa, chiều, tối (mỗi buổi 45 giây) | Ai cũng tới đúng chỗ, không ai kẹt; bắt chuyện rồi thì làm tiếp; quầy có hàng thì họ tới mua |
+| Mười hàng xóm tự sinh hoạt vào sáng, trưa, chiều, tối (mỗi buổi 40 giây) | Ai cũng tới đúng chỗ, không ai kẹt; bắt chuyện rồi thì làm tiếp; quầy có hàng thì họ tới mua |
 | Đường đi của hàng xóm: 1.122 lối giữa các chỗ họ hay tới | Không lối nào cắt qua vườn |
 | Đoàn tàu nhỏ: rung chuông, lên, xuống, tự dừng khi mèo đứng trên ray | Đạt |
 | Xe cộ: 20 xe trong nửa giờ, và giờ cao điểm 38 xe | Không xe nào ra khỏi đường, không xe nào chạm nhau |
@@ -187,7 +200,16 @@ Game chưa nộp duyệt trên Falcon.
 4. Nghĩ hoạt động riêng cho phố cũ và các vùng ngoài (hái táo, câu cá ở hồ sen, hái oải hương). Hồ câu cá giờ cách nhà mèo khoảng 65 m,
    nên phố cũ cần thêm lý do để ghé.
 5. Dùng khay kéo của quầy trà cho quầy hoa và quầy bánh, nếu kiểu bày này được ưng.
-6. Chạy bước chuẩn bị nộp trong Falcon IDE, rồi bấm Submit.
+6. Sửa các góp ý của `test-qa`, trợ lý chơi thử trên màn hình giả lập:
+   - Nghề Farmer: ba luống vừa tưới và tấm biển của Mochi trong buổi sáng đầu tiên không có trong vườn thật.
+   - Cà rốt đang chín mà dấu chân và mũi tên lại chỉ ra khỏi luống.
+   - Kỷ vật ở Pine camp nhỏ và lẫn vào cỏ.
+   - Bày cà rốt xong, quầy trông vẫn trống.
+   - Màn hình ngang: lời nhắc che hàng luống gần nhất, và cảnh nghề Baker cắt mất mặt mèo.
+   - Khách đứng đè lên mèo ở quầy.
+   - Bảng quầy hàng không có nút kết thúc, chỉ có dấu ✕ ở góc.
+   - Màn hình dọc: thông báo che nút quà.
+7. Chạy bước chuẩn bị nộp trong Falcon IDE, rồi bấm Submit.
 
 **Chưa có trong game:** quảng cáo, cửa hàng nạp tiền, mạng chơi, thông báo nhắc người chơi quay lại. Các phần này chỉ làm khi có yêu cầu.
 
@@ -209,6 +231,10 @@ Game chưa nộp duyệt trên Falcon.
 |---|---|
 | Chạy thử | `npm run dev`; thêm `?level=N` để vào thẳng một chương (1 đến 12) |
 | Bản build | `npm run build`, ra `dist/index.html` |
+| Cho robot chơi thử | `npm test`; thêm `-- --list` để xem các nhóm bài. Lần đầu trên một máy mới: `npm install --prefix tests` |
+| Ảnh chụp lúc robot gặp lỗi | `tests/out/failed/` |
+| Gọi một trợ lý AI | trong Claude Code, nói tự nhiên: "cho test-qa chơi thử quán trà"; các cách khác ở `ARCHITECTURE.md` |
+| Kiểm tra tài liệu còn đúng không | `npm run check:docs` |
 | Bản chơi thử trên web | https://lamdx22.github.io/LittlePawsTown/ (nhánh `gh-pages`, chỉ chứa bản build; có thể cũ hơn mã nguồn) |
 | Thêm, sửa gameplay và số liệu | `ARCHITECTURE.md` chỉ rõ từng file |
 | Giá nhà, tiền thuê, cấp thành phố | `src/modules/city/data.ts` |

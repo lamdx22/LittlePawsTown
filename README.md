@@ -6,6 +6,9 @@ Game web của Falcon, khung chuẩn: Vite + TypeScript + `@falcongames/game-cli
 npm install
 npm run dev      # hoặc mở Preview trong Falcon IDE
 npm run build    # dist/index.html, một tệp duy nhất
+
+npm install --prefix tests   # một lần trên mỗi máy, trước lần chạy test đầu tiên
+npm test                     # robot tự chơi thử game; cách chạy từng phần: mục "Bộ test" trong ARCHITECTURE.md
 ```
 
 - `src/game.ts` thực hiện hợp đồng `FalconGame`; `registerFalconGame` (trong `src/falcon-game.ts`)

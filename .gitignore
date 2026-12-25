@@ -20,3 +20,6 @@ tools/art/folk.raw.glb
 tools/art/city.raw.glb
 tools/art/shop.raw.glb
 tools/art/room.raw.glb
+
+# What the test robots leave behind: pictures, caches
+tests/out

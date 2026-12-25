@@ -39,6 +39,8 @@ const above = ({ tall, wide }: Both): Both => ({
   wide: { ...wide, look: [wide.look[0], wide.look[1] - 0.62, wide.look[2]], w: wide.w * 1.5, h: wide.h * 1.75 },
 });
 const CLOSE = view(TABLE, 0.62, 0.72, 0.95, [0.66, 0.9], [1.4, 0.74], 0.12);
+/** From the hats down to the bobber, and nothing of it behind the words: one has to see it dip. */
+const WATCH: Both = (() => { const { tall, wide } = view(BROOK, 0.4, 0.6, 0.42, [1.72, 1.4], [2.6, 1.4]); return { tall: { ...tall, clear: true }, wide: { ...wide, clear: true } }; })();
 
 /** Soft light on the brook, painted once and then moved along. */
 function ripples(): THREE.CanvasTexture {
@@ -377,6 +379,7 @@ export function firstMorning(on: { chosen(id: TradeId, kept: boolean): void; lef
     const rings = (at: THREE.Vector3, n = 1): void => burst(at, ['#ffffff', '#d8f3ff'], 5 * n, { up: 0.6, out: 0.7, size: 0.022, life: 0.4, y: 0.02, g: 5 });
 
     // ── wait for it ──
+    stage.frame = WATCH;
     await new Promise<void>((done) => {
       let t = 0, bite = 2 + Math.random() * 1.6, nibble = 1.1, missed = 0, over2 = false;
       const say = (text: string): void => play.tip(voice('dog'), text, button('Pull!', pull, 'main'), missed > 1 && home());
@@ -443,6 +446,7 @@ export function firstMorning(on: { chosen(id: TradeId, kept: boolean): void; lef
     line.geometry.dispose();
     cat.tool('');
     play.quiet();
+    stage.frame = LOOK.angler;
     sfx('splash');
     // up it goes, and so does half of the brook
     const lift = net.position.clone();

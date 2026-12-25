@@ -1,0 +1,62 @@
+// The scenes: the first morning in each of the three trades, and the four o'clock train both ways
+import { ensure, same } from '../player.mjs';
+
+const thing = (name) => `.thing[aria-label="${name}"]:not([hidden])`;
+const morning = (i, start, career, play, size) => async (t) => {
+  const p = await t.open({ level: 1, morning: true, size, scale: 1, touch: true });
+  await p.until(() => document.querySelector('.scene-foot'), 15); await p.listen('.trades'); await p.wait(0.3);
+  await p.locator('.trades .answer').nth((i + 1) % 3).evaluate((b) => b.click()); await p.wait(0.4); await p.locator('.trades .answer').nth(i).evaluate((b) => b.click()); await p.wait(0.8);
+  await p.press(start); await play(p); await p.listen('.prize-trade'); await p.wait(0.4);
+  same((await p.save('trade')).career, career, 'trade'); await p.press('To the garden'); await p.wait(2.6);
+  // it comes only once
+  await p.reload(); await p.ready(true); await p.wait(4); same(await p.evaluate(() => !!document.querySelector('.scene-foot')), false, 'the morning comes again');
+};
+const water = async (p) => { await p.take('Watering can'); await p.until((s) => !document.querySelector(s), 25, thing('Watering can')); };
+const ice = async (p) => { await p.take('Cream'); await p.locator(thing('Strawberry')).waitFor({ timeout: 25000 }); await p.wait(0.6); await p.take('Strawberry'); };
+/** "Watch the bobber", he says, so his words must not lie over it. */
+const bobberSeen = async (p, when) => {
+  await p.wait(1.2); const [low, words] = await p.evaluate(() => { const b = document.querySelector('.thing[aria-label="Bobber"]').getBoundingClientRect(); return [b.y + b.height / 2 + 8, document.querySelector('.scene-foot').getBoundingClientRect().y].map(Math.round); });
+  ensure(low <= words, `${when} the bobber reaches down to ${low}, and the words begin at ${words}`);
+};
+const angle = async (p) => {
+  await p.locator(thing('Bobber')).waitFor({ timeout: 20000 }); await bobberSeen(p, 'at first');
+  // after two misses a way out is offered as well, and the words move up
+  for (let i = 0; i < 30 && !(await p.words('.scene-foot button')).includes('To the garden'); i++) { await p.click('Pull!'); await p.wait(0.4); if (await p.locator(thing('Net')).count()) throw new Error('it was caught before it could be missed twice'); }
+  await bobberSeen(p, 'after two misses');
+  await p.until(() => document.querySelector('.thing[aria-label="Bobber"]')?.classList.contains('glow'), 25); await p.press('Pull!');
+  await p.take('Net'); await p.locator('.answers').waitFor({ timeout: 15000 }); await p.wait(0.3); await p.locator('.answer').nth(0).evaluate((b) => b.click());
+};
+
+const drag = async (p, name, dx, dy) => { const b = await p.locator(thing(name)).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 8; i++) { await p.mouse.move(x + (dx * i) / 8, y + (dy * i) / 8); await p.wait(0.02); } await p.mouse.up(); await p.wait(0.3); return b; };
+/** `way` 0: stay at the station, 1: up into the clock tower. `own`: with a bouquet and a cake the player made. */
+const reunion = (way, own, size) => async (t) => {
+  const p = await t.open({ level: 4, off: ['story', 'guide'], size, scale: 1, touch: true });
+  if (own) await p.evaluate(() => { const m = __paws.save.made; m.bouquet = { stems: [['mum', 0], ['sun', 1], ['mum', 2], ['daisy', 3]], wrap: '#ffe0e8', bow: '#ee5f52', note: 'I was at the station on time', turn: 0.4, for: 'Pip' }; m.cake = { icing: 'berry', bits: [['strawberry', 0, -0.2], ['strawberry', 0.2, 0]], time: 236, for: 'Pip' }; });
+  await p.press('Today', '.tools'); await p.wait(0.4); if (await p.click("Open today's gift", '.panel')) await p.wait(0.4);
+  await p.evaluate(() => [...document.querySelectorAll('.choice')].find((c) => c.textContent.includes('Meet the train')).click());
+  await p.listen('.answers'); await p.wait(0.3); await p.locator('.answer').nth(way).evaluate((b) => b.click());
+  if (!way) {
+    await p.listen(thing('Bouquet')); await p.wait(0.9); await drag(p, 'Bouquet', size[0] > size[1] ? -120 : -140, 130); if (await p.locator(thing('Bouquet')).count()) await p.take('Bouquet');
+    await p.take('Cake'); await p.listen(thing('Suitcase')); await p.wait(0.8); await p.take('Suitcase');
+  } else {
+    await p.until(() => [...document.querySelectorAll('.btn')].some((b) => b.textContent === 'Pedal!') || (document.querySelector('.scene-foot .words:not([disabled])')?.click(), false), 15);
+    for (let i = 0; i < 12 && await p.click('Pedal!'); i++) await p.wait(0.3);
+    await p.listen(thing('Big hand')); await p.wait(1.1); for (let i = 0; i < 8 && await p.locator(thing('Big hand')).count(); i++) await p.take('Big hand');
+    await p.listen(thing('Bell')); await p.wait(0.9); for (let i = 0; i < 6 && await p.locator(thing('Bell')).count(); i++) { await p.take('Bell'); await p.wait(0.45); }
+  }
+  await p.listen(thing('Bouquet')); await p.wait(0.9); await p.take('Bouquet'); await p.wait(1.3); await p.listen(thing('Cake')); await p.take('Cake'); await p.wait(1.3);
+  if (way) { await p.listen('.answers'); await p.wait(0.3); await p.locator('.answer').nth(0).evaluate((b) => b.click()); await p.wait(0.2); }
+  await p.listen('.finder'); await p.wait(0.8); await p.locator('.spots .answer').nth(1).evaluate((b) => b.click()); await p.wait(0.8);
+  await p.press('Look over here!'); await p.press('Take the picture'); await p.press('That is the one'); await p.wait(0.6);
+  const s = await p.save(); ensure(s.made.photo.length > 5000, 'there is no photograph'); ensure(s.reunion.seen, 'it does not count as seen');
+  await p.press('Back to town'); await p.until(() => !document.querySelector('.staged'), 6);
+};
+const TALL = [390, 760], WIDE = [844, 390];
+export default {
+  'the first morning as a farmer': morning(0, 'Start as a farmer', 'farmer', water, TALL),
+  'the first morning as a baker': morning(1, 'Start as a baker', 'baker', ice, WIDE),
+  'the first morning as an angler': morning(2, 'Start as an angler', 'angler', angle, TALL),
+  'the first morning as an angler, sideways': morning(2, 'Start as an angler', 'angler', angle, WIDE),
+  'the four o\'clock train, waiting at the station with own presents': reunion(0, true, TALL),
+  'the four o\'clock train, by way of the clock tower': reunion(1, false, WIDE),
+};

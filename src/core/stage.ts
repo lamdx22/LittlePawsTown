@@ -6,8 +6,8 @@ import { fxIn } from './fx';
 import { abortMini, playMini } from './mini';
 import { el, icon, root } from './ui';
 
-/** What the camera has to show: the point it looks at, from how steep above, and how far to each side and up and down of it. */
-export interface Frame { look: [number, number, number]; pitch: number; w: number; h: number; yaw?: number }
+/** What the camera has to show: the point it looks at, from how steep above, and how far to each side and up and down of it. `clear`: all of it above what lies over the foot of the screen (`covered`). */
+export interface Frame { look: [number, number, number]; pitch: number; w: number; h: number; yaw?: number; clear?: true }
 /** Where a finger is: in the scene, level with the thing it holds, and how far it went across the screen (1: its shorter side). */
 export interface Touch { at: THREE.Vector3; dx: number; dy: number; /** in pixels, for `level` */ px: number; py: number }
 
@@ -42,6 +42,10 @@ export class Stage {
   readonly view = el('div', { class: 'play stage' });
   /** what to show when the screen is upright, and when it is wide */
   frame: { tall: Frame; wide: Frame };
+  /** how many pixels at the foot of the screen something lies over; only a frame that is `clear` minds */
+  covered = 0;
+  /** as many of them as the camera makes way for by now */
+  private spared = 0;
   private seen: Frame | null = null;
   private props: Placed[] = [];
   private held: { p: Placed; id: number; x: number; y: number; moved: boolean } | null = null;
@@ -216,12 +220,14 @@ export class Stage {
     for (const i of [0, 1, 2] as const) s.look[i] += (f.look[i] - s.look[i]) * k;
     for (const q of ['pitch', 'w', 'h'] as const) s[q] += (f[q] - s[q]) * k;
     s.yaw = (s.yaw ?? 0) + ((f.yaw ?? 0) - (s.yaw ?? 0)) * k;
-    const c = this.camera, aspect = innerWidth / Math.max(1, innerHeight), half = Math.tan((c.fov * Math.PI) / 360);
-    const d = Math.max(s.h / half, s.w / (half * aspect));
+    this.spared += ((f.clear ? Math.min(this.covered, innerHeight * 0.7) : 0) - this.spared) * k;
+    const c = this.camera, high = Math.max(1, innerHeight), aspect = innerWidth / high, half = Math.tan((c.fov * Math.PI) / 360);
+    const d = Math.max(s.h / (half * (1 - this.spared / high)), s.w / (half * aspect));
     c.aspect = aspect;
     c.position.set(s.look[0] + Math.sin(s.yaw) * Math.cos(s.pitch) * d, s.look[1] + Math.sin(s.pitch) * d, s.look[2] + Math.cos(s.yaw) * Math.cos(s.pitch) * d);
     c.lookAt(...s.look);
-    c.updateProjectionMatrix();
+    // the middle of the picture goes to the middle of what is left of the screen
+    if (this.spared) c.setViewOffset(innerWidth, high, 0, this.spared / 2, innerWidth, high); else c.clearViewOffset();
     c.updateMatrixWorld();
   }
   private wasTall = innerWidth < innerHeight;

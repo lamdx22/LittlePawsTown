@@ -117,3 +117,23 @@ submission ready (`prepare_submit`) and make Asset Store packs in this game (`cr
 - When the user asks for a pack, make it with `create_pack`, write it in its folder and use it from this game, run
   `verify_pack` until it passes, then `open_pack_publish`: the user reviews the page and presses Publish.
 - When these tools are missing (the IDE is closed, or the user turned them off), work as usual without them.
+
+## The team: agents in `.claude/agents/`
+
+| Agent | Does | May change |
+|---|---|---|
+| `dev` | builds and fixes the game | `src/`, `tools/`, `index.html`, `package.json`, `vite.config.ts` |
+| `test-func` | runs the robots in `tests/`, tells the game's faults from the robots' own, writes checks for what is new | `tests/` |
+| `test-qa` | plays like a person, looks at pictures upright and sideways, reports what is confusing or ugly | nothing |
+| `test-perf` | measures speed and size beside an earlier commit | nothing |
+| `docs` | keeps ARCHITECTURE.md, PROJECT-STATUS.md, README.md and the DNA true to the code | those files |
+
+- A small change needs no agent: make it, run `npm run check` and the nearest test group. Each agent starts from nothing and costs
+  accordingly, so call one when its part of the work is worth handing over, or when the user asks.
+- A big change goes `dev` → `test-func` and `test-qa` side by side → back to `dev` with what they found → `test-perf` alone →
+  `docs`, with the reports of the others → the main chat reads the diff, runs `npm run check` and commits.
+- Tell an agent what is wanted, what was changed and which reports to build on: it has not seen the conversation.
+- `.claude/hooks/lane.mjs` stops an agent that edits files outside of its part, and one that commits or pushes. Commits are the main
+  chat's work, and the push is the user's decision. The hook does not notice a file written by a Bash command: read the whole diff.
+- `npm test -- --list` names the test groups. The whole suite takes longer than one command may run: start it group by group, or in the
+  background. Do not start two big runs side by side.

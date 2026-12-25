@@ -30,6 +30,7 @@ export class Play {
     this.stage.view.append(
       el('div', { class: 'shop-top' }, el('button', { class: 'x', 'aria-label': 'Leave', onclick: () => { sfx('tap'); o.leave(); } }, '✕')),
       this.foot);
+    new ResizeObserver(() => { this.stage.covered = this.foot.offsetHeight && this.stage.view.clientHeight - this.foot.offsetTop; }).observe(this.foot);
     this.stage.view.addEventListener('pointerdown', (e) => { if (!(e.target as HTMLElement).closest('button')) this.next(); });
   }
 

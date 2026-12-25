@@ -1,0 +1,172 @@
+{
+ "dev_level": "4",
+ "dev_save": {
+  "iapTokens": [],
+  "townChapterStart": {
+   "v": 1,
+   "chapter": 4,
+   "coins": 321,
+   "bag": {
+    "carrot": 5,
+    "seed_wheat": 2
+   },
+   "beds": [
+    null,
+    {
+     "crop": "strawberry",
+     "wet": true,
+     "t": 3
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "trays": [
+    {
+     "item": "jam",
+     "n": 3,
+     "price": 2
+    }
+   ],
+   "orders": {},
+   "hearts": {
+    "pig": 9
+   },
+   "up": {
+    "beds": 1,
+    "stall": 0,
+    "can": 0,
+    "boots": 2
+   },
+   "career": "baker",
+   "decor": [
+    {
+     "k": "bench",
+     "x": 4,
+     "z": 20,
+     "r": 0.5
+    }
+   ],
+   "stats": {
+    "done": 0,
+    "sold": 7,
+    "placed": 1
+   },
+   "base": {
+    "done": 0,
+    "sold": 7,
+    "placed": 1
+   },
+   "gifts": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seed": "carrot",
+   "sound": false,
+   "seen": 1798192499542
+  },
+  "town": {
+   "v": 1,
+   "chapter": 4,
+   "coins": 400,
+   "bag": {
+    "carrot": 5,
+    "seed_wheat": 2
+   },
+   "beds": [
+    null,
+    {
+     "crop": "strawberry",
+     "wet": true,
+     "t": 5.850300000000014
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "trays": [
+    {
+     "item": "jam",
+     "n": 3,
+     "price": 0
+    }
+   ],
+   "orders": {
+    "duck": {
+     "item": "cake",
+     "n": 1,
+     "pay": 73
+    },
+    "sheep": {
+     "item": "strawberry",
+     "n": 1,
+     "pay": 25
+    }
+   },
+   "hearts": {
+    "pig": 9
+   },
+   "up": {
+    "beds": 1,
+    "stall": 0,
+    "can": 0,
+    "boots": 2
+   },
+   "career": "baker",
+   "decor": [
+    {
+     "k": "bench",
+     "x": 4,
+     "z": 20,
+     "r": 0.5
+    }
+   ],
+   "stats": {
+    "done": 0,
+    "sold": 7,
+    "placed": 1,
+    "earned": 40
+   },
+   "base": {
+    "done": 0,
+    "sold": 7,
+    "placed": 1
+   },
+   "gifts": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seed": "wheat",
+   "sound": false,
+   "seen": 1798192504376
+  }
+ }
+}
