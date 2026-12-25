@@ -94,8 +94,8 @@ export const CYCLES: Record<string, [number, number][]> = {
 /** Places to cross on white stripes: x, z, and the way one walks (true: along z). */
 /** One that leads over a single lane: `[…, 1]`. */
 export const ZEBRAS: [number, number, boolean, 1?][] = [[24.5, 0.6, false], [-17, -26, true], [8.7, -26, true], [-19.7, -48, true], [8.7, -48, true], [-7, -38.4, false], [24.5, -34, false], [-14.6, 23.1, true, 1], [-7.5, 35.3, true, 1], [-25.6, 23.1, true, 1], [68, 0.6, true], [87, 0.6, true], [97, 25.8, false], [97, 8.8, false], [60.4, 9.2, false],
-  // from the little square behind the player's house to the market, and from the front gate to Daisy Green
-  [74.9, 17.7, true], [83.2, 17.7, true], [78.7, 38.2, true], [64.4, 38.2, true], [88.9, 38.2, true],
+  // from the corner and the passage behind the player's house to the market, and from the front gate to Daisy Green
+  [73.7, 17.7, true], [85.2, 17.7, true], [79.8, 38.2, true], [64.4, 38.2, true], [88.9, 38.2, true],
   [70, -14.5, true], [87.6, -14.5, true], [78, -32, true], [60.4, -7, false], [97, -7, false], [60.4, -23.4, false], [97, -23.4, false]];
 
 export interface Street { pts: [number, number][]; w: number }
@@ -161,7 +161,7 @@ export const STATIONS: Station[] = [
 ];
 /** Decks where a balloon waits: x, z. The first one is next to Daisy Green. */
 export const BALLOONS: { name: string; x: number; z: number }[] = [
-  { name: 'Market Square', x: 92.6, z: 44 }, { name: 'Old Town', x: 5.8, z: 15.6 }, { name: 'Harbour', x: 126.6, z: -7.6 }, { name: 'Blossom Park', x: 106.6, z: 29.6 }, { name: 'Maple Hill', x: 106.9, z: 72.4 }, { name: 'Riverside Gardens', x: 4.6, z: 71.4 }, { name: 'Buttercup Row', x: 13.2, z: -30.4 },
+  { name: 'Market Square', x: 92.6, z: 44 }, { name: 'Old Village', x: 5.8, z: 15.6 }, { name: 'Harbour', x: 126.6, z: -7.6 }, { name: 'Blossom Park', x: 106.6, z: 29.6 }, { name: 'Maple Hill', x: 106.9, z: 72.4 }, { name: 'Riverside Gardens', x: 4.6, z: 71.4 }, { name: 'Buttercup Row', x: 13.2, z: -30.4 },
 ];
 
 // ───────────────────────── houses ─────────────────────────
@@ -174,8 +174,6 @@ export const SIZE: Record<string, [number, number, number]> = {
 export const HOUSES: { d: DistrictId; m: string; x: number; z: number; r?: number; roof: number; wall: number }[] = [
   { d: 'market', m: 'cityhall', x: 78, z: -5.6, roof: 1, wall: 0 },
   { d: 'market', m: 'tallhouse', x: 64.8, z: -4.2, roof: 0, wall: 3 }, { d: 'market', m: 'bookshop', x: 90.6, z: -4.2, roof: 4, wall: 0 },
-  // in the player's street, next door on both sides
-  { d: 'market', m: 'tallhouse', x: 66.2, z: 31.6, roof: 3, wall: 2 }, { d: 'market', m: 'cafe', x: 87, z: 31.7, roof: 1, wall: 0 }, { d: 'market', m: 'townhouse', x: 91.9, z: 31.5, roof: 4, wall: 3 },
   // behind the town hall: two streets of them
   { d: 'market', m: 'inn', x: 72, z: -19.4, roof: 0, wall: 0 }, { d: 'market', m: 'school', x: 84.3, z: -19.3, roof: 0, wall: 3 },
   { d: 'market', m: 'townhouse', x: 65.3, z: -36.8, roof: 1, wall: 2 }, { d: 'market', m: 'bakery', x: 76, z: -36.7, roof: 3, wall: 0 }, { d: 'market', m: 'townhouse', x: 86.6, z: -36.8, roof: 2, wall: 0 },

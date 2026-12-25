@@ -194,9 +194,9 @@ export const citizensModule: GameModule = {
   id: 'citizens',
   places: { citizens: { at: () => { const b = [...bodies].sort((p, q) => near(p.a.pos.x, p.a.pos.z, me.pos) - near(q.a.pos.x, q.a.pos.z, me.pos))[0]; return b ? b.a.pos : new THREE.Vector3(78, 0, 1.6); }, front: 0.9, arrow: 2.2 } },
   init() {
-    const homes = HOUSES.filter((h) => !['cityhall', 'fishhall', 'school'].includes(h.m)).map((h, i) => person(i, h.d === 'market' && h.z > 25 ? 'green' : h.d, [h.x + DOOR[h.m], h.z + SIZE[h.m][1] + 0.8]));
-    // two in every house with a garden: in the old town and behind it
-    LOTS.filter((l) => !l.mine).forEach((l, i) => { for (const k of [0, 1]) homes.push(person(NEXT_DOOR + i * 2 + k, l.z < -20 ? 'meadow' : 'old', [l.x, l.z + SIZE[l.m][1] + 0.8])); });
+    const homes = HOUSES.filter((h) => !['cityhall', 'fishhall', 'school'].includes(h.m)).map((h, i) => person(i, h.d, [h.x + DOOR[h.m], h.z + SIZE[h.m][1] + 0.8]));
+    // two in every house with a garden: in the old village, behind it, and around the player's home
+    LOTS.filter((l) => !l.mine).forEach((l, i) => { for (const k of [0, 1]) homes.push(person(NEXT_DOOR + i * 2 + k, l.x > 50 ? 'green' : l.z < -20 ? 'meadow' : 'old', [l.x, l.z + SIZE[l.m][1] + 0.8])); });
     residents.add(() => homes);
     findSpots();
     for (let i = spots.length - 1; i >= 0; i--) { const s = spots[i]; if (s.seat === undefined && s.doing !== 'home' && s.doing !== 'wait' && (roadGap(s.x, s.z) < 0.15 || !isFree(s.x, s.z, 0.2))) spots.splice(i, 1); }

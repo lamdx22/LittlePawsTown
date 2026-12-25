@@ -282,9 +282,12 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 
 - `core/yards.ts` là một bản thiết kế duy nhất: cổng ở giữa, lối đi tới cửa, luống hai bên, nhà ở cuối, cây hai bên nhà. Nhà ở phố cũ
   và nhà người chơi tự xây đều bày theo nó, chỉ khác bề rộng, màu và loại cây.
-- Khuôn viên của mèo nằm giữa phố hiện đại nên nhỏ và khép kín (`closed`: không có cổng sau), vườn nằm bên trái nhà (`left` là bề rộng
-  phía đó). Chỗ của từng luống là `bedAt` trong `yards.ts`, thứ tự mở luống là `LAYOUT` trong `farm/data.ts`.
-- Sau nhà là quảng trường nhỏ (`pocket` trong `city.ts`): ghế, bồn hoa, bàn của quán cà phê, bàn thợ mộc của Rusty.
+- Khuôn viên của mèo khép kín (`closed`: không có cổng sau): vườn bên trái nhà (`left` là bề rộng phía đó), bãi cỏ có cây và ghế bên phải.
+  Sáu nhà hàng xóm quanh đó là các dòng ngay dưới nó trong `LOTS`: hai dãy, ở giữa là một lối nhỏ, và một nhà cạnh bờ sông. Thêm hay bớt một nhà là thêm hay bớt một dòng.
+  Khoảng trống bên cạnh nhà quyết định ở đó có gì: trên 1,9 m thì có cây, trên 2,2 m thì có thêm món ghi ở `beside`. Chỗ của từng luống là `bedAt` trong `yards.ts`, thứ tự mở luống là `LAYOUT` trong `farm/data.ts`.
+- Giữa các sân ở dãy sau có một góc nhỏ (`corner` trong `city.ts`): ghế, bồn hoa, cây, bàn thợ mộc của Rusty.
+- Ghế trong sân nhà ai thì có `yard` trong `SEATS`: mười hàng xóm không vào đó ngồi, người dân thì có.
+- Làng cũ bên kia sông giữ kiểu nông thôn: chỉ có nhà thấp (`TOWN_HOUSES` trong `core/map.ts`), đèn gỗ, và ruộng lúa mì, rơm, tổ ong do `village` trong `city.ts` đặt.
 - File này chỉ tính vị trí. `city.ts` đặt đồ cho nhà có sẵn, module `city` đặt cho nhà mới xây, module `farm` đặt các luống của mèo.
 - Đồ thấp sát đất (luống, viền hoa, chậu…) không đổ bóng để cảnh nhẹ hơn: danh sách `LOW` trong `city.ts`.
 

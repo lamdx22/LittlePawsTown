@@ -29,8 +29,8 @@ function set(name: string, x: number, z: number, r = 0, s = 1, room = 0.4, dye?:
   if (name === 'bench') for (const o of [-0.34, 0.34]) seat(o, 0.02, 0.47, r);
   if (name === 'terrace') for (const a of [0.4, 2.5, 4.6]) seat(0.88 * Math.cos(a), -0.88 * Math.sin(a), 0.47, r + Math.atan2(-Math.cos(a), Math.sin(a)));
 }
-/** Where one can sit down in the city: `y` is the height of the seat. Whoever goes there takes it, so that nobody else does. */
-export interface Seat { x: number; z: number; y: number; heading: number; by: string; taken?: boolean }
+/** Where one can sit down in the city: `y` is the height of the seat. Whoever goes there takes it, so that nobody else does. `yard`: it stands in somebody's garden. */
+export interface Seat { x: number; z: number; y: number; heading: number; by: string; taken?: boolean; yard?: true }
 /** Where one stands before sitting down, and gets up again. */
 export const beforeSeat = (s: Seat): [number, number] => { const step = s.by === 'bench' ? 0.72 : -0.55; return [s.x + Math.sin(s.heading) * step, s.z + Math.cos(s.heading) * step]; };
 export const SEATS: Seat[] = [];
@@ -136,7 +136,7 @@ function furnish(pieces: Piece[], x: number, z: number, mine = false): void {
   const petals = pick(PETALS);
   for (const q of pieces) {
     // on the bench of the player nobody else sits down
-    if (q.name === 'bench' && !mine) { set('bench', x + q.x, z + q.z, q.r, q.s, 0.5); continue; }
+    if (q.name === 'bench' && !mine) { const n = SEATS.length; set('bench', x + q.x, z + q.z, q.r, q.s, 0.5); for (const s of SEATS.slice(n)) s.yard = true; continue; }
     add(q.name, x + q.x, z + q.z, q.r, q.s, dyeOf(q, petals), matOf(q), undefined, q.wide);
     if (q.wide) box(x + q.x, z + q.z, q.wide, 0.08, q.r); else for (const c of solid(q)) wall(x + c.x, z + c.z, c.r);
   }
@@ -152,7 +152,9 @@ function houses(): void {
   for (const l of LOTS) {
     const { x, z } = houseOf(l), [hw, hd, back] = SIZE[l.m];
     put(l.m, x, z, 0, 1, houseMat, 0, l.roof ? { roof: l.roof, wall: l.wall } : undefined);
-    box(x, z - back / 2, hw, hd + back / 2);
+    // nobody walks behind it, unless its own fence is there
+    const reach = l.back === undefined ? back : Math.max(0, Math.min(back, z - hd - l.back));
+    box(x, z - reach / 2, hw, hd + reach / 2);
     furnish(yard(l.m, roomOf(l)), x, z, l.mine);
   }
   // the way up to the town hall
@@ -172,15 +174,18 @@ function plaza(): void {
   set('cart', 93.2, 12, -0.4, 1, 0.8, { roof: '#7ab35c' });
   for (const [px, pz] of [[70.6, 3.9], [85.6, 4]]) set('topiary', px, pz, 0, 1, 0.35);
 }
-/** The little square behind the player's house, and the pavement before the houses next door: tables, seats and trees between tall walls. */
-function pocket(): void {
-  for (const [x, z, k] of [[70.4, 26.9, 0.9], [79, 26.6, 0.85], [92.6, 27.4, 0.9], [64.8, 27.6, 0.95]] as const) { add('citytree', x, z, x, k, { roof: pick(LEAVES.spring) }, treeMat); wall(x, z, 0.35); }
-  for (const [x, z, r] of [[72.4, 25.4, Math.PI], [77, 25.4, Math.PI], [68.6, 22, 0]]) set('bench', x, z, r, 1, 0.5);
-  [[74.8, 25.5], [78.6, 21.9], [71.2, 21.9], [90.6, 26]].forEach(([x, z], i) => set('flowerbed', x, z, 0, 0.85, 0.7, { roof: PETALS[i] }));
-  // the café has tables in front and behind
-  for (const [x, z, c] of [[86.6, 24.6, '#e0664a'], [89.6, 23.4, '#6bb0ae'], [85.1, 34.7, '#e8a942'], [89.3, 34.7, '#e0664a']] as const) set('terrace', x, z, x, 0.82, 0.55, { roof: c });
-  for (const [x, z] of [[81.6, 26.6], [84.8, 26.6], [81.6, 20.9], [84.8, 20.9], [64.2, 34.9], [94, 34.9]]) set('topiary', x, z, 0, 1, 0.35);
-  for (let x = 63.9; x < 94; x += 1.9) if (Math.abs(x - 74.9) > 1.7 && Math.abs(x - 83.2) > 2.1) set('hedge', x, 20.55, 0, 0.9, 0.5);
+/** The corner between the yards behind the player's house, where Rusty works: a seat, flowers, and a tree for the shade. */
+function corner(): void {
+  add('citytree', 75.4, 21.3, 1, 0.85, { roof: LEAVES.spring[0] }, treeMat); wall(75.4, 21.3, 0.35);
+  set('bench', 75.55, 23.4, -Math.PI / 2, 1, 0.5);
+  set('flowerbed', 72.1, 24.95, 0, 0.8, 0.65, { roof: PETALS[1] });
+}
+/** What makes the old village one: a field of wheat behind its houses, hay, bees, and a cart that has seen many harvests. */
+function village(): void {
+  for (let z = -19.9; z < -16; z += 0.95) for (let x = -34; x < -25; x += 0.95) if (Math.hypot(x + 29.7, z + 18) > 1) add('crop_wheat2', x + span(-0.12, 0.12), z + span(-0.12, 0.12), span(0, 6), span(0.95, 1.2), undefined, cropMat);
+  for (let x = -33.5; x < -25; x += 1.4) for (const z of [-19.4, -18, -16.6]) wall(x, z, 0.72);
+  set('scarecrow', -29.7, -18, 0.2, 1.05, 0.25);
+  for (const [n, x, z, r] of [['haybale', -26, -11.9, 0.3], ['haybale', -26.1, -13.2, 1.2], ['haybale', -19, -12.4, 0.2], ['haybale', -33.4, -14.2, 0.9], ['beehive', -33.2, -11.4, 0.2], ['beehive', -32.2, -12.2, -0.2], ['cart', -23.6, -17.4, 0.5]] as const) set(n, x, z, r, 1, 0.6, n === 'cart' ? { roof: '#e8a942' } : undefined);
 }
 /** A fountain with seats, topiaries and flower beds: the middle of both greens. */
 function fountain({ x, z }: { x: number; z: number }): void {
@@ -196,7 +201,7 @@ function greens(): void {
   fountain(GREEN);
   for (const i of [-1, 1]) set('banner', x + i * 1.75, z - 3.85, 0, 0.92, 0.2, { roof: i < 0 ? '#e0664a' : '#4f8fc0' });
   put('playground', x - 8.7, z, 0, 1, paint); box(x - 10.2, z + 0.3, 0.6, 0.6); wall(x - 8.5, z, 0.15); wall(x - 6.1, z, 0.15);
-  set('terrace', x + 5.9, z - 1, 0.6, 0.88, 0.6, { roof: '#e8a942' }); set('terrace', x + 5.6, z + 1.3, 2.2, 0.88, 0.6, { roof: '#e87f9a' });
+  set('terrace', x + 5.35, z - 0.95, 0.6, 0.82, 0.6, { roof: '#e8a942' }); set('terrace', x + 5.25, z + 1.2, 2.2, 0.82, 0.6, { roof: '#e87f9a' });
   // Willow Green in the old town: trees around the fountain, a place in the shade and one in the sun
   fountain(OLD_GREEN);
   put('gazebo', -24.6, 29.2, 0.4); wall(-24.6, 29.2, 1.7);
@@ -326,7 +331,8 @@ function lamps(): void {
       left -= L;
     }
   };
-  for (const { pts, w } of [...STREETS, ...TOWN_STREETS]) if (w > 2) line(pts, w / 2 + 0.36, 7.5, 'streetlamp');
+  // in the old village they are the small wooden ones
+  for (const { pts, w } of [...STREETS, ...TOWN_STREETS]) if (w > 2) line(pts, w / 2 + 0.36, 7.5, w < 3.3 && pts[0][0] < 42 && pts[0][1] > -20 ? 'lantern' : 'streetlamp');
   for (const pts of LANES) if (pts.length > 2 && (pts[0][1] > 48 || pts[0][1] < -20)) line(pts, 1.25, 11, 'lantern');
 }
 
@@ -338,9 +344,10 @@ export function buildCity(): void {
   markings();
   houses();
   greens();
+  village();
   meadow();
   plaza();
-  pocket();
+  corner();
   promenade();
   park();
   gardens();

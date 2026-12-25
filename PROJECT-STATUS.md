@@ -14,10 +14,14 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Phố hiện đại, khuôn viên khép kín, hàng xóm có việc hằng ngày** (đợt mới nhất)
-- Nhà của mèo là ngôi nhà mái cam, khung gỗ, cửa xanh, nằm trong khuôn viên nhỏ khép kín: rào trắng, cổng hoa hồng, hòm thư, viền hoa. Vườn nằm
-  bên trái nhà, sáu luống đầu ở cùng một phía.
-- Hai bên là nhà phố cao tầng và quán cà phê, không còn ruộng rau của nhà bên cạnh. Sau nhà là quảng trường nhỏ lát đá có ghế, cây, bàn cà phê.
+**Khu nhà vườn quanh nhà mèo, và làng cũ giữ nét nông thôn** (đợt mới nhất)
+- Quanh nhà mèo có sáu nhà hàng xóm cùng một kiểu sân: rào trắng, cổng hoa hồng, bãi cỏ, cây cạnh nhà, ghế hoặc dây phơi hoặc tổ ong. Mỗi nhà
+  một màu mái. Hai dãy nhà cách nhau một lối nhỏ, một góc sân có bàn thợ của Rusty. Nhà phố cao tầng và quán cà phê ở ô phố này đã bỏ.
+- Sân nhà mèo rộng hơn (khoảng 15 × 8 m), sân trước sâu hơn: vườn bên trái, bãi cỏ có cây và ghế bên phải.
+- Làng cũ bên kia sông (trên bản đồ là "Old Village") chỉ còn nhà thấp kiểu nông thôn, đèn gỗ, thêm ruộng lúa mì có bù nhìn, cuộn rơm, tổ ong.
+
+**Khuôn viên khép kín, hàng xóm có việc hằng ngày**
+- Nhà của mèo là ngôi nhà mái cam, khung gỗ, cửa xanh, nằm trong khuôn viên khép kín. Sáu luống đầu ở cùng một phía.
 - Mười hàng xóm có việc riêng theo nghề và theo buổi: Bruno quét bậc cửa, Truffle khuấy nồi, Mochi tưới bồn hoa và xem xe hoa, Rusty đóng ghế ở bàn
   thợ, Pip quét bậc toà thị chính và ngó đồng hồ, Biscuit câu cá bên sông, Clover ngồi đan khăn, Puddle vớt lá trong đài phun nước, Jasper đưa thư
   từng nhà, Dilly vẽ tranh. Buổi tối nhiều người ngồi ghế đá, ngồi quán.
@@ -29,7 +33,7 @@ Game chưa nộp duyệt trên Falcon.
   tháp đồng hồ toà thị chính nhìn thấy qua mái nhà.
 - Cửa hàng Bruno, quầy hàng, quầy trà, bàn bánh, xe hoa, bếp, bảng tin và cây điều ước chuyển về quảng trường chợ, ngay sau nhà.
 - Quảng trường được bày lại: đài phun nước, bồn hoa, ghế, cờ, bàn ăn ngoài trời. Sau toà thị chính có thêm hai con phố, phía đông có bờ kè đi dạo.
-- Khu phố cũ bên kia cầu thành một ngôi làng yên tĩnh, có vườn, quán cà phê, tiệm hoa và hồ câu cá.
+- Bên kia cầu là một ngôi làng yên tĩnh, có vườn, quán cà phê, tiệm hoa và hồ câu cá.
 - Đứng sau cửa hàng, toà nhà hay mái bếp vẫn nhìn thấy mèo. Hàng xóm đứng cạnh luống không còn che mất nút trồng cây.
 - Hết hiện tượng màn hình chớp một nhịp khi máy yếu tự giảm độ nét.
 
@@ -169,7 +173,7 @@ Game chưa nộp duyệt trên Falcon.
 | Chạm để nói chuyện và mở cửa hàng (màn hình cảm ứng giả lập) | Đạt 7/7 trường hợp |
 | Giả lập hai tuần chơi: nhận quà, bỏ lỡ ngày, qua nửa đêm lúc đang chơi, chỉnh lùi đồng hồ, chơi lại chương | Đạt |
 | Bộ kiểm tra của Falcon IDE, Preview, và lượt chạy thử của IDE | Đạt, không có lỗi |
-| Tốc độ | Vẽ một khung hình mất khoảng 4–8 mili giây trên máy tính phát triển, tuỳ chỗ đứng. Máy yếu tự giảm độ nét, bớt cỏ hoa và vẽ bóng thưa hơn |
+| Tốc độ | Vẽ một khung hình mất khoảng 6–11 mili giây trên máy tính phát triển lúc IDE và trình duyệt cùng chạy, tuỳ chỗ đứng. Máy yếu tự giảm độ nét, bớt cỏ hoa và vẽ bóng thưa hơn |
 | Dung lượng bản build | 16,8 MB, khoảng 8,1 MB khi nén gzip (trước khi có các ca làm và đồ vật dựng lại: 10,4 MB và 5,0 MB) |
 | Người thật chơi liền mạch 12 chương | **Chưa làm** |
 | Điện thoại thật | **Chưa làm** |

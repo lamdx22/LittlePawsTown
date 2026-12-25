@@ -31,7 +31,7 @@ export const SETS: Set[] = [
       ['bell', 'Counter bell', 'It used to stand on the left side. The side that wobbles.'],
       ['compass', 'Pocket compass', 'It does not point north. It points to the kitchen.'],
     ],
-    spots: [[74.4, 43.9], [66.9, 46], [71.4, 45.4], [83.4, 44.8], [63.4, 43], [82, 50.3], [68, 50.2], [87, 6.6], [67.2, 3.9], [57, 28.4], [93.4, -10.6], [72, -24.6], [-10.4, 28.6]],
+    spots: [[74.4, 43.9], [66.9, 46], [71.4, 45.4], [80.9, 50.4], [63.9, 47.4], [82, 50.3], [69.6, 50.4], [87, 6.6], [67.2, 3.9], [57, 28.4], [93.4, -10.6], [72, -24.6], [-10.4, 28.6]],
   },
 ];
 /** One you have already: Jasper gives you so much for it. A whole set: so much, once. */

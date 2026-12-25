@@ -47,7 +47,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    title: 'By the pond', intro: 'Biscuit left you a rod on the dock in the old town. The fish there are polite.', coins: 60,
+    title: 'By the pond', intro: 'Biscuit left you a rod on the dock in the old village. The fish there are polite.', coins: 60,
     goals: [
       { stat: 'caught', n: 3, text: 'Catch fish', at: 'pond' },
       { stat: 'career', n: 1, text: 'Choose a trade at the store', at: 'shop' },

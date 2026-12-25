@@ -43,7 +43,7 @@ export const STEPS: Step[] = [
   { id: 'cook', in: 2, who: 'pig', img: 'jam', at: 'kitchen', text: 'Pick a recipe at my stove, then stir: tap when the spoon is over the green. Good stirring makes more portions.', done: did('cooked') },
   { id: 'train', in: 2, who: 'dog', img: 'train', at: 'station', text: 'Been down to the gardens by the brook yet? A little train goes all around the city, and it is free. Wait on the platform and press Train.', done: did('rides') },
 
-  { id: 'cast', in: 3, who: 'dog', img: 'rod', at: 'pond', text: 'The pond is in the old town, over the wide bridge. At the end of the dock, press Fish and wait. When the bobber dips, press Pull! Then hold to lift the net, let go to let it sink.', done: did('caught') },
+  { id: 'cast', in: 3, who: 'dog', img: 'rod', at: 'pond', text: 'The pond is in the old village, over the wide bridge. At the end of the dock, press Fish and wait. When the bobber dips, press Pull! Then hold to lift the net, let go to let it sink.', done: did('caught') },
   { id: 'trade', in: 3, who: 'bear', img: 'cake', at: 'shop', text: 'Come to the store and open Trade. Pick what you like doing best, you will be better at it than anybody.', done: gauge('career') },
 
   { id: 'place', in: 4, who: 'duck', img: 'planter', at: 'home', text: 'Press Decorate, or the flower button at the top. Choose something, walk to the spot, turn it, and place it.', done: did('placed') },

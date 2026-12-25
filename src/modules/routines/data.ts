@@ -25,10 +25,10 @@ const around = (x: number, z: number, r: number, a: number): Where => [x + Math.
 const hall = HOUSES.find((h) => h.m === 'cityhall')!;
 const STEPS = hall.z + SIZE.cityhall[1] + 1.92;
 
-/** Rusty's workbench on the little square behind the player's house: he stands behind it, and looks over it. */
-export const WORKBENCH = { x: 72.7, z: 23.2, r: 0 };
+/** Rusty's workbench in the corner behind the player's house: he stands behind it, and looks over it. */
+export const WORKBENCH = { x: 72.6, z: 22.4, r: 0 };
 /** Where Dilly's easel can stand: her place, and she looks at what she paints. */
-const VIEWS: Where[] = [around(PLAZA.x, PLAZA.z, 4.95, 0.81), around(GREEN.x, GREEN.z, 2.5, 0.35), [81, 24.5, Math.PI - 0.5]];
+const VIEWS: Where[] = [around(PLAZA.x, PLAZA.z, 4.95, 0.81), around(GREEN.x, GREEN.z, 2.5, 0.35), [74.7, 25, Math.PI + 0.35]];
 
 export const HABITS: Record<NpcId, Habit[]> = {
   bear: [
@@ -40,7 +40,7 @@ export const HABITS: Record<NpcId, Habit[]> = {
       says: ['Around and around. The soup must not notice that we are waiting for it.', 'A pinch more salt, or a pinch less? The ladle knows, but it never tells.', 'Come closer, smell this! And now tell me it is not Sunday.'] },
   ],
   bunny: [
-    { hours: [5, 1.5, 2, 3], where: [...SQUARE_BEDS.map(([x, z, r]): Where => [x - Math.sin(r) * 1.08, z - Math.cos(r) * 1.08, r]), [78.6, 23, Math.PI], [71.2, 23, Math.PI], [74.8, 24.4, 0]], time: [14, 26], pose: 'water', tool: 'can', every: 1.7,
+    { hours: [5, 1.5, 2, 3], where: [...SQUARE_BEDS.map(([x, z, r]): Where => [x - Math.sin(r) * 1.08, z - Math.cos(r) * 1.08, r]), [72.1, 24, 0]], time: [14, 26], pose: 'water', tool: 'can', every: 1.7,
       says: ['These ones like a story with their water. Today it is the one about the snail.', 'Slowly, slowly. Flowers do not gulp.', 'Every bed on the square is mine to water. Do not tell the others, but this one is my favourite.'] },
     { hours: [1.5, 3, 3, 1], where: [[...by(HUB.flowercart, -0.3, 1.35), HUB.flowercart.r + Math.PI]], time: [16, 28], pose: 'gaze',
       says: ['Tulips left, roses right. Or the other way round? I will look at it once more.', 'One bunch is missing. No, wait, I am holding it. No, I am not.'] },
@@ -55,7 +55,7 @@ export const HABITS: Record<NpcId, Habit[]> = {
     { hours: [3, 1, 2, 2], where: [[hall.x - 1.5, STEPS, 0.3], [hall.x + 1.4, STEPS, -0.3]], time: [22, 38], pose: 'sweep', tool: 'broom',
       says: ['Eleven steps up to the town hall. I sweep them from the top, or else it never ends.', 'The mayor drops crumbs. I say nothing, and I sweep around the important ones.'] },
     { hours: [2, 3, 2, 2], where: [[79.1, 3.1, Math.PI], around(PLAZA.x, PLAZA.z, 4.6, -0.75)], time: [12, 22], pose: 'gaze',
-      says: ['Shh! It is about to strike. Now! No. Now! … Any moment.', 'The clock up there is four minutes ahead of mine in the old town. We write each other letters about it.'] },
+      says: ['Shh! It is about to strike. Now! No. Now! … Any moment.', 'The clock up there is four minutes ahead of mine in the old village. We write each other letters about it.'] },
   ],
   dog: [
     { hours: [4, 2, 3, 2], where: [[RIVER.x(12.6) + RIVER.half + 1.1, 12.6, -Math.PI / 2], [RIVER.x(5.4) + RIVER.half + 1.1, 5.4, -Math.PI / 2]], time: [40, 70], pose: 'fish', tool: 'rod', every: 13,
@@ -68,7 +68,7 @@ export const HABITS: Record<NpcId, Habit[]> = {
   frog: [
     { hours: [4, 2, 3, 2], where: [around(PLAZA.x, PLAZA.z, 3.46, 0.6), around(PLAZA.x, PLAZA.z, 3.46, -0.62), around(PLAZA.x, PLAZA.z, 3.46, 1.75), around(GREEN.x, GREEN.z, 1.62, 0.1)], time: [22, 40], pose: 'skim', tool: 'landingnet',
       says: ['I fish out the leaves. The coins stay in, those are wishes.', 'A lily moved here all by itself last night. I gave it a name, and a little more room.', 'Is it raining? No, that is the fountain. I always hope for a moment.'] },
-    { hours: [0.8, 1, 1, 1], where: [[86.6, 6.4, 0.4], [68, 24.6, 0.3]], time: [10, 18], pose: 'gaze',
+    { hours: [0.8, 1, 1, 1], where: [[86.6, 6.4, 0.4], [83.6, 40.5, 0.3]], time: [10, 18], pose: 'gaze',
       says: ['That cloud looks promising. I have had my coat on since Tuesday.'] },
   ],
   raccoon: [

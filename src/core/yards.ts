@@ -68,7 +68,7 @@ export function yard(m: string, room: Room): Piece[] {
     const edge = k < 0 ? -left : right, reach = Math.abs(edge - door), margin = Math.abs(edge) - hw, free = !way || Math.sign(way) !== k, big = deep > DEEP && reach > 5;
     // along the fences: first beside the gate, then up to the house, with something in the corner between them
     const keep = big ? 1.35 : 0.25;
-    if (deep > 1.6) flowers(door + k * (GATE.half + (k === wing ? 0.86 : 0.2)), front - BORDER.off, edge - k * keep, front - BORDER.off, 0);
+    if (deep > 1.4) flowers(door + k * (GATE.half + (k === wing ? 0.86 : 0.2)), front - BORDER.off, edge - k * keep, front - BORDER.off, 0);
     if (big) {
       flowers(edge - k * BORDER.off, hd + 1.7, edge - k * BORDER.off, front - 1.4, (-k * Math.PI) / 2);
       add(k === wing ? 'flowerbush' : corner, edge - k * 0.77, front - 0.77, 0.4 * k, 0.97);
@@ -101,7 +101,7 @@ export const houseOf = (l: Lot): { x: number; z: number } => ({ x: l.x - (DOOR[l
 export function roomOf(l: Lot): Room {
   const door = DOOR[l.m] ?? 0;
   const left = l.left ?? l.half;
-  return { left: left - door, right: l.half + door, front: l.front - l.z, back: l.back === undefined ? undefined : l.back - l.z, closed: l.closed, beds: l.mine, own: [!LOTS.some((o) => o.z === l.z && Math.abs(o.x + o.half - (l.x - left)) < 0.1), true], grows: l.grows, trees: l.trees, beside: l.beside, corner: l.corner };
+  return { left: left - door, right: l.half + door, front: l.front - l.z, back: l.back === undefined ? undefined : l.back - l.z, closed: l.closed, beds: l.mine, own: [!LOTS.some((o) => o.front === l.front && o.back === l.back && Math.abs(o.x + o.half - (l.x - left)) < 0.1), true], grows: l.grows, trees: l.trees, beside: l.beside, corner: l.corner };
 }
 export const mailboxOf = (l: Lot): { x: number; z: number } => { const b = yard(l.m, roomOf(l)).find((p) => p.name === 'mailbox')!, h = houseOf(l); return { x: h.x + b.x, z: h.z + b.z }; };
 /** The player's beds lie beside the house: the middle of each column, from the gate. The rows are those of every garden. */

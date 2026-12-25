@@ -23,14 +23,15 @@ const pair = (x: number, z: number, a: number): Spot[] => [0, Math.PI].map((o) =
 const ring = (x: number, z: number, r: number): Spot[] => [0, 1, 2].map((k) => ({ doing: 'play', x: x + Math.sin(k * 2.1) * r, z: z + Math.cos(k * 2.1) * r, heading: 0, time: [12, 24], run: r }));
 /** The pavement before the player's fence. */
 const GATE = HOME_LOT.front + 0.55;
-/** The player's street, the little square behind it and Daisy Green: over the fence, around the fountain, at the little train; and wherever there are gardens, somebody waters them. */
+/** The player's street, the lane behind it and Daisy Green: over the fence, around the fountain, at the little train; and wherever there are gardens, somebody waters them. */
 const HERE: Spot[] = [
-  ...[-5.4, 4.5, -11.6, 15].flatMap((x) => pair(HOME_LOT.x + x, GATE, Math.PI / 2)), ...pair(80.6, 24.4, 0.5), ...pair(70.4, 23.4, 1.1), ...pair(88, 22.1, 1.4), ...pair(GREEN.x + 1.75, GREEN.z + 0.2, 0.3), ...pair(GREEN.x - 1.8, GREEN.z + 0.3, -0.2), ...pair(GREEN.x - 7, GREEN.z - 4.5, Math.PI / 2), ...pair(GREEN.x + 6.6, GREEN.z - 4.5, Math.PI / 2),
+  ...[-5.4, 3.2, -11.6, 11].flatMap((x) => pair(HOME_LOT.x + x, GATE, Math.PI / 2)), ...pair(74.4, 22.6, 0.3), ...[69.4, 81.2, 92.2].flatMap((x) => pair(x, 26.5, Math.PI / 2)), ...pair(GREEN.x + 1.75, GREEN.z + 0.2, 0.3), ...pair(GREEN.x - 1.8, GREEN.z + 0.3, -0.2), ...pair(GREEN.x - 7, GREEN.z - 4.5, Math.PI / 2), ...pair(GREEN.x + 6.6, GREEN.z - 4.5, Math.PI / 2),
   ...[2.4, 4.4].map((x): Spot => ({ doing: 'wait', x: GREEN.x + x, z: GREEN.z - 1.85, heading: Math.PI, time: [10, 22] })),
   ...ring(GREEN.x - 4.7, GREEN.z + 1, 1),
-  ...LOTS.filter((l) => l.back !== undefined && !l.mine).flatMap((l): Spot[] => [-1, 1].map((k) => ({ doing: 'water', x: l.x + k * 0.5, z: l.front - 3.7 + k * 1.2, heading: (k * Math.PI) / 2, time: [10, 20], pose: 'water', tool: 'can' }))),
+  // the beds left and right of the path; where there are none, the tulips along the fence, if the garden is big enough to stand there
+  ...LOTS.filter((l) => l.back !== undefined && !l.mine && l.front - l.z > 4).flatMap((l): Spot[] => [-1, 1].map((k) => ({ doing: 'water', x: l.x + k * (l.grows ? 0.5 : 1.7), z: l.front - (l.grows ? 3.7 - k * 1.2 : 1.35), heading: l.grows ? (k * Math.PI) / 2 : 0, time: [10, 20], pose: 'water', tool: 'can' }))),
 ];
-/** The old town: on its square, at the stalls, around the pond and on Willow Green. */
+/** The old village: on its square, at the stalls, around the pond and on Willow Green. */
 const OLD: Spot[] = [
   ...([[-6.6, 1, 0.4], [1.2, -1.2, 1.2], [-1.2, -4.4, 0.2], [9.8, 0.6, 1.5], [15.8, 0.8, 1.7], [-20, 1.1, 1.5], [3, 6.6, 0.5], [-20.2, 21.8, 1.57], [-7.6, 21.8, 1.57], [OLD_GREEN.x + 1.8, OLD_GREEN.z + 0.2, 0.3], [OLD_GREEN.x - 1.8, OLD_GREEN.z + 0.3, -0.2], [33, 0.6, 0.6]] as const).flatMap(([x, z, a]) => pair(x, z, a)),
   ...([[3.1, -2.7, 2.72], [4.3, -0.4, 2.14], [-9.2, -5, Math.PI], [9, -5, Math.PI]] as const).map(([x, z, heading]): Spot => ({ doing: 'shop', x, z, heading, time: [6, 14] })),
@@ -63,8 +64,8 @@ export const TALK: Record<'any' | Resident['district'] | 'child', string[]> = {
     'Nobody hurries here. We tried it once, it did not suit us.', 'If you see a purple button somewhere, it is mine. Or it was.', 'They say that a new house brings luck to the ones on both sides.', 'I am on my way to the café. I have been on my way since breakfast.', 'My neighbour hums while he waters the flowers. The flowers like it more than I do.',
   ],
   green: [
-    'Hello, neighbour! Yours is the only garden on the street. We all look into it from upstairs.', 'The little train passed me eleven times this morning. I waved eleven times.', 'Your grandpa built the gate with the roses. The whole street slows down when it is in bloom.',
-    'I live three floors up. In the morning I can smell the bread and your strawberries.', 'The passage beside your fence is the shortest way to the square. We call it Carrot Lane.', 'I sit at the café with my tea. When the train whistles, I take a sip.',
+    'Hello, neighbour! Seven gates with roses in our streets, and yours is the first one to smell of carrots.', 'The little train passed me eleven times this morning. I waved eleven times.', 'Your grandpa built the gate with the roses. The whole street slows down when it is in bloom.',
+    'I live just over the fence. In the morning I can smell the bread and your strawberries.', 'The passage beside your fence is the shortest way to the square. We call it Carrot Lane.', 'I sit on my bench with my tea. When the train whistles, I take a sip.',
   ],
   old: [
     'Once this was the whole town: a few houses, a pond and a clock. And look over the bridge now!', 'Here it is quiet enough to hear the clock think. It thinks slowly, and four minutes late.', 'The fish in our pond are as polite as ever. That is why everybody comes back here.',

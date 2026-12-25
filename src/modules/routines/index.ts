@@ -8,7 +8,7 @@ import { SEATS, beforeSeat } from '../../core/city';
 import type { Seat } from '../../core/city';
 import { DOOR, HOUSES, SIZE } from '../../core/citymap';
 import { burst } from '../../core/fx';
-import { HOME_LOT } from '../../core/map';
+import { LOTS } from '../../core/map';
 import type { GameModule } from '../../core/module';
 import { setObstacles } from '../../core/path';
 import { me } from '../../core/player';
@@ -85,7 +85,7 @@ const last = new Map<NpcId, Habit>(), rung: Where[] = [];
 
 function placeFor(f: Folk, h: Habit): (Pick<Pastime, 'x' | 'z' | 'heading'> & { sits?: Seat }) | null {
   if (h.where === 'bench' || h.where === 'terrace') {
-    const s = draw(SEATS.filter((q) => q.by === h.where && !q.taken && Math.hypot(q.x - 78, q.z - 22) < 30), (q) => nearby(f)([q.x, q.z]));
+    const s = draw(SEATS.filter((q) => q.by === h.where && !q.taken && !q.yard && Math.hypot(q.x - 78, q.z - 22) < 30), (q) => nearby(f)([q.x, q.z]));
     return s && { x: s.x, z: s.z, heading: s.heading, sits: s };
   }
   // not the doors he has just been to
@@ -121,7 +121,8 @@ export const routinesModule: GameModule = {
     basket.scale.setScalar(0.9);
     setUp(bench, WORKBENCH.x, WORKBENCH.z, WORKBENCH.r);
     for (const h of HOUSES) if (h.m !== 'cityhall' && h.z > -10 && Math.hypot(h.x - 78, h.z - 16) < 30) doors.push([h.x + DOOR[h.m], h.z + SIZE[h.m][1] + 1, Math.PI]);
-    doors.push([mailboxOf(HOME_LOT).x, HOME_LOT.front + 0.62, Math.PI]);
+    // the player's gate, and the ones around it
+    for (const l of LOTS) if (l.x > 50) doors.push([mailboxOf(l).x, l.front + 0.62, Math.PI]);
     block();
     pastimes.add(next);
   },
