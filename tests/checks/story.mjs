@@ -27,7 +27,7 @@ export default {
     const s = await wonAfter(p, 9, 16); same((await p.evaluate(() => __said)).some((x) => /A carrot!|Was that a coin/.test(x)), false, 'a new scene began');
     await p.wait(0.6); same(await p.evaluate(() => document.querySelector('.strip').hidden), true, 'silence after the win'); await p.next(); await p.wait(0.5);
     await p.press('Menu', '.tools'); await p.press('Story so far', '.panel'); const all = (await p.words('.panel .chapter'))[0];
-    same([/So, this was/, /A carrot!/, /Was that a coin/, /old stall is open again/].map((r) => r.test(all)), [true, true, true, true], 'the journal has all of it'); return s;
+    same([/So, this is your/, /A carrot!/, /Was that a coin/, /old stall is open again/].map((r) => r.test(all)), [true, true, true, true], 'the journal has all of it'); return s;
   },
   'finished while one line is being said': async (t) => {
     const p = await t.open({ level: 1 }); await p.evaluate(() => { __paws.save.story.seen.push('hello'); }); await count(p, { harvest: 1 });

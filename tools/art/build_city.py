@@ -865,6 +865,48 @@ def build_street():
     m.bx((.6, .4, .35), (-1.4, -2.45, .18), "#8fb7c9"); m.ball(.26, (-1.4, -2.45, .36), "#e8dcc4", scale=(1, .7, .4), sub=1)
     m.finish()
 
+def rear_door(m, x, y):
+    """A plain door with a small pane, a lamp beside it and a step."""
+    door(m, (x, y, 0), .72, 1.34, "#c98a4e", ang=pi)
+    m.bx((.34, .06, .3), (x, y + .12, 1.0), GLOW, glow=True)
+    m.bx((.05, .16, .05), (x + .56, y + .1, 1.5), WOOD_D); m.ball(.085, (x + .56, y + .17, 1.38), GLOW, sub=1, glow=True)
+
+
+def barrel(m, x, y):
+    """Rain from the roof, for the flowers."""
+    m.lathe([(.2, 0), (.27, .16), (.29, .34), (.26, .52), (.22, .62)], WOOD_L, loc=(x, y, 0), seg=10)
+    for z, r in ((.13, .27), (.5, .275)):
+        m.cyl(r, r, .05, (x, y, z), IRON, seg=10)
+    m.cyl(.2, .2, .03, (x, y, .57), "#7cc4d8", seg=10)
+
+
+def logs(m, x, y, n=5):
+    """Wood for the winter, stacked against the wall."""
+    for row in range(3):
+        for i in range(n - row):
+            m.cyl(.1, .1, .42, (x + (i - (n - row - 1) / 2) * .205, y + .21, .1 + row * .175), jitter(lin("#c79c68"), .16), rot=(pi / 2, 0, 0), seg=7)
+
+
+def build_backs():
+    """What a house shows when it looks away from us. They stand where their house stands, and are turned with it."""
+    m = Mesh("cottage_back")
+    for x in (-1.12, 1.12):
+        win(m, (x, 1.57, 1.12), .62, .82, ang=pi, shutters=True)
+    rear_door(m, 0, 1.58)
+    ivy(m, (-1.9, 1.62, .2), (-1.82, 1.66, 1.75), n=18)
+    barrel(m, 1.72, 1.86)
+    m.finish()
+
+    m = Mesh("cottage2_back")
+    win(m, (-1.25, 1.72, 1.15), .7, .85, ang=pi, shutters=True)
+    win(m, (-1.25, 1.77, 2.95), .46, .6, ang=pi, box=False)
+    rear_door(m, .2, 1.62)
+    win(m, (1.42, 1.62, 1.12), .66, .8, ang=pi, shutters=True)
+    ivy(m, (-2.24, 1.74, .2), (-2.16, 1.8, 1.9), n=18)
+    logs(m, 1.42, 1.62)
+    m.finish()
+
+
 def run():
     global scene
     import logging
@@ -878,7 +920,7 @@ def run():
             bpy.data.meshes.remove(d)
     if not bpy.app.background and bpy.context.window:
         bpy.context.window.scene = scene
-    build_homes(); build_shops(); build_landmarks(); build_crossings(); build_green(); build_street(); build_things(); build_rides(); build_garden()
+    build_homes(); build_shops(); build_landmarks(); build_crossings(); build_green(); build_street(); build_things(); build_rides(); build_garden(); build_backs()
     scene.view_layers[0].update()
     kw = dict(filepath=OUT, export_format='GLB', use_active_scene=True, export_yup=True, export_apply=False,
               export_texcoords=False, export_animations=False, export_skins=False, export_morph=False,

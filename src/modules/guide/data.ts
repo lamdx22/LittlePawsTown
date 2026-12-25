@@ -34,7 +34,7 @@ export const STEPS: Step[] = [
   { id: 'shift', in: 1, who: 'sheep', img: 'cup_berry', at: 'teastand', text: 'I have two paws and five guests, dear. Go to my tea stand and press Serve tea: every guest holds up a card, and you make what is on it.', done: did('served') },
   { id: 'notice', in: 1, who: 'mouse', img: 'notice', at: 'notice', text: 'Three small jobs hang on the notice board every morning. Do them for coins, do all three for a box of extras.', done: did('noticed') },
   { id: 'wish', in: 1, who: 'sheep', img: 'wish1', at: 'wish', text: 'The little tree beside the big fountain is a wish tree. Give it water once a day. It grows with every day you come by.', done: did('wished') },
-  { id: 'toytrain', in: 1, who: 'bunny', img: 'toytrain', at: 'toytrain', text: 'The little train in front of your gate goes round and round all day. Walk up to it and press Hop on. The front seat is always free!', done: did('toyrides') },
+  { id: 'toytrain', in: 1, who: 'bunny', img: 'toytrain', at: 'toytrain', text: 'A little train goes round and round Daisy Green all day. Take the passage across the street, and over the rails. Then press Hop on. The front seat is always free!', done: did('toyrides') },
   { id: 'find', in: 1, who: 'frog', img: 'find_shell', at: 'finds', text: 'Something glitters out there! Three keepsakes lie around the valley every day. Follow the paw prints to the nearest one.', done: did('found') },
 
   { id: 'bike', in: 1, who: 'fox', img: 'bike', at: 'bike', text: 'I oiled the old bicycle by your house. Press the bicycle at the top, and off you go, twice as fast. It hops along wherever you are.', done: did('cycled') },
@@ -54,7 +54,7 @@ export const STEPS: Step[] = [
   { id: 'rent', in: 5, who: 'mouse', img: 'coins', at: 'rent', text: 'Whoever lives in your houses pays a little rent. A coin over the roof means that it is ready. The city button collects it all at once.', done: () => stat('rent') > 0 || stat('built') === 0 },
   { id: 'present', in: 5, who: 'bunny', img: 'strawberry', at: 'town', text: 'Press Talk, then Give a gift. If it is something they love, you win more than one heart at a time.', done: did('gifted') },
 
-  { id: 'balloon', in: 6, who: 'duck', img: 'balloon', at: 'balloon', text: 'You must see the city from above! A balloon waits beside Daisy Green. It costs five coins, and the view is worth fifty.', done: did('flights') },
+  { id: 'balloon', in: 6, who: 'duck', img: 'balloon', at: 'balloon', text: 'You must see the city from above! A balloon waits beside Market station. It costs five coins, and the view is worth fifty.', done: did('flights') },
   { id: 'patience', in: 6, who: 'frog', img: 'pumpkin', at: 'farm', text: 'Pumpkins take their time. Water them, then go and do something else. Nothing here ever wilts while you are away.', done: did('harvest_pumpkin') },
 ];
 
@@ -72,7 +72,7 @@ export const PAGES: { img: string; title: string; text: string; needs?: string }
   { img: 'rod', title: 'The pond', text: 'Pull when the bobber dips. Then hold to lift the net and let go to let it sink, and keep the fish inside.', needs: 'pond' },
   { img: 'planter', title: 'Decorating', text: 'Everything you place brings more customers. Pick it up again and get its full price back.', needs: 'home' },
   { img: 'lot', title: 'Your city', text: 'Buy a plot, choose a house and its colours. Houses pay rent, shops and landmarks help your trade, and with every rank a new district opens. Something you cooked finishes a building at once.', needs: 'plot' },
-  { img: 'toytrain', title: 'The train on Daisy Green', text: 'It goes around the fountain, right in front of your gate, and never gets tired. Hop on as it comes by, or ring the bell at its stop.', needs: 'toytrain' },
+  { img: 'toytrain', title: 'The train on Daisy Green', text: 'It goes around the fountain behind the houses across the street, and never gets tired. Hop on as it comes by, or ring the bell at its stop.', needs: 'toytrain' },
   { img: 'train', title: 'The city train', text: 'Five stations around the city, free of charge. Wait on the platform, choose where to go, and hop on.', needs: 'station' },
   { img: 'bike', title: 'Bicycle and balloon', text: 'Your bicycle is twice as fast as your feet: use its button at the top. Balloons fly between the districts for five coins.', needs: 'bike' },
   { img: 'giftbox', title: 'Every day', text: 'The present at the top opens the page of your day: a gift, who could use your help, and three small jobs. The wish tree wants one can of water, and three keepsakes lie around. Miss a day? Nothing is lost.', needs: 'notice' },

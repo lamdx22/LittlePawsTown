@@ -12,6 +12,18 @@ const hold = (touch) => async (t) => {
 export default {
   'hold the button': hold(true),
   'hold the space bar': hold(false),
+  'the way to the garden leads to where a paw is needed': async (t) => {
+    const p = await t.open({ level: 1, sources: true, off: ['story', 'guide', 'trade'], size: [500, 300] }); await p.give({ seed_carrot: 6 });
+    const lead = (beds) => p.evaluate(async (beds) => {
+      const { place } = await import('/src/core/module.ts'), spots = __paws.acts().filter((a) => a.key.startsWith('bed'));
+      __paws.save.farm.beds = beds; __paws.me.pos.set(77, 0, 33.9); await new Promise((ok) => setTimeout(ok, 60));
+      // it is the bed whose edge one is led to: from there the right button is offered
+      const { x, z } = place('farm').at(); __paws.me.pos.set(x, 0, z); await new Promise((ok) => setTimeout(ok, 250));
+      return [document.querySelector('.act button')?.textContent, spots.some((s) => Math.hypot(s.at.x - x, s.at.z - z) < 1.05)];
+    }, beds);
+    const ripe = { crop: 'carrot', wet: true, t: 99 }, dry = { crop: 'carrot', wet: false, t: 0 }, young = { crop: 'pumpkin', wet: true, t: 0 };
+    same(await lead([young, young, young, young, ripe, young]), ['Harvest', true], 'one bed is ripe'); same(await lead([young, young, dry, young, young, young]), ['Water', true], 'one bed is dry'); same(await lead([young, young, young, young, young, null]), ['Plant', true], 'one bed is empty');
+  },
   'plant with up to three neighbours beside the bed': async (t) => {
     const p = await t.open({ level: 1, off: ['story', 'guide', 'trade', 'routines'], size: [390, 760] });
     for (const n of [0, 1, 2, 3]) {

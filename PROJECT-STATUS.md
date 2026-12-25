@@ -1,6 +1,6 @@
 # Little Paws Town: tình hình dự án
 
-Cập nhật: 25/12/2026
+Cập nhật: 26/12/2026
 
 ## Tóm tắt
 
@@ -14,7 +14,22 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Kỷ vật dễ thấy hơn, máy tự chơi thử và đội trợ lý AI** (đợt mới nhất)
+**Dãy nhà đối diện nhà mèo, và sửa các lỗi chơi thử tìm ra** (đợt mới nhất)
+- Bên kia phố, đối diện nhà mèo, giờ cũng là một dãy ba nhà có sân, rào trắng, cổng hoa và người ở. Giữa hai nhà có lối nhỏ, nối thẳng
+  với vạch sang đường trước cổng nhà mèo.
+- Công viên Daisy Green và đoàn tàu nhỏ dời ra sau dãy nhà đó, qua đường ray. Từ cổng nhà mèo đi bộ khoảng 30 m là tới.
+- Nghề Farmer: ba luống tưới trong buổi sáng đầu tiên giờ lớn tiếp trong vườn thật, và tấm biển của Mochi đứng ở đó luôn.
+- Mũi tên và dấu chân dẫn tới luống gần nhất đang cần người: luống chín trước, rồi luống khô, rồi luống trống.
+- Kỷ vật to hơn, có vầng sáng vàng trên mặt đất và một cột sáng phía trên. Tám chỗ rơi được dời để không nằm trong sân nhà ai hay sau cây.
+- Quầy hàng: hàng bày từ giữa quầy ra, nhìn thấy ngay. Mèo đứng ở đầu quầy, khách đi vòng qua mèo và đứng trước quầy. Bảng quầy hàng có nút
+  "Open the stall" và báo khi đã bày hết. Nút "Your stall" không bị đổi khi có khách tới gần.
+- Nút nhỏ thứ hai có thêm hình, nên biết "Talk" là nói với ai.
+- Màn hình ngang: khi có lời nhắc, hình được nâng lên để thấy luống gần nhất. Cảnh nghề Baker thấy đủ mặt mèo và Truffle.
+- Màn hình dọc: thông báo không còn che nút quà.
+- Dấu chân dẫn đường có viền nâu, nhìn rõ cả trên đường đá.
+- Khách đang tới quầy mà bị gọi đi thì chỗ của họ nhường cho người sau. Trước đây chỗ đó bị giữ mãi, đủ ba lần là quầy hết khách.
+
+**Kỷ vật dễ thấy hơn, máy tự chơi thử và đội trợ lý AI**
 - Mười một kỷ vật từng bị lều, chòi, mái nhà hoặc tán cây che đã được dời ra chỗ nhìn thấy được.
 - Buổi sáng đầu tiên của nghề Angler: khi cầm ngang, khung lời thoại không còn che phao câu lúc chờ cá cắn.
 - Các robot chơi thử giờ nằm hẳn trong dự án, trước đây chỉ là file tạm. Một lệnh là chúng tự chơi 12 chương, buổi sáng đầu tiên, các ca làm,
@@ -38,7 +53,7 @@ Game chưa nộp duyệt trên Falcon.
 - Lúc nấu ăn, mèo đứng cạnh nồi và nhìn vào nồi. Trước đây chỗ đứng lệch khỏi nồi gần một mét.
 
 **Bắt đầu giữa thành phố**
-- Mở game là mèo đứng trong vườn nhà mình ở khu thành phố bên kia cầu, công viên Daisy Green có đài phun nước và đoàn tàu nhỏ trước cổng,
+- Mở game là mèo đứng trong vườn nhà mình ở khu thành phố bên kia cầu, trước cổng là con phố có người và xe qua lại,
   tháp đồng hồ toà thị chính nhìn thấy qua mái nhà.
 - Cửa hàng Bruno, quầy hàng, quầy trà, bàn bánh, xe hoa, bếp, bảng tin và cây điều ước chuyển về quảng trường chợ, ngay sau nhà.
 - Quảng trường được bày lại: đài phun nước, bồn hoa, ghế, cờ, bàn ăn ngoài trời. Sau toà thị chính có thêm hai con phố, phía đông có bờ kè đi dạo.
@@ -159,8 +174,7 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Kết quả kiểm tra
 
-Lần chạy trọn bộ gần nhất, ngày 25/12/2026: đạt cả 95 bài, trong khoảng 9 phút (`npm test`). Hai bài phải chơi lại lần thứ hai vì robot vội, đã sửa robot và
-chơi lại ba lượt liền đều đạt. Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
+Lần chạy gần nhất, ngày 26/12/2026: cả 99 bài đều đạt ngay lần đầu, chạy thành hai lượt, tổng cộng khoảng 9 phút (`npm test`). Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
 
 | Hạng mục | Kết quả |
 |---|---|
@@ -175,10 +189,10 @@ chơi lại ba lượt liền đều đạt. Vài dòng dưới đây ghi cả n
 | Bắt đầu trong vườn, vào nhà, ra lại | Đạt |
 | Trồng cây khi có 1, 2 hoặc 3 hàng xóm đứng sát luống | Đạt |
 | 10 giây đầu của người chơi mới, xem từng khung hình | Không còn khung hình trống |
-| 41 chỗ có thể có kỷ vật: nhìn từ 2.961 vị trí, màn dọc và màn ngang | Chỗ nào cũng thấy được, không chỗ nào nằm trên đường hay trong vườn nhà ai |
+| 41 chỗ có thể có kỷ vật: nhìn từ 2.990 vị trí, màn dọc và màn ngang | Chỗ nào cũng thấy được, không chỗ nào nằm trên đường hay trong vườn nhà ai |
 | Khuôn viên: cổng, 16 luống, cửa, ghế, mọi chỗ người dân tới | Đi tới được hết |
 | Mười hàng xóm tự sinh hoạt vào sáng, trưa, chiều, tối (mỗi buổi 40 giây) | Ai cũng tới đúng chỗ, không ai kẹt; bắt chuyện rồi thì làm tiếp; quầy có hàng thì họ tới mua |
-| Đường đi của hàng xóm: 1.122 lối giữa các chỗ họ hay tới | Không lối nào cắt qua vườn |
+| Đường đi của hàng xóm: 1.190 lối giữa các chỗ họ hay tới | Không lối nào cắt qua vườn |
 | Đoàn tàu nhỏ: rung chuông, lên, xuống, tự dừng khi mèo đứng trên ray | Đạt |
 | Xe cộ: 20 xe trong nửa giờ, và giờ cao điểm 38 xe | Không xe nào ra khỏi đường, không xe nào chạm nhau |
 | Làn xe: 13.101 điểm dọc mọi làn | Không có cây, đèn hay nhà nào chắn |
@@ -194,22 +208,13 @@ chơi lại ba lượt liền đều đạt. Vài dòng dưới đây ghi cả n
 ## Việc còn lại
 
 1. Thử trên điện thoại thật: tốc độ, độ nóng máy, thao tác chạm, cả màn dọc lẫn màn ngang. Thành phố làm cảnh nặng hơn trước
-   (góc nặng nhất là công viên trước nhà mèo, khoảng 1,5 triệu tam giác một khung hình, tính cả bóng đổ), nên đây là việc cần làm trước nhất.
+   (góc nặng nhất là vườn nhà mèo, khoảng 1,4 triệu tam giác một khung hình, tính cả bóng đổ), nên đây là việc cần làm trước nhất.
 2. Cho người thật chơi liền mạch 12 chương để chỉnh giá nhà, tiền thuê, tiền công mỗi ca, thời gian chờ và nhịp của lời thoại.
 3. Làm tiếp các kịch bản còn lại trong `GAMEPLAY-SCENARIOS.md`: chuyến phà gặp mưa (06), chợ đêm (07), hai chiếc va li (08), bức ảnh trong cửa tiệm (10).
 4. Nghĩ hoạt động riêng cho phố cũ và các vùng ngoài (hái táo, câu cá ở hồ sen, hái oải hương). Hồ câu cá giờ cách nhà mèo khoảng 65 m,
    nên phố cũ cần thêm lý do để ghé.
 5. Dùng khay kéo của quầy trà cho quầy hoa và quầy bánh, nếu kiểu bày này được ưng.
-6. Sửa các góp ý của `test-qa`, trợ lý chơi thử trên màn hình giả lập:
-   - Nghề Farmer: ba luống vừa tưới và tấm biển của Mochi trong buổi sáng đầu tiên không có trong vườn thật.
-   - Cà rốt đang chín mà dấu chân và mũi tên lại chỉ ra khỏi luống.
-   - Kỷ vật ở Pine camp nhỏ và lẫn vào cỏ.
-   - Bày cà rốt xong, quầy trông vẫn trống.
-   - Màn hình ngang: lời nhắc che hàng luống gần nhất, và cảnh nghề Baker cắt mất mặt mèo.
-   - Khách đứng đè lên mèo ở quầy.
-   - Bảng quầy hàng không có nút kết thúc, chỉ có dấu ✕ ở góc.
-   - Màn hình dọc: thông báo che nút quà.
-7. Chạy bước chuẩn bị nộp trong Falcon IDE, rồi bấm Submit.
+6. Chạy bước chuẩn bị nộp trong Falcon IDE, rồi bấm Submit.
 
 **Chưa có trong game:** quảng cáo, cửa hàng nạp tiền, mạng chơi, thông báo nhắc người chơi quay lại. Các phần này chỉ làm khi có yêu cầu.
 

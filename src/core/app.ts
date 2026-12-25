@@ -9,15 +9,15 @@ import { initFx, tickFx } from './fx';
 import { drawActs, drawRing, initHud } from './hud';
 import { releaseKeys } from './input';
 import { abortMini, miniSet, tickMini } from './mini';
-import { GREEN } from './map';
+import { HOME_LOT } from './map';
 import { initModules, install, modules, safely } from './module';
 import type { GameModule } from './module';
 import { rebuildPaths } from './path';
 import { createPlayer, me, stopPlayer, tickPlayer } from './player';
 import { flush, loadSave } from './save';
-import { hush, tickTalk } from './talk';
+import { hush, stripHeight, tickTalk } from './talk';
 import { clearTitle, closePanel, placeTags } from './ui';
-import { camera, flyIn, moveCamera, render, renderSet, resize, useShadows } from './view';
+import { camera, flyIn, keepClear, moveCamera, render, renderSet, resize, useShadows } from './view';
 import { SPAWN, buildWorld, setTime, tickWorld } from './world';
 
 let ready = false;
@@ -52,7 +52,7 @@ export function stopEverything(): void {
 /** Everything draws itself from the save again, and play begins. */
 export function beginPlay(): void {
   for (const m of modules()) safely(m, 'reset', () => m.reset?.());
-  if (flow.now < 1) { me.pos.copy(SPAWN); me.heading = me.g.rotation.y = 0.5; flyIn(3.6, new Vector3(GREEN.x, 0, GREEN.z - 1.5)); }
+  if (flow.now < 1) { me.pos.copy(SPAWN); me.heading = me.g.rotation.y = 0.5; flyIn(3.6, new Vector3(HOME_LOT.x, 0, HOME_LOT.front + 7.7)); }
   flow.playing = true;
   flow.paused = false;
   holdSound(false);
@@ -87,6 +87,7 @@ function frame(ms: number): void {
   const set = miniSet();
   if (set) { renderSet(set.scene, set.camera); return; }
   tickWorld(dt, flow.now);
+  keepClear(stripHeight);
   moveCamera(dt, currentMode()?.focus?.() ?? me.pos, currentMode()?.zoom);
   placeTags(camera, dt);
   render(raw);

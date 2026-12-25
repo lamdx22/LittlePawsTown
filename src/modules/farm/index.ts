@@ -18,7 +18,7 @@ import { give, has, take, worth } from '../../town/bag';
 import { label, seedOf } from '../../town/items';
 import { level } from '../../town/levels';
 import { chapter } from '../../town/progress';
-import { makes, means, storeGoods, upgrades } from '../../town/slots';
+import { gardens, makes, means, storeGoods, upgrades } from '../../town/slots';
 import { count } from '../../town/stats';
 import { BEDS, CROPS, CROP_IDS, LAYOUT } from './data';
 import type { CropId } from './data';
@@ -119,6 +119,24 @@ function harvest(i: number, b: Bed): void {
   sfx('pop');
 }
 
+/** Somebody has been busy here: these beds are awake already. */
+function sow(crop: CropId, beds: number): void {
+  for (let i = 0; i < bedCount() && beds > 0; i++) {
+    if (farm.beds[i]) continue;
+    farm.beds[i] = { crop, wet: true, t: CROPS[crop].grow * 0.2 };
+    count('planted');
+    count('watered');
+    beds--;
+  }
+  touch();
+}
+/** Where a paw is needed: a ripe bed, a dry one, an empty one there are seeds for. The nearest of its kind, so that nobody who stands there is led away. */
+function nextBed(): number {
+  const need = (b: Bed | null | undefined): number => (!b ? (nextSeed() ? 2 : 3) : !b.wet ? 1 : grown(b) >= 1 ? 0 : 3);
+  const all = Array.from({ length: bedCount() }, (_, i) => ({ i, n: need(farm.beds[i]), d: spot(i).distanceToSquared(me.pos) }));
+  return all.sort((a, b) => a.n - b.n || a.d - b.d)[0].i;
+}
+
 /** Little packets over the action button, to choose what to plant. */
 function seedRow(own: CropId[], chosen: CropId): HTMLElement {
   return el('div', { class: 'row seeds' }, ...own.map((c) => quick(`seed${c === chosen ? ' sel' : ''}`, label(seedOf(c)),
@@ -165,7 +183,8 @@ function drawPacket(c: CropId): void {
 
 export const farmModule: GameModule = {
   id: 'farm',
-  places: { farm: { at: () => new THREE.Vector3(spot(0).x + 0.95, 0, spot(0).z), front: 0 } },
+  // beside the bed, not on it
+  places: { farm: { at: () => spot(nextBed()).add(new THREE.Vector3(PITCH / 2, 0, 0)), front: 0 } },
   icons() {
     CROP_IDS.forEach(drawPacket);
     shot('up_beds', ['bed'], 0.5, 0.7);
@@ -175,6 +194,7 @@ export const farmModule: GameModule = {
   },
   init() {
     makes.add(CROP_IDS);
+    gardens.add((crop, beds) => { const c = CROP_IDS.find((q) => q === crop); if (c) sow(c, beds); });
     means.add(() => farm.beds.some(Boolean) || ownSeeds().length > 0);
     storeGoods.add(() => CROP_IDS.filter((c) => CROPS[c].from <= chapter()).map((c) => {
       const { seed, grow, yield: [lo, hi] } = CROPS[c];

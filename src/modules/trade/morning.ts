@@ -38,7 +38,8 @@ const above = ({ tall, wide }: Both): Both => ({
   tall: { ...tall, look: [tall.look[0], tall.look[1] - 0.32, tall.look[2]], w: tall.w * 1.12, h: tall.h * 1.3 },
   wide: { ...wide, look: [wide.look[0], wide.look[1] - 0.62, wide.look[2]], w: wide.w * 1.5, h: wide.h * 1.75 },
 });
-const CLOSE = view(TABLE, 0.62, 0.72, 0.95, [0.66, 0.9], [1.4, 0.74], 0.12);
+/** Down on the cake; held flat there is room for the two who look on, too. */
+const CLOSE: Both = { tall: view(TABLE, 0.66, 0.68, 0.95, [0.78, 0.9], [1, 1]).tall, wide: { look: [TABLE, 0.7, 0.36], pitch: 0.78, w: 1.1, h: 0.82, clear: true } };
 /** From the hats down to the bobber, and nothing of it behind the words: one has to see it dip. */
 const WATCH: Both = (() => { const { tall, wide } = view(BROOK, 0.4, 0.6, 0.42, [1.72, 1.4], [2.6, 1.4]); return { tall: { ...tall, clear: true }, wide: { ...wide, clear: true } }; })();
 
@@ -309,7 +310,7 @@ export function firstMorning(on: { chosen(id: TradeId, kept: boolean): void; lef
     });
     sfx('good');
     always.delete('bag');
-    void fly(bag, new THREE.Vector3(TABLE + 0.62, TOP + 0.06, 0.75), 0.4);
+    void fly(bag, new THREE.Vector3(TABLE + 0.44, TOP + 0.06, 1.1), 0.4);
     play.tip(voice('pig'), SAYS.baker.again);
     const top = new THREE.Vector3(CAKE.x, ICED + 0.004, CAKE.z);
     await new Promise<void>((done) => {

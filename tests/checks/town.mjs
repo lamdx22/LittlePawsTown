@@ -39,7 +39,7 @@ const sights = async () => {
     const part = count(false) / count(true); cam.clearViewOffset(); return part;
   };
   const hider = (thing) => {
-    const all = []; w.scene.traverse((o) => { if (o.isMesh && o.visible && o.parent !== thing && !/^(grass|flower\d|straw)/.test(o.name)) all.push(o); });
+    const all = []; w.scene.traverse((o) => { if (o.isMesh && o.visible && o.parent !== thing && !/^(grass|flower\d|straw|light$)/.test(o.name)) all.push(o); });
     ray.set(thing.position, cam.position.clone().sub(thing.position).normalize()); const o = ray.intersectObjects(all, false).find((h) => h.distance > 0.3)?.object; return o && (o.name || o.parent?.name || 'something without a name');
   };
   const look = (x, z, id) => {
@@ -104,7 +104,7 @@ export default {
       for (const [i, j] of list) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a, v = j + b; if (u < 0 || v < 0 || u >= W || v >= H || seen[v * W + u] || !free(u, v)) continue; seen[v * W + u] = 1; list.push([u, v]); }
       const near = (x, z, r) => { const [i, j] = at(x, z), n = Math.ceil(r / C); for (let a = -n; a <= n; a++) for (let e = -n; e <= n; e++) if (seen[(j + e) * W + i + a]) return true; return false; };
       const bad = [], ask = (what, x, z, r = 0.5) => { if (!near(x, z, r)) bad.push(`${what} at ${x.toFixed(1)}, ${z.toFixed(1)}`); };
-      for (const l of m.LOTS) { ask('the gate', l.x, l.front); if (l.back) { if (!l.closed) ask('the back gate', l.x, l.back - 1); ask('the front door', l.x, y.houseOf(l).z + 2.7, 0.3); } }
+      for (const l of m.LOTS) { ask('the gate', l.x, l.front); if (l.back !== undefined) { if (!l.closed) ask('the back gate', l.x, l.back - 1); ask('the front door', l.x, y.houseOf(l).z + m.facing(l) * 2.7, 0.3); } }
       for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { const e = y.bedAt(c, r); ask('a bed', e.x, e.z, 0.6); }
       for (const s of hub.STROLLS) ask('a place to stroll to', ...s);
       for (const s of m.PLACES) ask(s.name, ...s.to);
@@ -139,7 +139,7 @@ export default {
       const [f, m] = await Promise.all(['modules/finds/data', 'core/map'].map((u) => import(`/src/${u}.ts`))), all = f.SETS.flatMap((s) => s.spots), bad = [];
       all.forEach(([x, z], i) => {
         for (const [a, b] of all.slice(0, i)) if (Math.hypot(a - x, b - z) < 2) bad.push(`${x}, ${z} beside ${a}, ${b}`);
-        const l = m.LOTS.find((l) => x > l.x - (l.left ?? l.half) && x < l.x + l.half && z < l.front && z > (l.back ?? l.z)); if (l) bad.push(`${x}, ${z} in the garden at ${l.x}, ${l.z}`);
+        const l = m.LOTS.find((l) => { const [n, s] = [l.front, l.back ?? l.z].sort((a, b) => a - b); return x > l.x - (l.left ?? l.half) && x < l.x + l.half && z > n && z < s; }); if (l) bad.push(`${x}, ${z} in the garden at ${l.x}, ${l.z}`);
       });
       return bad;
     }), [], 'badly placed');
@@ -161,7 +161,7 @@ export default {
     const p = await visit(t, 3);
     const { ways, through, open } = await p.evaluate(async () => {
       const [{ findPath }, { STROLLS }, { LOTS }] = await Promise.all(['core/path', 'core/hub', 'core/map'].map((u) => import(`/src/${u}.ts`)));
-      const V = __paws.me.pos.constructor, inside = (x, z) => LOTS.some((l) => x > l.x - (l.left ?? l.half) + 0.3 && x < l.x + l.half - 0.3 && z < l.front - 0.3 && z > (l.back ?? l.z) + 0.3), out = { ways: 0, through: [], open: [] };
+      const V = __paws.me.pos.constructor, inside = (x, z) => LOTS.some((l) => { const [n, s] = [l.front, l.back ?? l.z].sort((a, b) => a - b); return x > l.x - (l.left ?? l.half) + 0.3 && x < l.x + l.half - 0.3 && z > n + 0.3 && z < s - 0.3; }), out = { ways: 0, through: [], open: [] };
       for (const a of STROLLS) for (const e of STROLLS) if (a !== e) {
         let q = new V(a[0], 0, a[1]), hit = false; out.ways++;
         for (const n of findPath(q, e[0], e[1], true)) { const L = q.distanceTo(n); for (let k = 0; k < L; k += 0.25) if (inside(q.x + ((n.x - q.x) * k) / L, q.z + ((n.z - q.z) * k) / L)) hit = true; q = n; }

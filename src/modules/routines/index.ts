@@ -8,7 +8,7 @@ import { SEATS, beforeSeat } from '../../core/city';
 import type { Seat } from '../../core/city';
 import { DOOR, HOUSES, SIZE } from '../../core/citymap';
 import { burst } from '../../core/fx';
-import { LOTS } from '../../core/map';
+import { LOTS, facing } from '../../core/map';
 import type { GameModule } from '../../core/module';
 import { setObstacles } from '../../core/path';
 import { me } from '../../core/player';
@@ -122,7 +122,7 @@ export const routinesModule: GameModule = {
     setUp(bench, WORKBENCH.x, WORKBENCH.z, WORKBENCH.r);
     for (const h of HOUSES) if (h.m !== 'cityhall' && h.z > -10 && Math.hypot(h.x - 78, h.z - 16) < 30) doors.push([h.x + DOOR[h.m], h.z + SIZE[h.m][1] + 1, Math.PI]);
     // the player's gate, and the ones around it
-    for (const l of LOTS) if (l.x > 50) doors.push([mailboxOf(l).x, l.front + 0.62, Math.PI]);
+    for (const l of LOTS) if (l.x > 50) doors.push([mailboxOf(l).x, l.front + facing(l) * 0.62, facing(l) > 0 ? Math.PI : 0]);
     block();
     pastimes.add(next);
   },

@@ -60,6 +60,12 @@ export const personOf = (id: NpcId): Folk => folk.find((f) => f.id === id)!;
 /** The act of talking to someone is always called this, so that they wait for a player who is on the way. */
 export const talkKey = (id: NpcId): string => `npc_${id}`;
 
+/** The neighbour next to the player, close enough for a chat. */
+export function beside(): Folk | undefined {
+  const far = (f: Folk): number => Math.hypot(f.a.pos.x - me.pos.x, f.a.pos.z - me.pos.z);
+  return folk.filter((f) => far(f) < 1.6).sort((a, b) => far(a) - far(b))[0];
+}
+
 /** Neighbours who have time: not keeping shop, not talking, not already sent somewhere. */
 export const idlers = (): Folk[] => folk.filter((f) => !NPCS[f.id].home && !f.busy && !f.task);
 export function sendOn(f: Folk, x: number, z: number, task: Task): void {
@@ -68,11 +74,21 @@ export function sendOn(f: Folk, x: number, z: number, task: Task): void {
   f.task = task;
   f.a.strike('none');
 }
-/** One step along their path, unless the player stands closer than `gap`. True once they are there. */
-export function step(f: Folk, dt: number, speed: number, gap = 0.75): boolean {
-  const d = follow(f.path, f.a.pos, 0.25);
+/** As near as this they come to the player on their way. */
+const ELBOW = 0.85;
+/** One step along their path, around a player who stands in the way. With `wait` they stop for one who is that close. True once they are there. */
+export function step(f: Folk, dt: number, speed: number, wait = 0): boolean {
+  const { pos } = f.a, x = pos.x - me.pos.x, z = pos.z - me.pos.z, far = Math.hypot(x, z);
+  // a corner of the way that the player stands on is left out
+  while (far < ELBOW + 0.3 && f.path.length > 1 && Math.hypot(f.path[0].x - me.pos.x, f.path[0].z - me.pos.z) < ELBOW) f.path.shift();
+  const d = follow(f.path, pos, 0.25);
   if (!d) return true;
-  if (Math.hypot(me.pos.x - f.a.pos.x, me.pos.z - f.a.pos.z) >= gap) f.a.move(d[0], d[1], speed, dt);
+  if (far < wait) return false;
+  if (far < ELBOW && x * d[0] + z * d[1] < 0) {
+    // to the side that is shorter, and a little away
+    const k = x * d[1] - z * d[0] < 0 ? -1 : 1;
+    f.a.move(x * 0.35 - z * k, z * 0.35 + x * k, speed, dt);
+  } else f.a.move(d[0], d[1], speed, dt);
   return false;
 }
 

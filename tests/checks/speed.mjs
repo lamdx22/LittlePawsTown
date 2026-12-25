@@ -5,7 +5,7 @@ import { ensure } from '../player.mjs';
 export const alone = true;
 /** What must not be exceeded. The time depends on the computer and on what else it does, so only a comparison (--base) judges it. */
 const MOST = { triangles: 1.9e6, megabytes: 18 };
-/** This much slower than the earlier commit is a failure. */
+/** This much slower than the earlier commit is a failure. Whichever is measured second comes out up to 1 ms slower: when it is close, swap the two in the check below and look again. */
 const SLOWER = { times: 1.25, ms: 1.5 };
 const PLACES = ['bed0', 'stall', 'wish', 'toystop', 'station_market', 'station_blossom', 'station_harbour', 'station_maple', 'balloon1', 'balloon5', 'balloon6', 'fish'];
 

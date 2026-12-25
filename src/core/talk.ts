@@ -27,8 +27,9 @@ const words = el('button', { class: 'words', onclick: () => { unlock(); if (line
 const side = el('button', { class: 'aside', onclick: () => { unlock(); sfx('tap'); if (line) drop(); else tip?.skip?.(); } });
 const strip = el('div', { class: 'strip', role: 'status', hidden: true }, words, side);
 hudLayer.append(strip);
-// whatever sits at the bottom moves up by as much as the strip needs
-new ResizeObserver(() => hudLayer.style.setProperty('--strip', `${strip.offsetHeight ? strip.offsetHeight + 16 : 0}px`)).observe(strip);
+/** How many pixels at the foot of the screen the strip needs; whatever sits there moves up by as much. */
+export let stripHeight = 0;
+new ResizeObserver(() => { stripHeight = strip.offsetHeight ? strip.offsetHeight + 16 : 0; hudLayer.style.setProperty('--strip', `${stripHeight}px`); }).observe(strip);
 
 /** Somebody is speaking, or is about to. */
 export const talking = (): boolean => queue.length > 0;

@@ -6,7 +6,7 @@ import type { Dye } from './assets';
 import { BALLOONS, BAY, BRIDGES, BROOK, CYCLES, DISTRICTS, HOUSES, LANES, PARK_POND, PLAZA, PLOTS, QUAY, RIVER, SIZE, STATIONS, STREETS, ZEBRAS, riverDepth } from './citymap';
 import { cycleGap, CROSSINGS, RAILWAYS, kerbside, pathGap, railGap, streetGap } from './lines';
 import { SQUARE_BEDS, SQUARE_BENCHES } from './hub';
-import { DUCK_POND, GREEN, LOTS, OLD_GREEN, PROMENADE, TOWN_STREETS } from './map';
+import { DUCK_POND, GREEN, LOTS, OLD_GREEN, PROMENADE, TOWN_STREETS, facing } from './map';
 import type { Water } from './map';
 import { LANE, LANES_BY_ID, MIDDLES } from './roads';
 import { HAZE, box, cull, deck, floor, isFree, put, scatter, scene, shoreAt, span, wall, windmill } from './world';
@@ -131,10 +131,11 @@ function markings(): void {
 export const matOf = (q: Piece): THREE.Material => (q.name.startsWith('crop_') ? cropMat : ['flowerbush', 'cypress', 'blossom', 'citytree', 'appletree', 'border'].includes(q.name) ? treeMat : paint);
 /** Every yard has flowers of one colour. */
 export const dyeOf = (q: Piece, petals: string): Dye | undefined => (q.dye ? { roof: q.dye } : ['flowerbed', 'border', 'pots'].includes(q.name) ? { roof: petals } : undefined);
-/** Puts the things of a yard around the middle of its house. */
-function furnish(pieces: Piece[], x: number, z: number, mine = false): void {
+/** Puts the things of a yard around the middle of its house. `k`: which way it looks, as `facing` says. */
+function furnish(pieces: Piece[], x: number, z: number, mine = false, k = 1): void {
   const petals = pick(PETALS);
-  for (const q of pieces) {
+  for (const p of pieces) {
+    const q = k > 0 ? p : { ...p, x: -p.x, z: -p.z, r: p.r + Math.PI };
     // on the bench of the player nobody else sits down
     if (q.name === 'bench' && !mine) { const n = SEATS.length; set('bench', x + q.x, z + q.z, q.r, q.s, 0.5); for (const s of SEATS.slice(n)) s.yard = true; continue; }
     add(q.name, x + q.x, z + q.z, q.r, q.s, dyeOf(q, petals), matOf(q), undefined, q.wide);
@@ -150,12 +151,12 @@ function houses(): void {
   }
   // where the player lives, and the neighbours
   for (const l of LOTS) {
-    const { x, z } = houseOf(l), [hw, hd, back] = SIZE[l.m];
-    put(l.m, x, z, 0, 1, houseMat, 0, l.roof ? { roof: l.roof, wall: l.wall } : undefined);
+    const { x, z } = houseOf(l), [hw, hd, back] = SIZE[l.m], k = facing(l);
+    for (const m of k > 0 ? [l.m] : [l.m, `${l.m}_back`]) put(m, x, z, k > 0 ? 0 : Math.PI, 1, houseMat, 0, l.roof ? { roof: l.roof, wall: l.wall } : undefined);
     // nobody walks behind it, unless its own fence is there
-    const reach = l.back === undefined ? back : Math.max(0, Math.min(back, z - hd - l.back));
-    box(x, z - reach / 2, hw, hd + reach / 2);
-    furnish(yard(l.m, roomOf(l)), x, z, l.mine);
+    const reach = l.back === undefined ? back : Math.max(0, Math.min(back, (z - l.back) * k - hd));
+    box(x, z - (k * reach) / 2, hw, hd + reach / 2);
+    furnish(yard(l.m, roomOf(l)), x, z, l.mine, k);
   }
   // the way up to the town hall
   wall(76, -1.9, 0.35); wall(80, -1.9, 0.35);
@@ -168,7 +169,7 @@ function plaza(): void {
   put('bigfountain', x, z, 0, 1, paint, 0); wall(x, z, 3);
   SQUARE_BEDS.forEach(([bx, bz, r], i) => set('flowerbed', bx, bz, r, 0.85, 0.75, { roof: PETALS[i] }));
   for (const [bx, bz, r] of SQUARE_BENCHES) set('bench', bx, bz, r, 1, 0.5);
-  for (const [px, pz, c] of [[72.9, 3.5, '#e0664a'], [82.3, 3.5, '#4f8fc0'], [71, 14.8, '#e8a942'], [82, 14.9, '#6aa862']] as const) set('banner', px, pz, 0, 1.1, 0.2, { roof: c });
+  for (const [px, pz, c] of [[72.9, 3.5, '#e0664a'], [82.3, 3.5, '#4f8fc0'], [63.9, 15, '#e8a942'], [82, 14.9, '#6aa862']] as const) set('banner', px, pz, 0, 1.1, 0.2, { roof: c });
   // tables in the sun, behind the store
   for (const [tx, tz, c] of [[65.4, 4.9, '#6bb0ae'], [68.6, 5.3, '#e0664a'], [65.8, 7.4, '#e8a942']] as const) set('terrace', tx, tz, tx, 0.88, 0.6, { roof: c });
   set('cart', 93.2, 12, -0.4, 1, 0.8, { roof: '#7ab35c' });
@@ -196,7 +197,7 @@ function fountain({ x, z }: { x: number; z: number }): void {
   }
 }
 function greens(): void {
-  // Daisy Green, before the player's gate: swings, and a corner to sit and drink something, with the little railway around it all
+  // Daisy Green, over the rails from the player's street: swings, and a corner to sit and drink something, with the little railway around it all
   const { x, z } = GREEN;
   fountain(GREEN);
   for (const i of [-1, 1]) set('banner', x + i * 1.75, z - 3.85, 0, 0.92, 0.2, { roof: i < 0 ? '#e0664a' : '#4f8fc0' });
@@ -248,8 +249,8 @@ function gardens(): void {
   set('picnic', -2.6, 73.4, 0.3, 1.1, 0.7); set('picnic', 9, 64.4, -0.4, 1.1, 0.7);
   for (const [x, z, r] of [[9.8, 59, 0.4], [-10, 58.2, 0], [47.8, 64, -1.4], [-33.2, 70, 1.2]]) set('bench', x, z, r, 1, 0.5);
   for (let x = -37; x < 124; x += 2.6) if (railGap(x, 85.2) > 1.4) add('bush', x + span(-0.5, 0.5), 85.6 + span(-0.3, 0.3), x, span(0.9, 1.3), undefined, treeMat);
-  for (const [n, x, z] of [['beehive', 63, 69.6], ['beehive', 64.4, 70], ['haybale', 57, 60], ['haybale', 58.2, 61.2], ['scarecrow', 57.6, 71]] as const) set(n, x, z, span(-0.4, 0.4), 1, 0.55);
-  put('gazebo', 66.6, 62.4, 0.4); wall(66.6, 62.4, 1.7);
+  for (const [n, x, z] of [['beehive', 63, 69.6], ['beehive', 64.4, 70], ['haybale', 48.6, 58.6], ['haybale', 49.8, 59.8], ['scarecrow', 57.6, 71]] as const) set(n, x, z, span(-0.4, 0.4), 1, 0.55);
+  put('gazebo', 72.4, 72.6, 0.4); wall(72.4, 72.6, 1.7);
 }
 
 /** Is there room for something of radius r that nobody planned? Plots, stations and balloon stops stay clear, also in front. */
@@ -268,8 +269,7 @@ const WOODS: Wood[] = [
   { area: [-41.8, -39.8, -58, -13], n: 9, gap: 4.2, kinds: [['tree1', null], ['poplar', 'spring'], ['appletree', null]] },
   { area: [28, 45, -60, -41], n: 24, gap: 3.4, kinds: [['pine', null], ['pine', null], ['tree1', null]] },
   { area: [27.6, 45, -17.6, -11], n: 10, gap: 3.6, kinds: [['pine', null], ['pine', null], ['tree0', null]] },
-  // the city: around Daisy Green, along the river, between the streets behind the town hall, and where the last one ends
-  { area: [64, 96, 48.6, 51.6], n: 8, gap: 3.6, kinds: [['citytree', 'spring'], ['poplar', 'spring'], ['blossom', 'blossom']] },
+  // the city: beside the player's street, along the river, between the streets behind the town hall, and where the last one ends
   { area: [90.4, 96, 41, 50], n: 3, gap: 3, kinds: [['blossom', 'blossom'], ['citytree', 'spring']] },
   { area: [55, 57.8, -44, 50], n: 18, gap: 4.4, kinds: [['poplar', 'spring'], ['citytree', 'spring'], ['blossom', 'blossom']] },
   { area: [63, 94.4, -28.8, -24.4], n: 12, gap: 3.8, kinds: [['citytree', 'spring'], ['blossom', 'blossom'], ['poplar', 'spring']] },
@@ -278,10 +278,11 @@ const WOODS: Wood[] = [
   { area: [103, 131.6, 14, 25], n: 13, gap: 3.4, kinds: [['blossom', 'blossom']] },
   { area: [103, 131.6, 34, 51], n: 16, gap: 3.6, kinds: [['blossom', 'blossom'], ['blossom', 'blossom'], ['citytree', 'spring']] },
   { area: [127, 132, 24, 36], n: 3, gap: 3.6, kinds: [['blossom', 'blossom']] },
-  { area: [79, 131, 54, 81], n: 42, gap: 3.5, kinds: [['citytree', 'autumn'], ['citytree', 'autumn'], ['poplar', 'gold'], ['citytree', 'gold'], ['pine', null]] },
+  { area: [86, 131, 54, 81], n: 40, gap: 3.5, kinds: [['citytree', 'autumn'], ['citytree', 'autumn'], ['poplar', 'gold'], ['citytree', 'gold'], ['pine', null]] },
   { area: [-37, 46, 53, 60.5], n: 14, gap: 4.6, kinds: [['citytree', 'spring'], ['tree0', null], ['appletree', null]] },
-  { area: [-37, 76, 68.6, 82], n: 22, gap: 4.4, kinds: [['citytree', 'spring'], ['tree1', null], ['blossom', 'blossom'], ['appletree', null]] },
-  { area: [47, 76, 54, 67], n: 10, gap: 4.2, kinds: [['citytree', 'spring'], ['poplar', 'gold'], ['tree0', null]] },
+  { area: [-37, 55, 68.6, 82], n: 18, gap: 4.4, kinds: [['citytree', 'spring'], ['tree1', null], ['blossom', 'blossom'], ['appletree', null]] },
+  // left of Daisy Green, and behind it only what does not hide it from us
+  { area: [46, 55, 54, 72], n: 6, gap: 3.8, kinds: [['citytree', 'spring'], ['poplar', 'gold'], ['tree0', null]] },
   { area: [101.5, 132, 51, 54.6], n: 6, gap: 3.8, kinds: [['citytree', 'gold'], ['citytree', 'autumn']] },
   { area: [135, 137, 14, 84], n: 13, gap: 4, kinds: [['pine', null], ['poplar', 'spring']] },
   { area: [-42, -41, 40, 84], n: 7, gap: 4, kinds: [['pine', null], ['tree0', null]] },

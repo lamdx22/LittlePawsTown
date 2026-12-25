@@ -1,5 +1,5 @@
 // Every size of screen, upright and sideways: nothing on the screen covers anything else, and every page can be read and closed
-import { same } from '../player.mjs';
+import { ensure, same } from '../player.mjs';
 
 /** Which of the things on the screen overlap, or hang over the edge. */
 const clashes = (p, sels) => p.evaluate((sels) => {
@@ -21,6 +21,8 @@ const screen = (w, h) => async (t) => {
     if (!(await p.click('Close', '.panel'))) bad.push(`the page ${page} cannot be closed`);
     await p.wait(0.35);
   }
+  // a few words from above leave the pages along the side alone
+  await p.use('toystop', 'Ring the bell'); await p.wait(0.4); ensure((await p.words('.toast')).length, 'no words were shown'); bad.push(...await clashes(p, ['.toast', '.side .tool', '.mini', '.act button']));
   same(bad, [], 'on the screen');
 };
 export default Object.fromEntries([[320, 568], [390, 844], [768, 1024], [568, 320], [844, 390], [1280, 720]].map(([w, h]) => [`${w} × ${h}`, screen(w, h)]));

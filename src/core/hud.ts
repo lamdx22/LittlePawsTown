@@ -59,7 +59,7 @@ export function drawActs(): void {
   actBox.replaceChildren();
   if (extra) actBox.append(extra.draw());
   if (b) actBox.append(big(b.img, b.text, b.off));
-  if (acts[1]) actBox.append(quick('btn plain', acts[1].text, () => acts[1].run(), acts[1].text));
+  if (acts[1]) actBox.append(quick('btn plain', acts[1].text, () => acts[1].run(), icon(acts[1].img), acts[1].text));
   if (acts[0]) actBox.append(big(acts[0].img, acts[0].text, acts[0].off));
 }
 

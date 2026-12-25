@@ -1,7 +1,7 @@
 // One way of laying out a home, the same in every street: a white fence, a gate with roses, a path to the door, the garden on
 // both sides of it, and the house at the back. Plain numbers: city.ts and the city module put the things there.
 import { CYCLES, DOOR, HOUSES, LANES, PLOTS, SIZE, ahead } from './citymap';
-import { HOME_LOT, LOTS } from './map';
+import { HOME_LOT, LOTS, facing } from './map';
 import type { Lot } from './map';
 
 /** Something in a yard, measured from the middle of the house. `wide`: a fence stretched along itself; `dye`: the colour of its leaves or petals. */
@@ -11,6 +11,8 @@ export interface Room {
   left: number; right: number; front: number; back?: number;
   /** no gate at the back; and beds beside the house, on the left */
   closed?: true; beds?: true;
+  /** we see it from behind: something grows there, too, and the trees stand back from the street */
+  rear?: true;
   /** which of the side fences are its own, and not the neighbour's */
   own?: [boolean, boolean];
   /** what grows left and right of the path; left out where somebody else plants the beds */
@@ -37,7 +39,7 @@ const LEAVES: Record<string, string[]> = { blossom: ['#ffb3cc', '#ffd0de', '#ff9
 const passage = (m: string, { left, right }: Room): number => { const [hw] = SIZE[m]; return left - hw > right - hw ? (-left - hw) / 2 : (right + hw) / 2; };
 
 export function yard(m: string, room: Room): Piece[] {
-  const [hw, hd] = SIZE[m], door = DOOR[m] ?? 0, { left, right, front, back, closed, beds, own = [true, true], grows, trees = ['citytree', 'blossom'], beside, corner = 'flowerbush' } = room, out: Piece[] = [];
+  const [hw, hd] = SIZE[m], door = DOOR[m] ?? 0, { left, right, front, back, closed, beds, rear, own = [true, true], grows, trees = ['citytree', 'blossom'], beside, corner = 'flowerbush' } = room, out: Piece[] = [];
   const add = (name: string, x: number, z: number, r = 0, s = 1): void => { out.push({ name, x, z, r, s, dye: LEAVES[name]?.[out.length % LEAVES[name].length] }); };
   const fence = (ax: number, az: number, bx: number, bz: number): void => {
     const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 2));
@@ -62,6 +64,7 @@ export function yard(m: string, room: Room): Piece[] {
   // at the wall: flowers under the window, pots on the other side of the door
   const bed = door > 0.2 ? -hw * 0.45 : hw * 0.5;
   add('flowerbed', bed, hd + 0.4, 0, 0.8);
+  if (rear) add('flowerbed', -hw * 0.56, -hd - 0.45, Math.PI, 0.72);
   if (deep > 2.6) { const k = bed > door ? -1 : 1, x = door + k * 1.32; if (Math.abs(x) < hw + 0.3) add('pots', x, hd + 0.42, k * 0.2, 0.9); }
 
   for (const k of [-1, 1] as const) {
@@ -76,7 +79,7 @@ export function yard(m: string, room: Room): Piece[] {
     // the player's own garden: flowers along the fence, and a home for the birds in the corner
     if (beds && k < 0) { flowers(edge + BORDER.off, back! + 1.1, edge + BORDER.off, front - 1.1, Math.PI / 2); add('birdhouse', edge + 0.5, back! + 0.45, 0.3, 1); continue; }
     // beside the house: a tree when there is room for one, else a slender one
-    if (margin > (free ? 1.9 : 2.7)) add(trees[k < 0 ? 0 : 1], edge - k * (free ? Math.min(1.2, margin / 2) : 0.75), back === undefined ? -hd + 0.5 : -1.2, k + left, 0.86);
+    if (margin > (free ? 1.9 : 2.7)) add(trees[k < 0 ? 0 : 1], edge - k * (free ? Math.min(1.2, margin / 2) : 0.75), back === undefined ? -hd + 0.5 : rear ? -0.3 : -1.2, k + left, 0.86);
     else if (free && margin > 1.1) add('cypress', edge - k * 0.6, -0.4, 0, 0.92);
     if (free && beside && margin > 2.2) add(beside, k * (hw + margin / 2), hd - 0.55, 0, beside === 'clothesline' ? Math.min(1, (margin - 0.3) / 2.75) : 1);
     if (!free && margin > 3.4) add('birdhouse', edge - k * 0.7, hd - 0.4, 0.3, 1);
@@ -97,13 +100,14 @@ export function solid(q: Piece): { x: number; z: number; r: number }[] {
 
 // ───────────────────────── the street where the player lives ─────────────────────────
 /** The middle of its house, and the room around it. */
-export const houseOf = (l: Lot): { x: number; z: number } => ({ x: l.x - (DOOR[l.m] ?? 0), z: l.z });
+export const houseOf = (l: Lot): { x: number; z: number } => ({ x: l.x - facing(l) * (DOOR[l.m] ?? 0), z: l.z });
 export function roomOf(l: Lot): Room {
-  const door = DOOR[l.m] ?? 0;
-  const left = l.left ?? l.half;
-  return { left: left - door, right: l.half + door, front: l.front - l.z, back: l.back === undefined ? undefined : l.back - l.z, closed: l.closed, beds: l.mine, own: [!LOTS.some((o) => o.front === l.front && o.back === l.back && Math.abs(o.x + o.half - (l.x - left)) < 0.1), true], grows: l.grows, trees: l.trees, beside: l.beside, corner: l.corner };
+  const door = DOOR[l.m] ?? 0, k = facing(l), west = l.left ?? l.half, east = l.half;
+  // the one in the west draws the fence between two yards; a house that looks away from us has the west on its right
+  const fence = !LOTS.some((o) => o.front === l.front && o.back === l.back && Math.abs(o.x + o.half - (l.x - west)) < 0.1), [left, right] = k > 0 ? [west, east] : [east, west];
+  return { left: left - door, right: right + door, front: (l.front - l.z) * k, back: l.back === undefined ? undefined : (l.back - l.z) * k, closed: l.closed, beds: l.mine, rear: k < 0 ? true : undefined, own: k > 0 ? [fence, true] : [true, fence], grows: l.grows, trees: l.trees, beside: l.beside, corner: l.corner };
 }
-export const mailboxOf = (l: Lot): { x: number; z: number } => { const b = yard(l.m, roomOf(l)).find((p) => p.name === 'mailbox')!, h = houseOf(l); return { x: h.x + b.x, z: h.z + b.z }; };
+export const mailboxOf = (l: Lot): { x: number; z: number } => { const b = yard(l.m, roomOf(l)).find((p) => p.name === 'mailbox')!, h = houseOf(l), k = facing(l); return { x: h.x + k * b.x, z: h.z + k * b.z }; };
 /** The player's beds lie beside the house: the middle of each column, from the gate. The rows are those of every garden. */
 const MY_COLS = [-4, -5.6, -7.2, -8.8];
 /** Where there are beds: middle, and half its width and depth. Nothing else grows there. */

@@ -45,14 +45,43 @@ function hide(): void {
   touch();
   draw();
 }
-const lying = new THREE.Group();
+// what lies in the grass is small, so a light stands over it: a warm pool on the ground, and a beam that fades towards the sky
+const painted = (w: number, h: number, paint: (x: CanvasRenderingContext2D) => void): THREE.CanvasTexture => {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  paint(c.getContext('2d')!);
+  return new THREE.CanvasTexture(c);
+};
+const light = (map: THREE.Texture, color: string): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+const POOL = light(painted(128, 128, (x) => {
+  const g = x.createRadialGradient(64, 64, 4, 64, 64, 64);
+  g.addColorStop(0, '#ffff'); g.addColorStop(0.5, '#fffc'); g.addColorStop(0.72, '#fff7'); g.addColorStop(1, '#fff0');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+}), '#ffd451');
+const BEAM = light(painted(4, 128, (x) => {
+  const g = x.createLinearGradient(0, 0, 0, 128);
+  g.addColorStop(0, '#fff0'); g.addColorStop(0.5, '#fff6'); g.addColorStop(1, '#fffb');
+  x.fillStyle = g; x.fillRect(0, 0, 4, 128);
+}), '#fff0a8');
+const pool = new THREE.PlaneGeometry(2.3, 2.3).rotateX(-Math.PI / 2), beam = new THREE.CylinderGeometry(0.62, 0.36, 3, 24, 1, true).translate(0, 1.5, 0);
+
+const lying = new THREE.Group(), lights = new THREE.Group();
 function draw(): void {
   lying.clear();
+  lights.clear();
   for (const f of left()) {
-    const m = make(`find_${f.id}`);
-    m.scale.setScalar(1.5);
-    m.position.set(f.x, floor(f.x, f.z) + 0.3, f.z);
+    const m = make(`find_${f.id}`), ground = floor(f.x, f.z), glow = new THREE.Mesh(pool, POOL), ray = new THREE.Mesh(beam, BEAM);
+    m.scale.setScalar(2);
+    m.position.set(f.x, ground + 0.36, f.z);
     lying.add(m);
+    // the pool lies on the tips of the grass
+    glow.position.set(f.x, ground + 0.12, f.z);
+    ray.position.set(f.x, ground + 0.05, f.z);
+    glow.renderOrder = ray.renderOrder = 2;
+    glow.name = ray.name = 'light';
+    const g = new THREE.Group();
+    g.add(glow, ray);
+    lights.add(g);
   }
 }
 function pickUp(f: Find): void {
@@ -93,7 +122,7 @@ export const findsModule: GameModule = {
   places: { finds: { at: () => { const f = nearest(); return f ? new THREE.Vector3(f.x, 0, f.z) : new THREE.Vector3(16.4, 0, 20.2); }, front: 0.6, arrow: 1.9 } },
   icons() { for (const { id } of ALL) shot(`find_${id}`, [`find_${id}`], 0.25, 0.18); },
   init() {
-    scene.add(lying);
+    scene.add(lying, lights);
     for (const s of SETS) addBonus(s.changes[0], (v) => (isWhole(s) ? s.changes[1](v) : v));
     menuParts.add(() => ({ pages: chapter() >= OPENS ? [{ img: 'find_shell', name: 'Keepsakes', open: openAlbum }] : [] }));
     // the latest six stand on the shelf at home
@@ -111,7 +140,13 @@ export const findsModule: GameModule = {
   reset: draw,
   tick(dt) {
     if (flow.playing && finds.day !== today.day && chapter() >= OPENS) hide();
-    lying.children.forEach((m, i) => { m.rotation.y = flow.now * 1.1 + i; m.position.y = floor(m.position.x, m.position.z) + 0.32 + Math.sin(flow.now * 2.2 + i) * 0.08; });
+    lying.children.forEach((m, i) => {
+      const breath = Math.sin(flow.now * 2.2 + i), [glow, ray] = lights.children[i].children;
+      m.rotation.y = flow.now * 1.1 + i;
+      m.position.y = floor(m.position.x, m.position.z) + 0.36 + breath * 0.08;
+      glow.scale.setScalar(1 + breath * 0.06);
+      ray.scale.set(1 + breath * 0.05, 1, 1 + breath * 0.05);
+    });
     if ((glitter -= dt) > 0) return;
     glitter = 0.16;
     for (const f of left()) if (Math.hypot(f.x - me.pos.x, f.z - me.pos.z) < 16) burst(new THREE.Vector3(f.x, 0, f.z), ['#ffe07a', '#ffffff', '#fff2a8'], 1, { y: 0.35 + Math.random() * 0.5, up: 1.1, out: 0.5, size: 0.04, life: 1, g: 0.6, spread: 0.45 });

@@ -40,6 +40,9 @@ export const errands = slot<Errand>();
 export const makes = slot<ItemId[]>();
 export const canMake = (id: ItemId): boolean => makes.all().some((m) => m.includes(id));
 
+/** The garden, for whoever brings something for it: so many beds are sown and watered, as far as there is room. */
+export const gardens = slot<(crop: ItemId, beds: number) => void>();
+
 /** True while the player still has a way to earn: when none is left, the store helps out. */
 export const means = slot<() => boolean>();
 

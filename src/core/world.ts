@@ -12,7 +12,7 @@ import { BOUNDS, BUSHES, DRIFTS, GREEN, GROUND, HOME_LOT, ISLE, LAKE, OLD_GREEN,
 import type { Water } from './map';
 import { EARTH, PATCHES, houseOf, mailboxOf } from './yards';
 
-/** The player's house between Market Square and Daisy Green; its garden lies between the door and the gate. */
+/** The player's house, between Market Square and a street of its kind; its garden lies between the door and the gate. */
 export const HOME = houseOf(HOME_LOT);
 /** In front of its door, and the mailbox beside the gate. */
 export const DOORSTEP = new THREE.Vector3(HOME_LOT.x, 0, HOME.z + 2.85);

@@ -48,7 +48,6 @@
 @media (max-aspect-ratio: 1/1) {
   .side { flex-direction: column; align-items: flex-end; }
   .tools { flex-direction: column; }
-  .toast { left: calc(50% - 1.7em); max-width: calc(100% - 8.5em); }
   @media (hover: hover) { #ui .tool::before { top: 50%; left: auto; right: calc(100% + .5em); transform: translateY(-50%); } }
 }
 
@@ -76,7 +75,9 @@
 .bubble.hi p { font-size: .95em; color: var(--plum); }
 .fly { font-weight: 800; font-size: 1.25em; color: #fff; text-shadow: 0 .1em 0 var(--ink), 0 0 .35em var(--ink), 0 0 .2em var(--ink); white-space: nowrap; animation: fly 1.25s ease-out forwards; display: inline-flex; gap: .2em; align-items: center; margin-left: -1.6em; }
 .fly img { width: 1.7em; height: 1.7em; }
-.toast { position: absolute; left: 50%; top: 17%; transform: translateX(-50%); width: max-content; max-width: min(32em, 84vw); background: #3b2a24eb; color: #fff; padding: .55em 1.25em; border-radius: 1.4em; text-align: center; box-shadow: var(--lift); animation: in .2s ease-out; }
+.toast { position: absolute; left: 50%; top: 17%; transform: translateX(-50%); width: max-content; max-width: min(32em, 84vw); background: #3b2a24eb; color: #fff; padding: .55em 1.25em; border-radius: 1.4em; text-align: center; text-wrap: balance; box-shadow: var(--lift); animation: in .2s ease-out; }
+/* held upright it stays clear of the pages along the side */
+@media (max-aspect-ratio: 1/1) { .toast { left: calc(50% - 1.7em); max-width: calc(100% - 8.5em); } }
 .title { position: absolute; left: 0; right: 0; top: 22%; text-align: center; color: #fffaeb; text-shadow: 0 .06em 0 var(--plum), 0 0 .35em #2b1640, 0 0 .8em #2b1640b3; animation: title 4.2s ease-in-out forwards; padding: 0 6vw; }
 .title small { font: 800 1.1em Baloo, sans-serif; }
 .title strong { display: block; font: 800 clamp(2.2em, 7vw, 3.8em)/1.05 Baloo, sans-serif; text-shadow: 0 .05em 0 var(--plum), 0 .09em 0 var(--plum2), 0 0 .3em #2b1640b3; }
@@ -161,7 +162,8 @@
 /* quiet by itself; `main` is the one button of a page, `gold` hands something over, `plain` steps back */
 #ui .btn { display: inline-flex; align-items: center; justify-content: center; gap: .3em; min-height: 2.5em; padding: .2em 1.05em; border-radius: 1.3em; background: var(--paper2); color: var(--ink); font-weight: 800; white-space: nowrap; }
 #ui .btn.plain { background: none; color: var(--soft); }
-#ui .act .btn.plain { background: var(--card); color: var(--ink); box-shadow: var(--lift); }
+#ui .act .btn.plain { background: var(--card); color: var(--ink); box-shadow: var(--lift); padding-left: .55em; }
+.act .btn img { width: 1.9em; height: 1.9em; object-fit: contain; }
 #ui .btn.gold { background: var(--gold); color: #59390a; }
 #ui .btn.main { min-height: 3.1em; font-size: 1.14em; padding: .2em 1.7em; border-radius: 1.6em; background: var(--red); color: #fff; box-shadow: 0 .2em 0 var(--red2); }
 #ui .btn:disabled { background: #3b2a240d; color: #a8998c; box-shadow: none; cursor: default; }

@@ -24,9 +24,9 @@ export const STORY: Part[] = [
   {
     scenes: [
       { id: 'hello', lines: [
-        ['raccoon', 'So, this was your Grandpa\'s garden. Nobody has dug here since he moved to the sea, three autumns ago.'],
+        ['raccoon', 'So, this is your Grandpa\'s garden. It has been asleep since he moved to the sea, three autumns ago.'],
         ['bunny', 'He left a tin of carrot seeds with a note on it: "For when the kitten comes." That is you!'],
-        ['bunny', 'I am Mochi. I will show you the first steps. Take your time, nobody here is in a hurry.'],
+        ['bunny', 'I will show you the first steps, or my name is not Mochi. Take your time, nobody here is in a hurry.'],
       ] },
       { id: 'carrot', when: ['harvest', 1], lines: [['bunny', 'A carrot! The first one from this garden in three years. Smell it before you sell it.']] },
       { id: 'coin', when: ['sold', 1], lines: [['bear', 'Was that a coin on Grandpa\'s old counter? I know that sound. I had missed it.']] },

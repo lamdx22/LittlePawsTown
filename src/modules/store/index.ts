@@ -4,7 +4,7 @@ import type { GameModule } from '../../core/module';
 import { button, coin, el, openPanel, price, toast } from '../../core/ui';
 import { bag, give, goods, has, pay } from '../../town/bag';
 import { row } from '../../town/cells';
-import { personOf } from '../../town/folk';
+import { beside, personOf, talkKey } from '../../town/folk';
 import { label } from '../../town/items';
 import { means, storeGoods, storeTabs } from '../../town/slots';
 import type { Good, StoreTab } from '../../town/slots';
@@ -40,5 +40,6 @@ const bruno = personOf.bind(null, 'bear');
 export const storeModule: GameModule = {
   id: 'store',
   places: { shop: { at: () => bruno().a.pos } },
-  acts: () => [{ key: 'shop', at: bruno().a.pos, r: 2.1, img: 'seed_carrot', text: 'Store', pair: 'npc_bear', body: [1.5, 0.62], run: openStore }],
+  // the other button is for Bruno himself, or for a neighbour who stands nearer
+  acts: () => [{ key: 'shop', at: bruno().a.pos, r: 2.1, img: 'seed_carrot', text: 'Store', pair: talkKey((beside() ?? bruno()).id), body: [1.5, 0.62], run: openStore }],
 };

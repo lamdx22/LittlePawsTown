@@ -46,10 +46,12 @@ const print = ((): THREE.Texture => {
   c.width = c.height = 128;
   const x = c.getContext('2d')!;
   x.scale(2, 2);
-  x.shadowColor = '#7a4a12'; x.shadowBlur = 9;
-  const dot = (px: number, py: number, rx: number, ry: number): void => { x.beginPath(); x.ellipse(px, py, rx, ry, 0, 0, 7); x.fill(); };
-  x.fillStyle = '#fff';
-  dot(32, 42, 15, 12); dot(12, 27, 6, 8); dot(25, 15, 6.5, 9); dot(39, 15, 6.5, 9); dot(52, 27, 6, 8);
+  // a dark rim, so that they stand out on pale stones as well as on grass
+  for (const [color, rim] of [['#8a5420', 3.6], ['#fff', 0]] as const) {
+    const dot = (px: number, py: number, rx: number, ry: number): void => { x.beginPath(); x.ellipse(px, py, rx + rim, ry + rim, 0, 0, 7); x.fill(); };
+    x.fillStyle = color;
+    dot(32, 42, 15, 12); dot(12, 27, 6, 8); dot(25, 15, 6.5, 9); dot(39, 15, 6.5, 9); dot(52, 27, 6, 8);
+  }
   return new THREE.CanvasTexture(c);
 })();
 const plane = new THREE.PlaneGeometry(0.58, 0.58).rotateX(-Math.PI / 2);

@@ -94,7 +94,7 @@ export const CYCLES: Record<string, [number, number][]> = {
 /** Places to cross on white stripes: x, z, and the way one walks (true: along z). */
 /** One that leads over a single lane: `[…, 1]`. */
 export const ZEBRAS: [number, number, boolean, 1?][] = [[24.5, 0.6, false], [-17, -26, true], [8.7, -26, true], [-19.7, -48, true], [8.7, -48, true], [-7, -38.4, false], [24.5, -34, false], [-14.6, 23.1, true, 1], [-7.5, 35.3, true, 1], [-25.6, 23.1, true, 1], [68, 0.6, true], [87, 0.6, true], [97, 25.8, false], [97, 8.8, false], [60.4, 9.2, false],
-  // from the corner and the passage behind the player's house to the market, and from the front gate to Daisy Green
+  // from the corner and the passage behind the player's house to the market, and from the front gate to the houses across the street
   [73.7, 17.7, true], [85.2, 17.7, true], [79.8, 38.2, true], [64.4, 38.2, true], [88.9, 38.2, true],
   [70, -14.5, true], [87.6, -14.5, true], [78, -32, true], [60.4, -7, false], [97, -7, false], [60.4, -23.4, false], [97, -23.4, false]];
 
@@ -103,7 +103,7 @@ export const STREETS: Street[] = [
   ...ROADS.map((r) => ({ pts: [CROSSROADS[r.from], ...(r.via ?? []), CROSSROADS[r.to]], w: r.w })),
   // from the two bridges into the town, and where nobody drives
   { pts: [[56.4, 0.6], [60.4, 0.6]], w: 4.2 },
-  // past Daisy Green: to Market station, and over the rails to the gardens
+  // past the houses across the player's street: to Market station, and over the rails to the gardens
   { pts: [[88.9, 38.2], [88.9, 49.6]], w: 2.4 },
   { pts: [[62.2, 38.2], [62.2, 50], [63.4, 56.4]], w: 2.4 },
   // the quay, and the promenade above the bay
@@ -115,8 +115,9 @@ export const PLAZA = { x: 77.6, z: 9.2, r: 7.6 };
 
 /** Garden paths: trodden earth and flat stones, like in the old town. */
 export const LANES: [number, number][][] = [
-  // around Daisy Green to the south, and over the rails
-  [[88.9, 48.9], [83.2, 49.4], [83.2, 53], [82, 57.9]],
+  // between the houses across from the player's gate, over the rails to Daisy Green, and along the rails to the platform
+  [[79.78, 50], [79.78, 54.4], [79.4, 57.1]],
+  [[79.78, 50.5], [84.7, 50.5]],
   // from the old town to the two bridges over the brook
   [[-7.5, 36.6], [-7.5, 38.4]],
   [[9.4, 28.6], [9.2, 32], [9.8, 35.4], [12, 38.6]],
@@ -159,7 +160,7 @@ export const STATIONS: Station[] = [
   { id: 'harbour', name: 'Harbour', district: 'harbour', x: 118, z: 9.4, rot: 0, at: [118.6, 9.7] },
   { id: 'maple', name: 'Maple Hill', district: 'maple', x: 104, z: 80.9, rot: 0, at: [104.6, 81.2] },
 ];
-/** Decks where a balloon waits: x, z. The first one is next to Daisy Green. */
+/** Decks where a balloon waits: x, z. The first one is at Market station. */
 export const BALLOONS: { name: string; x: number; z: number }[] = [
   { name: 'Market Square', x: 92.6, z: 44 }, { name: 'Old Village', x: 5.8, z: 15.6 }, { name: 'Harbour', x: 126.6, z: -7.6 }, { name: 'Blossom Park', x: 106.6, z: 29.6 }, { name: 'Maple Hill', x: 106.9, z: 72.4 }, { name: 'Riverside Gardens', x: 4.6, z: 71.4 }, { name: 'Buttercup Row', x: 13.2, z: -30.4 },
 ];
@@ -233,9 +234,9 @@ export const CITY_DRIFTS: [number, number, number, number, number, number[]][] =
   [43.6, 8, 1.6, 6, 110, [5, 0, 3]], [43, 26, 1.8, 7, 120, [1, 0, 5]], [57, 9, 1.2, 6, 80, [2, 0]], [56.6, 25, 1.2, 6, 90, [3, 2, 0]], [55.6, 40, 2, 4, 80, [1, 0, 2]],
   [-24, 38.4, 10, 1.3, 130, [0, 5, 3]], [2, 38.6, 5, 1.2, 80, [2, 0, 1]], [28, 38, 10, 1.4, 130, [1, 0, 2]], [-22, 50.4, 9, 0.9, 110, [2, 0, 3]], [26, 50.6, 9, 0.9, 110, [5, 0, 1]],
   // Market Square
-  [70, 49.8, 6, 0.8, 90, [2, 1, 0]], [64.6, 6.2, 1.4, 2.4, 60, [2, 0, 4]], [70, -26.4, 6, 1.6, 120, [2, 0, 4]], [86, -26.4, 7, 1.6, 130, [3, 0, 5]], [78, -42.4, 15, 1, 150, [1, 0, 2]], [57, -24, 1, 14, 110, [5, 0, 3]],
+  [71.4, 50.6, 6.6, 0.5, 90, [2, 1, 0]], [64.6, 6.2, 1.4, 2.4, 60, [2, 0, 4]], [70, -26.4, 6, 1.6, 120, [2, 0, 4]], [86, -26.4, 7, 1.6, 130, [3, 0, 5]], [78, -42.4, 15, 1, 150, [1, 0, 2]], [57, -24, 1, 14, 110, [5, 0, 3]],
   // Riverside Gardens
-  [-20, 59, 9, 1.2, 130, [2, 0, 4]], [26, 59, 10, 1.2, 140, [0, 3, 2]], [-20, 70, 8, 1.1, 120, [1, 0]], [3, 74, 6, 3, 190, [2, 2, 0, 4]], [38, 74, 5, 3, 170, [3, 0, 5]], [-38.6, 66, 1.2, 9, 90, [0, 2]], [54, 62, 4, 3.4, 130, [1, 0, 2]], [66, 73, 5, 3, 150, [0, 1, 4]], [66, 60.6, 5, 2, 90, [5, 0, 3]],
+  [-20, 59, 9, 1.2, 130, [2, 0, 4]], [26, 59, 10, 1.2, 140, [0, 3, 2]], [-20, 70, 8, 1.1, 120, [1, 0]], [3, 74, 6, 3, 190, [2, 2, 0, 4]], [38, 74, 5, 3, 170, [3, 0, 5]], [-38.6, 66, 1.2, 9, 90, [0, 2]], [51, 62, 3, 3.4, 110, [1, 0, 2]], [66, 73, 5, 3, 150, [0, 1, 4]],
   // Blossom Park
   [107.4, 22.8, 1.6, 1, 40, [2, 0]], [112, 17, 6, 2, 110, [2, 0, 2]], [125, 17, 5, 2, 100, [0, 2, 3]], [129.6, 35, 1.6, 4, 70, [2, 0]], [122, 39, 7, 1.4, 120, [2, 2, 0]],
   // Maple Hill

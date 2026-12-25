@@ -37,12 +37,27 @@ export function useShadows(): void {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 }
+/** What lies over the foot of the screen, in pixels. Held flat there is little height: what the camera follows moves up into the middle of the rest. */
+let covered = 0;
+export function keepClear(px: number): void { covered = px; }
+/** How far the picture has moved up by now, and for which size of the window. */
+let lift = 0, lifted = '';
+function makeWay(dt: number): void {
+  const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
+  lift += ((w >= h ? covered / 2 : 0) - lift) * Math.min(1, dt * 3);
+  if (Math.abs(lift) < 0.5) lift = 0;
+  const now = `${w} ${h} ${lift.toFixed(1)}`;
+  if (now === lifted) return;
+  lifted = now;
+  camera.setViewOffset(w, h, 0, lift, w, h);
+}
 /** Start above the player, or first look at `from`, and glide down. */
 export function flyIn(seconds = 1.8, from: THREE.Vector3 = SPAWN): void { look.copy(SPAWN); first.subVectors(from, SPAWN); glide = seconds; intro = 1; }
 
 let zoom = 1;
 export function moveCamera(dt: number, t: THREE.Vector3, away = 1): void {
   zoom += (away - zoom) * Math.min(1, dt * 1.6);
+  makeWay(dt);
   const k = Math.min(1, dt * 4.5);
   look.x += (THREE.MathUtils.clamp(t.x, BOUNDS.x0 + 4.5, BOUNDS.x1 - 4.5) - look.x) * k;
   look.z += (THREE.MathUtils.clamp(t.z, BOUNDS.z0 + 3, BOUNDS.z1 - 2.5) - look.z) * k;

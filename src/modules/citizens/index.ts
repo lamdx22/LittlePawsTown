@@ -7,7 +7,7 @@ import { hasModel, inOtherClothes } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { SEATS, beforeSeat } from '../../core/city';
 import { DOOR, HOUSES, LANES, PLAZA, SIZE, STREETS } from '../../core/citymap';
-import { HOME_LOT, LOTS, TOWN_STREETS } from '../../core/map';
+import { HOME_LOT, LOTS, TOWN_STREETS, facing, type Lot } from '../../core/map';
 import { flow } from '../../core/flow';
 import { roadGap } from '../../core/lines';
 import type { GameModule } from '../../core/module';
@@ -47,6 +47,8 @@ const spots: Spot[] = [...SPOTS];
 /** Where the neighbours' numbers begin: nobody in the city has one of these. */
 const NEXT_DOOR = 268;
 const SHOPS = ['bakery', 'cafe', 'bookshop', 'florist', 'fishhall', 'inn'];
+/** Before the front door of a yard: its z. */
+const doorstep = (l: Lot): number => l.z + facing(l) * (SIZE[l.m][1] + 0.8);
 function findSpots(): void {
   for (const s of SEATS) spots.push({ doing: s.by === 'bench' ? 'bench' : 'cafe', x: s.x, z: s.z, heading: s.heading, seat: s.y, on: s, from: beforeSeat(s), time: [18, 45] });
   for (const h of HOUSES) {
@@ -54,7 +56,7 @@ function findSpots(): void {
     if (SHOPS.includes(h.m)) for (const o of [-1.2, 0.4]) spots.push({ doing: 'shop', x: h.x + o, z, heading: Math.PI, time: [6, 14] });
     spots.push({ doing: 'home', x: h.x + DOOR[h.m], z: z - 0.3, heading: Math.PI, time: [0.4, 0.5] });
   }
-  for (const l of LOTS) if (!l.mine) spots.push({ doing: 'home', x: l.x, z: l.z + SIZE[l.m][1] + 0.8, heading: Math.PI, time: [0.4, 0.5] });
+  for (const l of LOTS) if (!l.mine) spots.push({ doing: 'home', x: l.x, z: doorstep(l), heading: facing(l) > 0 ? Math.PI : 0, time: [0.4, 0.5] });
   // somewhere along a street or a lane
   for (const p of [...[...STREETS, ...TOWN_STREETS].filter((s) => s.w > 2).map((s) => s.pts), ...LANES.filter((l) => l.length > 2 && (l[0][1] > 22 || l[0][1] < -20))]) for (let i = 0; i < p.length - 1; i++) {
     const [ax, az] = p[i], [bx, bz] = p[i + 1], n = Math.floor(Math.hypot(bx - ax, bz - az) / 9);
@@ -196,7 +198,7 @@ export const citizensModule: GameModule = {
   init() {
     const homes = HOUSES.filter((h) => !['cityhall', 'fishhall', 'school'].includes(h.m)).map((h, i) => person(i, h.d, [h.x + DOOR[h.m], h.z + SIZE[h.m][1] + 0.8]));
     // two in every house with a garden: in the old village, behind it, and around the player's home
-    LOTS.filter((l) => !l.mine).forEach((l, i) => { for (const k of [0, 1]) homes.push(person(NEXT_DOOR + i * 2 + k, l.x > 50 ? 'green' : l.z < -20 ? 'meadow' : 'old', [l.x, l.z + SIZE[l.m][1] + 0.8])); });
+    LOTS.filter((l) => !l.mine).forEach((l, i) => { for (const k of [0, 1]) homes.push(person(NEXT_DOOR + i * 2 + k, l.x > 50 ? 'green' : l.z < -20 ? 'meadow' : 'old', [l.x, doorstep(l)])); });
     residents.add(() => homes);
     findSpots();
     for (let i = spots.length - 1; i >= 0; i--) { const s = spots[i]; if (s.seat === undefined && s.doing !== 'home' && s.doing !== 'wait' && (roadGap(s.x, s.z) < 0.15 || !isFree(s.x, s.z, 0.2))) spots.splice(i, 1); }

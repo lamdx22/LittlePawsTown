@@ -70,7 +70,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Kiểu nhà nào vừa lô nào | `city/fits.ts` tự tính từ bề rộng trong `SIZE`: không ra đường xe chạy, không đâm vào nhà bên cạnh |
 | Khuôn viên trong phố (của mèo và hàng xóm): chỗ nào, rộng bao nhiêu, cây gì, luống trồng gì | một dòng trong `LOTS` của `core/map.ts` |
 | Kiểu bày của mọi khuôn viên: hàng rào, cổng hoa, lối đi, luống, viền hoa, cây hai bên nhà | `core/yards.ts`; sửa một chỗ, mọi khuôn viên đổi theo |
-| Công viên trước nhà và đường ray quanh nó | `GREEN`, `TOY_RAIL` trong `core/map.ts` |
+| Công viên Daisy Green và đường ray quanh nó | `GREEN`, `TOY_RAIL` trong `core/map.ts` |
 | Một đoàn tàu nữa | một đường ray trong `core/lines.ts` và một module dùng `Train` của `core/trains.ts` |
 | Đồ đạc trong nhà | một dòng trong `FURNITURE` của `home/plan.ts`; model dựng ở `tools/art/build_room.py` |
 | Một thứ để xem hoặc làm trong nhà (trên bàn, trên kệ, trên tường) | ổ `roomThings` trong `town/slots.ts` |
@@ -98,7 +98,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Mẹo hướng dẫn, trang "How to play" | `STEPS` và `PAGES` trong `guide/data.ts` |
 | Quà hằng ngày, việc trên bảng tin | `GIFTS` và `JOBS` trong `daily/data.ts` |
 | Lời chúc trên cây điều ước | `WISHES` trong `wishtree/data.ts` |
-| Kỷ vật | một dòng trong `finds/data.ts` và model `find_<id>` |
+| Kỷ vật | một dòng trong `finds/data.ts` và model `find_<id>`; chỗ rơi mới (`spots`) phải qua hai bài `things to find…` của nhóm `town` |
 | Gameplay mới | một thư mục trong `modules/` và khai báo trong `modules/index.ts` |
 | Một bài test | một hàm trong `export default` của một file trong `tests/checks/`, xem mục "Bộ test" |
 | Việc và luật của một agent | file cùng tên trong `.claude/agents/`, xem mục "Đội agent" |
@@ -111,7 +111,7 @@ Không import nhau, mà qua bốn chỗ chung:
 
 1. **Ổ cắm** (`town/slots.ts`): thêm một phần vào chỗ của module khác. Ví dụ `farm` cắm hạt giống vào `storeGoods`, cửa hàng
    tự hiện ra mà không cần biết `farm` là gì. Có ổ cho món bán, thẻ cửa hàng, nâng cấp, việc với cư dân, menu, trang "Today"
-   (`todayParts`), câu tán gẫu (`smallTalk`), trang cuối chương (`endNotes`), việc hằng ngày của hàng xóm (`pastimes`), hình nhỏ trên bản đồ (`mapPins`), tàu và xe đang chạy trên bản đồ nhỏ (`mapMovers`)…
+   (`todayParts`), câu tán gẫu (`smallTalk`), trang cuối chương (`endNotes`), việc hằng ngày của hàng xóm (`pastimes`), luống ai đó gieo sẵn trong vườn (`gardens`), hình nhỏ trên bản đồ (`mapPins`), tàu và xe đang chạy trên bản đồ nhỏ (`mapMovers`)…
    Căn phòng của mèo cũng chỉ là chỗ cắm: cuốn sổ trên bàn là của `daily`, kỷ vật trên kệ là của `finds`, tấm ảnh trên tường là của
    `memories`. Tắt module nào thì chỉ thứ đó biến mất.
    Người dân thành phố cũng vậy: ai có nhà cho họ ở thì thêm vào ổ `residents` (`town/residents.ts`).
@@ -249,8 +249,8 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 
 ## Thành phố dựng từ đâu
 
-- Trung tâm của cuộc sống hằng ngày là khối nhà của mèo: sau nhà là quảng trường chợ (`core/hub.ts`), trước cổng là công viên Daisy Green
-  (`GREEN` trong `core/map.ts`). Muốn dời cả khu đi chỗ khác thì đổi `HUB`, khuôn viên có `mine` trong `LOTS`, và `GREEN`; các module không ghi toạ độ riêng.
+- Trung tâm của cuộc sống hằng ngày là khối nhà của mèo: sau nhà là quảng trường chợ (`core/hub.ts`), trước cổng là con phố, bên kia phố
+  là một dãy nhà nữa, và sau dãy đó, qua đường ray, là công viên Daisy Green (`GREEN` trong `core/map.ts`). Muốn dời cả khu đi chỗ khác thì đổi `HUB`, khuôn viên có `mine` trong `LOTS`, và `GREEN`; các module không ghi toạ độ riêng.
 - `core/citymap.ts` là toàn bộ số liệu: sông, cầu, đường, ray, ga, nhà có sẵn, lô đất. `x` sang phải, `z` về phía camera, nhà nhìn về phía camera.
 - `core/city.ts` dựng cảnh theo số liệu đó. `core/lines.ts` lo những thứ chạy theo đường: vị trí trên ray, khoảng cách tới phố.
 - Model nằm trong `src/assets/city.glb`, dựng bằng `tools/art/build_city.py`. Xe và tàu ở `build_rides.py`, đồ đạc ngoài phố ở
@@ -269,11 +269,16 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 
 - `within` trong `core/acts.ts` chọn một hoặc hai nút cho những thứ quanh mèo, gần nhất đứng trước. Luống đất dưới chân luôn giữ một nút, dù có
   bao nhiêu người đứng cạnh.
+- `pair` cho một việc đứng nhất và chọn luôn nút thứ hai. Quầy hàng và cửa hàng dùng nó, nên khách đứng gần không đổi mất nút chính.
+- Nơi mà mũi tên và dấu chân dẫn tới là `places` của từng module. `farm` trả về luống gần nhất đang cần người (chín, rồi khô, rồi trống),
+  nên người đang đứng ở luống chín không bị dẫn đi chỗ khác.
+- Màn hình ngang có ít chiều cao: khi có khung lời ở chân màn hình, `keepClear` trong `core/view.ts` nâng hình lên nửa chiều cao của khung.
 
 ### Mười hàng xóm làm gì cả ngày
 
 - `town/folk.ts` lo phần chung: đi tới chỗ, làm việc, đứng dậy, dừng lại khi mèo bắt chuyện, bỏ dở khi quầy hàng gọi (`sendOn`). Nó không biết
   việc đó là gì, chỉ hỏi ổ `pastimes` xem kế tiếp làm gì. Không ai trả lời thì họ đi dạo.
+- Trên đường đi, ai gặp mèo chắn lối thì đi vòng qua (`step`). Chỉ người đang đi dạo mới dừng lại khi mèo đứng sát.
 - `modules/routines` trả lời câu hỏi đó. Tắt module này thì hàng xóm chỉ đi dạo như trước, mọi thứ khác vẫn chạy.
 - Ghế trong phố dùng chung với người dân: ai ngồi thì đặt `taken` của ghế (`SEATS` trong `core/city.ts`), nên không có hai người một chỗ.
 
@@ -289,6 +294,9 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 - Khuôn viên của mèo khép kín (`closed`: không có cổng sau): vườn bên trái nhà (`left` là bề rộng phía đó), bãi cỏ có cây và ghế bên phải.
   Sáu nhà hàng xóm quanh đó là các dòng ngay dưới nó trong `LOTS`: hai dãy, ở giữa là một lối nhỏ, và một nhà cạnh bờ sông. Thêm hay bớt một nhà là thêm hay bớt một dòng.
   Khoảng trống bên cạnh nhà quyết định ở đó có gì: trên 1,9 m thì có cây, trên 2,2 m thì có thêm món ghi ở `beside`. Chỗ của từng luống là `bedAt` trong `yards.ts`, thứ tự mở luống là `LAYOUT` trong `farm/data.ts`.
+- Bên kia phố, đối diện nhà mèo, là một dãy ba nhà quay mặt vào phố, nên ta thấy lưng nhà. Trong `LOTS`, nhà như vậy có `front` nhỏ hơn `z`;
+  hàm `facing` trong `core/map.ts` trả về 1 hoặc -1, mọi chỗ tính theo khuôn viên đều nhân với nó. Mặt lưng là model riêng: `cottage_back`,
+  `cottage2_back` (hàm `build_backs` trong `build_city.py`). Giữa hai nhà có lối đi thẳng từ vạch sang đường trước cổng nhà mèo tới Daisy Green.
 - Giữa các sân ở dãy sau có một góc nhỏ (`corner` trong `city.ts`): ghế, bồn hoa, cây, bàn thợ mộc của Rusty.
 - Ghế trong sân nhà ai thì có `yard` trong `SEATS`: mười hàng xóm không vào đó ngồi, người dân thì có.
 - Làng cũ bên kia sông giữ kiểu nông thôn: chỉ có nhà thấp (`TOWN_HOUSES` trong `core/map.ts`), đèn gỗ, và ruộng lúa mì, rơm, tổ ong do `village` trong `city.ts` đặt.
