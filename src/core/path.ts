@@ -1,6 +1,7 @@
 // Finds a way around buildings and water: A* on a half-metre grid, then the corners are cut where the line is clear.
 import * as THREE from 'three';
 import { CYCLES, ZEBRAS } from './citymap';
+import { onFarm } from './farmland';
 import { BOUNDS, LOTS, facing } from './map';
 import { LANE, LANES_BY_ID } from './roads';
 import { mowMeadow, collide, obstacles } from './world';
@@ -13,9 +14,10 @@ const p = new THREE.Vector3();
 const blocked = (x: number, z: number): boolean => { p.set(x, 0, z); collide(p, 0.31); return Math.hypot(p.x - x, p.z - z) > 0.03; };
 
 const clampTo = (v: number, most: number): number => Math.min(most - 1, Math.max(0, v));
-/** Whose garden every cell belongs to: 0 is nobody's, the others count from 1 through LOTS. */
+/** Whose garden every cell belongs to: 0 is nobody's, the others count from 1 through LOTS, and the last is the player's farm. */
 const gardens = new Uint8Array(W * H);
 LOTS.forEach((l, n) => { const k = facing(l); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const z = Z0 + j * C; if (X0 + i * C > l.x - (l.left ?? l.half) && X0 + i * C < l.x + l.half && (l.front - z) * k > 0 && (z - (l.back ?? l.z)) * k > 0) gardens[j * W + i] = n + 1; } });
+for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (onFarm(X0 + i * C, Z0 + j * C)) gardens[j * W + i] = LOTS.length + 1;
 const at = (x: number, z: number): number => clampTo(Math.round((z - Z0) / C), H) * W + clampTo(Math.round((x - X0) / C), W);
 const gardenAt = (x: number, z: number): number => gardens[at(x, z)];
 /** Where cars drive, but not the white stripes one crosses on. */

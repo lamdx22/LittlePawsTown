@@ -3,6 +3,7 @@
 import type { GameModule } from '../core/module';
 import { bagModule } from './bag';
 import { balloonModule } from './balloon';
+import { barnyardModule } from './barnyard';
 import { bikeModule } from './bike';
 import { cakeModule } from './cake';
 import { chaptersModule } from './chapters';
@@ -19,6 +20,7 @@ import { kitchenModule } from './kitchen';
 import { mapModule } from './map';
 import { memoriesModule } from './memories';
 import { homeModule } from './home';
+import { houseModule } from './house';
 import { menuModule } from './menu';
 import { neighboursModule } from './neighbours';
 import { ordersModule } from './orders';
@@ -35,12 +37,16 @@ import { trainModule } from './train';
 import { upgradesModule } from './upgrades';
 import { welcomeModule } from './welcome';
 import { wishtreeModule } from './wishtree';
+import { worksModule } from './works';
 
 export const MODULES: GameModule[] = [
   welcomeModule,
   bagModule,
   chaptersModule,
   farmModule,
+  worksModule,
+  barnyardModule,
+  houseModule,
   stallModule,
   neighboursModule,
   routinesModule,

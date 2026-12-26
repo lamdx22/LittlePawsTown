@@ -3,8 +3,8 @@
 #ui .map button { position: absolute; transform: translate(-50%, -50%); padding: .1em .7em; border-radius: 1em; background: var(--card); color: var(--ink); font: 800 .84em/1.5 Baloo, sans-serif; white-space: nowrap; box-shadow: 0 .1em .35em #2f3a4a80; z-index: 1; }
 #ui .map .pin { padding: 0; width: 1.9em; height: 1.9em; border-radius: 50%; display: grid; place-items: center; z-index: 0; }
 #ui .map .pin img { width: 1.55em; height: 1.55em; }
-#ui .map .pin.plot { width: 1.25em; height: 1.25em; background: #ffe9a8; }
-#ui .map .pin.plot img { width: 1em; height: 1em; }
+#ui .map .pin:is(.plot, .site) { width: 1.25em; height: 1.25em; background: #ffe9a8; }
+#ui .map .pin:is(.plot, .site) img { width: 1em; height: 1em; }
 .legend { display: flex; flex-wrap: wrap; gap: .3em 1.1em; justify-content: center; margin-top: .6em; font-size: .92em; color: var(--soft); }
 .legend span { display: inline-flex; align-items: center; gap: .35em; }
 .legend img { width: 1.5em; height: 1.5em; }

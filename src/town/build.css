@@ -1,0 +1,18 @@
+/* what every building site needs: a sheet over the button with the real thing behind it, the sign that counts down, and a bubble over what waits */
+.sheet { width: min(24.5em, 100vw - 32px); pointer-events: auto; background: var(--card); border-radius: 1.7em; padding: .9em 1em 1em; box-shadow: var(--lift); animation: in .18s ease-out; }
+.sheet header { display: flex; align-items: center; gap: .6em; margin-bottom: .45em; }
+.sheet header div { flex: 1; min-width: 0; }
+.sheet header b { display: block; font-weight: 800; font-size: 1.25em; line-height: 1.1; }
+.sheet small { color: var(--soft); font-size: .88em; line-height: 1.15; }
+.sheet .less { color: var(--red2); }
+.item.later > img, .item.later b { opacity: .55; }
+.facts { display: flex; flex-wrap: wrap; gap: .35em; margin-top: .5em; }
+.facts span { display: inline-flex; align-items: center; gap: .15em; margin-right: .7em; font-size: .92em; }
+.facts .coin { width: 1.1em; height: 1.1em; vertical-align: 0; }
+.facts img { width: 1.4em; height: 1.4em; }
+.timer { translate: -50% -100%; min-width: 4.4em; background: var(--card); border-radius: 1em; padding: .2em .6em .35em; text-align: center; font-weight: 800; box-shadow: var(--lift); font-variant-numeric: tabular-nums; }
+.timer .bar { height: .36em; margin: .1em 0 0; }
+.bubble.due { width: 2.6em; height: 2.5em; margin: -3.1em 0 0 -1.3em; animation: in .2s ease-out, hop 1.6s ease-in-out infinite; }
+@keyframes hop { 50% { translate: 0 -.25em; } }
+.panel .sub .bar { height: .6em; width: 15em; max-width: 100%; margin: .55em auto 0; }
+@media (max-height: 520px) { .panel .sub .bar { margin: .4em 0 0; } }

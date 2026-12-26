@@ -56,6 +56,8 @@ const SFX = {
   honk: (t: number) => { pluck(65, t, 0.12, 0.09, 'square'); pluck(69, t + 0.15, 0.16, 0.09, 'square'); },
   ring: (t: number) => [0, 0.09, 0.2, 0.29].forEach((d) => pluck(96, t + d, 0.16, 0.07, 'sine')),
   quack: (t: number) => [0, 0.17].forEach((d) => { pluck(62, t + d, 0.09, 0.05, 'sawtooth'); noise(t + d, 0.08, 0.05, 1200, 700); }),
+  cluck: (t: number) => [0, 0.11, 0.24].forEach((d, i) => { pluck(69 + (i % 2) * 5, t + d, 0.06, 0.045, 'sawtooth'); noise(t + d, 0.04, 0.05, 1900, 1100); }),
+  moo: (t: number) => { pluck(46, t, 0.55, 0.09, 'sawtooth'); pluck(43, t + 0.28, 0.75, 0.08, 'sawtooth'); },
   knock: (t: number) => [0, 0.19, 0.38].forEach((d) => { noise(t + d, 0.06, 0.4, 420, 160); pluck(47, t + d, 0.09, 0.3, 'sine'); }),
   door: (t: number) => { noise(t, 0.05, 0.2, 1400, 700); pluck(55, t + 0.02, 0.1, 0.14, 'sine'); noise(t + 0.09, 0.34, 0.05, 500, 900); },
   hammer: (t: number) => [0, 0.22].forEach((d) => { noise(t + d, 0.05, 0.16, 1800, 900); pluck(70, t + d, 0.06, 0.1, 'square'); }),

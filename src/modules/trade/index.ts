@@ -5,6 +5,7 @@ import { make } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { addBonus } from '../../core/bonus';
 import type { BonusKey } from '../../core/bonus';
+import { SIGN } from '../../core/farmland';
 import { currentMode, flow } from '../../core/flow';
 import { miniOpen } from '../../core/mini';
 import { place } from '../../core/module';
@@ -14,7 +15,6 @@ import { slice, touch } from '../../core/save';
 import { button, closePanel, el, icon, openPanel, panelOpen, price, toast } from '../../core/ui';
 import { shot } from '../../core/view';
 import { scene } from '../../core/world';
-import { bedAt } from '../../core/yards';
 import { bag, give, pay } from '../../town/bag';
 import { row, tick } from '../../town/cells';
 import { befriend } from '../../town/friends';
@@ -37,11 +37,11 @@ const trade = slice('trade', () => ({ career: '' as TradeId | '' }));
 /** Grandpa's letter is opened once; whoever stops in the middle of it finds it again next time. */
 const letter = slice('letter', () => ({ open: false, /** what was chosen then: starting the first chapter over must not take it away */ first: '' as TradeId | '', /** a fish went home */ freed: false }), { keep: true });
 
-/** The sign Mochi painted that morning stands before the first two beds for good. */
+/** The sign Mochi painted that morning stands by the first beds for good. */
 let sign: Object3D | null = null;
 function putSign(): void {
   if (sign || letter.first !== 'farmer') return;
-  const [a, b] = [bedAt(0, 3), bedAt(1, 3)], x = (a.x + b.x) / 2, z = a.z + 0.9;
+  const { x, z } = SIGN;
   sign = make('gardensign');
   sign.position.set(x, 0, z);
   sign.rotation.y = 0.12;

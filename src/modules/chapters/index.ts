@@ -107,11 +107,11 @@ export function winChapter(): void {
 }
 function openEnd(): void {
   const next = chapterOf(progress.chapter + 1);
-  openPanel(next ? 'Chapter complete' : 'A city of your own!', (b) => {
+  openPanel(next ? 'Chapter complete' : 'A town full of friends!', (b) => {
     b.append(el('div', { class: 'end' },
       ...endNotes.all().map((f) => f(progress.chapter)),
       el('div', { class: 'prize' }, coin(), `+${now().coins}`),
-      el('p', {}, next ? phrase`Next: ${next.title}. ${next.intro}` : 'The story is told, the city goes on. There are plots to fill, a rank to reach, and a gift for every day you come by.')));
+      el('p', {}, next ? phrase`Next: ${next.title}. ${next.intro}` : 'The story is told, life goes on. There are eggs to collect, plots to fill, and a gift for every day you come by.')));
   }, { fixed: true, img: 'face_cat', tone: 'var(--gold)', sub: now().title, foot: () => [button(next ? 'Next chapter' : 'Another season', () => startChapter(progress.chapter + 1), 'main')] });
 }
 

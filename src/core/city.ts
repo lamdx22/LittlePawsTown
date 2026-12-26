@@ -1,15 +1,16 @@
 // Builds the city across the rivers from the numbers in citymap.ts: bridges, streets, houses, trees, the harbour and the railway.
 // Everything here is always there. What moves, and what the player builds, belongs to modules.
 import * as THREE from 'three';
-import { cropMat, houseMat, paint, treeMat } from './assets';
+import { cropMat, houseMat, make, paint, treeMat } from './assets';
 import type { Dye } from './assets';
 import { BALLOONS, BAY, BRIDGES, BROOK, CYCLES, DISTRICTS, HOUSES, LANES, PARK_POND, PLAZA, PLOTS, QUAY, RIVER, SIZE, STATIONS, STREETS, ZEBRAS, riverDepth } from './citymap';
+import { FARM_POND, FARM_THINGS, onFarm } from './farmland';
 import { cycleGap, CROSSINGS, RAILWAYS, kerbside, pathGap, railGap, streetGap } from './lines';
 import { SQUARE_BEDS, SQUARE_BENCHES } from './hub';
-import { DUCK_POND, GREEN, LOTS, OLD_GREEN, PROMENADE, TOWN_STREETS, facing } from './map';
+import { DUCK_POND, GREEN, HOME_LOT, LOTS, OLD_GREEN, PROMENADE, TOWN_STREETS, facing, southEnd } from './map';
 import type { Water } from './map';
 import { LANE, LANES_BY_ID, MIDDLES } from './roads';
-import { HAZE, box, cull, deck, floor, isFree, put, scatter, scene, shoreAt, span, strewFrom, wall, windmill } from './world';
+import { HAZE, HOME, box, cull, deck, floor, isFree, put, scatter, scene, shoreAt, span, strewFrom, uncull, wall, windmill } from './world';
 import type { Spot } from './world';
 import { houseOf, roomAt, roomOf, solid, yard } from './yards';
 import type { Piece } from './yards';
@@ -131,6 +132,15 @@ function markings(): void {
 export const matOf = (q: Piece): THREE.Material => (q.name.startsWith('crop_') ? cropMat : ['flowerbush', 'hydrangea', 'sunflowers', 'cypress', 'blossom', 'citytree', 'appletree', 'border'].includes(q.name) ? treeMat : paint);
 /** Every yard has flowers of one colour. */
 export const dyeOf = (q: Piece, petals: string): Dye | undefined => (q.dye ? { roof: q.dye } : ['flowerbed', 'border', 'pots'].includes(q.name) ? { roof: petals } : undefined);
+/** One of them by itself, for modules that put up a yard while the game runs. */
+export function pieceOf(q: Piece, petals: string, shadow = true): THREE.Group {
+  const o = make(q.name, matOf(q), shadow, dyeOf(q, petals));
+  o.position.set(q.x, 0, q.z);
+  o.rotation.y = q.r;
+  o.scale.setScalar(q.s);
+  if (q.wide) o.scale.x = q.wide;
+  return o;
+}
 /** Puts the things of a yard around the middle of its house. `k`: which way it looks, as `facing` says. */
 function furnish(pieces: Piece[], x: number, z: number, mine = false, k = 1): void {
   const petals = pick(PETALS);
@@ -142,6 +152,14 @@ function furnish(pieces: Piece[], x: number, z: number, mine = false, k = 1): vo
     if (q.wide) box(x + q.x, z + q.z, q.wide, 0.08, q.r); else for (const c of solid(q)) wall(x + c.x, z + c.z, c.r);
   }
 }
+/** The player's house. It can be made larger: what is given back stands there now, in the same colours. */
+let own: { m: string; g: THREE.Group } | null = null;
+export function homeAs(m: string): THREE.Group {
+  if (own?.m === m) return own.g;
+  if (own) { scene.remove(own.g); uncull(own.g); }
+  own = { m, g: put(m, HOME.x, HOME.z, 0, 1, houseMat, 0, { roof: HOME_LOT.roof, wall: HOME_LOT.wall }) };
+  return own.g;
+}
 function houses(): void {
   for (const h of HOUSES) {
     const { roofs, walls } = DISTRICTS[h.d], [hw, hd, back] = SIZE[h.m], r = h.r ?? 0;
@@ -152,7 +170,8 @@ function houses(): void {
   // where the player lives, and the neighbours
   for (const l of LOTS) {
     const { x, z } = houseOf(l), [hw, hd, back] = SIZE[l.m], k = facing(l);
-    for (const m of k > 0 ? [l.m] : [l.m, `${l.m}_back`]) put(m, x, z, k > 0 ? 0 : Math.PI, 1, houseMat, 0, l.roof ? { roof: l.roof, wall: l.wall } : undefined);
+    if (l.mine) homeAs(l.m);
+    else for (const m of k > 0 ? [l.m] : [l.m, `${l.m}_back`]) put(m, x, z, k > 0 ? 0 : Math.PI, 1, houseMat, 0, l.roof ? { roof: l.roof, wall: l.wall } : undefined);
     // nobody walks behind it, unless its own fence is there
     const reach = l.back === undefined ? back : Math.max(0, Math.min(back, (z - l.back) * k - hd));
     box(x, z - (k * reach) / 2, hw, hd + reach / 2);
@@ -243,19 +262,18 @@ function park(): void {
   for (const [bx, bz, r] of [[112.6, 38, Math.PI], [122, 22.8, 0], [131.6, 29.4, -1.6]]) set('bench', bx, bz, r, 1, 0.5);
 }
 function gardens(): void {
-  // a playground, an orchard and a picnic lawn between the lanes
+  // a playground and a picnic lawn between the lanes
   put('playground', 3.2, 74.4, 0, 1, paint); box(1.7, 74.7, 0.6, 0.6); wall(3.4, 74.4, 0.15); wall(5.8, 74.4, 0.15);
-  for (const [x, z] of [[34.4, 72], [38, 71.8], [41.6, 72.2], [36, 75.2], [39.8, 75.4]]) { add('appletree', x, z, x, span(0.95, 1.1), undefined, treeMat); wall(x, z, 0.45); }
   set('picnic', -2.6, 73.4, 0.3, 1.1, 0.7); set('picnic', 9, 64.4, -0.4, 1.1, 0.7);
   for (const [x, z, r] of [[9.8, 59, 0.4], [-10, 58.2, 0], [47.8, 64, -1.4], [-33.2, 70, 1.2]]) set('bench', x, z, r, 1, 0.5);
-  for (let x = -37; x < 124; x += 2.6) if (railGap(x, 85.2) > 1.4) add('bush', x + span(-0.5, 0.5), 85.6 + span(-0.3, 0.3), x, span(0.9, 1.3), undefined, treeMat);
-  for (const [n, x, z] of [['beehive', 63, 69.6], ['beehive', 64.4, 70], ['haybale', 48.6, 58.6], ['haybale', 49.8, 59.8], ['scarecrow', 57.6, 71]] as const) set(n, x, z, span(-0.4, 0.4), 1, 0.55);
-  put('gazebo', 72.4, 72.6, 0.4); wall(72.4, 72.6, 1.7);
+  for (let x = -37; x < 124; x += 2.6) if (railGap(x, southEnd(x) - 1.3) > 1.4) add('bush', x + span(-0.5, 0.5), southEnd(x) - 0.9 + span(-0.3, 0.3), x, span(0.9, 1.3), undefined, treeMat);
+  for (const [n, x, z] of [['haybale', 47.6, 58.2], ['haybale', 48.4, 59.4]] as const) set(n, x, z, span(-0.4, 0.4), 1, 0.55);
 }
 
 /** Is there room for something of radius r that nobody planned? Plots, stations and balloon stops stay clear, also in front. */
 function room(x: number, z: number, r: number, way = 0.9): boolean {
-  return isFree(x, z, r) && streetGap(x, z) > r && pathGap(x, z) > way + r && cycleGap(x, z) > r && riverDepth(x, z) < -1 - r
+  // nor does anything hide the player's farm from us
+  return isFree(x, z, r) && !onFarm(x, z, 3) && streetGap(x, z) > r && pathGap(x, z) > way + r && cycleGap(x, z) > r && riverDepth(x, z) < -1 - r
     && !STATIONS.some((s) => Math.abs(s.x - x) < 6 && z > s.z && z < s.z + 9)
     && !BALLOONS.some((b) => Math.abs(b.x - x) < 2.4 + r && z > b.z - 2.2 - r && z < b.z + 5)
     && !PLOTS.some((p) => Math.abs(p.x - x) < 2.9 + r && z > p.z - 3 - r && z < p.z + 4.4) && !HOUSES.some((h) => Math.abs(h.x - x) < 2.4 && z > h.z && z < h.z + 5);
@@ -281,7 +299,7 @@ const WOODS: Wood[] = [
   { dice: 1996972612, area: [127, 132, 24, 36], n: 3, gap: 3.6, kinds: [['blossom', 'blossom']] },
   { dice: 142539105, area: [86, 131, 54, 81], n: 40, gap: 3.5, kinds: [['citytree', 'autumn'], ['citytree', 'autumn'], ['poplar', 'gold'], ['citytree', 'gold'], ['pine', null]] },
   { dice: 97799180, area: [-37, 46, 53, 60.5], n: 14, gap: 4.6, kinds: [['citytree', 'spring'], ['tree0', null], ['appletree', null]] },
-  { dice: 941505550, area: [-37, 55, 68.6, 82], n: 18, gap: 4.4, kinds: [['citytree', 'spring'], ['tree1', null], ['blossom', 'blossom'], ['appletree', null]] },
+  { dice: 941505550, area: [-37, 26, 68.6, 82], n: 14, gap: 4.4, kinds: [['citytree', 'spring'], ['tree1', null], ['blossom', 'blossom'], ['appletree', null]] },
   // left of Daisy Green, and behind it only what does not hide it from us
   { dice: 1174580302, area: [46, 55, 54, 72], n: 6, gap: 3.8, kinds: [['citytree', 'spring'], ['poplar', 'gold'], ['tree0', null]] },
   { dice: 1807614181, area: [101.5, 132, 51, 54.6], n: 6, gap: 3.8, kinds: [['citytree', 'gold'], ['citytree', 'autumn']] },
@@ -330,7 +348,7 @@ function lamps(): void {
       for (; left < L; left += every) {
         const x = ax + dx * left - dz * off * side, z = az + dz * left + dx * off * side;
         side = -side;
-        if (streetGap(x, z) > 0.1 && pathGap(x, z) > 0.7 && isFree(x, z, 0.3) && !cycled.some(([a, b]) => Math.hypot(a - x, b - z) < 1) && !onPlot(x, z)) set(name, x, z, 0, s, 0.2);
+        if (streetGap(x, z) > 0.1 && pathGap(x, z) > 0.7 && isFree(x, z, 0.3) && !onFarm(x, z, 1.6) && !cycled.some(([a, b]) => Math.hypot(a - x, b - z) < 1) && !onPlot(x, z)) set(name, x, z, 0, s, 0.2);
       }
       left -= L;
     }
@@ -357,6 +375,10 @@ export function buildCity(): void {
   gardens();
   woods();
   lamps();
+  // the player's farm: what is always there
+  strewFrom(733100929);
+  furnish(FARM_THINGS, 0, 0, true);
+  pond(FARM_POND, 6, 13);
   // what lies low is lost in the grass long before a house is lost in the haze
   for (const { name, mat, dye, list } of many.values()) { const low = LOW.includes(name) || name.startsWith('crop_'); scatter(name, mat, list, !low, dye, low ? 48 : HAZE); }
   many.clear();

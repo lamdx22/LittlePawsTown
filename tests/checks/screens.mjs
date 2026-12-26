@@ -10,7 +10,7 @@ const clashes = (p, sels) => p.evaluate((sels) => {
   });
   return bad;
 }, sels);
-const HUD = ['.hud > *', '.side .tool', '.mini', '.act button'], PAGES = ['Basket', 'Map', 'Decorate', 'Today', 'My city', 'Menu'];
+const HUD = ['.hud > *', '.side .tool', '.mini', '.act button'], PAGES = ['Basket', 'Map', 'Decorate', 'Today', 'My farm', 'Menu'];
 const screen = (w, h) => async (t) => {
   const p = await t.open({ level: 6, off: ['story', 'guide', 'trade'], size: [w, h], scale: 1, touch: true }); await p.wait(4.5);
   await p.near('shop'); const bad = await clashes(p, HUD);

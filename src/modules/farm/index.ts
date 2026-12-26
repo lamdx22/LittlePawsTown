@@ -1,10 +1,11 @@
-// The garden: plant, water, wait, harvest.
+// The beds on the player's farm: plant, water, wait, harvest.
 import * as THREE from 'three';
 import type { Act } from '../../core/acts';
 import { cropMat, make, paint, treeMat, wetMat } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { bonus } from '../../core/bonus';
 import { matOf } from '../../core/city';
+import { bedAt } from '../../core/farmland';
 import { flow } from '../../core/flow';
 import { burst } from '../../core/fx';
 import { quick, redrawActs } from '../../core/hud';
@@ -15,14 +16,14 @@ import { slice, touch } from '../../core/save';
 import { el, fly, icon, icons, toast } from '../../core/ui';
 import { shot } from '../../core/view';
 import { scene } from '../../core/world';
-import { PITCH, bedAt, inYard, solid } from '../../core/yards';
+import { PITCH, solid } from '../../core/yards';
 import { give, has, take, worth } from '../../town/bag';
 import { label, seedOf } from '../../town/items';
 import { level } from '../../town/levels';
 import { chapter } from '../../town/progress';
 import { gardens, makes, means, storeGoods, upgrades } from '../../town/slots';
 import { count } from '../../town/stats';
-import { BEDS, CROPS, CROP_IDS, LAYOUT, NOOK } from './data';
+import { BEDS, BED_COSTS, CROPS, CROP_IDS, LAYOUT, NOOK } from './data';
 import type { CropId } from './data';
 import { vi } from './vi';
 import './style.css';
@@ -62,14 +63,14 @@ function drawBed(i: number, dt: number): void {
   const k = 1 + Math.sin(p.pop * 9) * p.pop * 0.22 + (g >= 1 ? Math.sin(flow.now * 3 + i) * 0.025 : 0);
   p.crop.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k));
 }
-/** Where nobody has dug yet there is a corner to rest in, and wild flowers grow in between; all of it makes room for the beds. */
-const nook = NOOK.map((p) => ({ ...p, ...inYard(p.x, p.z) })), rests: THREE.Object3D[] = [], wild: THREE.Object3D[] = [];
+/** Where nobody has dug yet there are tall flowers and hay, and wild ones grow in between; all of it makes room for the beds. */
+const rests: THREE.Object3D[] = [], wild: THREE.Object3D[] = [];
 let drawn = -1;
 function drawNook(beds: number): void {
   if (drawn === beds) return;
   drawn = beds;
-  const there = nook.filter((p) => level('beds') < p.until);
-  nook.forEach((p, i) => {
+  const n = level('beds'), there = NOOK.filter((p) => n >= (p.from ?? 0) && n < p.until);
+  NOOK.forEach((p, i) => {
     if (!rests[i]) {
       const o = rests[i] = make(p.name, matOf(p), true, p.dye ? { roof: p.dye, wall: p.wall } : undefined);
       o.position.set(p.x, 0, p.z);
@@ -113,12 +114,24 @@ function water(i: number): void {
     const b = farm.beds[k];
     // the copper can reaches the beds around it too
     if (!b || b.wet || (k !== i && (!level('can') || spot(k).distanceTo(at) > PITCH * 1.5))) continue;
-    b.wet = true;
-    count('watered');
-    burst(spot(k), ['#8fd6ef', '#d8f3ff'], k === i ? 6 : 12, { y: k === i ? 0.3 : 0.9, up: k === i ? 1.4 : 0.6, out: 0.9, size: 0.04, spread: 0.35 });
+    soak(k, b, k !== i);
   }
-  touch();
   sfx('water');
+}
+function soak(i: number, b: Bed, rain: boolean): void {
+  b.wet = true;
+  count('watered');
+  burst(spot(i), ['#8fd6ef', '#d8f3ff'], rain ? 12 : 6, { y: rain ? 0.9 : 0.3, up: rain ? 0.6 : 1.4, out: 0.9, size: 0.04, spread: 0.35 });
+  touch();
+}
+/** With a water tower the beds are watered by themselves, a moment after somebody planted: how long each has been thirsty. */
+const thirst: number[] = [];
+const SOON = 1.6;
+function sprinkle(i: number, b: Bed | null | undefined, dt: number): void {
+  thirst[i] = b && !b.wet && bonus('sprinkle', 0) > 0 ? (thirst[i] ?? 0) + dt : 0;
+  if (thirst[i] < SOON) return;
+  soak(i, b!, true);
+  if (spot(i).distanceTo(me.pos) < 9) sfx('water');
 }
 /** What falls from the rose while the can is tipped. */
 function pour(): void {
@@ -218,7 +231,7 @@ export const farmModule: GameModule = {
       const { seed, grow, yield: [lo, hi] } = CROPS[c];
       return { id: seedOf(c), cost: seed, text: phrase`Ripe in ${grow}s, ${lo}–${hi} per bed, sells for ${worth(c)}` };
     }));
-    upgrades.add({ id: 'beds', name: 'More garden beds', text: BEDS.slice(1).map((n) => phrase`${n} beds`), cost: [60, 160, 320], bought: (n) => toast(phrase`Your garden has ${BEDS[n]} beds now`) }, 0);
+    upgrades.add({ id: 'beds', name: 'More beds', text: BEDS.slice(1).map((n) => phrase`${n} beds`), cost: BED_COSTS, bought: (n) => toast(phrase`Your farm has ${BEDS[n]} beds now`) }, 0);
     upgrades.add({ id: 'can', name: 'Copper watering can', text: ['Waters the neighbouring beds too'], cost: [140] }, 20);
   },
   // what was watered kept growing while the player was away
@@ -228,6 +241,7 @@ export const farmModule: GameModule = {
     const n = bedCount();
     for (let i = 0; i < n; i++) {
       const b = farm.beds[i];
+      sprinkle(i, b, dt);
       if (b?.wet && grown(b) < 1) { b.t += dt * speed(); touch(); }
       drawBed(i, dt);
     }

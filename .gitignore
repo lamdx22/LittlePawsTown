@@ -15,11 +15,7 @@ dist
 .mcp.json
 .claude/settings.local.json
 .codex/config.toml
-tools/art/town.raw.glb
-tools/art/folk.raw.glb
-tools/art/city.raw.glb
-tools/art/shop.raw.glb
-tools/art/room.raw.glb
+tools/art/*.raw.glb
 
 # What the test robots leave behind: pictures, caches
 tests/out

@@ -1,10 +1,11 @@
-// Loads the models built by tools/art/build_town.py, build_city.py, build_shop.py and build_room.py, and the animals of build_folk.py. Every model is plain geometry with
+// Loads the models built by tools/art/build_town.py, build_city.py, build_shop.py, build_room.py and build_farm.py, and the animals of build_folk.py. Every model is plain geometry with
 // painted vertex colours; the parts named "glow" (windows, lamps, embers) are kept apart so they can light up at dusk, and the parts named
 // "roof" and "wall" come in grey and take any colour (`Dye`).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import cityUrl from '../assets/city.glb?url&inline';
+import farmUrl from '../assets/farm.glb?url&inline';
 import folkUrl from '../assets/folk.glb?url&inline';
 import roomUrl from '../assets/room.glb?url&inline';
 import shopUrl from '../assets/shop.glb?url&inline';
@@ -106,7 +107,7 @@ function toFloat(src: THREE.BufferGeometry, m: THREE.Matrix4, pivot: THREE.Vecto
 const FIRST_CAST = new URLSearchParams(location.search).get('folk') === 'old';
 
 export async function loadAssets(): Promise<void> {
-  await Promise.all([load(townUrl, models), load(cityUrl, models), load(shopUrl, models), load(roomUrl, models), load(folkUrl, newFolk)]);
+  await Promise.all([load(townUrl, models), load(cityUrl, models), load(shopUrl, models), load(roomUrl, models), load(farmUrl, models), load(folkUrl, newFolk)]);
   const old = new Set([...models.keys()].filter((k) => k.endsWith('_body')).map((k) => k.slice(0, -5)));
   for (const [key, m] of newFolk) {
     const name = key.slice(2);      // the second cast is named n_<animal>_<part>

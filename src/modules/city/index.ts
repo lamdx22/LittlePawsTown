@@ -1,17 +1,16 @@
-// Building the city: buy a plot, choose a house and its colours, watch it rise, and see somebody move in.
+// Building the city, for whoever likes to: buy a plot, choose a house and its colours, watch it rise, and see somebody move in.
 // Every finished house pays a little rent, some help the player's trade, and together they make the town rise in rank.
 import * as THREE from 'three';
-import { Actor } from '../../core/actors';
 import { houseMat, make } from '../../core/assets';
 import type { Dye } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { addBonus } from '../../core/bonus';
-import { PETALS, dyeOf, matOf } from '../../core/city';
+import { PETALS, pieceOf } from '../../core/city';
 import { DISTRICTS, DOOR, PLOTS, SIZE } from '../../core/citymap';
 import type { DistrictId, Plot } from '../../core/citymap';
 import { enterMode, flow, leaveMode } from '../../core/flow';
 import { CONFETTI, burst } from '../../core/fx';
-import { addTool, quick } from '../../core/hud';
+import { quick } from '../../core/hud';
 import type { GameModule } from '../../core/module';
 import { setObstacles } from '../../core/path';
 import { me, walkTo } from '../../core/player';
@@ -21,14 +20,15 @@ import type { Tag } from '../../core/ui';
 import { shot, shotNow, skyline } from '../../core/view';
 import { HAZE, cull, floor, scene, uncull } from '../../core/world';
 import { roomAt, solid, yard } from '../../core/yards';
-import { addCoins, bag, earn, has, pay, take } from '../../town/bag';
+import { addCoins, bag, earn, pay } from '../../town/bag';
+import { Carpenter, affords, countdown, facts, filled, settle, siteAct, unknown } from '../../town/carpenter';
+import type { Bill, Countdown } from '../../town/carpenter';
 import { link, roof, row, tick } from '../../town/cells';
-import { ITEMS, ITEM_IDS, label } from '../../town/items';
 import type { ItemId } from '../../town/items';
 import { chapter } from '../../town/progress';
 import { everyone, person, residents } from '../../town/residents';
 import type { Resident } from '../../town/residents';
-import { canMake, gauges, mapHouses, mapPins } from '../../town/slots';
+import { gauges, mapHouses, mapPins, menuParts } from '../../town/slots';
 import { count } from '../../town/stats';
 import { BUILDINGS, DEARER, FIRST, HOMELY, RANKS, RENT_HOURS, REPAINT, ROOFS, WALLS } from './data';
 import type { Building } from './data';
@@ -37,8 +37,8 @@ import { vi } from './vi';
 import './style.css';
 import { phrase } from '../../core/words';
 
-/** The chapter in which plots go on sale, from 0. */
-const OPENS = 1;
+/** The chapter in which plots go on sale, from 0: after the fair, when people want to stay. */
+const OPENS = 8;
 const HOUR = 3_600_000;
 
 /** `m`: the building; `done`: when it stands (ms); `rent`: since when its rent waits; `n`: the how-manieth it was. */
@@ -55,11 +55,7 @@ const opensAt = (d: DistrictId): number => RANKS.findIndex((r) => r.opens?.inclu
 const isOpen = (d: DistrictId): boolean => chapter() >= OPENS && city.rank >= opensAt(d);
 const costOf = (m: string): number => Math.round((BUILDINGS[m].cost * (1 + DEARER * all().length)) / 5) * 5;
 const timeOf = (m: string): number => (all().length ? BUILDINGS[m].time : FIRST);
-/** What has to be brought, of the things that can be had in this game. */
-const goodsOf = (m: string): [ItemId, number][] => Object.entries(BUILDINGS[m].goods ?? {}) as [ItemId, number][];
-/** The first thing it needs that the player cannot make yet. */
-const unknown = (m: string): ItemId | undefined => goodsOf(m).map(([id]) => id).find((id) => !canMake(id) || ITEMS[id].from > chapter());
-const affords = (m: string): boolean => bag.coins >= costOf(m) && goodsOf(m).every(([id, n]) => has(id) >= n);
+const billOf = (m: string): Bill => ({ cost: costOf(m), goods: BUILDINGS[m].goods });
 const choices = (p: Plot): string[] => {
   if (p.mark) return [p.mark];
   const list = Object.keys(BUILDINGS).filter((m) => (BUILDINGS[m].kind === 'home' || (BUILDINGS[m].kind === 'shop' && !all().some(([, b]) => b.m === m))) && fits(p, m, (id) => city.built[id]?.m));
@@ -82,38 +78,28 @@ function collect(from: [string, Built][], at: THREE.Vector3): void {
   fly(`+${n}`, at, coin());
 }
 
-const tellTime = (s: number): string => (s < 60 ? phrase`${Math.ceil(s)} s` : s < 3600 ? phrase`${Math.ceil(s / 60)} min` : phrase`${Math.floor(s / 3600)} h ${Math.ceil((s % 3600) / 60)} min`);
-const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-
 // ───────────────────────── what stands on the plots ─────────────────────────
-interface Shown { g: THREE.Group; stage: 'lot' | 'site' | 'house'; look: string; pop: number; timer: Tag | null; purse: Tag | null }
+interface Shown { g: THREE.Group; stage: 'lot' | 'site' | 'house'; look: string; pop: number; timer: Countdown | null; purse: Tag | null }
 const shown = new Map<string, Shown>();
 const front = (p: Plot, out = 1.5): THREE.Vector3 => { const m = city.built[p.id]?.m ?? p.mark, z = p.z + (m ? SIZE[m][1] : 1.7) + out; return new THREE.Vector3(p.x, floor(p.x, z), z); };
 const hasGarden = (p: Plot, m: string): boolean => p.d !== 'market' && p.d !== 'harbour' && BUILDINGS[m].kind === 'home';
 /** The house itself, with a garden in front where the street has gardens. */
 function house(p: Plot, m: string, dye: Dye, shadow = true): THREE.Group {
   const g = make(m, houseMat, shadow, dye);
-  if (hasGarden(p, m)) for (const q of yard(m, roomAt(p.x, p.z, m))) {
-    const o = make(q.name, matOf(q), shadow, dyeOf(q, PETALS[PLOTS.indexOf(p) % PETALS.length]));
-    o.position.set(q.x, 0, q.z);
-    o.rotation.y = q.r;
-    o.scale.setScalar(q.s);
-    if (q.wide) o.scale.x = q.wide;
-    g.add(o);
-  }
+  if (hasGarden(p, m)) for (const q of yard(m, roomAt(p.x, p.z, m))) g.add(pieceOf(q, PETALS[PLOTS.indexOf(p) % PETALS.length], shadow));
   return g;
 }
 /** Circles that fill the ground of a building. */
 function ground(p: Plot, m: string): { x: number; z: number; r: number }[] {
-  const [hw, hd, back] = SIZE[m], R = 0.62, nx = Math.ceil((hw * 2) / 1.1), z0 = p.z - hd - back, dz = hd * 2 + back, nz = Math.ceil(dz / 1.1);
+  const [hw, hd, back] = SIZE[m];
   const garden = hasGarden(p, m) ? yard(m, roomAt(p.x, p.z, m)).flatMap(solid).map((c) => ({ x: p.x + c.x, z: p.z + c.z, r: c.r })) : [];
-  return garden.concat(Array.from({ length: (nx + 1) * (nz + 1) }, (_, i) => ({ x: p.x - hw + R * 0.8 + ((i % (nx + 1)) / nx) * (hw * 2 - R * 1.6), z: z0 + R * 0.8 + (Math.floor(i / (nx + 1)) / nz) * (dz - R * 1.6), r: R })));
+  return garden.concat(filled(p.x, hw, p.z - hd - back, p.z + hd));
 }
 function dress(p: Plot): void {
   const b = city.built[p.id], stage = !b ? 'lot' : stands(b) ? 'house' : 'site', look = b ? `${b.m}${b.roof}${b.wall}` : '';
   const was = shown.get(p.id);
   if (was?.stage === stage && was.look === look) return;
-  if (was) { scene.remove(was.g); uncull(was.g); untag(was.timer); untag(was.purse); }
+  if (was) { scene.remove(was.g); uncull(was.g); was.timer?.off(); untag(was.purse); }
   const g = new THREE.Group();
   g.position.set(p.x, floor(p.x, p.z), p.z);
   if (stage === 'house') g.add(house(p, b.m, { roof: b.roof, wall: b.wall }));
@@ -164,7 +150,7 @@ function swatches(list: string[], now: string, name: string, set: (c: string) =>
 function choose(p: Plot, old?: Built): void {
   const list = old ? [old.m] : choices(p), { roofs, walls } = DISTRICTS[p.d];
   const allRoofs = [...new Set([...roofs, ...ROOFS])].slice(0, 9), allWalls = [...new Set([...walls, ...WALLS])].slice(0, 9);
-  const now = old ? { m: old.m, roof: old.roof, wall: old.wall } : { m: list.includes(last.m ?? '') ? last.m! : list.find(affords) ?? list[0], roof: roofs[all().length % roofs.length], wall: walls[all().length % walls.length] };
+  const now = old ? { m: old.m, roof: old.roof, wall: old.wall } : { m: list.includes(last.m ?? '') ? last.m! : list.find((m) => affords(billOf(m))) ?? list[0], roof: roofs[all().length % roofs.length], wall: walls[all().length % walls.length] };
   const here = shown.get(p.id)!, holder = new THREE.Group();
   let draw = 0, pop = 0;
   holder.position.copy(here.g.position);
@@ -175,7 +161,7 @@ function choose(p: Plot, old?: Built): void {
   const change = (c: Partial<typeof now>) => (): void => { Object.assign(now, c); if (c.m) pop = 1; sfx('tap'); show(); };
   const eye = new THREE.Vector3(p.x, here.g.position.y + 0.6, p.z + SIZE[now.m][1] + 1.6);
   const sheet = (): HTMLElement => {
-    const b = BUILDINGS[now.m], lacks = unknown(now.m);
+    const b = BUILDINGS[now.m];
     const strip = el('div', { class: 'houses' }, ...list.map((m) => el('button', { class: m === now.m ? 'sel' : '', 'aria-label': BUILDINGS[m].name, onclick: change({ m }) }, icon(picture(m, { roof: roofs[0], wall: walls[0] })), el('span', {}, price(costOf(m))))));
     requestAnimationFrame(() => strip.querySelector('.sel')?.scrollIntoView({ block: 'nearest', inline: 'center' }));
     return el('div', { class: 'sheet' },
@@ -183,25 +169,21 @@ function choose(p: Plot, old?: Built): void {
       list.length > 1 && strip,
       swatches(allRoofs, now.roof, 'Roof', (roof) => change({ roof })()),
       swatches(allWalls, now.wall, 'Walls', (wall) => change({ wall })()),
-      !old && el('div', { class: 'facts' }, el('span', {}, phrase`Ready in ${tellTime(timeOf(now.m))}`), el('span', {}, coin(), phrase` ${b.rent} an hour`), ...goodsOf(now.m).map(([id, n]) => el('span', { class: has(id) < n ? 'less' : '' }, icon(id), `${Math.min(has(id), n)}/${n}`))),
-      !old && lacks && el('small', { class: 'less' }, phrase`You will learn about ${label(lacks).toLowerCase()} later in the story.`));
+      ...(old ? [] : facts(billOf(now.m), timeOf(now.m), el('span', {}, coin(), phrase` ${b.rent} an hour`))));
   };
   const sound = (): boolean => !old || now.roof !== old.roof || now.wall !== old.wall;
   enterMode({
     id: 'build', ride: true, zoom: 1.2,
     focus: () => eye,
     button: () => {
-      const cost = old ? REPAINT : costOf(now.m), off = old ? bag.coins < cost || !sound() : !affords(now.m) || !!unknown(now.m);
+      const cost = old ? REPAINT : costOf(now.m), off = old ? bag.coins < cost || !sound() : !affords(billOf(now.m)) || !!unknown(billOf(now.m));
       return { img: `b_${now.m}`, text: phrase`${old ? 'Paint' : 'Build'}, ${cost}`, off, extra: { sig: `${draw}`, draw: sheet } };
     },
     tick(dt) { pop = Math.max(0, pop - dt * 4); holder.scale.setScalar(1 - Math.sin(pop * Math.PI) * 0.08); },
     press() {
-      const cost = old ? REPAINT : costOf(now.m);
       if (old && !sound()) { toast('Choose another colour first'); sfx('bad'); return; }
-      if (!old && !affords(now.m)) { const miss = goodsOf(now.m).find(([id, n]) => has(id) < n); sfx('bad'); toast(bag.coins < cost ? phrase`You need ${cost - bag.coins} more coins` : phrase`Bring ${miss![1]} ${label(miss![0]).toLowerCase()} first`); return; }
-      if (!pay(cost)) { sfx('bad'); toast(phrase`You need ${cost - bag.coins} more coins`); return; }
+      if (!settle(old ? { cost: REPAINT } : billOf(now.m))) return;
       if (old) { old.roof = now.roof; old.wall = now.wall; count('painted'); burst(eye, [now.roof, now.wall], 30, { up: 3, out: 3, y: 1 }); sfx('good'); } else {
-        for (const [id, n] of goodsOf(now.m)) take(id, n);
         const time = timeOf(now.m), t = Date.now();
         last.m = now.m;
         city.built[p.id] = { m: now.m, roof: now.roof, wall: now.wall, done: t + time * 1000, rent: t + time * 1000, n: all().reduce((s, [, b]) => Math.max(s, b.n + 1), 0), time };
@@ -220,7 +202,7 @@ function choose(p: Plot, old?: Built): void {
 }
 
 // ───────────────────────── the page of the city ─────────────────────────
-const nextPlot = (d?: DistrictId): Plot | undefined => PLOTS.filter((p) => !city.built[p.id] && (d ? p.d === d : isOpen(p.d)) && (!p.mark || !unknown(p.mark)))
+const nextPlot = (d?: DistrictId): Plot | undefined => PLOTS.filter((p) => !city.built[p.id] && (d ? p.d === d : isOpen(p.d)) && (!p.mark || !unknown(billOf(p.mark))))
   .sort((a, b) => Number(!!a.mark) - Number(!!b.mark) || Math.hypot(a.x - me.pos.x, a.z - me.pos.z) - Math.hypot(b.x - me.pos.x, b.z - me.pos.z))[0];
 function openCity(): void {
   const n = finished().length, r = RANKS[city.rank], next = RANKS[city.rank + 1], rent = Math.floor(allRent()), free = nextPlot();
@@ -244,32 +226,9 @@ function openCity(): void {
   });
 }
 
-let tool: HTMLElement;
-let look = 0, beat = 0;
-let builder: Actor | null = null;
-let job = '';
-/** One carpenter, always at the building site that is nearest to the player. */
-function work(dt: number): void {
-  const site = all().filter(([id]) => shown.get(id)?.stage === 'site').map(([id, b]) => ({ p: plotOf(id), b })).sort((a, b) => Math.hypot(a.p.x - me.pos.x, a.p.z - me.pos.z) - Math.hypot(b.p.x - me.pos.x, b.p.z - me.pos.z))[0];
-  if (!site || Math.hypot(site.p.x - me.pos.x, site.p.z - me.pos.z) > 45) { builder?.leave(); builder = null; job = ''; return; }
-  const { p, b } = site;
-  if (!builder || job !== p.id) {
-    builder?.leave();
-    job = p.id;
-    builder = new Actor('dog', p.x - SIZE[b.m][0] * 0.55, p.z + SIZE[b.m][1] + 0.55, 0.96, 0.62);
-    builder.tool('trowel');
-  }
-  builder.speed = 0;
-  builder.face(p.x - SIZE[b.m][0] * 0.4, p.z);
-  if ((beat -= dt) <= 0) {
-    beat = 0.75;
-    builder.strike('dig');
-    if (builder.pos.distanceTo(me.pos) < 12) sfx('hammer');
-    burst(new THREE.Vector3(p.x + (Math.random() - 0.5) * 2.6, builder.pos.y, p.z + SIZE[b.m][1]), ['#e9dcc0', '#d7b98a', '#fff4dc'], 5, { y: 0.4 + Math.random() * 2, out: 1.2, up: 1.4, size: 0.1 });
-  }
-  builder.update(dt, flow.now);
-}
-
+let look = 0;
+const carpenter = new Carpenter();
+const sites = (): Parameters<Carpenter['tick']>[1] => all().filter(([id]) => shown.get(id)?.stage === 'site').map(([id, b]) => { const p = plotOf(id), [hw, front] = SIZE[b.m]; return { key: id, x: p.x, z: p.z, hw, front }; });
 const visit = (p: Plot, b: Built): void => {
   const who = tenant(p.id, b), k = BUILDINGS[b.m];
   // in its own colours
@@ -280,8 +239,6 @@ const visit = (p: Plot, b: Built): void => {
     foot: () => [button(el('span', {}, 'New paint, ', coin(), ` ${REPAINT}`), () => { closePanel(); choose(p, b); }, 'plain'), button('Goodbye', closePanel, 'main')],
   });
 };
-/** The lunch basket: one dish and the house is finished. */
-const lunch = (): ItemId | undefined => ITEM_IDS.filter((id) => ITEMS[id].kind === 'dish' && has(id) > 0).sort((a, b) => ITEMS[a].price - ITEMS[b].price)[0];
 
 export const cityModule: GameModule = {
   id: 'city',
@@ -293,7 +250,7 @@ export const cityModule: GameModule = {
     cityhall: { at: () => new THREE.Vector3(78, 0, -1.4) },
   },
   init() {
-    tool = addTool('My city', 'city', openCity);
+    menuParts.add(() => ({ pages: chapter() >= OPENS || all().length ? [{ img: 'city', name: 'My city', open: openCity }] : [] }));
     mapPins.add(() => PLOTS.filter((p) => isOpen(p.d) && !city.built[p.id]).map((p) => ({ x: p.x, z: p.z + 2, img: 'plot', name: 'Plot for sale' })));
     mapHouses.add(() => finished().map(([id, b]) => ({ m: b.m, x: plotOf(id).x, z: plotOf(id).z, roof: b.roof })));
     residents.add(() => finished().filter(([, b]) => BUILDINGS[b.m].kind !== 'mark').map(([id, b]) => tenant(id, b)));
@@ -305,24 +262,19 @@ export const cityModule: GameModule = {
   },
   reset() { party = 0; for (const p of PLOTS) dress(p); for (const s of shown.values()) s.pop = 0; },
   tick(dt) {
-    work(dt);
+    carpenter.tick(dt, sites());
     for (const s of shown.values()) if (s.pop > 0) { s.pop = Math.max(0, s.pop - dt * 1.6); const q = 1 - s.pop; s.g.scale.set(1 + Math.sin(q * 9) * 0.1 * s.pop, Math.min(1, q * 2.2) + Math.sin(q * 9) * 0.14 * s.pop, 1 + Math.sin(q * 9) * 0.1 * s.pop); if (!s.pop) s.g.scale.setScalar(1); }
     if (party > 0 && !panelOpen() && (party -= dt) <= 0) announce();
     if ((look -= dt) > 0) return;
     look = 0.25;
     if (!(party > 0) && flow.playing && rankFor(finished().length) > city.rank) { city.rank++; party = 3; touch(); }
-    const open = chapter() >= OPENS;
-    tool.hidden = !open;
-    tool.classList.toggle('new', open && Math.floor(allRent()) >= Math.max(5, perHour()));
     for (const [id, b] of all()) {
       const p = plotOf(id), s = shown.get(id)!, far = Math.hypot(p.x - me.pos.x, p.z - me.pos.z) > 40;
       if (s.stage === 'lot') { dress(p); continue; }
       if (s.stage === 'site') {
         if (stands(b)) { finish(p, b); continue; }
-        const left = (b.done - Date.now()) / 1000;
-        s.timer ??= tag(el('div', { class: 'timer' }, el('span', {}), el('i', { class: 'bar' })), new THREE.Vector3(p.x, floor(p.x, p.z) + 3.4, p.z + 1));
-        s.timer.e.querySelector('span')!.textContent = clock(left);
-        s.timer.e.querySelector<HTMLElement>('.bar')!.style.setProperty('--p', `${Math.max(0, 1 - left / b.time)}`);
+        s.timer ??= countdown(p.x, floor(p.x, p.z) + 3.4, p.z + 1);
+        s.timer.tell((b.done - Date.now()) / 1000, b.time);
       } else {
         const due = !far && waitingRent(b) >= Math.max(3, BUILDINGS[b.m].rent);
         if (due && !s.purse) s.purse = tag(el('div', { class: 'bubble due' }, coin()), new THREE.Vector3(p.x, floor(p.x, p.z) + 3.1, p.z + SIZE[b.m][1]));
@@ -337,10 +289,7 @@ export const cityModule: GameModule = {
     if (!b) return chapter() < OPENS ? [] : [isOpen(p.d)
       ? { ...one, r: 1.9, img: 'lot', text: 'Build here', run: () => choose(p) }
       : { ...one, r: 1.6, img: 'lot', text: 'Not for sale yet', off: true, run: () => toast(phrase`This plot is for sale once your town is a ${RANKS[opensAt(p.d)].name}`) }];
-    if (shown.get(p.id)?.stage === 'site') {
-      const food = lunch();
-      return [food ? { ...one, r: 1.9, img: food, text: 'Bring lunch', run: () => { take(food); b.done = Date.now(); count('lunches'); me.strike('cheer'); fly('Finished!', at); } } : { ...one, r: 1.9, img: 'jam', text: phrase`Ready in ${tellTime(Math.ceil((b.done - Date.now()) / 5000) * 5)}`, off: true, run: () => toast('Bring the carpenter something you cooked, and it is done at once') }];
-    }
+    if (shown.get(p.id)?.stage === 'site') return [siteAct({ ...one, r: 1.9 }, (b.done - Date.now()) / 1000, () => { b.done = Date.now(); })];
     const due = Math.floor(waitingRent(b));
     return [due >= Math.max(3, BUILDINGS[b.m].rent) ? { ...one, r: 1.7, img: 'coins', text: phrase`Collect ${due}`, run: () => collect([[p.id, b]], at) } : { ...one, r: 1.3, img: `b_${b.m}`, text: 'Visit', low: true as const, run: () => visit(p, b) }];
   }),

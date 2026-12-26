@@ -42,9 +42,10 @@ export const STEPS: Step[] = [
   { id: 'place', in: 4, who: 'duck', img: 'planter', at: 'home', text: 'Press Decorate, or the flower button at the top. Choose something, walk to the spot, turn it, and place it.', done: did('placed') },
   { id: 'better', in: 4, who: 'fox', img: 'up_can', at: 'shop', text: 'With some coins saved, look at Upgrades in the store. More beds, more trays, a better can: they stay yours for good.', done: did('upgrades') },
 
-  { id: 'plot', in: 4, who: 'fox', img: 'lot', at: 'plot', text: 'See the plot with the ropes? Press Build here, then try on houses and colours as long as you like. My cousin builds it for you.', done: did('built') },
+  { id: 'coop', in: 2, who: 'fox', img: 'farm_coop1', at: 'site', text: 'See the ropes on your farm? Hens used to live there. Press Build here and look at it first, looking is free. My cousin builds it for you.', done: did('started') },
 
-  { id: 'rent', in: 5, who: 'mouse', img: 'coins', at: 'rent', text: 'Whoever lives in your houses pays a little rent. A coin over the roof means that it is ready. The city button collects it all at once.', done: () => stat('rent') > 0 || stat('built') === 0 },
+  { id: 'eggs', in: 2, who: 'bunny', img: 'egg', at: 'produce', text: 'Your hens lay all by themselves, also while you are away. When there is a bubble over the coop, go and collect.', done: () => stat('gathered') > 0 || stat('raised') === 0 },
+  { id: 'extend', in: 4, who: 'fox', img: 'house2', at: 'house', text: 'Your house could use a sun room. Stand beside the door and press Build on. The barn button at the top lists whatever can be built.', done: did('raised_house') },
   { id: 'present', in: 5, who: 'bunny', img: 'strawberry', at: 'town', text: 'Press Talk, then Give a gift. If it is something they love, you win more than one heart at a time.', done: did('gifted') },
 
   { id: 'balloon', in: 6, who: 'duck', img: 'balloon', at: 'balloon', text: 'You must see the city from above! A balloon waits beside Market station. It costs five coins, and the view is worth fifty.', done: did('flights') },
@@ -56,7 +57,7 @@ export const nameOf = (s: Step): string => NPCS[s.who].name;
 /** Picture, what it is about, how it goes. `needs`: a place that has to exist. */
 export const PAGES: { img: string; title: string; text: string; needs?: string }[] = [
   { img: 'up_boots', title: 'Getting around', text: 'Drag anywhere to walk, or tap a spot. Tap a person or a thing to go there and use it. The round map in the corner opens the large one: touch a place there to walk to it. On a keyboard: arrows or WASD, and Space.' },
-  { img: 'can', title: 'The garden', text: 'Plant, water, wait, harvest. Hold the button to do bed after bed. Watered crops grow on while the game is closed.', needs: 'farm' },
+  { img: 'can', title: 'Your farm', text: 'It lies behind Daisy Green, over the rails and through the gate. Plant, water, wait, harvest. Hold the button to do bed after bed. Watered crops grow on while the game is closed.', needs: 'farm' },
   { img: 'up_stall', title: 'Your stall', text: 'Lay goods on the trays and pick a price. Every neighbour likes some things better than others.', needs: 'stall' },
   { img: 'seed_carrot', title: 'Bruno\'s store', text: 'Seeds and sugar, upgrades that last, and your trade. Out of everything? Ask Bruno, he helps out.', needs: 'shop' },
   { img: 'strawberry', title: 'Orders', text: 'A picture over someone\'s head is a wish. It pays better than the stall, and makes a friend.', needs: 'order' },
@@ -64,7 +65,9 @@ export const PAGES: { img: string; title: string; text: string; needs?: string }
   { img: 'jam', title: 'The kitchen', text: 'Tap when the spoon is over the green. The better you stir, the more portions you get.', needs: 'kitchen' },
   { img: 'rod', title: 'The pond', text: 'Pull when the bobber dips. Then hold to lift the net and let go to let it sink, and keep the fish inside.', needs: 'pond' },
   { img: 'planter', title: 'Decorating', text: 'Everything you place brings more customers. Pick it up again and get its full price back.', needs: 'home' },
-  { img: 'lot', title: 'Your city', text: 'Buy a plot, choose a house and its colours. Houses pay rent, shops and landmarks help your trade, and with every rank a new district opens. Something you cooked finishes a building at once.', needs: 'plot' },
+  { img: 'myfarm', title: 'Building', text: 'Hens, bees, a barn, a mill: stand at the ropes on your farm and press Build here. The house grows, too. The barn button at the top lists it all. Something you cooked finishes the work at once.', needs: 'site' },
+  { img: 'egg', title: 'Hens, bees and cows', text: 'They work all by themselves, also while the game is closed. A bubble tells you that it is worth going there. Eggs, milk and apples bring new recipes, too.', needs: 'produce' },
+  { img: 'lot', title: 'Houses for the city', text: 'After the fair people want to stay. Whoever likes can buy plots around the city and put up houses and shops: they pay a little rent. My city, in the menu, tells you more.', needs: 'plot' },
   { img: 'toytrain', title: 'The train on Daisy Green', text: 'It goes around the fountain behind the houses across the street, and never gets tired. Hop on as it comes by, or ring the bell at its stop.', needs: 'toytrain' },
   { img: 'train', title: 'The city train', text: 'Five stations around the city, free of charge. Wait on the platform, choose where to go, and hop on.', needs: 'station' },
   { img: 'bike', title: 'Bicycle and balloon', text: 'Your bicycle is twice as fast as your feet: use its button at the top. Balloons fly between the districts for five coins.', needs: 'bike' },

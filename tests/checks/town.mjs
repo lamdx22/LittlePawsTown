@@ -1,4 +1,4 @@
-// The lie of the land: nothing on the roads, every place can be reached, houses fit their plots, nobody's way leads through a garden
+// The lie of the land: nothing on the roads, every place can be reached, houses fit their plots, nobody's way leads through a garden or the player's farm
 import { ensure, same } from '../player.mjs';
 
 // these ask the game's own code, so they play the sources and not the build
@@ -93,9 +93,11 @@ export default {
     const { out, points } = await p.evaluate(() => blocked()); same(out, {}, 'on the lanes'); return `${points} points`;
   },
   'one can walk everywhere': async (t) => {
-    const p = await visit(t); await p.wait(1.5);
+    const p = await visit(t);
+    // the farm and the house with all that can be built there, and all the beds
+    await p.evaluate(() => { __paws.save.works.done = { coop: 2, hives: 2, orchard: 1, tower: 1, barn: 2, greenhouse: 1, windmill: 1, house: 3 }; __paws.save.upgrades.beds = 7; }); await p.wait(1.5);
     const { bad, cells } = await p.evaluate(async () => {
-      const [w, m, y, cm, ct, cy, mod, f, hub] = await Promise.all(['core/world', 'core/map', 'core/yards', 'core/citymap', 'modules/citizens/data', 'core/city', 'core/module', 'modules/finds/data', 'core/hub'].map((u) => import(`/src/${u}.ts`)));
+      const [w, m, y, cm, ct, cy, mod, f, hub, fm] = await Promise.all(['core/world', 'core/map', 'core/yards', 'core/citymap', 'modules/citizens/data', 'core/city', 'core/module', 'modules/finds/data', 'core/hub', 'core/farmland'].map((u) => import(`/src/${u}.ts`)));
       const V = __paws.me.pos.constructor, C = 0.25, X0 = m.BOUNDS.x0, Z0 = m.BOUNDS.z0, W = Math.ceil((m.BOUNDS.x1 - X0) / C), H = Math.ceil((m.BOUNDS.z1 - Z0) / C), q = new V();
       w.moving.clear();
       const free = (i, j) => { const x = X0 + i * C, z = Z0 + j * C; q.set(x, 0, z); w.collide(q, 0.3); return Math.hypot(q.x - x, q.z - z) < 0.06; };
@@ -105,7 +107,9 @@ export default {
       const near = (x, z, r) => { const [i, j] = at(x, z), n = Math.ceil(r / C); for (let a = -n; a <= n; a++) for (let e = -n; e <= n; e++) if (seen[(j + e) * W + i + a]) return true; return false; };
       const bad = [], ask = (what, x, z, r = 0.5) => { if (!near(x, z, r)) bad.push(`${what} at ${x.toFixed(1)}, ${z.toFixed(1)}`); };
       for (const l of m.LOTS) { ask('the gate', l.x, l.front); if (l.back !== undefined) { if (!l.closed) ask('the back gate', l.x, l.back - 1); ask('the front door', l.x, y.houseOf(l).z + m.facing(l) * 2.7, 0.3); } }
-      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { const e = y.bedAt(c, r); ask('a bed', e.x, e.z, 0.6); }
+      for (let c = 0; c < 8; c++) for (let r = 0; r < 4; r++) { const e = fm.bedAt(c, r); ask('a bed', e.x, e.z, 0.6); }
+      for (const [id, s] of Object.entries(fm.SITES)) ask(`the front of the ${id}`, ...s.at, 0.4);
+      for (const s of fm.OPEN_GROUND) ask('the open ground', s.x, s.z);
       for (const s of hub.STROLLS) ask('a place to stroll to', ...s);
       for (const s of m.PLACES) ask(s.name, ...s.to);
       for (const s of ct.SPOTS) ask(`the place to ${s.doing}`, ...(s.from ?? [s.x, s.z]), 0.6);
@@ -157,11 +161,11 @@ export default {
       w.obstacles.set('routines', own); return bad;
     }), [], 'badly placed');
   },
-  'no way between two places leads through a garden': async (t) => {
+  'no way between two places leads through a garden or the farm': async (t) => {
     const p = await visit(t, 3);
     const { ways, through, open } = await p.evaluate(async () => {
-      const [{ findPath }, { STROLLS }, { LOTS }] = await Promise.all(['core/path', 'core/hub', 'core/map'].map((u) => import(`/src/${u}.ts`)));
-      const V = __paws.me.pos.constructor, inside = (x, z) => LOTS.some((l) => { const [n, s] = [l.front, l.back ?? l.z].sort((a, b) => a - b); return x > l.x - (l.left ?? l.half) + 0.3 && x < l.x + l.half - 0.3 && z > n + 0.3 && z < s - 0.3; }), out = { ways: 0, through: [], open: [] };
+      const [{ findPath }, { STROLLS }, { LOTS }, { onFarm }] = await Promise.all(['core/path', 'core/hub', 'core/map', 'core/farmland'].map((u) => import(`/src/${u}.ts`)));
+      const V = __paws.me.pos.constructor, inside = (x, z) => onFarm(x, z, -0.3) || LOTS.some((l) => { const [n, s] = [l.front, l.back ?? l.z].sort((a, b) => a - b); return x > l.x - (l.left ?? l.half) + 0.3 && x < l.x + l.half - 0.3 && z > n + 0.3 && z < s - 0.3; }), out = { ways: 0, through: [], open: [] };
       for (const a of STROLLS) for (const e of STROLLS) if (a !== e) {
         let q = new V(a[0], 0, a[1]), hit = false; out.ways++;
         for (const n of findPath(q, e[0], e[1], true)) { const L = q.distanceTo(n); for (let k = 0; k < L; k += 0.25) if (inside(q.x + ((n.x - q.x) * k) / L, q.z + ((n.z - q.z) * k) / L)) hit = true; q = n; }

@@ -8,7 +8,7 @@ import { CYCLE_LINES, ROAD_LINES } from './roads';
 interface Line { pts: [number, number][]; w: number }
 /** Further away than this is simply "far". */
 export const REACH = 4;
-export const TABLE = { x: -56, z: -66, w: 208, d: 160, step: 0.5 };
+export const TABLE = { x: -56, z: -66, w: 208, d: 174, step: 0.5 };
 const W = TABLE.w / TABLE.step + 1, H = TABLE.d / TABLE.step + 1;
 
 export interface Table { /** metres to the edge of the nearest line: below 0 on it, never more than REACH */ (x: number, z: number): number; data: Float32Array; w: number; h: number }

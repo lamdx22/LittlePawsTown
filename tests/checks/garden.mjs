@@ -1,4 +1,4 @@
-// The garden: holding the button works bed after bed, and neighbours never hide the bed underfoot
+// The beds: holding the button works bed after bed, and neighbours never hide the bed underfoot
 import { same } from '../player.mjs';
 
 const hold = (touch) => async (t) => {
@@ -12,7 +12,7 @@ const hold = (touch) => async (t) => {
 export default {
   'hold the button': hold(true),
   'hold the space bar': hold(false),
-  'the way to the garden leads to where a paw is needed': async (t) => {
+  'the way to the beds leads to where a paw is needed': async (t) => {
     const p = await t.open({ level: 1, sources: true, off: ['story', 'guide', 'trade'], size: [500, 300] }); await p.give({ seed_carrot: 6 });
     const lead = (beds) => p.evaluate(async (beds) => {
       const { place } = await import('/src/core/module.ts'), spots = __paws.acts().filter((a) => a.key.startsWith('bed'));

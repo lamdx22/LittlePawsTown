@@ -20,7 +20,7 @@ export interface Trade {
 }
 /** A new trade is one entry here, and something to try in morning.ts. */
 const TABLE = {
-  farmer: { name: 'Farmer', text: 'Crops grow a third faster', icon: 'carrot', job: 'Water three beds', out: 'To the garden', changes: { growth: (v) => v * 1.34 } },
+  farmer: { name: 'Farmer', text: 'Crops grow a third faster', icon: 'carrot', job: 'Water three beds', out: 'To the farm', changes: { growth: (v) => v * 1.34 } },
   tea: { name: 'Tea maker', text: 'Guests at every counter tip half as much again', icon: 'cup_milk', job: 'Pour a milk tea', out: 'To the square', needs: 'teastand', changes: { tips: (v) => v * 1.5 } },
   baker: { name: 'Baker', text: 'One extra portion from every pot', icon: 'cake', job: 'Put cream on a cake', out: 'To the square', changes: { portions: (v) => v + 1 } },
   angler: {
@@ -44,7 +44,7 @@ const asked = new URLSearchParams(location.search).get('role') ?? '';
 export const START: TradeId | null = asked === 'choose' ? null : asked in TABLE ? (asked as TradeId) : 'farmer';
 /** Said over the key, when there is nothing to choose. */
 export const HANDOVER: Record<TradeId, string> = {
-  farmer: 'A key, and a note: “The garden first. It has slept long enough.” Mochi is there with the can already. Off you go!',
+  farmer: 'A key, and a note: “The farm first. It has slept long enough.” Mochi is there with the can already. Off you go!',
   tea: 'A key, and a note: “Clover still has my apron.” And here she comes, with the whole pot. Off you go!',
   baker: 'A key, and a note: “Ask Truffle about the cake. Bring a spoon.” I would not keep a cake waiting. Off you go!',
   angler: 'A key, and a note: “Biscuit knows where they bite.” I hear splashing down at the brook. Off you go!',
@@ -54,7 +54,7 @@ export const CARDS = 'A key, and a few cards. What you do this morning, he says,
 export const SAYS: Record<TradeId, { who: NpcId; how: string; again: string; last?: string; done: Said[] }> = {
   farmer: {
     who: 'bunny', how: 'Take my can! Hold it over a bed until the soil is dark, then on to the next.', again: '',
-    done: [['bunny', 'Look, they are waking up! I painted you a sign. It says “Garden”, and there is a paw on it. That is you.']],
+    done: [['bunny', 'Look, they are waking up! I painted you a sign. It says “Garden”, and there is a paw on it. That is you. It goes to your farm, right beside the beds.']],
   },
   tea: {
     who: 'sheep', how: 'Welcome, dear! Hold my pot over the cup, until the tea is up to the line.', again: 'And now a cloud of milk. Up to the line again.', last: 'Lovely. Now slide it over to me. That is the part they come back for.',

@@ -16,11 +16,11 @@ export interface Npc {
 }
 const TABLE = {
   bear: {
-    name: 'Bruno', job: 'keeps the general store', likes: ['jam', 'koi'], home: [...STORE_STEP, HUB.store.r + 0.1], size: 1.12,
+    name: 'Bruno', job: 'keeps the general store', likes: ['jam', 'koi', 'honey'], home: [...STORE_STEP, HUB.store.r + 0.1], size: 1.12,
     lines: ['Seeds, sugar, tools. If I don\'t have it, you don\'t need it.', 'I sweep the step every morning. The leaves come back every night.', 'My grandfather painted that sign. The paw is his.'],
   },
   pig: {
-    name: 'Truffle', job: 'runs the kitchen', likes: ['wheat', 'pumpkin', 'cake'], home: [...KITCHEN_STEP, HUB.kitchen.r - 0.1],
+    name: 'Truffle', job: 'runs the kitchen', likes: ['wheat', 'pumpkin', 'cake', 'egg'], home: [...KITCHEN_STEP, HUB.kitchen.r - 0.1],
     lines: ['Stir slowly. The pot tells you when.', 'Two berries, one spoon of sugar. That is all jam ever was.', 'Use my stove whenever you like, just wipe it after.'],
   },
   bunny: {
@@ -28,7 +28,7 @@ const TABLE = {
     lines: ['The clock tower runs four minutes late. We all agreed to keep it.', 'I left a daisy by your gate. Did you see it?', 'It smells like rain on the wheat today.'],
   },
   fox: {
-    name: 'Rusty', job: 'the carpenter', likes: ['pie', 'stew', 'trout'], start: STROLLS[1],
+    name: 'Rusty', job: 'the carpenter', likes: ['pie', 'stew', 'trout', 'pancakes'], start: STROLLS[1],
     lines: ['Your fence leans a little. I like it that way.', 'I am building a chair for someone very small.', 'Good morning! Or is it lunch already?'],
   },
   mouse: {

@@ -2,24 +2,27 @@
 // world.ts builds it. x runs right, z runs towards the camera; the square of the old town is around (0, 0).
 // The city east of the river, where the player lives, is in citymap.ts, and its shops are in hub.ts.
 import { CITY_PLACES, DOOR, PARK_POND, SIZE } from './citymap';
+import { FARM, FARM_PATHS, FARM_POND } from './farmland';
 
-/** How far anybody can walk. East of the river the land ends sooner: see `northEnd`. */
-export const BOUNDS = { x0: -42, x1: 137, z0: -60.5, z1: 86.5 };
+/** How far anybody can walk. East of the river the land ends sooner, and only the player's farm reaches so far south: see `northEnd` and `southEnd`. */
+export const BOUNDS = { x0: -42, x1: 137, z0: -60.5, z1: 102.5 };
 /** Where the city ends in the east: behind the promenade lies the bay. */
 export const PROMENADE = 100.3;
 /** The last z one can walk to in the north: behind Buttercup Row, behind the last street of the city, and at the quay. */
 export const northEnd = (x: number): number => (x < 50 ? BOUNDS.z0 : x < PROMENADE ? -44 : -10.5);
 /** The old town around its square and its green, west of the river. Buttercup Row lies north of it. */
 export const OLD_TOWN = { x0: -42, x1: 42, z0: -10.5, z1: 36 };
-/** The ground reaches further than anybody can walk: width, depth, and its middle. */
-export const GROUND = { w: 288, d: 200, x: 47.5, z: 4 };
+/** Where the land ends in the south: the railway runs around the farm. */
+export const southEnd = (x: number): number => BOUNDS.z1 - 16 * (1 - Math.min(1, Math.max(0, Math.min((x - 10) / 14, (99 - x) / 15))));
+/** The ground reaches further than anybody can walk: width, depth, and its middle. It is drawn in square tiles, so width and depth are so many whole tiles. */
+export const GROUND = { w: 288, d: 216, x: 47.5, z: 12, tile: 36 };
 
 export interface Water { x: number; z: number; rx: number; rz: number }
 export const POND: Water = { x: 14.2, z: 8, rx: 6.2, rz: 4.7 };
 export const LAKE: Water = { x: 28.5, z: 25.5, rx: 10, rz: 6.6 };
 /** The duck pond on Buttercup Row. */
 export const DUCK_POND: Water = { x: 8.7, z: -38.4, rx: 4.4, rz: 3 };
-export const WATERS: Water[] = [POND, LAKE, PARK_POND, DUCK_POND];
+export const WATERS: Water[] = [POND, LAKE, PARK_POND, DUCK_POND, FARM_POND];
 /** An island in the lake, as a share of its size. */
 export const ISLE = 0.26;
 
@@ -27,6 +30,7 @@ export const ISLE = 0.26;
 export interface Place { name: string; board?: [number, number, number]; to: [number, number]; pin: [number, number] }
 export const PLACES: Place[] = [
   { name: 'My home', to: [79.8, 34.6], pin: [78.6, 29.6] },
+  { name: 'My farm', to: [FARM.gate, FARM.z0 + 1.6], pin: [53, 82] },
   { name: 'Daisy Green', board: [77.4, 58.1, -0.1], to: [71, 58.6], pin: [69.4, 61.6] },
   { name: 'Fishing pond', board: [17.2, 2.75, -0.15], to: [13.6, 2.4], pin: [15, 9.4] },
   { name: 'Old Village', board: [4.1, 11.4, -0.12], to: [0.2, 1.2], pin: [-0.4, 0.4] },
@@ -68,7 +72,7 @@ export const LOTS: Lot[] = [
   { m: 'cottage2', x: -11.2, z: -56.25, half: 4.6, front: -50.6, roof: '#e0744c', wall: '#e4f0dc', trees: ['blossom', 'appletree'], beside: 'bench' },
   { m: 'cottage', x: -2, z: -56.25, half: 4.6, front: -50.6, roof: '#9a76c4', wall: '#fff4dc', trees: ['citytree', 'blossom'], beside: 'beehive' },
   { m: 'cottage2', x: 20.6, z: -56.25, half: 4.6, front: -50.6, roof: '#cf6f8a', wall: '#fff0d2', trees: ['blossom', 'citytree'], beside: 'clothesline' },
-  // the player: a yard with a fence all around, in a street of its kind in the middle of the city. The garden lies on the left of the house, the lawn with the bench on the right
+  // the player: a yard with a fence all around, in a street of its kind in the middle of the city. The garden lies on the left of the house, the lawn with the bench on the right; the beds are on the farm (farmland.ts)
   { m: 'cottage2', x: 79.8, z: 29.45, half: 4.6, left: 10.4, front: 35.6, back: 27.3, closed: true, roof: '#e07a3c', wall: '#fff6e4', mine: true, trees: ['citytree', 'citytree'], beside: 'bench' },
   // the neighbours: on both sides of it, in the row behind it with a lane in between, and by the river, where the green ends
   { m: 'cottage', x: 65.85, z: 29.3, half: 3.55, left: 3.55, front: 35.6, back: 27.3, closed: true, roof: '#6aa862', wall: '#fff4dc', trees: ['citytree', 'blossom'], beside: 'bench' },
@@ -109,12 +113,13 @@ export const PATHS: [number, number][][] = [
   ...LOTS.flatMap((l): [number, number][][] => {
     const [hw, hd] = SIZE[l.m], door = DOOR[l.m] ?? 0, k = facing(l), step = l.z + k * (hd + 0.5), middle = l.x - door;
     if (l.back === undefined) return [[[l.x, step], [l.x, l.front + 0.5]]];
-    // to the gate; at home also to the garden and to the table
-    if (l.closed) return [[[l.x, step], [l.x, l.front + k * 0.4]], ...(l.mine ? [[[l.x, l.front - 1.75], [l.x - 3, l.front - 1.75]] as [number, number][], [[l.x, l.front - 2.3], [l.x + 2.7, l.front - 2.6]] as [number, number][]] : [])];
+    // to the gate; at home also into the garden and to the table
+    if (l.closed) return [[[l.x, step], [l.x, l.front + k * 0.4]], ...(l.mine ? [[[l.x, l.front - 1.75], [l.x - 3, l.front - 1.75], [l.x - 7.2, l.front - 3.1]] as [number, number][], [[l.x, l.front - 2.3], [l.x + 2.7, l.front - 2.6]] as [number, number][]] : [])];
     // on the side of the house that has more room
     const p = door < 0 ? (l.x - l.half + middle - hw) / 2 : (l.x + l.half + middle + hw) / 2;
     return [[[l.x, step], [l.x, l.front + 0.4]], [[l.x, step + 0.4], [p, step - 0.2], [p, l.back], [p, l.back - 2.9]]];
   }),
+  ...FARM_PATHS,
   [[13.6, 2], [13.6, 3.4]],
   // from the gate by the river to the street
   [[56.7, 49.9], [62.2, 49.9]],

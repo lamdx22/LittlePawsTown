@@ -2,6 +2,7 @@
 // future festival each change it, and none of them has to know the garden.
 export type BonusKey =
   | 'growth'      // how fast crops grow
+  | 'sprinkle'    // more than 0: the beds are watered by themselves
   | 'price'       // what an item sells for; `about` is the item
   | 'portions'    // portions out of one pot
   | 'biteWait'    // how long a fish takes to bite

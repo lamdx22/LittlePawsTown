@@ -1,6 +1,6 @@
 // The script. Grandpa left the valley three autumns ago, and with him went the Harvest Fair. Chapter by chapter the stall
 // opens again, one neighbour after the other brings out a piece of the fair, and at the fair he comes home to it.
-// Then people want to stay, the city grows down by the brook and beyond, and his sister, who has too many chairs, finds out what they are for.
+// Then half of the fair stays for breakfast, the farm and the house grow with everybody who drops in, and his sister, who has too many chairs, finds out what they are for.
 import type { NpcId } from '../../town/people';
 
 export type Speaker = NpcId | 'grandpa' | 'marigold';
@@ -26,28 +26,28 @@ export const STORY: Part[] = [
   {
     scenes: [
       { id: 'hello', lines: [
-        ['raccoon', 'So, this is your Grandpa\'s garden. It has been asleep since he moved to the sea, three autumns ago.'],
+        ['raccoon', 'So, this is your Grandpa\'s house. His farm is just behind Daisy Green, and it has been asleep since he moved to the sea, three autumns ago.'],
         ['bunny', 'He left a tin of carrot seeds with a note on it: "For when the kitten comes." That is you!'],
         ['bunny', 'I will show you the first steps, or my name is not Mochi. Take your time, nobody here is in a hurry.'],
       ] },
-      { id: 'carrot', when: ['harvest', 1], lines: [['bunny', 'A carrot! The first one from this garden in three years. Smell it before you sell it.']] },
+      { id: 'carrot', when: ['harvest', 1], lines: [['bunny', 'A carrot! The first one from this farm in three years. Smell it before you sell it.']] },
       { id: 'coin', when: ['sold', 1], lines: [['bear', 'Was that a coin on Grandpa\'s old counter? I know that sound. I had missed it.']] },
     ],
     end: ['bear', 'The old stall is open again. By supper the whole valley will know.'],
     letter: {
       title: 'The first letter', coins: 15,
-      text: ['If you are reading this, Jasper has found the right mailbox at last. The garden is yours now. I live by the sea with my sister, where the wind does all the sweeping.', 'My paws grew too sore for the spade, but not for the pen. So I will write.', 'Water first, worry later.', 'P.S. Look under the seal. There is always a coin under the seal.'],
+      text: ['If you are reading this, Jasper has found the right mailbox at last. The farm is yours now. I live by the sea with my sister, where the wind does all the sweeping.', 'My paws grew too sore for the spade, but not for the pen. So I will write.', 'Water first, worry later.', 'P.S. Look under the seal. There is always a coin under the seal.'],
     },
     as: {
       tea: {
         scenes: [
           { id: 'hello', lines: [
-            ['raccoon', 'So, this is your Grandpa\'s place: a house, a garden, and a stall by the square. It has all been asleep since he moved to the sea, three autumns ago.'],
+            ['raccoon', 'So, this is your Grandpa\'s place: a house, a farm, and a stall by the square. It has all been asleep since he moved to the sea, three autumns ago.'],
             ['sheep', 'All but my tea stand! I am Clover. Your Grandpa used to help me out on busy days. I kept his apron, and it is your size.'],
             ['sheep', 'Come by as soon as you have found your feet, dear. The kettle is on, and nobody here is in a hurry.'],
           ] },
           { id: 'cup', when: ['served_tea', 3], lines: [['sheep', 'Three cups, three smiles, and only one puddle. I have seen worse first days. My own, for example.']] },
-          { id: 'carrot', when: ['harvest', 1], lines: [['bunny', 'Look at that! The first one from this garden in three years. Smell it before you do anything else.']] },
+          { id: 'carrot', when: ['harvest', 1], lines: [['bunny', 'Look at that! The first one from this farm in three years. Smell it before you do anything else.']] },
           { id: 'coin', when: ['sold', 1], lines: [['bear', 'Was that a coin on Grandpa\'s old counter? I know that sound. I had missed it.']] },
         ],
         end: ['sheep', 'Two aprons, and nobody on the hook. All day long people asked me whose paws those are.'],
@@ -55,13 +55,13 @@ export const STORY: Part[] = [
       baker: {
         scenes: [
           { id: 'hello', lines: [
-            ['raccoon', 'So, this is your Grandpa\'s place: a house, a garden, and a stall by the square. It has all been asleep since he moved to the sea, three autumns ago.'],
+            ['raccoon', 'So, this is your Grandpa\'s place: a house, a farm, and a stall by the square. It has all been asleep since he moved to the sea, three autumns ago.'],
             ['pig', 'I am Truffle, and this is flour, not snow. Your Grandpa used to lick all my spoons. I hear that it runs in the family.'],
             ['pig', 'My cake table is beside the kitchen, across the square. Somebody always has something to celebrate. Come over, and roll up your sleeves!'],
           ] },
           { id: 'cakes', when: ['served_cake', 2], lines: [['pig', 'Two cakes, and not one of them on the floor! That is better than my own first day. Do not ask me about my own first day.']] },
           { id: 'oven', when: ['cooked', 1], lines: [['bunny', 'Carrots in a cake? I have eaten carrots all my life, and nobody ever told me about cake!']] },
-          { id: 'carrot', when: ['harvest', 1], lines: [['bunny', 'A carrot! The first one from this garden in three years. Smell it before you bake it.']] },
+          { id: 'carrot', when: ['harvest', 1], lines: [['bunny', 'A carrot! The first one from this farm in three years. Smell it before you bake it.']] },
           { id: 'coin', when: ['sold', 1], lines: [['bear', 'Was that a coin on Grandpa\'s old counter? I know that sound. I had missed it.']] },
         ],
         end: ['pig', 'Three years I baked alone. Today I had to ask for my own whisk back. I did not mind at all.'],
@@ -113,7 +113,7 @@ export const STORY: Part[] = [
         ['dog', 'Ahoy! Biscuit, ferryman. I rowed your Grandpa across, the morning he left. That is his rod on the dock. He said you would need it.'],
         ['frog', 'The fish in the old pond are polite. First they nibble, then the bobber dips, then you pull. In that order, please.'],
       ] },
-      { id: 'fish', when: ['caught', 1], lines: [['dog', 'Nicely done! Stop by at Bruno\'s, too. He wants to know what you will be known for: garden, oven or pond.']] },
+      { id: 'fish', when: ['caught', 1], lines: [['dog', 'Nicely done! Stop by at Bruno\'s, too. He wants to know what you will be known for: farm, oven or pond.']] },
     ],
     end: ['dog', 'My old fair flags turned up under the boat seat. A bit damp. I hung them out to dry, just in case.'],
     letter: {
@@ -128,6 +128,7 @@ export const STORY: Part[] = [
         ['sheep', 'A pretty town brings visitors, dear, and visitors buy carrots. That is the whole secret of towns.'],
       ] },
       { id: 'spot', when: ['placed', 1], lines: [['duck', 'Oh, that is the spot! Do not move it. Well, move it if you like, but I have already painted it.']] },
+      { id: 'nail', when: ['raised', 1], lines: [['fox', 'Hear that? The last nail! Your Grandpa and I built the first shed on that farm with one borrowed hammer and no plan at all.']] },
     ],
     end: ['sheep', 'I found the fair banner in my chest, half knitted. I suppose I could knit the other half.'],
     letter: {
@@ -178,7 +179,7 @@ export const STORY: Part[] = [
         ['grandpa', 'I thought a fair is over when somebody leaves. It was only waiting for somebody to come.'],
       ] },
     ],
-    end: ['grandpa', 'I told my sister I would be gone for a week. But the garden could use a second pair of paws, and somebody has to eat the pie. I am staying.'],
+    end: ['grandpa', 'I told my sister I would be gone for a week. But the farm could use a second pair of paws, and somebody has to eat the pie. I am staying.'],
     letter: {
       title: 'The last letter', coins: 50,
       text: ['By the time you read this I am on Biscuit\'s ferry, keeping an eye on the leak.', 'I always thought the fair was about the stall. Then I thought it was about me. It is about having somewhere to bring your pie.', 'Thank you for keeping it open.', 'I have nothing more to write. I would rather tell you.'],
@@ -188,13 +189,13 @@ export const STORY: Part[] = [
     scenes: [
       { id: 'stay', lines: [
         ['pig', 'The fair is over, and nobody went home. There is a family of mice asleep in my flour bin.'],
-        ['fox', 'There is good flat ground down by the brook. Your Grandpa and I marked out plots there once. The pegs are still in.'],
-        ['grandpa', 'First we had no coins, and then we had no people. Now look at them all! Go and have a look, kitten.'],
+        ['bear', 'Forty breakfasts this morning! I sold my last egg to somebody who had asked for bread.'],
+        ['grandpa', 'We had a barn once, and a mill that one could see from the sea. The pegs are still in the ground. Go and have a look, kitten.'],
       ] },
-      { id: 'roof', when: ['built', 1], lines: [['fox', 'My cousin does the building over there. Bring him something you cooked, and the house is done at once. That is not magic, that is carpenters.']] },
+      { id: 'roof', when: ['started', 1], lines: [['fox', 'My cousin builds it for you. Bring him something you cooked, and it is done at once. That is not magic, that is carpenters.']] },
       { id: 'ducks', when: ['rides', 1], lines: [['dog', 'So you took the train. I have rowed for twenty years, and nobody ever put ducklings in MY boat.']] },
     ],
-    end: ['mouse', 'I counted the chimneys down by the brook today. Then I counted them again, because I liked it.'],
+    end: ['mouse', 'My clock used to wake the town. Now your farm does it, four minutes sooner. I have decided to be grateful.'],
     letter: {
       title: 'From the tidy house', coins: 60, by: 'marigold',
       text: ['You do not know me yet. I am the sister with the tidy house. Your Grandpa left on that ferry with one bag and four of my teaspoons.', 'It is very quiet here. I had not noticed how much noise he makes until it stopped.', 'He writes that you are building. Please make the doors wide. He never looks where he is going.'],
@@ -202,11 +203,11 @@ export const STORY: Part[] = [
   },
   {
     scenes: [
-      { id: 'market', lines: [
-        ['bear', 'A market on the other side of the river! I was cross for a whole minute. Then I thought: they will need sugar.'],
-        ['duck', 'Bring me roofs! Red ones, blue ones, one the colour of plum jam. I bought a bigger canvas.'],
+      { id: 'chair', lines: [
+        ['sheep', 'I came for tea and sat on your flour sack, dear. A lovely sack. But a house with so many friends wants one more chair.'],
+        ['fox', 'One more chair, one more room! My cousin has already measured the wall. Twice.'],
       ] },
-      { id: 'shop', when: ['built_shop', 1], lines: [['sheep', 'A shop around the corner, dear! I went in for one thing and came out with a conversation.']] },
+      { id: 'sunroom', when: ['raised_house', 1], lines: [['grandpa', 'So much light, and room for two more chairs! I shall sit here all day and look busy.']] },
     ],
     end: ['bear', 'A stranger asked me the way to the market. I walked them there myself. Twice, because we were talking.'],
     letter: {
@@ -217,15 +218,16 @@ export const STORY: Part[] = [
   {
     scenes: [
       { id: 'light', lines: [
-        ['dog', 'Twelve boats on Sunday, and nothing to steer by but Truffle\'s kitchen window. A city needs something tall, I say.'],
+        ['dog', 'Twelve boats on Sunday, and nothing to steer by but Truffle\'s kitchen window. We need something tall, I say. With sails.'],
         ['frog', 'I sang in Blossom Park last night. The swans stayed to the end. One of them even turned around.'],
       ] },
+      { id: 'sails', when: ['raised_windmill', 1], lines: [['dog', 'I saw your sails from the harbour, and I steered straight home. Well, nearly straight.']] },
       { id: 'above', when: ['flights', 1], lines: [['mouse', 'You were up THERE? Tell me one thing. From above, was my clock right?']] },
     ],
     end: ['frog', 'You can see all the windows from the hill now. I sing one good night for each. I am up to Thursday.'],
     letter: {
       title: 'About chairs', coins: 80, by: 'marigold',
-      text: ['I counted my chairs. There are fourteen. I sit on one of them.', 'He writes about your city as if he had built it himself, so I know how proud he is. He would never say so. I thought somebody should tell you.', 'I have looked up the trains. Only looked.'],
+      text: ['I counted my chairs. There are fourteen. I sit on one of them.', 'He writes about your farm as if he had built it himself, so I know how proud he is. He would never say so. I thought somebody should tell you.', 'I have looked up the trains. Only looked.'],
     },
   },
   {
@@ -240,7 +242,7 @@ export const STORY: Part[] = [
         ['marigold', 'It was too quiet where I was. And I thought: in a whole city, somebody must have use for a chair.'],
       ] },
     ],
-    end: ['grandpa', 'One garden, kitten. That was all I left you, and look at it now. Come, sit down with us. We have enough chairs.'],
+    end: ['grandpa', 'One sleepy farm, kitten. That was all I left you, and look at it now. Come, sit down with us. We have enough chairs.'],
     letter: {
       title: 'The shortest letter', coins: 100, by: 'marigold',
       text: ['I am on the noon train.', 'P.S. He has to carry the chairs.'],
@@ -255,7 +257,7 @@ export const NEWS: Record<NpcId, [string, string, string, string, string]> = {
   bear: ['Your Grandpa paid for his seeds in carrots, too. I still have the ledger.', 'Somebody asked me for forty paper lanterns. Forty! I had forty-one.', 'I ordered extra sugar. Truffle gave me that look.', 'He came in and complained about my prices. It was wonderful.', 'I sell curtains now. A new house needs curtains, says everybody who has windows.'],
   pig: ['A kitchen without guests is only a warm room.', 'I dusted off the big pot. No reason. It was dusty.', 'Pie crust is patience and cold butter. Mostly patience.', 'He says my pie got better. I say his memory got worse.', 'Somebody from the harbour asked for my stew recipe. I gave it to them without the secret. The secret is nutmeg.'],
   bunny: ['Your Grandpa hummed while he watered. The carrots leaned over to listen.', 'I am growing something for the fair. I mean, if there were one.', 'Eighty daisies for the stage. I counted every one of them good morning.', 'There was a daisy on MY gate this morning. Guess who.', 'I plant a daisy at every new door. I am running out of daisies, and I have never been so happy.'],
-  fox: ['That garden gate is his work. I would have used three nails. He used eleven.', 'I fixed one step of the stage. Then the next one looked so sad.', 'The stage holds ten dancing bears. I asked Bruno to test it.', 'He wants to build a second chair for your porch. I told him: make it three.', 'My cousin builds across the brook. He whistles while he works. I taught him the hammer, not the song.'],
+  fox: ['That farm gate is his work. I would have used three nails. He used eleven.', 'I fixed one step of the stage. Then the next one looked so sad.', 'The stage holds ten dancing bears. I asked Bruno to test it.', 'He wants to build a second chair for your porch. I told him: make it three.', 'My cousin builds on your farm. He whistles while he works. I taught him the hammer, not the song.'],
   mouse: ['Four minutes late is still early for tea.', 'I found the fair programme from three years ago. Item one: jam. Item two: more jam.', 'I wound the big spring. It takes two paws and one song.', 'He asked if my clock is still four minutes late. I said yes, and he sat down as if somebody had brought him a chair.', 'The city has a clock of its own. We nod to each other on the hour.'],
   dog: ['Two bridges, one ferry, no hurry. That is my timetable.', 'The flags are nearly dry. They only smell of fish a little.', 'I painted the boat. Now the leak is blue.', 'He told me about the big gold one. He never caught it, did he?', 'The train is faster than my boat. But my boat has never once been on time, and nobody minded.'],
   sheep: ['Your Grandpa asked for a scarf without a pattern. I gave him one with eleven.', 'The banner said HARV. I am at the E now.', 'It says HARVEST FAIR. The two letters that lean are leaning on purpose.', 'He wears the scarf. In summer. That is love, dear.', 'I am knitting a scarf for the lighthouse, dear. It looks cold up there.'],

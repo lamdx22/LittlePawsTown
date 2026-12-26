@@ -8,5 +8,8 @@ export const RECIPES: Recipe[] = [
   { out: 'jam', need: { strawberry: 2, sugar: 1 }, from: 2, broth: '#c2294a' },
   { out: 'cake', need: { carrot: 2, wheat: 1, sugar: 1 }, from: 2, known: true, broth: '#edc98a' },
   { out: 'stew', need: { trout: 1, carrot: 1 }, from: 3, broth: '#e59a45' },
+  // what the farm gives (kind `yard`) is only in the book once it can be had
+  { out: 'tart', need: { apple: 3, wheat: 1, sugar: 1 }, from: 4, broth: '#e8b45c' },
+  { out: 'pancakes', need: { egg: 2, milk: 1, wheat: 1 }, from: 6, broth: '#f3dc9a' },
   { out: 'pie', need: { pumpkin: 1, wheat: 2, sugar: 1 }, from: 6, broth: '#e07b2c' },
 ];

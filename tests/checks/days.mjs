@@ -8,7 +8,7 @@ const clock = [(first) => {
   window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off()); } static now() { return R.now() + off(); } };
 }];
 /** Which counter each small job looks at. */
-const COUNTS = { harvest: 'harvest', berries: 'harvest_strawberry', water: 'watered', sell: 'sold', talk: 'talked', deliver: 'delivered', gift: 'gifted', find: 'found', cook: 'cooked', jam: 'cooked_jam', fish: 'caught', earn: 'earned', pumpkin: 'harvest_pumpkin', greet: 'greeted', ride: 'rides', fly: 'flights', build: 'built', serve: 'served_tea', bouquet: 'served_flowers', bake: 'served_cake' };
+const COUNTS = { harvest: 'harvest', berries: 'harvest_strawberry', water: 'watered', sell: 'sold', talk: 'talked', deliver: 'delivered', gift: 'gifted', find: 'found', cook: 'cooked', jam: 'cooked_jam', fish: 'caught', earn: 'earned', pumpkin: 'harvest_pumpkin', greet: 'greeted', ride: 'rides', fly: 'flights', gather: 'gathered', serve: 'served_tea', bouquet: 'served_flowers', bake: 'served_cake' };
 
 /** Plays from one day to another, and stays away on the days 4 and 5. */
 const days = (first, last) => async (t) => {

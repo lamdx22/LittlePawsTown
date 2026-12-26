@@ -33,4 +33,5 @@ export const vi = {
   'Skip': 'Bỏ qua',
   'Got it': 'Đã hiểu',
   'Close': 'Đóng',
+  'My farm': 'Nông trại của tôi',
 };

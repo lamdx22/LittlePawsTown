@@ -25,7 +25,7 @@ export interface Chapter {
 }
 export const CHAPTERS: Chapter[] = [
   {
-    title: 'First sprouts', intro: 'Grandpa\'s garden is yours now. Start with carrots.', coins: 30,
+    title: 'First sprouts', intro: 'Grandpa\'s farm is yours now. Start with carrots.', coins: 30,
     gift: { seed_carrot: 6 },
     goals: [
       { stat: 'harvest', n: 4, text: 'Harvest carrots', at: 'farm' },
@@ -36,7 +36,7 @@ export const CHAPTERS: Chapter[] = [
         title: 'The second apron', intro: 'Clover has two aprons and only two paws. Start with a cup of tea.',
         goals: [
           { stat: 'served_tea', n: 6, text: 'Serve tea to guests', at: 'teastand' },
-          { stat: 'harvest', n: 3, text: 'Harvest from your garden', at: 'farm' },
+          { stat: 'harvest', n: 3, text: 'Harvest from your farm', at: 'farm' },
         ],
       },
       baker: {
@@ -73,11 +73,11 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    title: 'A place of my own', intro: 'Make the town yours. Pretty streets bring more customers.', coins: 90,
+    title: 'A place of my own', intro: 'A bench here, a lantern there. And your farm has room for more than beds.', coins: 90,
     goals: [
       { stat: 'placed', n: 3, text: 'Place decorations', at: 'home' },
       { stat: 'upgrades', n: 1, text: 'Buy an upgrade', at: 'shop' },
-      { stat: 'buildings', n: 1, text: 'Build a house down by the brook', at: 'plot' },
+      { stat: 'farm_buildings', n: 1, text: 'Build something on your farm', at: 'site' },
     ],
   },
   {
@@ -104,35 +104,35 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    title: 'Down by the brook', intro: 'People came for the fair, and now they want to stay. They need houses.', coins: 250,
+    title: 'Room to grow', intro: 'Half the fair has stayed, and all of them want breakfast. Your farm can do more than carrots.', coins: 250,
     goals: [
-      { stat: 'buildings', n: 3, text: 'Buildings in your city', at: 'plot' },
+      { stat: 'farm_buildings', n: 3, text: 'Buildings on your farm', at: 'site' },
       { stat: 'rides', n: 1, text: 'Ride the little train', at: 'station' },
       { stat: 'greeted', n: 4, text: 'Say hello to people in the city', at: 'citizens' },
     ],
   },
   {
-    title: 'Market days', intro: 'Homes need a shop around the corner. Market Square is waiting.', coins: 350, crowd: 1.2,
+    title: 'One more chair', intro: 'Everybody drops in, and nobody has anywhere to sit. The house wants to be larger.', coins: 350, crowd: 1.2,
     goals: [
-      { stat: 'buildings', n: 7, text: 'Buildings in your city', at: 'plot' },
-      { stat: 'shops', n: 1, text: 'Open a shop', at: 'plot' },
-      { stat: 'rent', n: 40, text: 'Collect rent', at: 'rent' },
+      { stat: 'house', n: 1, text: 'Build on to your house', at: 'house' },
+      { stat: 'farm_buildings', n: 5, text: 'Buildings on your farm', at: 'site' },
+      { stat: 'gathered', n: 15, text: 'Collect what your farm gives', at: 'produce' },
     ],
   },
   {
-    title: 'Salt and petals', intro: 'The Harbour is awake, and the skyline wants something to look up to.', coins: 500, crowd: 1.2,
+    title: 'Salt and petals', intro: 'The harbour is awake, and from out there one looks for something tall. A mill, perhaps?', coins: 500, crowd: 1.2,
     goals: [
-      { stat: 'buildings', n: 12, text: 'Buildings in your city', at: 'plot' },
-      { stat: 'landmarks', n: 1, text: 'Build a landmark', at: 'landmark' },
+      { stat: 'farm_buildings', n: 6, text: 'Buildings on your farm', at: 'site' },
+      { stat: 'house', n: 2, text: 'Build on to your house', at: 'house' },
       { stat: 'flights', n: 1, text: 'Fly in the balloon', at: 'balloon' },
     ],
   },
   {
-    title: 'The city of little paws', intro: 'One more season of roofs. And why does Grandpa keep walking to the station?', coins: 1000, crowd: 1.5,
+    title: 'The city of little paws', intro: 'One more season of hammers. And why does Grandpa keep walking to the station?', coins: 1000, crowd: 1.5,
     goals: [
-      { stat: 'buildings', n: 17, text: 'Buildings in your city', at: 'plot' },
+      { stat: 'farm_buildings', n: 7, text: 'Buildings on your farm', at: 'site' },
+      { stat: 'house', n: 3, text: 'Build on to your house', at: 'house' },
       { stat: 'greeted', n: 8, text: 'Say hello to people in the city', at: 'citizens' },
-      { stat: 'earned', n: 1500, text: 'Earn coins', at: 'stall' },
     ],
   },
 ];

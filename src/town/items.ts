@@ -4,7 +4,8 @@ import { phrase } from '../core/words';
 export interface Item {
   name: string;
   price: number;
-  kind: 'crop' | 'fish' | 'dish' | 'ware';
+  /** `yard`: what animals and trees on the farm give */
+  kind: 'crop' | 'fish' | 'yard' | 'dish' | 'ware';
   /** the first chapter (0-based) in which the town asks for it */
   from: number;
   /** bought for cooking only */
@@ -20,11 +21,17 @@ const TABLE = {
   minnow: { name: 'Bluefin minnow', price: 12, kind: 'fish', from: 3 },
   trout: { name: 'Speckled trout', price: 24, kind: 'fish', from: 3 },
   koi: { name: 'Golden koi', price: 65, kind: 'fish', from: 5, rare: true },
+  egg: { name: 'Egg', price: 9, kind: 'yard', from: 2 },
+  honey: { name: 'Honey', price: 24, kind: 'yard', from: 3 },
+  apple: { name: 'Apple', price: 8, kind: 'yard', from: 4 },
+  milk: { name: 'Milk', price: 18, kind: 'yard', from: 6 },
   sugar: { name: 'Sugar', price: 5, kind: 'ware', from: 2, noSale: true },
   jam: { name: 'Strawberry jam', price: 40, kind: 'dish', from: 2 },
   cake: { name: 'Carrot cake', price: 46, kind: 'dish', from: 3 },
   pie: { name: 'Pumpkin pie', price: 78, kind: 'dish', from: 6 },
   stew: { name: 'Fish stew', price: 44, kind: 'dish', from: 4 },
+  tart: { name: 'Apple tart', price: 56, kind: 'dish', from: 4 },
+  pancakes: { name: 'Pancakes', price: 64, kind: 'dish', from: 6 },
 } satisfies Record<string, Item>;
 export type ItemId = keyof typeof TABLE;
 export const ITEMS: Record<ItemId, Item> = TABLE;

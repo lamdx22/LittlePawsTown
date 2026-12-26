@@ -9,4 +9,3 @@
 .needs span { display: inline-flex; align-items: center; gap: .15em; font-size: .92em; color: var(--soft); font-variant-numeric: tabular-nums; }
 .needs img { width: 1.65em; height: 1.65em; object-fit: contain; }
 .needs .less { color: var(--red2); font-weight: 800; }
-.item.later > img, .item.later b { opacity: .55; }

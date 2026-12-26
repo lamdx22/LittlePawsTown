@@ -8,9 +8,10 @@ import type { Bridge } from './citymap';
 import { HUB, POT, STORE_STEP, STOVE_STEP, by } from './hub';
 import type { Stand } from './hub';
 import { RAILWAYS, REACH, TABLE, pathGap, railGap, roadGap, streetGap } from './lines';
-import { BOUNDS, BUSHES, DRIFTS, GREEN, GROUND, HOME_LOT, ISLE, LAKE, OLD_GREEN, OLD_TOWN, PATHS, PLACES, PROMENADE, ROCKS, ROSES, ROWS_OF_FLOWERS, SQUARE, TOWN_HOUSES, TREES, WATERS, northEnd } from './map';
+import { BOUNDS, BUSHES, DRIFTS, GREEN, GROUND, HOME_LOT, ISLE, LAKE, OLD_GREEN, OLD_TOWN, PATHS, PLACES, PROMENADE, ROCKS, ROSES, ROWS_OF_FLOWERS, SQUARE, TOWN_HOUSES, TREES, WATERS, northEnd, southEnd } from './map';
 import type { Water } from './map';
 import { onTongue, tr } from './words';
+import { SITES } from './farmland';
 import { EARTH, PATCHES, houseOf, mailboxOf } from './yards';
 
 /** The player's house, between Market Square and a street of its kind; its garden lies between the door and the gate. */
@@ -79,7 +80,7 @@ const hill = (x: number, z: number): number => HILL.h * (1 - smooth(0.3, 1, Math
 export function height(x: number, z: number): number {
   // the country around rises into hills; in the north they hide the sea from whoever lives there
   const river = riverDepth(x, z), beyond = northEnd(x) - z;
-  const out = Math.max(smooth(45, 68, -x), smooth(140, 163, x), smooth(90, 108, z), x < PROMENADE ? smooth(3, 17, beyond) : x > BAY.x1 ? 0.8 * smooth(5, 24, beyond) : 0);
+  const out = Math.max(smooth(45, 68, -x), smooth(140, 163, x), smooth(3.5, 21.5, z - southEnd(x)), x < PROMENADE ? smooth(3, 17, beyond) : x > BAY.x1 ? 0.8 * smooth(5, 24, beyond) : 0);
   let h = hill(x, z) + out * (1 - smooth(-16, -1, river)) * (4.5 + 2.2 * Math.sin(x * 0.13 + 1) * Math.cos(z * 0.11) + 1.4 * Math.sin(x * 0.27 + z * 0.2));
   // a beach towards the open sea, a wall towards the bay
   const shore = Math.max(smooth(-3.2, 4.8, openShore(x) - z), smooth(-0.3, 1.6, inBay(x, z)));
@@ -114,7 +115,7 @@ export function floor(x: number, z: number): number {
 }
 
 export function onLand(x: number, z: number): boolean {
-  if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < northEnd(x) || z > BOUNDS.z1) return false;
+  if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < northEnd(x) || z > southEnd(x)) return false;
   return pondDist(x, z) > 1.06 && riverDepth(x, z) < -0.4;
 }
 
@@ -160,7 +161,7 @@ export function collide(p: THREE.Vector3, r: number): void {
     p.x = Math.min(BOUNDS.x1, Math.max(BOUNDS.x0, p.x));
     // on the promenade the land ends to the right, everywhere else ahead
     if (p.z < northEnd(p.x) && p.x < PROMENADE + 0.6 && p.z > northEnd(PROMENADE - 1)) p.x = PROMENADE - 0.01;
-    p.z = Math.min(BOUNDS.z1, Math.max(northEnd(p.x), p.z));
+    p.z = Math.min(southEnd(p.x), Math.max(northEnd(p.x), p.z));
   }
 }
 
@@ -175,10 +176,13 @@ export function dodge(p: THREE.Vector3, r: number): void {
   if (hit) collide(p, r);
 }
 
-/** Is a circle free of buildings, water, garden beds, bridges, rails and what modules put there? */
+/** Where something will be built one day. */
+const sites = Object.values(SITES);
+/** Is a circle free of buildings, water, garden beds, bridges, rails and what modules put there, or will? */
 export function isFree(x: number, z: number, r: number): boolean {
   if (!onLand(x, z) || (Math.abs(x - DOCK.x) < 1.4 && z > 1.4)) return false;
   if (PATCHES.some((p) => Math.abs(x - p.x) < p.hx + r && Math.abs(z - p.z) < p.hz + r)) return false;
+  if (sites.some((s) => Math.abs(x - s.x) < s.hw + r && Math.abs(z - s.z) < s.hd + r)) return false;
   if (railGap(x, z) < 1.1 + r || bridgeAt(x, z)) return false;
   const p = new THREE.Vector3(x, 0, z);
   collide(p, r * 0.9);
@@ -243,7 +247,7 @@ function groundTexture(): THREE.Texture {
   for (const p of [...PATHS, ...LANES]) stroke(p, 1.02, ['#7db24a', '#8bbb4e'], 0.22, 0.2);
   for (const p of [...PATHS, ...LANES]) stroke(p, 0.7, earth, 0.5, 0.12);
   // gravel under the rails
-  for (const { line, size } of RAILWAYS) for (const [x, z] of line) for (let k = 0; k < 9; k++) blob(x + span(-size, size), z + span(-size, size), span(0.18, 0.5) * size, ['#c9b48e', '#b9a27c', '#d8c6a2', '#a8987c'][(rand() * 4) | 0], 0.6);
+  for (const { line, size } of RAILWAYS) for (const [x, z] of line) for (let k = 0; k < 17; k++) blob(x + span(-size, size), z + span(-size, size), span(0.18, 0.5) * size, ['#c9b48e', '#b9a27c', '#d8c6a2', '#a8987c'][(rand() * 4) | 0], 0.6);
   // tilled earth of the gardens
   for (const p of EARTH) for (let i = 0; i < 27 * p.hx * p.hz; i++) blob(p.x + span(-p.hx, p.hx), p.z + span(-p.hz, p.hz), span(0.3, 0.62), ['#bd8d5b', '#b08253', '#c99a67'][(rand() * 3) | 0], 0.5);
   // flowers in a field stand in rows of dark earth
@@ -381,7 +385,7 @@ function ground(): void {
         } }`);
   };
   // in tiles, so what is off screen is not drawn
-  const at = g.getIndex()!.array, TX = 8, TZ = 5, w = GW / TX, d = GD / TZ;
+  const at = g.getIndex()!.array, w = GROUND.tile, d = w, TX = GW / w, TZ = GD / d;
   for (let j = 0; j < TZ; j++) for (let i = 0; i < TX; i++) {
     const index: number[] = [];
     for (let b = j * d; b < (j + 1) * d; b++) for (let a = i * w; a < (i + 1) * w; a++) { const k = (b * GW + a) * 6; for (let q = 0; q < 6; q++) index.push(at[k + q]); }
@@ -775,7 +779,7 @@ export function buildWorld(more: () => void): void {
     return Math.abs(dx * c - dz * s) < b.hx + 0.1 && Math.abs(dx * s + dz * c) < b.hz + 0.1;
   });
   // the middle of the city, then the old town, and what lies around both of them
-  const AREAS: [number, number, number, number][] = [[54, 98, 18, 53], [-52, 44, -15, 40], [44, 54, -15, 40], [54, 98, -49, 18], [98, 147, -15, 53], [-52, 54, 40, 92], [54, 147, 53, 92], [-52, 46, BOUNDS.z0 - 5, -15]];
+  const AREAS: [number, number, number, number][] = [[54, 98, 18, 53], [-52, 44, -15, 40], [44, 54, -15, 40], [54, 98, -49, 18], [98, 147, -15, 53], [-52, 54, 40, 92], [54, 147, 53, 92], [4, 100, 92, 106], [-52, 46, BOUNDS.z0 - 5, -15]];
   /** `many`: how many tries on a square metre, around the player's house and everywhere else. */
   const pick = (many: [number, number], r: number, s0: number, s1: number): Spot[] => AREAS.flatMap(([x0, x1, z0, z1], k) => {
     const out: Spot[] = [], n = Math.round((x1 - x0) * (z1 - z0) * many[Math.min(1, k)]);

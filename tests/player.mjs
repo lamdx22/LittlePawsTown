@@ -182,6 +182,22 @@ export function robot(p) {
       await this.shut();
       return true;
     },
+    /** The next step of something on the farm, or of the house (`raise('house')`): pays for it, and leaves the carpenter to it. */
+    async raise(id) {
+      // sites are only offered to whoever is not too far away
+      await this.stand(...(id === 'house' ? [79.8, 37.4] : [56, 81.7]));
+      await this.near(`work_${id}`);
+      await this.press('Build', '.act'); await wait(0.25);
+      await this.press('Build,', '.act');
+      await until((id) => !!__paws.save.works.busy[id], 4, id);
+    },
+    /** The carpenter has worked long enough: whatever is being built stands in a moment. */
+    async finish() {
+      await p.evaluate(() => { for (const b of [...Object.values(__paws.save.city?.built ?? {}).filter((b) => b.done > Date.now())]) b.done = Date.now(); for (const b of Object.values(__paws.save.works?.busy ?? {})) b.until = Date.now(); });
+      await until(() => !Object.keys(__paws.save.works?.busy ?? {}).length, 6);
+    },
+    /** What has been standing for long: { coop: 2, house: 1 } */
+    stands: (done) => p.evaluate((d) => { Object.assign(__paws.save.works.done, d); }, done),
     async build(plot, name) {
       await this.use(`plot_${plot}`, 'Build here');
       await wait(0.25);

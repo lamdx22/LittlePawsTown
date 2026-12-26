@@ -3,7 +3,7 @@ import { browser, ensure, same } from '../player.mjs';
 
 const VI = /[ạảãàáâậầấẩẫăắằặẳẵóòọõỏôộổỗồốơờớợởỡéèẻẹẽêếềệểễúùụủũưựữửừứíìịỉĩýỳỷỵỹđ]/i;
 const unsaid = (p) => p.evaluate(() => __paws.unsaid());
-const PAGES = ['Basket', 'Map', 'Decorate', 'Today', 'My city', 'Menu'];
+const PAGES = ['Basket', 'Map', 'Decorate', 'Today', 'My farm', 'Menu'];
 
 /** Opens every page there is a button for, and what can be done nearby, and looks for English. */
 const round = (levels, more) => async (t) => {

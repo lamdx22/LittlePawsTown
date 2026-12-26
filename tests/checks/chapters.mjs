@@ -3,8 +3,6 @@ import { ensure, same } from '../player.mjs';
 
 const start = async (t, level) => { const p = await t.open({ level, off: ['story', 'guide'] }); return [p, async () => { await p.won(); await p.next(); }]; };
 const orders = async (p) => { while (!(await p.evaluate(() => __log.at(-1) === 'win'))) { await p.deliver(); await p.wait(0.35); } };
-/** Everything that has been built is finished at once. */
-const finish = (p) => p.evaluate(() => { for (const b of Object.values(__paws.save.city.built)) b.done = Math.min(b.done, Date.now()); });
 
 export default {
   'chapter 1': async (t) => { const [p, won] = await start(t, 1); await p.grow('carrot'); await p.sell(); await won(); },
@@ -48,7 +46,7 @@ export default {
     same(await placed(), 3, 'decorations');
     await p.store('Upgrades'); await p.evaluate(() => document.querySelector('.panel .item .btn').click()); await p.shut();
     ensure(Object.values((await p.save('upgrades'))).some((n) => n > 0), 'nothing was upgraded');
-    await p.build('g2'); await finish(p); await won();
+    await p.give({ carrot: 4 }); await p.raise('coop'); await p.finish(); await won();
   },
 
   'chapter 6': async (t) => {
@@ -82,9 +80,8 @@ export default {
   'chapter 9': async (t) => {
     const [p, won] = await start(t, 9);
     await p.evaluate(() => { __paws.save.bag.coins = 5000; __paws.save.bag.items = { jam: 3 }; });
-    for (const id of ['g1', 'g2', 'g3']) await p.build(id);
-    await p.use('plot_g2', 'Bring lunch'); same((await p.save('bag')).items.jam, 2, 'jam after lunch');
-    await finish(p); await p.until(() => __paws.save.city.rank === 1, 9);
+    await p.stands({ coop: 1 }); await p.give({ strawberry: 3 });
+    await p.raise('hives'); await p.raise('orchard'); await p.finish();
     await p.greet(4);
     await p.use('station_river', 'Train'); await p.evaluate(() => document.querySelector('.panel .item.link').click());
     await p.until(() => __paws.mode === 'train', 40); await p.until(() => __paws.mode !== 'train', 50);
@@ -94,20 +91,19 @@ export default {
   'chapter 10': async (t) => {
     const [p, won] = await start(t, 10);
     await p.evaluate(() => { __paws.save.bag.coins = 5000; });
-    await p.houses({ g1: 'cottage', g2: 'cottage2', g3: 'cottage', g4: 'townhouse', g5: 'cottage', g6: 'cottage2', m1: 'tallhouse' });
-    await p.until(() => __paws.save.city.rank >= 1, 15);
-    await p.give({ strawberry: 9 });
-    await p.build('m2', 'Flower shop'); await finish(p);
-    await p.press('My city', '.tools'); await p.press('Collect', '.panel'); await won();
+    await p.stands({ coop: 1, hives: 1, orchard: 1, tower: 1 }); await p.give({ wheat: 9, jam: 3 });
+    await p.raise('barn'); await p.raise('house'); await p.finish();
+    // eggs, honey and apples that have been waiting
+    await p.evaluate(() => { Object.assign(__paws.save.barnyard.stock, { coop: 6, hives: 3, orchard: 8 }); });
+    await p.stand(56, 81.7); for (const id of ['coop', 'hives', 'orchard']) await p.use(`barn_${id}`, 'Collect');
+    await won();
   },
 
   'chapter 11': async (t) => {
     const [p, won] = await start(t, 11);
     await p.evaluate(() => { __paws.save.bag.coins = 9000; });
-    await p.houses(Object.fromEntries(['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'm1', 'm2', 'm3', 'm4', 'm5'].map((id, i) => [id, ['cottage', 'cottage2', 'townhouse', 'tallhouse'][i % 4]])));
-    await p.until(() => __paws.save.city.rank === 2, 15);
-    await p.give({ strawberry: 9, carrot: 12, trout: 5, cake: 5, pie: 5 });
-    await p.build('greenhouse', 'Glasshouse'); await finish(p);
+    await p.stands({ coop: 1, hives: 1, orchard: 1, tower: 1, barn: 1, house: 1 }); await p.give({ wheat: 10, cake: 3 });
+    await p.raise('windmill'); await p.raise('house'); await p.finish();
     await p.use('balloon0', 'Balloon'); await p.evaluate(() => document.querySelector('.panel .item.link').click());
     await p.until(() => __paws.mode === 'balloon', 8); await p.until(() => !__paws.mode, 50);
     await won();
@@ -116,12 +112,11 @@ export default {
   'chapter 12': async (t) => {
     const p = await t.open({ level: 12, off: ['guide'] });
     await p.evaluate(() => { __paws.save.story.home = true; });
-    await p.houses(Object.fromEntries(['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'h1', 'h2', 'h3', 'greenhouse'].map((id) => [id, id === 'greenhouse' ? id : 'cottage'])));
+    await p.stands({ coop: 2, hives: 2, orchard: 1, tower: 1, barn: 2, greenhouse: 1, windmill: 1, house: 3 });
     for (let i = 0; i < 40 && await p.click('Skip', '.strip'); i++) await p.wait(0.1);
     await p.greet(8);
-    await p.evaluate(() => { __paws.save.stats.earned = (__paws.save.stats.earned ?? 0) + 1500; });
     await p.won(60); await p.until(() => document.querySelector('.panel .end'), 8);
-    same(await p.words('.panel h1'), ['A city of your own!'], 'the last page');
+    same(await p.words('.panel h1'), ['A town full of friends!'], 'the last page');
     same((await p.save('story')).sister, true, 'Marigold moved in');
   },
 };

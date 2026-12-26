@@ -94,5 +94,5 @@ export function paintPlan(canvas: HTMLCanvasElement): void {
   for (const h of TOWN_HOUSES) model(h.m, h.x, h.z, h.roof);
   for (const l of LOTS) { const h = houseOf(l); model(l.m, h.x, h.z, l.roof || '#2f8f97'); }
   for (const h of OTHERS) house(...h);
-  for (const h of mapHouses.all().flatMap((f) => f())) model(h.m, h.x, h.z, h.roof);
+  for (const h of mapHouses.all().flatMap((f) => f())) if (h.size) house(h.x, h.z, ...h.size, h.roof); else model(h.m, h.x, h.z, h.roof);
 }

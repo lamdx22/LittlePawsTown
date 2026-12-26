@@ -14,23 +14,29 @@ export type CropId = keyof typeof TABLE;
 export const CROPS: Record<CropId, Crop> = TABLE;
 export const CROP_IDS = Object.keys(CROPS) as CropId[];
 
-/** Garden beds by the level of the `beds` upgrade. */
-export const BEDS = [6, 9, 12, 16];
-/** Column and row of every bed (core/yards.ts): the first six lie together near the path, then the garden grows away from the house and at last to the back. */
-export const LAYOUT = [[0, 3], [0, 2], [0, 1], [1, 1], [1, 2], [1, 3], [2, 3], [2, 2], [2, 1], [3, 1], [3, 2], [3, 3], [3, 0], [2, 0], [1, 0], [0, 0]];
+/** Beds by the level of the `beds` upgrade, and what each step costs. */
+export const BEDS = [6, 9, 12, 16, 20, 24, 28, 32];
+export const BED_COSTS = [60, 160, 320, 480, 700, 900, 1200];
+/** Column and row of every bed (core/farmland.ts): the first six lie together by the way, then the field grows down to the way across and over to the hens. */
+export const LAYOUT = [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2], [2, 0], [2, 1], [2, 2], [0, 3], [1, 3], [2, 3], ...[3, 4, 5, 6, 7].flatMap((c) => [0, 1, 2, 3].map((r) => [c, r]))];
 /**
- * What stands where nobody has dug yet: a corner to rest in, with tall flowers behind it. Measured from the gate, like the beds.
- * `until`: the level of the `beds` upgrade that needs its place: 1 takes the third column, 2 the fourth, 3 the row at the back.
+ * What stands where nobody has dug yet. `until`: the level of the `beds` upgrade that needs its place: 1 takes the third column,
+ * 2 the row in front, 3 to 7 the other columns. The scarecrow moves house each time.
  */
-export const NOOK: (Piece & { until: number; wall?: string })[] = [
-  { name: 'picnic', x: -7.2, z: -1.75, r: 0.15, s: 0.95, until: 1 },
-  { name: 'lilypond', x: -7.2, z: -3.55, r: 0, s: 0.8, until: 1 },
-  { name: 'hydrangea', x: -7.05, z: -5.3, r: 0.3, s: 0.95, dye: PETAL.violet, until: 1 },
-  { name: 'swing', x: -8.75, z: -4.7, r: 0.22, s: 1, dye: PETAL.teal, until: 2 },
-  { name: 'hydrangea', x: -9, z: -3.1, r: 1.2, s: 0.9, dye: PETAL.pink, until: 2 },
-  { name: 'hydrangea', x: -8.85, z: -1.6, r: 2, s: 1, dye: PETAL.blue, until: 2 },
-  { name: 'trellis', x: -8.7, z: -7.3, r: 0, s: 1, dye: PETAL.pink, until: 3 },
-  { name: 'sunflowers', x: -7, z: -7.2, r: 0, s: 1, until: 3 },
-  { name: 'trellis', x: -5.35, z: -7.3, r: 0, s: 1, dye: PETAL.cream, until: 3 },
-  { name: 'barrow', x: -3.95, z: -6.4, r: 0.15, s: 1, dye: PETAL.red, wall: PETAL.teal, until: 3 },
+export const NOOK: (Piece & { from?: number; until: number; wall?: string })[] = [
+  ...[[65.9, 75.2], [64.3, 75.2], [64.3, 75.2], [62.7, 75.2], [61.1, 75.2], [59.5, 75.2], [57.9, 75.2]].map(([x, z], i) => ({ name: 'scarecrow', x, z, r: 0.25, s: 1, from: i, until: i + 1 })),
+  { name: 'barrow', x: 65.8, z: 77.1, r: 0.4, s: 1, dye: PETAL.red, wall: PETAL.teal, until: 1 },
+  { name: 'sunflowers', x: 68.9, z: 78.6, r: 0, s: 1, until: 2 },
+  { name: 'sunflowers', x: 67.4, z: 78.6, r: 0, s: 1, until: 2 },
+  { name: 'hydrangea', x: 65.9, z: 78.6, r: 0.4, s: 1, dye: PETAL.blue, until: 2 },
+  { name: 'haybale', x: 63.9, z: 77.6, r: 0.4, s: 1, until: 3 },
+  { name: 'sunflowers', x: 64.2, z: 73.6, r: 0, s: 1, until: 3 },
+  { name: 'sunflowers', x: 62.6, z: 73.6, r: 0, s: 1, until: 4 },
+  { name: 'hydrangea', x: 62.5, z: 78.5, r: 1.2, s: 0.95, dye: PETAL.pink, until: 4 },
+  { name: 'sunflowers', x: 61, z: 78.6, r: 0, s: 1, until: 5 },
+  { name: 'hydrangea', x: 61, z: 73.7, r: 2, s: 0.95, dye: PETAL.violet, until: 5 },
+  { name: 'haybale', x: 59.6, z: 77.8, r: 1.1, s: 0.95, until: 6 },
+  { name: 'sunflowers', x: 59.4, z: 73.6, r: 0, s: 1, until: 6 },
+  { name: 'hydrangea', x: 57.8, z: 78.4, r: 0.6, s: 1, dye: PETAL.yellow, until: 7 },
+  { name: 'hydrangea', x: 57.8, z: 73.8, r: 1.6, s: 0.95, dye: PETAL.cream, until: 7 },
 ];

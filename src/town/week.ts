@@ -40,6 +40,6 @@ export const isOn = (id: string): boolean => plan().id === id;
 
 /** Something else to do that is not a shift, for every day. `item`: the picture is a thing from the basket. */
 export const PASTIMES: { name: string; text: string; img: ItemId | 'rod' | 'up_stall'; at: string; from: number }[] = [
-  { name: 'Tend the garden', text: 'Plant, water, harvest', img: 'carrot', at: 'farm', from: 0 },
+  { name: 'Tend the farm', text: 'Plant, water, harvest', img: 'carrot', at: 'farm', from: 0 },
   { name: 'Mind your stall', text: 'Sell what you grew and cooked', img: 'up_stall', at: 'stall', from: 0 },
 ];

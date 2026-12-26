@@ -33,7 +33,7 @@ export const JOBS: Job[] = [
   { id: 'greet', from: 2, stat: 'greeted', n: 3, text: 'Say hello to 3 people in the city', img: 'face_sheep', at: 'citizens' },
   { id: 'ride', from: 2, stat: 'rides', n: 1, text: 'Take the little train', img: 'train', at: 'station' },
   { id: 'fly', from: 5, stat: 'flights', n: 1, text: 'Fly in the balloon', img: 'balloon', at: 'balloon' },
-  { id: 'build', from: 8, stat: 'built', n: 1, text: 'Start a new building', img: 'lot', at: 'plot' },
+  { id: 'gather', from: 5, stat: 'gathered', n: 6, text: 'Collect 6 things your farm gives', img: 'egg', at: 'produce' },
   { id: 'serve', from: 1, stat: 'served_tea', n: 3, text: 'Serve tea to 3 guests', img: 'cup_berry', at: 'teastand' },
   { id: 'bouquet', from: 1, stat: 'served_flowers', n: 1, text: 'Tie a bouquet', img: 'bouquet', at: 'flowercart' },
   { id: 'bake', from: 2, stat: 'served_cake', n: 1, text: 'Decorate a cake', img: 'cake_party', at: 'caketable' },
@@ -51,11 +51,13 @@ export const CRAZE = 1.5;
 export const CRAZE_SAYS: Partial<Record<ItemId, string>> = {
   carrot: 'Everybody has soup on the stove today.', strawberry: 'It is a day for picnics.', wheat: 'The whole street is baking bread.', pumpkin: 'Lantern carving in the square!',
   minnow: 'Pip has the ferry crew for lunch.', trout: 'It is Friday somewhere.', jam: 'Pancakes for breakfast, all over town.', cake: 'It is somebody\'s birthday. We forgot whose.', pie: 'It smells of autumn, and now they all want pie.', stew: 'A cool wind today. Everybody wants something warm.',
+  egg: 'Breakfast all day long, by popular demand.', apple: 'An apple a day, says the doctor. Today is the day.', honey: 'Half the town has a sore throat. The other half wants some, too.', milk: 'Everybody ran out of milk at once.',
+  tart: 'Three aunts are visiting three nephews.', pancakes: 'Somebody dreamt of pancakes and told everybody.',
 };
 
 /** Who says good morning on a new day. */
 export const MORNING: [string, string][] = [
-  ['bunny', 'Good morning! I put your gift behind the gift button. And I looked at your garden: it missed you.'],
+  ['bunny', 'Good morning! I put your gift behind the gift button. And I looked at your farm: it missed you.'],
   ['raccoon', 'Morning! Parcel for you, behind the gift button. It rattles. I did not shake it. Much.'],
   ['frog', 'Good morning, good morning! It is a new day, there is a new gift, and I have a new song.'],
   ['mouse', 'Good morning. Fresh notices are on the board, and your gift is ready. I put it down in the schedule.'],

@@ -36,9 +36,9 @@ export interface Errand {
 }
 export const errands = slot<Errand>();
 
-/** Items the player can come by. The town never asks for something nobody can make. */
-export const makes = slot<ItemId[]>();
-export const canMake = (id: ItemId): boolean => makes.all().some((m) => m.includes(id));
+/** Items the player can come by: a list, or a question about one of them when that changes. The town never asks for something nobody can make. */
+export const makes = slot<ItemId[] | ((id: ItemId) => boolean)>();
+export const canMake = (id: ItemId): boolean => makes.all().some((m) => (Array.isArray(m) ? m.includes(id) : m(id)));
 
 /** The garden, for whoever brings something for it: so many beds are sown and watered, as far as there is room. */
 export const gardens = slot<(crop: ItemId, beds: number) => void>();
@@ -117,7 +117,7 @@ export const mapPins = slot<() => MapPin[]>();
 export interface MapMover { x: number; z: number; heading: number; long: number; colour: string }
 export const mapMovers = slot<() => MapMover[]>();
 /** Houses that were not there from the beginning. The plan is painted again when `skyline` in core/view.ts goes up. */
-export const mapHouses = slot<() => { m: string; x: number; z: number; roof: string }[]>();
+export const mapHouses = slot<() => { m: string; x: number; z: number; roof: string; /** half its width and depth, when it is not one of the houses in core/citymap.ts */ size?: [number, number] }[]>();
 
 /** Where in the player's room something of a module can lie. */
 export type RoomSpot = 'table' | 'shelf' | 'wall';

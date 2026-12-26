@@ -16,7 +16,7 @@ import { vi } from './vi';
 import './style.css';
 
 const HELLO = 'Welcome home!';
-const TEXT = 'Grandpa left you his house, his garden, and a little stall by the square. The whole street has been looking out for you.';
+const TEXT = 'Grandpa left you his house, his farm, and a little stall by the square. The whole street has been looking out for you.';
 
 const welcome = slice('welcome', () => ({ seen: false }), { keep: true });
 /** Nobody has ever played here. */
