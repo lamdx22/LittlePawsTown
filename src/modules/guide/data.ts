@@ -16,19 +16,12 @@ export interface Step {
   /** true once the player has done it, taught or not */
   done(): boolean;
 }
-const did = (...names: string[]) => (): boolean => names.some((n) => stat(n) > 0);
+/** One of these counters has come so far: 'sold' once, 'sold:3' three times. */
+export const did = (...names: string[]) => (): boolean => names.some((n) => { const [name, times = '1'] = n.split(':'); return stat(name) >= +times; });
 const gauge = (name: string) => (): boolean => (gauges.all().find((g) => g.stat === name)?.now?.() ?? 0) > 0;
 
+/** From the second chapter on. What comes before is in missions.ts. */
 export const STEPS: Step[] = [
-  { id: 'walk', in: 0, who: 'bunny', img: 'face_bunny', text: 'Drag anywhere to walk, or tap the spot you want to go to. Try it!', done: did('strolled', 'planted', 'harvest') },
-  { id: 'plant', in: 0, who: 'bunny', img: 'seed_carrot', at: 'farm', text: 'Your garden is right here, beside the house. Stand at a bed and press Plant. Keep holding, and you do one bed after the other.', done: did('planted', 'harvest') },
-  { id: 'water', in: 0, who: 'bunny', img: 'can', at: 'farm', text: 'Dry seeds only sleep. Press Water at every bed you planted, and look at them wake up.', done: did('watered', 'harvest') },
-  { id: 'harvest', in: 0, who: 'bunny', img: 'carrot', at: 'farm', text: 'Now the garden works for you. Carrots take a few seconds. When they are big and wobble, press Harvest.', done: did('harvest') },
-  { id: 'stock', in: 0, who: 'bear', img: 'up_stall', at: 'stall', text: 'Bring the carrots to your stall on Market Square, right behind your house. Press Your stall, then tap the carrots to lay them on a tray.', done: did('stocked', 'sold') },
-  { id: 'sell', in: 0, who: 'bear', img: 'up_stall', at: 'stall', text: 'Now let them look. Neighbours come by on their own. A fair price sells well, a high price only now and then.', done: did('sold') },
-  { id: 'gift', in: 0, who: 'raccoon', img: 'giftbox', text: 'Psst! Press the present at the top: it is the page of your day. There is a gift on it, and whatever the town is up to.', done: did('gifts') },
-  { id: 'seeds', in: 0, who: 'bear', img: 'seed_carrot', at: 'shop', text: 'Running out of seeds? I sell them, right in front of the red roof. Stand next to me and press Store.', done: did('bought') },
-
   { id: 'mail', in: 1, who: 'raccoon', img: 'letter', at: 'mail', text: 'I left a letter in the mailbox at your gate. It smells of the sea. Go and have a look!', done: did('letters') },
   { id: 'order', in: 1, who: 'mouse', img: 'strawberry', at: 'order', text: 'See the picture over a neighbour\'s head? Bring them just that. They pay half as much again as the stall does.', done: did('delivered') },
   { id: 'shift', in: 1, who: 'sheep', img: 'cup_berry', at: 'teastand', text: 'I have two paws and five guests, dear. Go to my tea stand and press Serve tea: every guest holds up a card, and you make what is on it.', done: did('served') },

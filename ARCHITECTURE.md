@@ -33,7 +33,8 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | `orders` | đơn hàng của cư dân (cần `neighbours`) | `orders/index.ts` |
 | `store` | cửa hàng của Bruno | mỗi module tự khai món mình bán |
 | `upgrades` | thẻ nâng cấp (cần `store`) | module nào được nâng cấp thì khai ở đó |
-| `trade` | buổi sáng đầu tiên: nhận chìa khoá, chọn và làm thử một nghề; đổi nghề ở cửa hàng (cần `store`) | `trade/data.ts`; ba màn làm thử ở `trade/morning.ts` |
+| `welcome` | màn chào mừng, chỉ hiện một lần với người chơi mới | `welcome/index.ts` |
+| `trade` | buổi sáng đầu tiên: nhận chìa khoá, làm thử nghề mặc định (hoặc chọn một nghề, khi `START.trade` là `null`); đổi nghề ở cửa hàng (cần `store`) | `trade/data.ts`; ba màn làm thử ở `trade/morning.ts` |
 | `tea` | ca làm ở quầy trà: pha đúng ly khách gọi | `tea/data.ts` |
 | `flowers` | ca làm ở xe hoa: bó hoa, thắt nơ, viết thiệp | `flowers/data.ts` |
 | `cake` | ca làm ở bàn bánh: đánh bột, nướng, phết kem, trang trí | `cake/data.ts` |
@@ -42,7 +43,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | `chapters` | 12 chương, mục tiêu, thắng / chơi lại | `chapters/data.ts` |
 | `map` | bản đồ nhỏ ở góc màn hình (`map/mini.ts`) và bản đồ lớn, chạm để đi tới | `core/map.ts`; cách vẽ bản đồ nhỏ ở `map/plan.ts` |
 | `story` | kịch bản: cảnh thoại, thư của ông, nhật ký | `story/data.ts` |
-| `guide` | mẹo hướng dẫn từng bước, dấu chân dẫn đường, trang "How to play" | `guide/data.ts` |
+| `guide` | nhiệm vụ khởi đầu có thưởng, mẹo hướng dẫn từng bước, dấu chân dẫn đường, trang "How to play" | nhiệm vụ ở `guide/missions.ts`; mẹo ở `guide/data.ts` |
 | `daily` | trang "Today": quà, hôm nay muốn làm gì, 3 việc nhỏ, món được ưa chuộng | `daily/data.ts`; lịch trong tuần ở `town/week.ts` |
 | `wishtree` | cây điều ước, tưới mỗi ngày một lần | `wishtree/data.ts` |
 | `finds` | kỷ vật rải trong thung lũng, bộ sưu tập 12 món | `finds/data.ts` |
@@ -95,6 +96,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Hoạt động theo ngày trong tuần | `town/week.ts` |
 | Chương, mục tiêu | `chapters/data.ts`, kèm một phần cùng thứ tự trong `story/data.ts` |
 | Lời thoại, thư, câu tán gẫu | `story/data.ts` |
+| Nhiệm vụ khởi đầu | `MISSIONS` trong `guide/missions.ts`: mỗi nghề một danh sách; người chơi đang làm nghề gì thì đọc ở `town/role.ts` |
 | Mẹo hướng dẫn, trang "How to play" | `STEPS` và `PAGES` trong `guide/data.ts` |
 | Quà hằng ngày, việc trên bảng tin | `GIFTS` và `JOBS` trong `daily/data.ts` |
 | Lời chúc trên cây điều ước | `WISHES` trong `wishtree/data.ts` |
@@ -263,6 +265,8 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 
 - Cây và bụi ngoài kế hoạch được rải tự động (`WOODS` trong `city.ts`). Hàm `room` ở đó quyết định chỗ nào còn trống: tránh đường, lối đi,
   vòng xe đạp, ga tàu, bến khinh khí cầu, nhà và lô đất. Thêm một loại công trình cần chỗ trống thì thêm một điều kiện vào hàm này.
+- Mỗi khu rừng có dãy số ngẫu nhiên riêng (`dice` trong `WOODS`, đặt lại bằng `strewFrom` của `core/world.ts`), nên thêm đồ vào một sân không làm
+  cây ở nơi khác đổi chỗ. Một khu rừng che mất thứ gì thì đổi số `dice` của riêng khu đó.
 - Thứ xa quá `HAZE` (trong `core/world.ts`) đã chìm hẳn trong sương nên không vẽ nữa.
 
 ### Nút hành động
@@ -294,6 +298,8 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 - Khuôn viên của mèo khép kín (`closed`: không có cổng sau): vườn bên trái nhà (`left` là bề rộng phía đó), bãi cỏ có cây và ghế bên phải.
   Sáu nhà hàng xóm quanh đó là các dòng ngay dưới nó trong `LOTS`: hai dãy, ở giữa là một lối nhỏ, và một nhà cạnh bờ sông. Thêm hay bớt một nhà là thêm hay bớt một dòng.
   Khoảng trống bên cạnh nhà quyết định ở đó có gì: trên 1,9 m thì có cây, trên 2,2 m thì có thêm món ghi ở `beside`. Chỗ của từng luống là `bedAt` trong `yards.ts`, thứ tự mở luống là `LAYOUT` trong `farm/data.ts`.
+- Chỗ chưa đào luống không để trống: `NOOK` trong `farm/data.ts` ghi món nào đứng ở đâu và nhường chỗ ở cấp nâng cấp nào (`until`); module `farm`
+  đặt và cất chúng. Phần cố định của sân (bàn trà, dây đèn, cẩm tú cầu bên phải) nằm trong `core/yards.ts`.
 - Bên kia phố, đối diện nhà mèo, là một dãy ba nhà quay mặt vào phố, nên ta thấy lưng nhà. Trong `LOTS`, nhà như vậy có `front` nhỏ hơn `z`;
   hàm `facing` trong `core/map.ts` trả về 1 hoặc -1, mọi chỗ tính theo khuôn viên đều nhân với nó. Mặt lưng là model riêng: `cottage_back`,
   `cottage2_back` (hàm `build_backs` trong `build_city.py`). Giữa hai nhà có lối đi thẳng từ vạch sang đường trước cổng nhà mèo tới Daisy Green.

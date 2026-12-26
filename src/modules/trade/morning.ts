@@ -13,7 +13,7 @@ import { NPCS } from '../../town/people';
 import type { NpcId } from '../../town/people';
 import { Play } from '../../town/scene';
 import type { Role } from '../../town/scene';
-import { CARDS, EARLY, FISH, HELLO, IDS, KEY, MISSED, SAYS, TRADES } from './data';
+import { CARDS, EARLY, FISH, HANDOVER, HELLO, IDS, KEY, MISSED, SAYS, TRADES } from './data';
 import type { Said, TradeId } from './data';
 import './style.css';
 
@@ -151,8 +151,8 @@ function scenery(s: THREE.Scene): (dt: number) => void {
   return (dt) => { t += dt; map.offset.set(t * 0.012, Math.sin(t * 0.5) * 0.02); foam.position.z = 0.555 + Math.sin(t * 1.3) * 0.015; };
 }
 
-/** Plays the morning. `chosen` when a trade was tried out to the end, with what goes into the basket; `left` when the player went out before. */
-export function firstMorning(on: { chosen(id: TradeId, kept: boolean): void; left(): void }): void {
+/** Plays the morning. `start`: what it is going to be; null lets the player choose. `chosen` when a trade was tried out to the end, with what goes into the basket; `left` when the player went out before. */
+export function firstMorning(start: TradeId | null, on: { chosen(id: TradeId, kept: boolean): void; left(): void }): void {
   let over = false;
   const always = new Map<string, (dt: number) => void>();
   const play = new Play({ frame: MEET, haze: [16, 52], leave: () => leave(), tick: (dt) => { for (const f of [...always.values()]) f(dt); } });
@@ -510,7 +510,7 @@ export function firstMorning(on: { chosen(id: TradeId, kept: boolean): void; lef
     cat.strike('cheer');
     await stage.wait(1.0);
 
-    const id = await new Promise<TradeId>((start) => {
+    const id = start ?? await new Promise<TradeId>((start) => {
       let pick: TradeId = 'farmer', seen = false;
       const draw = (): void => {
         play.tip(voice('raccoon'), CARDS, el('div', { class: 'answers trades' }, ...IDS.map((k) => el('button', { class: k === pick ? 'answer on' : 'answer', 'aria-pressed': `${k === pick}`, onclick: () => { sfx('tap'); pick = k; seen = true; visit(); draw(); } }, icon(TRADES[k].icon), el('span', {}, el('b', {}, TRADES[k].name), el('small', {}, TRADES[k].job))))),
@@ -526,6 +526,12 @@ export function firstMorning(on: { chosen(id: TradeId, kept: boolean): void; lef
       stage.frame = above(MEET);
       draw();
     });
+    if (start) {
+      await told([['raccoon', HANDOVER[start]]]);
+      const [x, z, r] = SPOT[start];
+      stage.shade(x + 0.5, 0.3, 4);
+      void play.go(cat, [[x, z]], 5).then(() => { cat.heading = r; });
+    }
     always.delete('key');
     stage.frame = LOOK[id];
     key.visible = false;

@@ -66,7 +66,7 @@ export function toast(text: string, ms = 2400): void {
   toastTimer = window.setTimeout(() => toastEl?.remove(), ms);
 }
 /** A vine with flowers, drawn under the big title. */
-const GARLAND = ((): string => {
+export const GARLAND = ((): string => {
   const flower = (x: number, y: number, r: number, c: string): string => Array.from({ length: 6 }, (_, i) => `<ellipse cx="${x}" cy="${y - r}" rx="${r * 0.52}" ry="${r * 0.8}" fill="${c}" transform="rotate(${i * 60} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${r * 0.55}" fill="#ffd34d"/>`;
   const leaf = (x: number, y: number, a: number): string => `<path d="M0 0q8-9 17 0q-9 8-17 0" fill="#a8d65c" transform="translate(${x} ${y}) rotate(${a})"/>`;
   const vine = 'M12 20C40 44 78 6 118 26S180 40 200 28S262 6 282 26S360 44 388 20';

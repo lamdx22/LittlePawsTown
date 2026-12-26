@@ -48,7 +48,7 @@ export function robot(p) {
     wait, click, words, until,
     async ready(morning = false) {
       await until(() => window.__paws?.save.progress.chapter >= 0, 60);
-      if (!morning) await p.evaluate(() => { if (__paws.save.letter) __paws.save.letter.open = true; });
+      if (!morning) await p.evaluate(() => { const { letter, welcome } = __paws.save; if (welcome) welcome.seen = true; if (letter) letter.open = true; });
       await wait(0.6);
     },
     /** A copy of the save, or of one module's part of it. */

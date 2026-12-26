@@ -18,8 +18,9 @@ import { bag, give, pay } from '../../town/bag';
 import { row, tick } from '../../town/cells';
 import { befriend } from '../../town/friends';
 import { chapter } from '../../town/progress';
+import { role } from '../../town/role';
 import { gardens, gauges, prologue, smallTalk, storeTabs } from '../../town/slots';
-import { FREED, IDS, REMEMBER, TRADES } from './data';
+import { FREED, IDS, REMEMBER, START, TRADES } from './data';
 import type { TradeId } from './data';
 import { firstMorning } from './morning';
 
@@ -51,17 +52,25 @@ const TITLE = 4.4;
 
 /** Nobody has worked here yet, so somebody comes to the gate with a key. */
 const expected = (): boolean => !letter.open && !trade.career && chapter() === 0;
+function begin(id: TradeId): void {
+  role.id = trade.career = letter.first = id;
+  // what was watered that morning is what grows in the garden now
+  if (id === 'farmer') { for (const sow of gardens.all()) sow('carrot', WATERED); putSign(); }
+}
 function morning(): void {
-  firstMorning({
-    left() { letter.open = true; touch(); toast('Bruno\'s store has trades to choose from, later on'); },
+  firstMorning(START.trade, {
+    left() {
+      letter.open = true;
+      // whoever has nothing to choose is what they are, scene or no scene
+      if (START.trade) begin(START.trade); else toast('Bruno\'s store has trades to choose from, later on');
+      touch();
+    },
     chosen(id, kept) {
       letter.open = true;
-      trade.career = letter.first = id;
+      begin(id);
       letter.freed = id === 'angler' && !kept;
       const t = TRADES[id], gift: [string, number, string, string] | null = id === 'farmer' ? ['seed_carrot', 4, '4 more carrot seeds', 'From Mochi\'s own tin'] : id === 'baker' ? ['cake', 1, 'Half a cake', 'It sells well at your stall'] : kept ? ['trout', 1, 'One speckled trout', 'It sells well at your stall'] : null;
       if (gift) give(gift[0], gift[1]); else befriend('frog', 4);
-      // what was watered that morning is what grows in the garden now
-      if (id === 'farmer') { for (const sow of gardens.all()) sow('carrot', WATERED); putSign(); }
       touch();
       sfx('win');
       openPanel(`You are ${id === 'angler' ? 'an' : 'a'} ${t.name.toLowerCase()} now`, (b) => {
@@ -94,7 +103,7 @@ export const tradeModule: GameModule = {
             const t = TRADES[id];
             return row(t.icon, t.name, t.text, trade.career === id ? tick() : button(cost ? price(cost) : 'Choose', () => {
               if (cost && !pay(cost)) return;
-              trade.career = id;
+              role.id = trade.career = id;
               touch();
               sfx('win');
               redraw();
@@ -103,11 +112,12 @@ export const tradeModule: GameModule = {
       },
     }, 20);
   },
-  reset() { since = 0; if (!trade.career && letter.first) trade.career = letter.first; putSign(); },
+  reset() { since = 0; if (!trade.career && letter.first) trade.career = letter.first; role.id = trade.career; putSign(); },
   tick(dt) {
     if (letter.open || !flow.playing) return;
     // whoever has worked here before knows what they like doing
     if (!expected()) { letter.open = true; return; }
-    if ((since += dt) > TITLE && !miniOpen() && !panelOpen() && !currentMode()) morning();
+    if (currentMode()) return;
+    if ((since += dt) > TITLE && !miniOpen() && !panelOpen()) morning();
   },
 };

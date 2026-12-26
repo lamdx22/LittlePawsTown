@@ -30,6 +30,14 @@ export const HELLO: Said[] = [
   ['raccoon', 'There you are! I am Jasper, the postman. I have been carrying letters about you for years.'],
   ['raccoon', 'Your Grandpa told me to put this one into your own paws. Go on, open it!'],
 ];
+/** What a new player begins with. null: Grandpa's letter holds three cards to choose from, and any of them can be tried. */
+export const START: { trade: TradeId | null } = { trade: 'farmer' };
+/** Said over the key, when there is nothing to choose. */
+export const HANDOVER: Record<TradeId, string> = {
+  farmer: 'A key, and a note: “The garden first. It has slept long enough.” Mochi is there with the can already. Off you go!',
+  baker: 'A key, and a note: “Ask Truffle about the cake. Bring a spoon.” I would not keep a cake waiting. Off you go!',
+  angler: 'A key, and a note: “Biscuit knows where they bite.” I hear splashing down at the brook. Off you go!',
+};
 export const CARDS = 'A key, and three cards. What you do this morning, he says, is up to you.';
 
 export const SAYS: Record<TradeId, { who: NpcId; how: string; again: string; done: Said[] }> = {

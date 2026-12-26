@@ -192,6 +192,16 @@
 #ui .aside { position: absolute; right: 1em; top: .55em; padding: 0 .3em; color: var(--soft); font-weight: 800; font-size: .88em; }
 #ui .aside::before { content: ''; position: absolute; inset: -.8em; }
 #ui .strip.tip .words { background: #f4fae6; }
+/* a job with a prize: its name, how far one is, and what it brings */
+.job { display: flex; flex-wrap: wrap; align-items: center; gap: .1em .55em; line-height: 1.15; }
+.job strong { font: 800 1.2em/1.15 Baloo, sans-serif; }
+.job .won-mark { color: var(--leaf2); font-weight: 800; font-variant-numeric: tabular-nums; }
+.prize-tag { display: inline-flex; align-items: center; gap: .15em; margin-left: auto; padding: .08em .5em; border-radius: 1em; background: #ffe9ae; color: #59390a; font-weight: 800; white-space: nowrap; }
+.prize-tag img { width: 1.5em; height: 1.5em; object-fit: contain; }
+.prize-tag .coin { width: 1.1em; height: 1.1em; }
+#ui .strip.won .words { background: #dff0bd; }
+.strip.won .won-mark { width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--leaf); display: inline-grid; place-items: center; animation: more .4s ease-out; }
+.strip.won .won-mark::after { content: ''; width: .32em; height: .6em; margin-top: -.12em; border: solid #fff; border-width: 0 .17em .17em 0; rotate: 42deg; }
 
 @keyframes in { from { opacity: 0; scale: .92; } }
 @keyframes rise { from { transform: translateY(100%); } }

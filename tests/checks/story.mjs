@@ -16,7 +16,7 @@ const wonAfter = async (p, least, most) => { await p.until(() => window.__won, 3
 export default {
   'a new player: the morning comes, can be left, and then somebody speaks': async (t) => {
     const p = await t.open({ size: [390, 760], morning: true, touch: true });
-    await p.until(() => document.querySelector('.scene-foot .words'), 15);
+    await p.press('Start', '.welcome'); await p.until(() => document.querySelector('.scene-foot .words'), 15);
     await p.press('Leave'); await p.until(() => !document.querySelector('.stage, .staged'), 5);
     await p.until(() => { const s = document.querySelector('.strip'); return s && !s.hidden && s.textContent.length > 10; }, 9);
     const [x, z] = await p.where(); await p.keyboard.down('ArrowRight'); await p.wait(1); await p.keyboard.up('ArrowRight');

@@ -33,9 +33,11 @@ import { tradeModule } from './trade';
 import { trafficModule } from './traffic';
 import { trainModule } from './train';
 import { upgradesModule } from './upgrades';
+import { welcomeModule } from './welcome';
 import { wishtreeModule } from './wishtree';
 
 export const MODULES: GameModule[] = [
+  welcomeModule,
   bagModule,
   chaptersModule,
   farmModule,

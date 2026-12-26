@@ -1,0 +1,35 @@
+// The first days: the small jobs with a prize, done one after the other, and left alone by who has played before
+import { ensure, same } from '../player.mjs';
+
+const shown = (p) => p.evaluate(() => { const s = document.querySelector('.strip.tip:not([hidden])'); return s && !document.querySelector('.panel') ? s.querySelector('.job strong')?.textContent ?? '' : ''; });
+/** The strip names this job now. */
+const asks = (p, title) => p.until((t) => { const s = document.querySelector('.strip.tip:not(.won):not([hidden])'); return s?.querySelector('.job:not([hidden]) strong')?.textContent === t; }, 12, title).catch(async () => same(await shown(p), title, 'the job on the strip'));
+const purse = (p) => p.evaluate(() => __paws.save.bag.coins);
+
+export default {
+  'a gardener does all nine of them': async (t) => {
+    const p = await t.open({ level: 1, off: ['story'], size: [390, 760], scale: 1, touch: true });
+    await asks(p, 'Take a few steps'); const before = await purse(p); await p.keyboard.down('ArrowRight'); await p.wait(1); await p.keyboard.up('ArrowRight');
+    await asks(p, 'Plant three beds'); same(await purse(p), before + 2, 'coins after the first'); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Plant');
+    await asks(p, 'Water them'); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Water');
+    await asks(p, 'Say hello to a neighbour'); await p.talk('bunny', 'Talk'); await p.wait(0.3); await p.shut();
+    await asks(p, 'Pick four carrots'); await p.use('bed3', 'Plant'); await p.use('bed3', 'Water'); await p.wait(0.3);
+    await p.evaluate(() => { for (const b of __paws.save.farm.beds) if (b) b.t += 60; }); for (const i of [0, 1, 2, 3]) await p.use(`bed${i}`, 'Harvest');
+    await asks(p, 'Lay out your stall'); await p.sell(); await asks(p, 'Sell three carrots');
+    await p.won(); await p.next(); await asks(p, 'Buy seeds from Bruno'); await p.buy('Carrot seeds', 1);
+    await asks(p, 'Open today\'s gift');
+    // the list of all of them, by a touch on the strip
+    await p.evaluate(() => document.querySelector('.strip .words').click()); await p.until(() => document.querySelector('.first-days'), 4); same(await p.locator('.first-days .over').count(), 8, 'jobs that are ticked off'); await p.shut();
+    const last = await p.save('bag'); await p.press('Today', '.tools'); await p.wait(0.4); await p.press('Open today\'s gift', '.panel'); await p.wait(0.4); await p.shut();
+    await p.until(() => __paws.save.guide.settled, 9); const now = await p.save('bag'); ensure(now.coins >= last.coins + 35, `only ${now.coins - last.coins} coins for the last job and for all of them`);
+    same((await p.save('guide')).won.length, 9, 'prizes');
+  },
+  'whoever knows it all can say so': async (t) => {
+    const p = await t.open({ level: 1, off: ['story'], size: [844, 390], scale: 1, touch: true }); await asks(p, 'Take a few steps');
+    await p.evaluate(() => document.querySelector('.strip .words').click()); await p.press('I know all this', '.panel'); await p.wait(0.8);
+    same([await shown(p), (await p.save('guide')).won.length, (await p.save('bag')).coins], ['', 0, 12], 'job, prizes and coins afterwards');
+  },
+  'whoever is further on is left alone': async (t) => {
+    const p = await t.open({ level: 5, off: ['story'] }); await p.wait(4.5); same(await shown(p), '', 'the job on the strip'); same((await p.save('guide')).won, [], 'prizes');
+  },
+};

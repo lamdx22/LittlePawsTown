@@ -6,6 +6,8 @@
 #ui[data-guide="rent"] .tool[aria-label="My city"],
 #ui[data-guide="plant"] .go, #ui[data-guide="water"] .go, #ui[data-guide="harvest"] .go:not(.off) { animation: lookhere 1.1s ease-in-out infinite; }
 @keyframes lookhere { 50% { box-shadow: 0 0 0 .32em #ffd75c, 0 0 1.2em .3em #ffd75ccc; } }
+.first-days .over { opacity: .55; }
+.first-days .now { background: #fff6da; }
 .help details + details { box-shadow: 0 -1.5px 0 var(--line); }
 .help summary { list-style: none; cursor: pointer; pointer-events: auto; }
 .help summary::-webkit-details-marker { display: none; }

@@ -46,6 +46,8 @@ export const hemi = new THREE.HemisphereLight('#d2e8ff', '#d9cba0', 2.0);
 export const sun = new THREE.DirectionalLight('#fff0cf', 3.0);
 
 let seed = 11;
+/** From here on the dice fall as they always do after this number. Whatever is strewn over the town throws its own, or a new thing in one garden would move the trees of all the others. */
+export const strewFrom = (n: number): void => { seed = n; };
 const rand = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 /** How sunny the meadow is here, 0 (cool, deep green) to 1 (warm, yellow green); ground and grass share it. */
 const warmth = (x: number, z: number): number => {
@@ -742,6 +744,7 @@ export function buildWorld(more: () => void): void {
 
   more();
 
+  strewFrom(695309154);
   // trees: a few in town, a ring around it
   const kinds = new Map<string, Spot[]>();
   for (const [n, x, z, s] of TREES) {
@@ -758,6 +761,7 @@ export function buildWorld(more: () => void): void {
   }
   for (const n of Object.keys(far)) if (far[n].length) scatter(n, treeMat, far[n], false);
 
+  strewFrom(1625696063);
   // low green, kept off paths, beds and buildings
   const open = (x: number, z: number, r: number): boolean => pathGap(x, z) > 0.95 + r && pondDist(x, z) > 1.07
     && !PATCHES.some((p) => Math.abs(x - p.x) < p.hx + 0.1 && Math.abs(z - p.z) < p.hz + 0.1) && z > shoreAt(x) + 3.2 && riverDepth(x, z) < -0.5 && streetGap(x, z) > 0.25 && railGap(x, z) > 1.25 && !bridgeAt(x, z);

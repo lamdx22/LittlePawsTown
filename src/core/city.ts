@@ -9,7 +9,7 @@ import { SQUARE_BEDS, SQUARE_BENCHES } from './hub';
 import { DUCK_POND, GREEN, LOTS, OLD_GREEN, PROMENADE, TOWN_STREETS, facing } from './map';
 import type { Water } from './map';
 import { LANE, LANES_BY_ID, MIDDLES } from './roads';
-import { HAZE, box, cull, deck, floor, isFree, put, scatter, scene, shoreAt, span, wall, windmill } from './world';
+import { HAZE, box, cull, deck, floor, isFree, put, scatter, scene, shoreAt, span, strewFrom, wall, windmill } from './world';
 import type { Spot } from './world';
 import { houseOf, roomAt, roomOf, solid, yard } from './yards';
 import type { Piece } from './yards';
@@ -260,32 +260,33 @@ function room(x: number, z: number, r: number, way = 0.9): boolean {
     && !BALLOONS.some((b) => Math.abs(b.x - x) < 2.4 + r && z > b.z - 2.2 - r && z < b.z + 5)
     && !PLOTS.some((p) => Math.abs(p.x - x) < 2.9 + r && z > p.z - 3 - r && z < p.z + 4.4) && !HOUSES.some((h) => Math.abs(h.x - x) < 2.4 && z > h.z && z < h.z + 5);
 }
-interface Wood { area: [number, number, number, number]; n: number; gap: number; kinds: [string, keyof typeof LEAVES | null][] }
+/** `dice`: with another number the same trees stand elsewhere in it. */
+interface Wood { dice: number; area: [number, number, number, number]; n: number; gap: number; kinds: [string, keyof typeof LEAVES | null][] }
 const WOODS: Wood[] = [
   // Buttercup Row: along the way there, on its green, behind its houses, and the pine wood in the east
-  { area: [-40, 21, -21.6, -16.8], n: 15, gap: 4, kinds: [['citytree', 'spring'], ['blossom', 'blossom'], ['appletree', null], ['poplar', 'spring']] },
-  { area: [-4, 21.4, -45, -29], n: 11, gap: 3.6, kinds: [['citytree', 'spring'], ['blossom', 'blossom'], ['citytree', 'spring']] },
-  { area: [-41, 27, -60.4, -58.6], n: 13, gap: 4, kinds: [['tree0', null], ['citytree', 'spring'], ['poplar', 'spring']] },
-  { area: [-41.8, -39.8, -58, -13], n: 9, gap: 4.2, kinds: [['tree1', null], ['poplar', 'spring'], ['appletree', null]] },
-  { area: [28, 45, -60, -41], n: 24, gap: 3.4, kinds: [['pine', null], ['pine', null], ['tree1', null]] },
-  { area: [27.6, 45, -17.6, -11], n: 10, gap: 3.6, kinds: [['pine', null], ['pine', null], ['tree0', null]] },
+  { dice: 105223587, area: [-40, 21, -21.6, -16.8], n: 15, gap: 4, kinds: [['citytree', 'spring'], ['blossom', 'blossom'], ['appletree', null], ['poplar', 'spring']] },
+  { dice: 1184397137, area: [-4, 21.4, -45, -29], n: 11, gap: 3.6, kinds: [['citytree', 'spring'], ['blossom', 'blossom'], ['citytree', 'spring']] },
+  { dice: 199047705, area: [-41, 27, -60.4, -58.6], n: 13, gap: 4, kinds: [['tree0', null], ['citytree', 'spring'], ['poplar', 'spring']] },
+  { dice: 2019392686, area: [-41.8, -39.8, -58, -13], n: 9, gap: 4.2, kinds: [['tree1', null], ['poplar', 'spring'], ['appletree', null]] },
+  { dice: 1709612976, area: [28, 45, -60, -41], n: 24, gap: 3.4, kinds: [['pine', null], ['pine', null], ['tree1', null]] },
+  { dice: 404845171, area: [27.6, 45, -17.6, -11], n: 10, gap: 3.6, kinds: [['pine', null], ['pine', null], ['tree0', null]] },
   // the city: beside the player's street, along the river, between the streets behind the town hall, and where the last one ends
-  { area: [90.4, 96, 41, 50], n: 3, gap: 3, kinds: [['blossom', 'blossom'], ['citytree', 'spring']] },
-  { area: [55, 57.8, -44, 50], n: 18, gap: 4.4, kinds: [['poplar', 'spring'], ['citytree', 'spring'], ['blossom', 'blossom']] },
-  { area: [63, 94.4, -28.8, -24.4], n: 12, gap: 3.8, kinds: [['citytree', 'spring'], ['blossom', 'blossom'], ['poplar', 'spring']] },
-  { area: [55, 98, -44, -41.2], n: 13, gap: 3.6, kinds: [['citytree', 'spring'], ['tree0', null], ['poplar', 'spring']] },
-  { area: [98.5, 132, -2, 11], n: 8, gap: 4.4, kinds: [['poplar', 'spring'], ['citytree', 'spring']] },
-  { area: [103, 131.6, 14, 25], n: 13, gap: 3.4, kinds: [['blossom', 'blossom']] },
-  { area: [103, 131.6, 34, 51], n: 16, gap: 3.6, kinds: [['blossom', 'blossom'], ['blossom', 'blossom'], ['citytree', 'spring']] },
-  { area: [127, 132, 24, 36], n: 3, gap: 3.6, kinds: [['blossom', 'blossom']] },
-  { area: [86, 131, 54, 81], n: 40, gap: 3.5, kinds: [['citytree', 'autumn'], ['citytree', 'autumn'], ['poplar', 'gold'], ['citytree', 'gold'], ['pine', null]] },
-  { area: [-37, 46, 53, 60.5], n: 14, gap: 4.6, kinds: [['citytree', 'spring'], ['tree0', null], ['appletree', null]] },
-  { area: [-37, 55, 68.6, 82], n: 18, gap: 4.4, kinds: [['citytree', 'spring'], ['tree1', null], ['blossom', 'blossom'], ['appletree', null]] },
+  { dice: 795168432, area: [90.4, 96, 41, 50], n: 3, gap: 3, kinds: [['blossom', 'blossom'], ['citytree', 'spring']] },
+  { dice: 259428986, area: [55, 57.8, -44, 50], n: 18, gap: 4.4, kinds: [['poplar', 'spring'], ['citytree', 'spring'], ['blossom', 'blossom']] },
+  { dice: 61562870, area: [63, 94.4, -28.8, -24.4], n: 12, gap: 3.8, kinds: [['citytree', 'spring'], ['blossom', 'blossom'], ['poplar', 'spring']] },
+  { dice: 1574061630, area: [55, 98, -44, -41.2], n: 13, gap: 3.6, kinds: [['citytree', 'spring'], ['tree0', null], ['poplar', 'spring']] },
+  { dice: 1764697551, area: [98.5, 132, -2, 11], n: 8, gap: 4.4, kinds: [['poplar', 'spring'], ['citytree', 'spring']] },
+  { dice: 564138312, area: [103, 131.6, 14, 25], n: 13, gap: 3.4, kinds: [['blossom', 'blossom']] },
+  { dice: 927047464, area: [103, 131.6, 34, 51], n: 16, gap: 3.6, kinds: [['blossom', 'blossom'], ['blossom', 'blossom'], ['citytree', 'spring']] },
+  { dice: 1996972612, area: [127, 132, 24, 36], n: 3, gap: 3.6, kinds: [['blossom', 'blossom']] },
+  { dice: 142539105, area: [86, 131, 54, 81], n: 40, gap: 3.5, kinds: [['citytree', 'autumn'], ['citytree', 'autumn'], ['poplar', 'gold'], ['citytree', 'gold'], ['pine', null]] },
+  { dice: 97799180, area: [-37, 46, 53, 60.5], n: 14, gap: 4.6, kinds: [['citytree', 'spring'], ['tree0', null], ['appletree', null]] },
+  { dice: 941505550, area: [-37, 55, 68.6, 82], n: 18, gap: 4.4, kinds: [['citytree', 'spring'], ['tree1', null], ['blossom', 'blossom'], ['appletree', null]] },
   // left of Daisy Green, and behind it only what does not hide it from us
-  { area: [46, 55, 54, 72], n: 6, gap: 3.8, kinds: [['citytree', 'spring'], ['poplar', 'gold'], ['tree0', null]] },
-  { area: [101.5, 132, 51, 54.6], n: 6, gap: 3.8, kinds: [['citytree', 'gold'], ['citytree', 'autumn']] },
-  { area: [135, 137, 14, 84], n: 13, gap: 4, kinds: [['pine', null], ['poplar', 'spring']] },
-  { area: [-42, -41, 40, 84], n: 7, gap: 4, kinds: [['pine', null], ['tree0', null]] },
+  { dice: 1174580302, area: [46, 55, 54, 72], n: 6, gap: 3.8, kinds: [['citytree', 'spring'], ['poplar', 'gold'], ['tree0', null]] },
+  { dice: 1807614181, area: [101.5, 132, 51, 54.6], n: 6, gap: 3.8, kinds: [['citytree', 'gold'], ['citytree', 'autumn']] },
+  { dice: 303300109, area: [135, 137, 14, 84], n: 13, gap: 4, kinds: [['pine', null], ['poplar', 'spring']] },
+  { dice: 1866344885, area: [-42, -41, 40, 84], n: 7, gap: 4, kinds: [['pine', null], ['tree0', null]] },
 ];
 function woods(): void {
   const stand: [number, number][] = [];
@@ -294,9 +295,10 @@ function woods(): void {
     add(kind, x, z, span(0, 6.28), s, leaf ? { roof: pick(LEAVES[leaf]) } : undefined, treeMat);
     wall(x, z, 0.42 * s);
   };
+  strewFrom(1845276938);
   // two rows along the boulevard
   for (let z = 5; z < 40; z += 6.4) for (const x of [93.8, 100.2]) if (room(x, z, 0.4)) plant('citytree', 'spring', x, z, 1.05);
-  for (const { area: [x0, x1, z0, z1], n, gap, kinds } of WOODS) for (let i = 0, done = 0; i < n * 14 && done < n; i++) {
+  for (const { dice: from, area: [x0, x1, z0, z1], n, gap, kinds } of WOODS) for (let i = (strewFrom(from), 0), done = 0; i < n * 14 && done < n; i++) {
     const x = span(x0, x1), z = span(z0, z1);
     if (!room(x, z, 0.8) || stand.some(([a, b]) => Math.hypot(a - x, b - z) < gap)) continue;
     const [kind, leaf] = pick(kinds);
@@ -304,6 +306,7 @@ function woods(): void {
     done++;
     if (leaf === 'autumn' || leaf === 'gold') add('maplepile', x + 0.2, z + 0.3, x, 1.3, { roof: pick(LEAVES.autumn) });
   }
+  strewFrom(1829195355);
   // low green in between
   for (let i = 0, done = 0; i < 1100 && done < 130; i++) {
     const x = span(-40, 135), z = span(-60, 84);

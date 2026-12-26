@@ -136,13 +136,11 @@ function harvest(i: number, b: Bed): void {
   sfx('pop');
 }
 
-/** Somebody has been busy here: these beds are awake already. */
+/** Somebody has been busy here: these beds are awake already. It does not count as the player's own work, which is still to be learned. */
 function sow(crop: CropId, beds: number): void {
   for (let i = 0; i < bedCount() && beds > 0; i++) {
     if (farm.beds[i]) continue;
     farm.beds[i] = { crop, wet: true, t: CROPS[crop].grow * 0.2 };
-    count('planted');
-    count('watered');
     beds--;
   }
   touch();

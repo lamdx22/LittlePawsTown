@@ -14,7 +14,17 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Dãy nhà đối diện nhà mèo, và sửa các lỗi chơi thử tìm ra** (đợt mới nhất)
+**Màn chào mừng, nhiệm vụ khởi đầu, và khuôn viên nhà mèo được lấp đầy** (đợt mới nhất)
+- Người chơi mới gặp màn chào mừng trước tiên: thị trấn thật đang sinh hoạt phía sau, tên game, một câu chào và nút "Start". Màn này chỉ
+  hiện một lần.
+- Sau đó Jasper trao thư và chìa khoá, rồi vào thẳng vai người làm vườn: tưới ba luống cùng Mochi. Bước chọn nghề bằng ba lá bài tạm cất đi,
+  mã vẫn còn, bật lại bằng một dòng (`START` trong `src/modules/trade/data.ts`).
+- Chín nhiệm vụ khởi đầu ("Your first days"): đi vài bước, trồng, tưới, chào hàng xóm, thu hoạch, bày quầy, bán hàng, mua hạt, mở quà. Mỗi việc
+  có tiến độ và phần thưởng, có dấu chân dẫn đường. Chạm vào khung nhắc việc thì thấy cả danh sách. Xong cả chín thì có quà lớn.
+- Khuôn viên nhà mèo hết trống: chỗ chưa đào luống giờ có ghế xích đu, ao sen, giàn hồng, hoa hướng dương, xe cút kít chở hoa, tấm bạt dã ngoại; mua thêm
+  luống thì các món này lùi dần. Bãi cỏ bên phải có bàn trà dưới ô và cẩm tú cầu. Dọc rào sau có dây đèn.
+
+**Dãy nhà đối diện nhà mèo, và sửa các lỗi chơi thử tìm ra**
 - Bên kia phố, đối diện nhà mèo, giờ cũng là một dãy ba nhà có sân, rào trắng, cổng hoa và người ở. Giữa hai nhà có lối nhỏ, nối thẳng
   với vạch sang đường trước cổng nhà mèo.
 - Công viên Daisy Green và đoàn tàu nhỏ dời ra sau dãy nhà đó, qua đường ray. Từ cổng nhà mèo đi bộ khoảng 30 m là tới.
@@ -152,14 +162,14 @@ Game chưa nộp duyệt trên Falcon.
 
 **Kỹ thuật**
 - Đã nối Falcon SDK: lưu game và ghi nhận chơi / thắng / thua từng chương.
-- Mã nguồn chia thành 33 module gameplay độc lập (xem `ARCHITECTURE.md`). Mỗi lần build đều tự kiểm tra ranh giới giữa các module và
+- Mã nguồn chia thành 34 module gameplay độc lập (xem `ARCHITECTURE.md`). Mỗi lần build đều tự kiểm tra ranh giới giữa các module và
   cho xe chạy thử nửa giờ.
 
 ## 12 chương
 
 | # | Tên | Nội dung chính |
 |---|---|---|
-| 1 | First sprouts | Buổi sáng đầu tiên, chọn nghề; thu hoạch cà rốt, bán ở quầy |
+| 1 | First sprouts | Màn chào mừng, buổi sáng đầu tiên, nhiệm vụ khởi đầu; thu hoạch cà rốt, bán ở quầy |
 | 2 | Open for business | Giao đơn hàng, trồng dâu; có xe đạp; mở quầy trà và xe hoa |
 | 3 | The smell of jam | Mở bếp, nấu và bán món đã nấu; mở bàn bánh |
 | 4 | By the pond | Câu cá; chọn nghề nếu buổi đầu đã bỏ qua; đón chuyến tàu bốn giờ |
@@ -174,7 +184,7 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Kết quả kiểm tra
 
-Lần chạy gần nhất, ngày 26/12/2026: cả 99 bài đều đạt ngay lần đầu, chạy thành hai lượt, tổng cộng khoảng 9 phút (`npm test`). Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
+Lần chạy gần nhất, ngày 26/12/2026: cả 105 bài đều đạt, chạy thành hai lượt, tổng cộng khoảng 10 phút (`npm test`). Bài đi tàu nhỏ có một lần phải chạy lại mới đạt vì máy bận. Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
 
 | Hạng mục | Kết quả |
 |---|---|
@@ -187,6 +197,7 @@ Lần chạy gần nhất, ngày 26/12/2026: cả 99 bài đều đạt ngay l�
 | Xây kín cả 36 lô đất bằng kiểu nhà rộng nhất được phép, theo hai thứ tự | Không công trình nào chồng lên cây, đèn hay đường, không chắn làn xe nào |
 | Chơi lại chương, lưu và mở lại, đọc save của bản đầu | Đạt |
 | Bắt đầu trong vườn, vào nhà, ra lại | Đạt |
+| Người chơi mới: màn chào mừng, chín nhiệm vụ khởi đầu từ đầu tới quà lớn, bỏ qua bằng "I know all this" | Đạt, màn dọc và màn ngang |
 | Trồng cây khi có 1, 2 hoặc 3 hàng xóm đứng sát luống | Đạt |
 | 10 giây đầu của người chơi mới, xem từng khung hình | Không còn khung hình trống |
 | 41 chỗ có thể có kỷ vật: nhìn từ 2.990 vị trí, màn dọc và màn ngang | Chỗ nào cũng thấy được, không chỗ nào nằm trên đường hay trong vườn nhà ai |
@@ -196,12 +207,12 @@ Lần chạy gần nhất, ngày 26/12/2026: cả 99 bài đều đạt ngay l�
 | Đoàn tàu nhỏ: rung chuông, lên, xuống, tự dừng khi mèo đứng trên ray | Đạt |
 | Xe cộ: 20 xe trong nửa giờ, và giờ cao điểm 38 xe | Không xe nào ra khỏi đường, không xe nào chạm nhau |
 | Làn xe: 13.101 điểm dọc mọi làn | Không có cây, đèn hay nhà nào chắn |
-| Tắt lần lượt 32 module (tất cả trừ `chapters`) | Phần còn lại vẫn chạy. Riêng chương 6 chỉ có mục tiêu với cư dân, nên tắt `neighbours` thì chương đó thắng ngay |
+| Tắt lần lượt 33 module (tất cả trừ `chapters`) | Phần còn lại vẫn chạy. Riêng chương 6 chỉ có mục tiêu với cư dân, nên tắt `neighbours` thì chương đó thắng ngay |
 | Chạm để nói chuyện và mở cửa hàng (màn hình cảm ứng giả lập) | Đạt 7/7 trường hợp |
 | Giả lập hai tuần chơi: nhận quà, bỏ lỡ ngày, qua nửa đêm lúc đang chơi, chỉnh lùi đồng hồ, chơi lại chương | Đạt |
 | Bộ kiểm tra của Falcon IDE, Preview, và lượt chạy thử của IDE | Đạt, không có lỗi |
 | Tốc độ | Vẽ một khung hình mất khoảng 6–11 mili giây trên máy tính phát triển lúc IDE và trình duyệt cùng chạy, tuỳ chỗ đứng. Máy yếu tự giảm độ nét, bớt cỏ hoa và vẽ bóng thưa hơn |
-| Dung lượng bản build | 16,8 MB, khoảng 8,1 MB khi nén gzip (trước khi có các ca làm và đồ vật dựng lại: 10,4 MB và 5,0 MB) |
+| Dung lượng bản build | 17,3 MB, khoảng 8,4 MB khi nén gzip (trước khi có các ca làm và đồ vật dựng lại: 10,4 MB và 5,0 MB) |
 | Người thật chơi liền mạch 12 chương | **Chưa làm** |
 | Điện thoại thật | **Chưa làm** |
 
@@ -223,7 +234,7 @@ Lần chạy gần nhất, ngày 26/12/2026: cả 99 bài đều đạt ngay l�
 - "Ngày mới" tính theo đồng hồ trên máy người chơi, nên chỉnh đồng hồ tới trước sẽ nhận được quà sớm.
 - Chơi lại một chương thì những ngôi nhà xây trong chương đó biến mất, và tiền trở về như lúc bắt đầu chương.
 - Save cũ: nhà đã xây trên những lô được dời thì dời theo lô. Đồ trang trí từng bày ở phố cũ vẫn ở đó; món nào vướng cảnh mới thì được cất đi và trả lại tiền.
-- Buổi sáng đầu tiên chỉ mở với người chơi mới. Save cũ không thấy nó; muốn xem lại thì mở game bằng một trình duyệt ẩn danh.
+- Màn chào mừng, buổi sáng đầu tiên và nhiệm vụ khởi đầu chỉ mở với người chơi mới. Save cũ không thấy chúng; muốn xem lại thì mở game bằng một trình duyệt ẩn danh.
 - Ảnh, bó hoa và bánh lưu trong save trên máy người chơi (ảnh khoảng 35 KB), không gửi đi đâu.
 - Bản build nặng thêm khoảng 1,4 MB vì chứa cả hai dàn nhân vật. Khi chốt dùng dàn mới, có thể bỏ dàn cũ khỏi bản phát
   hành để giảm bớt, còn file gốc vẫn giữ.
@@ -249,6 +260,8 @@ Lần chạy gần nhất, ngày 26/12/2026: cả 99 bài đều đạt ngay l�
 | Khuôn viên trong phố: chỗ, cây, luống | `LOTS` trong `src/core/map.ts`; kiểu bày chung ở `src/core/yards.ts` |
 | Đoàn tàu nhỏ | `src/modules/toytrain/index.ts` |
 | Kịch bản, lời thoại, thư | `src/modules/story/data.ts` |
+| Màn chào mừng | `src/modules/welcome/` |
+| Nhiệm vụ khởi đầu của từng nghề, và phần thưởng | `src/modules/guide/missions.ts` |
 | Mẹo hướng dẫn | `src/modules/guide/data.ts` |
 | Quà và việc mỗi ngày | `src/modules/daily/data.ts`; lịch trong tuần ở `src/town/week.ts` |
 | Trà, hoa, bánh: đơn hàng và lời khách | `data.ts` trong `src/modules/tea/`, `flowers/`, `cake/` |

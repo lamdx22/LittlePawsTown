@@ -3,11 +3,13 @@
 import { sfx, unlock } from './audio';
 import { currentMode, flow } from './flow';
 import { miniOpen } from './mini';
-import { el, hudLayer, icon, panelOpen } from './ui';
+import { coin, el, hudLayer, icon, panelOpen } from './ui';
 
 export interface Line { img: string; name: string; text: string }
 /** What to do next. `step`: this one, of how many. `skip`: the player knows it already. */
-export interface Hint { id: string; img: string; name: string; text: string; step?: [number, number]; skip?(): void }
+export interface Hint { id: string; img: string; name: string; text: string; step?: [number, number]; skip?(): void; /** it is a job with a prize */ job?: Job }
+/** `have`: so many, of how many. `won`: it is done, and there is a moment to be glad. `open`: a touch shows all of them. */
+export interface Job { title: string; have?: [number, number]; prize: string; amount: number; won: boolean; open(): void }
 interface Speech { lines: Line[]; begin?(l: Line): void; done?(): void }
 
 const LETTERS_A_SECOND = 46;
@@ -23,7 +25,8 @@ const said = el('span'), unsaid = el('span', { class: 'unsaid', 'aria-hidden': '
 const face = el('div', { class: 'face' });
 const name = el('b');
 const more = el('i', { class: 'more' });
-const words = el('button', { class: 'words', onclick: () => { unlock(); if (line) next(); } }, face, el('div', {}, name, el('p', {}, said, unsaid)), more);
+const job = el('div', { class: 'job' });
+const words = el('button', { class: 'words', onclick: () => { unlock(); if (line) next(); else if (tip?.job) { sfx('tap'); tip.job.open(); } } }, face, el('div', {}, name, job, el('p', {}, said, unsaid)), more);
 const side = el('button', { class: 'aside', onclick: () => { unlock(); sfx('tap'); if (line) drop(); else tip?.skip?.(); } });
 const strip = el('div', { class: 'strip', role: 'status', hidden: true }, words, side);
 hudLayer.append(strip);
@@ -66,23 +69,27 @@ export function tickTalk(dt: number): void {
     rest = 3.4 + line.text.length * 0.045;
     queue[0].begin?.(line);
   }
-  const now = away ? '' : line ? `say ${line.text}` : tip ? `tip ${tip.id} ${tip.text} ${tip.step}` : '';
+  const now = away ? '' : line ? `say ${line.text}` : tip ? `tip ${tip.id} ${tip.text} ${tip.step} ${tip.job?.have} ${tip.job?.won}` : '';
   if (now !== sig) {
+    // another count is no reason to come in again
+    const same = !line && now.split(' ')[1] === sig.split(' ')[1];
     sig = now;
     strip.hidden = !now;
     const q = line ?? tip;
     if (now && q) {
       strip.classList.toggle('tip', !line);
-      strip.style.animation = 'none';
-      void strip.offsetWidth;
-      strip.style.animation = '';
+      if (!same) { strip.style.animation = 'none'; void strip.offsetWidth; strip.style.animation = ''; }
+      const j = line ? undefined : tip!.job;
+      strip.classList.toggle('won', !!j?.won);
+      job.hidden = !j;
+      if (j) job.replaceChildren(el('strong', {}, j.title), el('span', { class: 'won-mark' }, j.have && j.have[1] > 1 && !j.won ? `${j.have[0]}/${j.have[1]}` : ''), el('span', { class: 'prize-tag' }, '+', `${j.amount}`, j.prize === 'coins' ? coin() : icon(j.prize)));
       face.replaceChildren(icon(q.img));
-      name.textContent = line ? q.name : tip!.step ? `${q.name} · step ${tip!.step[0]} of ${tip!.step[1]}` : q.name;
+      name.textContent = line ? q.name : j ? `First days · ${tip!.step![0]} of ${tip!.step![1]}` : tip!.step ? `${q.name} · step ${tip!.step[0]} of ${tip!.step[1]}` : q.name;
       said.textContent = line ? '' : q.text;
       unsaid.textContent = line ? q.text : '';
       side.textContent = line ? 'Skip' : 'Got it';
       side.hidden = line ? false : !tip!.skip;
-      words.disabled = !line;
+      words.disabled = !line && !j;
     }
   }
   if (away || !line) { more.hidden = true; return; }
