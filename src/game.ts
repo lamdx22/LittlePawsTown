@@ -2,6 +2,7 @@
 import { allActs } from './core/acts';
 import { boot, day, pause, resume, whenReady } from './core/app';
 import { currentMode } from './core/flow';
+import { miniSet } from './core/mini';
 import { modules } from './core/module';
 import { goTo, me, primary, reach } from './core/player';
 import { flush, slicesByName } from './core/save';
@@ -41,7 +42,7 @@ if (testing) {
   // for automated play tests
   Object.assign(window, { __paws: {
     get save() { return slicesByName(); }, flush, get me() { return me; }, get mode() { return currentMode()?.id ?? null; }, folk, day, goTo, primary, reach, acts: allActs,
-    modules: () => modules().map((m) => m.id), info: () => renderer.info.render, scene, camera,
+    modules: () => modules().map((m) => m.id), info: () => renderer.info.render, scene, camera, get set() { return miniSet(); },
     screen: (id: NpcId, h: number) => { const q = personOf(id).a.pos.clone().setY(h).project(camera); return [((q.x + 1) / 2) * innerWidth, ((1 - q.y) / 2) * innerHeight]; },
   } });
 }

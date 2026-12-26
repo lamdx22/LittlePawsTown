@@ -74,6 +74,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Công viên Daisy Green và đường ray quanh nó | `GREEN`, `TOY_RAIL` trong `core/map.ts` |
 | Một đoàn tàu nữa | một đường ray trong `core/lines.ts` và một module dùng `Train` của `core/trains.ts` |
 | Đồ đạc trong nhà | một dòng trong `FURNITURE` của `home/plan.ts`; model dựng ở `tools/art/build_room.py` |
+| Tường bên và mái gác của căn phòng (che kín cảnh phố ở mọi cỡ màn hình) | `build_sides`, `build_loft` trong `tools/art/build_room.py`. Nới `FRAME` rộng ra thì chạy lại `npm test -- rides` |
 | Một thứ để xem hoặc làm trong nhà (trên bàn, trên kệ, trên tường) | ổ `roomThings` trong `town/slots.ts` |
 | Một cảnh phải diễn ra trước cốt truyện và mẹo hướng dẫn | ổ `prologue` trong `town/slots.ts` |
 | Loại nhà, cửa hàng, công trình lớn | một mục trong `BUILDINGS` của `city/data.ts`, chỗ đứng trong `SIZE` và cửa trong `DOOR` của `core/citymap.ts`, model cùng tên |
@@ -159,7 +160,7 @@ dùng được.
   trái, phải hoặc bấm mũi tên; màn rộng thì mọi món nằm sẵn trước mặt. Hiện quầy trà dùng khay này, quầy khác cắm vào được ngay.
 - **Cảnh diễn** (`town/scene.ts`): lớp `Play` cho nhân vật đi lại, nói, hỏi. Cả cảnh viết thành một hàm `async`, đọc từ trên xuống
   dưới như kịch bản: `await play.go(…)`, `await play.say(…)`, `const chọn = await play.ask(…)`. Ví dụ: `reunion/index.ts`,
-  `trade/morning.ts`.
+  `trade/morning.ts`. `play.go` trả về `false` khi nhân vật bị gọi đi chỗ khác giữa đường, nên việc chỉ làm được ở nơi đến phải hỏi lại kết quả này.
 - **Khung hình không bị lời thoại che** (chỉ trong cảnh diễn): thêm `clear: true` vào khung hình, camera lùi ra và đưa cả cảnh lên phần màn
   hình phía trên khung lời thoại. Dùng khi người chơi phải nhìn thấy một thứ nhỏ, như phao câu: `WATCH` trong `trade/morning.ts`.
 

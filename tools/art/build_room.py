@@ -32,6 +32,15 @@ HW, BACK, FRONT, TALL = 2.6, 1.85, -1.85, 2.5
 WIN = (-1.62, 1.16, 1.0, 1.98)      # middle, width, sill, top
 DOOR = (.42, .86, 1.9)              # middle, width, top of the arch
 RAIL = .84                          # as high as the white boards go
+POSTS = (-2.38, -.86, 1.02, 2.38)   # the corbels, and the rafters above them
+# above the far wall the roof leans towards the camera, and the side walls reach up to it and out past the floor: on a tall
+# screen, a wide one or a square one nothing of the street shows but what is behind the window
+LEAN, EAVE, ROOF, NEAR = math.radians(62), TALL + .1, 4.6, -3.2
+
+
+def on_roof(s, h=0.0):
+    """(y, z) of a point `s` up the slope of the roof, `h` in front of its boards."""
+    return BACK - s * cos(LEAN) - h * sin(LEAN), EAVE + s * sin(LEAN) - h * cos(LEAN)
 
 
 def heart(r, n=18):
@@ -136,32 +145,9 @@ def build_shell():
     boards(-HW, dx - dw / 2 - .08)
     boards(dx + dw / 2 + .08, HW)
 
-    # both side walls fall away towards the camera
-    for s in (-1, 1):
-        N = 12
-        high = lambda q: .42 + (TALL - .42) * (.5 - .5 * cos(pi * min(1, max(0, (q - .08) / .74))))
-        line = [(FRONT + (BACK - FRONT) * i / N, high(i / N)) for i in range(N + 1)]
-        m.poly([(FRONT, 0)] + [(BACK + .14, 0), (BACK + .14, TALL)] + line[::-1], .12, CREAM, (s * (HW + .06), 0, 0), (0, 0, pi / 2), grad=.02)
-        for i in range(N * 2):
-            q0, q1 = i / (N * 2), (i + 1) / (N * 2)
-            a, b = FRONT + (BACK - FRONT) * q0, FRONT + (BACK - FRONT) * q1
-            x = s * (HW - .004)
-            h0, h1 = high(q0) - .02, high(q1) - .02
-            if h1 > RAIL:
-                m.raw([(x, a, min(RAIL, h0)), (x, b, RAIL), (x, b, h1), (x, a, max(h0, min(RAIL, h0)))], grey(.93 if i % 2 else .86), "wall", (-s, 0, 0))
-            h = min(RAIL - .02, h0)
-            m.box((.03, b - a - .008, h), (s * (HW - .012), (a + b) / 2, h / 2), WHITE, bevel=.006, seg=1, grad=.03)
-            if h0 > RAIL:
-                m.box((.07, b - a + .004, .045), (s * (HW - .03), (a + b) / 2, RAIL), WHITE, bevel=.01, seg=1, grad=.03)
-        m.box((.055, BACK - FRONT, .13), (s * (HW - .03), 0, .065), "#f1e2c8", bevel=.012, seg=1, grad=.03)
-        # the cut edge, rounded like icing
-        path = [(s * (HW + .06), y, z + .012) for y, z in [(FRONT, .42)] + line[1:]]
-        sweep(m, path, [(-.085, -.02), (-.085, .02), (-.05, .045), (.05, .045), (.085, .02), (.085, -.02)], WHITE, side=(1, 0, 0), grad=.02)
-        m.box((.17, .05, .45), (s * (HW + .06), FRONT - .005, .225), WHITE, bevel=.02, seg=1, grad=.02)
-
     # a beam along the top, with corbels
     m.box((HW * 2 + .34, .26, .16), (0, BACK + .03, TALL + .05), WOOD_L, bevel=.03, seg=2, grad=.06)
-    for x in (-2.38, -.86, 1.02, 2.38):
+    for x in POSTS:
         m.poly([(-.05, 0), (.05, 0), (.05, .2), (-.05, .2)], .2, WOOD_L, (x, BACK - .1, TALL - .2), bevel=.015, grad=.1)
     m.finish(ground=False, ao=.34, reach=.9)
 
@@ -235,6 +221,122 @@ def build_shell():
             m.cyl(.012, .016, .028, (p[0], p[1], p[2] - .034), "#6b7d4a", seg=8, grad=0)
             m.ball(.027, (p[0], p[1], p[2] - .055), ["#ffe08a", "#ffc4a8", "#fff3cf", "#ffd0dd"][(i // 2) % 4], scale=(1, 1, 1.25), sub=2, glow=True, grad=0)
     m.finish(ground=False, ao=0)
+
+
+def build_sides():
+    m = Mesh("roomsides")           # both side walls; they stand in nobody's light, so the game lets them cast no shadow
+    ty, tz = on_roof(ROOF)
+    top = lambda y: min(tz, EAVE + (BACK - y) * math.tan(LEAN))
+    n = 25
+    for s in (-1, 1):
+        m.poly([(NEAR, -.26), (BACK + .14, -.26), (BACK + .14, EAVE), (BACK, EAVE), (ty, tz), (NEAR, tz)], .12, CREAM, (s * (HW + .06), 0, 0), (0, 0, pi / 2), grad=.02)
+        x = s * (HW - .004)
+        for i in range(n):
+            a, b = NEAR + (BACK - NEAR) * i / n, NEAR + (BACK - NEAR) * (i + 1) / n
+            m.raw([(x, a, RAIL), (x, b, RAIL), (x, b, top(b)), (x, a, top(a))], grey(.93 if i % 2 else .86), "wall", (-s, 0, 0))
+            m.box((.03, b - a - .008, RAIL - .02), (s * (HW - .012), (a + b) / 2, RAIL / 2 - .01), WHITE, bevel=.006, seg=1, grad=.03)
+        long, mid = BACK - NEAR, (BACK + NEAR) / 2
+        m.box((.07, long, .045), (s * (HW - .03), mid, RAIL), WHITE, bevel=.015, seg=1, grad=.03)
+        m.box((.055, long, .13), (s * (HW - .03), mid, .065), "#f1e2c8", bevel=.012, seg=1, grad=.03)
+        m.box((.12, long, .16), (s * (HW - .05), mid, TALL + .05), WOOD_L, bevel=.03, seg=2, grad=.06)
+        m.box((.2, .08, tz + .26), (s * (HW + .06), NEAR, tz / 2 - .13), WHITE, bevel=.02, seg=1, grad=.02)
+        # two small pictures on each, for screens that are wide enough to see them
+        for y, z, w, h, paper, color, shape in (((.42, 1.62, .4, .5, "#fdf3dc", "#7fb069", 0), (-.3, 1.74, .34, .34, "#ffe3e0", CORAL, 1)) if s < 0 else ((.62, 1.7, .34, .34, "#e2f1f7", "#6aa9cf", 2), (-.12, 1.6, .4, .5, "#fdf3dc", "#e9a23b", 3))):
+            f = Mesh("")
+            f.box((w, .04, h), (0, 0, 0), WOOD_L if shape % 2 else WHITE, bevel=.014, seg=2, grad=.04)
+            f.box((w - .08, .01, h - .08), (0, -.021, 0), paper, bevel=0, grad=0)
+            if shape == 0:          # a sprig
+                f.tube([(0, -.03, -.16), (.01, -.03, .12)], .006, "#5d8c4d", seg=5, grad=0)
+                for i in range(5):
+                    leaf(f, (.004, -.03, -.1 + i * .05), ((-1) ** i * .1, -.032, -.05 + i * .05), .024, color, cup=.02)
+            elif shape == 1:
+                f.poly(heart(.085), .012, color, (0, -.03, 0), bevel=.003, grad=.05)
+            elif shape == 2:        # a boat
+                f.poly([(-.09, -.05), (-.055, -.095), (.055, -.095), (.09, -.05)], .012, WOOD, (0, -.03, 0), grad=.03)
+                f.poly([(-.005, -.035), (-.005, .1), (-.075, -.035)], .012, "#ffffff", (0, -.03, 0), grad=.03)
+                f.poly([(.01, -.035), (.07, -.035), (.01, .075)], .012, color, (0, -.03, 0), grad=.03)
+            else:                   # a paw
+                f.ball(.07, (0, -.026, -.05), color, scale=(1, .12, .8), sub=2, grad=0)
+                for a in (-.9, -.3, .3, .9):
+                    f.ball(.03, (.105 * sin(a), -.026, -.03 + .105 * cos(a)), color, scale=(1, .25, 1.2), sub=2, grad=0)
+            merge(m, f, Matrix.Translation((s * (HW - .03), y, z)) @ Matrix.Rotation(-s * pi / 2, 4, 'Z'))
+    m.finish(ground=False, ao=.3, reach=.7)
+
+
+def star(r, k=.52, n=5):
+    return [((r if i % 2 == 0 else r * k) * sin(pi * i / n), (r if i % 2 == 0 else r * k) * cos(pi * i / n)) for i in range(n * 2)]
+
+
+def build_loft():
+    m = Mesh("roomloft")            # the roof seen from within: boards, rafters, a window full of sky, and what hangs there
+    tilt = pi / 2 - LEAN
+    face = Vector((0, -sin(LEAN), -cos(LEAN)))
+    at = lambda x, s, h=0.0: (x, *on_roof(s, h))
+    m.raw([at(-HW, -.1, -.06), at(HW, -.1, -.06), at(HW, ROOF, -.06), at(-HW, ROOF, -.06)], lin("#c99f6a"), False, face)
+    row = .2
+    for i in range(round(ROOF / row)):
+        x = -HW - rnd.uniform(0, .9)
+        while x < HW:
+            w = rnd.uniform(1.9, 3.2)
+            a, b = max(x, -HW), min(x + w, HW)
+            if b - a > .05:
+                m.box((b - a - .007, .05, row - .009), at((a + b) / 2, row * (i + .5), -.025), jitter(lin("#ffe6bd"), .05), rot=(tilt, 0, 0), bevel=.005, seg=1, grad=.02)
+            x += w
+    for x in POSTS:
+        m.box((.14, .15, ROOF), at(x, ROOF / 2, .07), WOOD_L, rot=(tilt, 0, 0), bevel=.025, seg=2, grad=.04)
+    bar = 1.98
+    for s in (bar, 3.6):
+        m.box((HW * 2, .15, .15), at(0, s, .2), WOOD, rot=(tilt, 0, 0), bevel=.03, seg=2, grad=.06)
+
+    # the window in the roof: a piece of sky, two clouds, a frame
+    x0, w, s0, h = .08, 1.12, .56, 1.04
+    low, high = lin("#e6f6ff"), lin("#84c8f2")
+    for i in range(8):
+        a, b = s0 + h * i / 8, s0 + h * (i + 1) / 8
+        m.raw([at(x0 - w / 2, a, .004), at(x0 + w / 2, a, .004), at(x0 + w / 2, b, .004), at(x0 - w / 2, b, .004)], low.lerp(high, i / 7), True, face)
+    k = 0
+    for cx, cs, r in ((-.3, .4, .15), (-.13, .46, .19), (.06, .4, .14), (.2, .78, .09), (.31, .82, .12), (.42, .78, .08)):
+        k += 1
+        m.raw([at(x0 + cx + r * cos(2 * pi * i / 20), s0 + cs + max(-.06, r * .8 * sin(2 * pi * i / 20)), .006 + k * .0015) for i in range(20)], lin("#ffffff"), True, face)
+    for s in (-1, 1):
+        m.box((.1, .1, h + .18), at(x0 + s * (w / 2 + .03), s0 + h / 2, .03), WHITE, rot=(tilt, 0, 0), bevel=.02, seg=2, grad=.02)
+        m.box((w + .1, .1, .1), at(x0, s0 + h / 2 + s * (h / 2 + .03), .03), WHITE, rot=(tilt, 0, 0), bevel=.02, seg=2, grad=.02)
+    m.box((w + .28, .17, .055), at(x0, s0 - .08, .07), WHITE, rot=(tilt, 0, 0), bevel=.02, seg=2, grad=.02)
+    m.box((.04, .05, h), at(x0, s0 + h / 2, .025), WHITE, rot=(tilt, 0, 0), bevel=.01, seg=1, grad=.02)
+    m.box((w, .05, .04), at(x0, s0 + h / 2, .025), WHITE, rot=(tilt, 0, 0), bevel=.01, seg=1, grad=.02)
+
+    # above the bed: a moon and four stars on a stick
+    y, z = on_roof(bar, .24)
+    x0, zz = -1.62, z - .3
+    m.tube([(x0 - .3, y, zz), (x0, y, z), (x0 + .3, y, zz)], .006, "#8a6a48", seg=5, grad=0)
+    m.cyl(.016, .016, .76, (x0 - .38, y, zz), WOOD_D, rot=(0, pi / 2, 0), seg=8, bevel=.004, grad=0)
+    for dx, long, r, c in ((-.33, .2, .07, "#ffd35c"), (-.17, .4, .06, "#ff9f8a"), (.17, .42, .065, "#9fd6cc"), (.33, .22, .07, "#ffd35c")):
+        m.tube([(x0 + dx, y, zz), (x0 + dx, y, zz - long)], .004, "#8a6a48", seg=4, grad=0)
+        m.poly(star(r), .035, c, (x0 + dx, y, zz - long - r * .8), (0, dx * .5, 0), bevel=.008, grad=.06)
+    R, n = .13, 14
+    moon = [(R * cos(a), R * sin(a)) for a in (.9 + (2 * pi - 1.8) * i / n for i in range(n + 1))]
+    ex, ez = moon[0]
+    moon += [(ex * .42 - .02 + (ex * .58 + .02) * (2 * i / n - 1) ** 2, -ez + 2 * ez * i / n) for i in range(1, n)]
+    m.tube([(x0, y, zz), (x0, y, zz - .22)], .004, "#8a6a48", seg=4, grad=0)
+    m.poly(moon, .045, "#fff1b8", (x0, y, zz - .22 - R), bevel=.008, grad=.06)
+
+    # above the stove: herbs hung up to dry
+    for x, kind, long in ((1.36, 0, .16), (1.7, 1, .24), (2.04, 2, .14)):
+        zz = z - long
+        m.tube([(x, y, z + .02), (x, y, zz)], .006, "#c9a06a", seg=5, grad=0)
+        m.cyl(.03, .034, .05, (x, y, zz - .06), "#e9d3a4", seg=10, bevel=.008, grad=0)
+        for i in range(13):
+            a, q = i * 2.399963, ((i + .5) / 13) ** .5
+            u, v, far = cos(a) * q, sin(a) * q, .3 + .06 * cos(i * 3.1)
+            tip = (x + u * .13, y + v * .1, zz - .05 - far)
+            m.tube([(x + u * .02, y + v * .02, zz - .05), (x + u * .08, y + v * .06, zz - .05 - far * .55), tip], .007, ("#7f9c5a", "#8aa85e", "#6f9450")[kind], seg=4, grad=0)
+            if kind == 0:           # lavender
+                m.ball(.02, tip, jitter(lin("#a487d6"), .1), scale=(1, 1, 2.6), sub=1, grad=.1)
+            elif kind == 1:         # sage
+                leaf(m, (x + u * .06, y + v * .05, zz - .05 - far * .45), (tip[0] + u * .05, tip[1] + v * .03, tip[2] - .03), .028, "#a9c48a")
+            else:                   # little yellow buttons
+                m.ball(.026, tip, jitter(lin("#ffc94a"), .08), scale=(1, 1, .75), sub=1, grad=.1)
+    m.finish(ground=False, ao=.34, reach=.5)
 
 
 # ─────────────────────────────── the bed ───────────────────────────────
@@ -530,7 +632,7 @@ def run():
             bpy.data.meshes.remove(d)
     if not bpy.app.background and bpy.context.window:
         bpy.context.window.scene = scene
-    build_shell(); build_bed(); build_things(); build_kitchen()
+    build_shell(); build_bed(); build_things(); build_kitchen(); build_sides(); build_loft()
     scene.view_layers[0].update()
     kw = dict(filepath=OUT, export_format='GLB', use_active_scene=True, export_yup=True, export_apply=False,
               export_texcoords=False, export_animations=False, export_skins=False, export_morph=False,

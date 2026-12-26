@@ -12,7 +12,7 @@ import './shop.css';
 import './scene.css';
 
 export interface Answer { text: string; more?: string; img?: string }
-interface Player { a: Actor; set: { on: THREE.Object3D; y: number }; way: [number, number][]; speed: number; there: (() => void) | null; /** they keep doing it until told otherwise */ keeps: Pose; /** in the air */ hop: { from: THREE.Vector3; to: THREE.Vector3; t: number; long: number; high: number; done(): void } | null }
+interface Player { a: Actor; set: { on: THREE.Object3D; y: number }; way: [number, number][]; speed: number; there: ((all: boolean) => void) | null; /** they keep doing it until told otherwise */ keeps: Pose; /** in the air */ hop: { from: THREE.Vector3; to: THREE.Vector3; t: number; long: number; high: number; done(): void } | null }
 /** `face`: a picture in `icons`; `a`: who moves while it is said. */
 export interface Role { face: string; name: string; a?: Actor }
 
@@ -42,16 +42,19 @@ export class Play {
     return a;
   }
   private of(a: Actor): Player { return this.cast.find((p) => p.a === a)!; }
-  /** Walk along some points. */
-  go(a: Actor, way: [number, number][], speed = 2): Promise<void> {
+  /** Walk along some points. False when something else came up on the way: another walk, or a jump. */
+  go(a: Actor, way: [number, number][], speed = 2): Promise<boolean> {
     const p = this.of(a);
-    p.there?.();
+    this.halt(p);
     return new Promise((f) => { Object.assign(p, { way: [...way], speed, there: f }); });
   }
   /** Jump somewhere, down from a train for instance. */
   hop(a: Actor, x: number, z: number, long = 0.5, high = 0.35): Promise<void> {
-    return new Promise((done) => { this.of(a).hop = { from: a.pos.clone(), to: new THREE.Vector3(x, this.ground(x, z), z), t: 0, long, high, done }; });
+    const p = this.of(a);
+    this.halt(p);
+    return new Promise((done) => { p.hop = { from: a.pos.clone(), to: new THREE.Vector3(x, this.ground(x, z), z), t: 0, long, high, done }; });
   }
+  private halt(p: Player): void { const f = p.there; p.way = []; p.there = null; f?.(false); }
   /** Do something until told otherwise; 'none' to stop. */
   hold(a: Actor, pose: Pose): void { this.of(a).keeps = pose; a.strike(pose); }
   send(a: Actor): void { a.leave(); this.cast.splice(this.cast.findIndex((p) => p.a === a), 1); }
@@ -114,7 +117,7 @@ export class Play {
       let left = p.speed * dt;
       while (p.way.length && left > 0) {
         const [x, z] = p.way[0], dx = x - a.pos.x, dz = z - a.pos.z, d = Math.hypot(dx, dz);
-        if (d <= left) { a.pos.x = x; a.pos.z = z; left -= d; p.way.shift(); if (!p.way.length) { const f = p.there; p.there = null; f?.(); } } else { a.move(dx, dz, p.speed, left / p.speed); left = 0; }
+        if (d <= left) { a.pos.x = x; a.pos.z = z; left -= d; p.way.shift(); if (!p.way.length) { const f = p.there; p.there = null; f?.(true); } } else { a.move(dx, dz, p.speed, left / p.speed); left = 0; }
       }
       p.set.y = this.ground(a.pos.x, a.pos.z);
       if (a.pose !== 'none' && a.pose !== a.gait && a.pose !== p.keeps && a.t > (a.pose === 'cheer' ? 1.1 : 1.8)) a.strike(p.keeps);

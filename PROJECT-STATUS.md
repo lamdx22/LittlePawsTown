@@ -14,7 +14,14 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Vai người pha trà và vai thợ bánh** (đợt mới nhất)
+**Căn phòng của mèo kín tường, kín mái** (đợt mới nhất)
+- Trước đây trên màn dọc, phía trên bức tường lộ ra nhà cửa và cây ngoài phố. Giờ phòng có mái gác bằng gỗ với cửa sổ trời, chùm sao
+  treo trên giường, thảo mộc khô trên bếp, và hai bức tường bên cao kín có treo tranh. Màn hình nào cũng chỉ thấy bên ngoài qua cửa sổ.
+- Chạm vào giường hai lần, mèo không còn ngủ lơ lửng bên cạnh giường. Đang đi tới một chỗ mà được gọi đi chỗ khác thì mèo đổi hướng, không
+  làm việc cũ giữa đường.
+- Nút "Go out" bấm được cả khi mèo đang ngủ: mèo dậy rồi ra ngoài.
+
+**Vai người pha trà và vai thợ bánh**
 - Người chơi mới vẫn bắt đầu bằng vai nông dân. Để thử hai vai này, mở cửa sổ ẩn danh và thêm `?role=tea` hoặc `?role=baker` vào cuối địa chỉ game.
 - Mỗi vai có buổi sáng đầu tiên, tên chương 1, mục tiêu, lời thoại và danh sách nhiệm vụ khởi đầu riêng. Quầy của vai đó mở ngay từ chương 1.
 - **Pha trà**: Clover mang ấm tới cổng, người chơi rót trà rồi rót sữa tới vạch, đẩy ly sang và nhận tấm tạp dề thứ hai.
@@ -193,7 +200,7 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Kết quả kiểm tra
 
-Lần chạy gần nhất, ngày 26/12/2026: cả 109 bài đều đạt ngay lần đầu, chạy thành hai lượt, tổng cộng khoảng 11 phút (`npm test`). Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
+Lần chạy gần nhất, ngày 26/12/2026: cả 112 bài đều đạt ngay lần đầu, chạy thành hai lượt, tổng cộng khoảng 11 phút (`npm test`). Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
 
 | Hạng mục | Kết quả |
 |---|---|
@@ -207,6 +214,7 @@ Lần chạy gần nhất, ngày 26/12/2026: cả 109 bài đều đạt ngay l�
 | Xây kín cả 36 lô đất bằng kiểu nhà rộng nhất được phép, theo hai thứ tự | Không công trình nào chồng lên cây, đèn hay đường, không chắn làn xe nào |
 | Chơi lại chương, lưu và mở lại, đọc save của bản đầu | Đạt |
 | Bắt đầu trong vườn, vào nhà, ra lại | Đạt |
+| Trong phòng: ngủ, đun nước, đổi ý giữa đường; mép ảnh ở 8 cỡ màn hình | Đạt, không chỗ nào nhìn ra ngoài qua đầu tường |
 | Người chơi mới: màn chào mừng, chín nhiệm vụ khởi đầu từ đầu tới quà lớn, bỏ qua bằng "I know all this" | Đạt, màn dọc và màn ngang |
 | Trồng cây khi có 1, 2 hoặc 3 hàng xóm đứng sát luống | Đạt |
 | 10 giây đầu của người chơi mới, xem từng khung hình | Không còn khung hình trống |

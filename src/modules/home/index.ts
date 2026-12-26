@@ -3,7 +3,7 @@
 // Where everything stands is in plan.ts.
 import * as THREE from 'three';
 import type { Actor } from '../../core/actors';
-import { make, paint } from '../../core/assets';
+import { glowMat, make, paint } from '../../core/assets';
 import type { Dye } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { flow } from '../../core/flow';
@@ -20,11 +20,14 @@ import { BED, BY_BED, BY_DOOR, BY_STOVE, CLOCK, FRAME, FURNITURE, HINGE, KETTLE,
 import './style.css';
 
 const SIZE = 1.02, PACE = 2.5, NEAR = 0.95;
-/** What stands on the other side of the wall: model, x, z, size, turn, colours. the city, seen from the house. */
+/** The sky in the roof window: as bright at noon as in the evening, unlike the lamps of the town. */
+const SKYLIGHT = new THREE.MeshBasicMaterial({ vertexColors: true });
+/** The roof looks down, away from the light: what the floor throws back at it is made up for here. */
+const ROOF = new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color(1.38, 1.33, 1.42) });
+/** What stands behind the window and the door: model, x, z, size, turn, colours. The camera looks down, so nothing further than z = -17 shows. */
 const STREET: [string, number, number, number, number?, Dye?][] = [
   ['picket', -2.6, -4.3, 1], ['picket', 3.2, -4.3, 1], ['tree0', -3.6, -7, 0.95], ['blossom', 2.3, -7.6, 0.85, 1], ['bush', -1.4, -4.9, 0.8], ['flowerbush', 2.5, -5, 0.8, 2],
-  ['tallhouse', -9, -21, 1.1, 0, { roof: '#4f8fc0', wall: '#ffdcc2' }], ['townhouse', -1.6, -23, 1.1, 0, { roof: '#e0664a', wall: '#fff0d2' }], ['bakery', 6.4, -21.6, 1.1, 0, { roof: '#e09a3e', wall: '#fff0d2' }],
-  ['cypress', -5.4, -18, 1.1], ['cypress', 2.6, -18.4, 1], ['tree1', 5.6, -9, 0.9, 2], ['tree1', -6.6, -8.4, 0.9], ['streetlamp', 0.95, -5.4, 0.9],
+  ['streetlamp', 0.95, -5.4, 0.9],
 ];
 /** The front door, in the town. */
 const DOOR = new THREE.Vector3(DOORSTEP.x, 0, DOORSTEP.z - 0.9);
@@ -41,6 +44,8 @@ function enter(): void {
   const uses: Use[] = [];
   const hands: { h: THREE.Object3D; turn(d: Date): number }[] = [];
   let lying = false, steam = 0, z = 0.8;
+  /** a key sent them to something: the arrow that is still down does not turn them away from it. `called`: out of bed, and out */
+  let sent = false, called = false;
 
   const play = new Play({
     frame: FRAME(BY_DOOR[0]),
@@ -66,6 +71,10 @@ function enter(): void {
 
   // ───────── the house and the street in front of it ─────────
   for (const [name, x, y, zz, turn, size] of FURNITURE) put(name, x, y, zz, turn, size, WALLPAPER);
+  // around it all, whatever the shape of the screen: the sun shines through these, or it would be dark in here
+  const sides = make('roomsides', paint, false, WALLPAPER), loft = make('roomloft', ROOF, false);
+  loft.traverse((m) => { if (m instanceof THREE.Mesh && m.material === glowMat) m.material = SKYLIGHT; });
+  scene.add(sides, loft);
   const flat = (w: number, d: number, x: number, y: number, zz: number, color: string): void => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color }));
     m.rotation.x = -Math.PI / 2;
@@ -98,7 +107,7 @@ function enter(): void {
   cover(0);
   const me: Room = room = { play, cat, leaf, busy: false, done: false };
   const at = (): [number, number] => [cat.pos.x, cat.pos.z];
-  const walk = (x: number, zz: number, speed = PACE): Promise<void> => play.go(cat, route(at(), nearest(x, zz)), speed);
+  const walk = (x: number, zz: number, speed = PACE): Promise<boolean> => play.go(cat, route(at(), nearest(x, zz)), speed);
   async function lieDown(): Promise<void> {
     lying = true;
     cat.heading = BED.turn;
@@ -132,8 +141,8 @@ function enter(): void {
   async function go(u: Use): Promise<void> {
     if (me.busy || panelOpen()) return;
     finger = null;
-    await walk(...u.stand);
-    if (room !== me || me.busy) return;
+    // whoever changes their mind on the way does not do it from where they are
+    if (!(await walk(...u.stand)) || room !== me || me.busy) return;
     const o = u.p.o.localToWorld(new THREE.Vector3(...u.p.mid));
     cat.face(o.x, o.z);
     await u.run();
@@ -157,16 +166,20 @@ function enter(): void {
   });
   const bed = use(quilt, [0.25, 0.1, 0.1], 0.42, 'Bed', BY_BED, async () => {
     me.busy = true;
+    called = false;
     await lieDown();
     stage.pop('Five more minutes…', new THREE.Vector3(BED.x, 1.3, BED.z));
-    await stage.wait(2.8);
+    for (let t = 0; t < 2.8 && !called;) t += await stage.next();
     await getUp();
+    if (called) await goOut();
   });
   const door: Use = { stand: BY_DOOR, name: 'Go out', waits: () => false, run: () => goOut(), p: stage.prop(leaf, { name: 'Go out', r: 0.44, mid: [-0.4, 0.95, 0], label: '', up: () => void goOut() }) };
   uses.push(door);
 
   /** Everything is left as it is, and the door closes behind them. */
   async function goOut(): Promise<void> {
+    // whoever is in bed gets up first
+    if (me.busy && !me.done) called = true;
     if (me.busy || me.done || panelOpen()) return;
     me.busy = me.done = true;
     finger = null;
@@ -207,7 +220,7 @@ function enter(): void {
   const key = (e: KeyboardEvent): void => {
     if (e.repeat || !['Space', 'KeyE', 'Enter'].includes(e.code) || e.target instanceof HTMLButtonElement || me.busy || panelOpen()) return;
     const u = close();
-    if (u) void go(u);
+    if (u) { sent = true; void go(u).finally(() => { sent = false; }); }
   };
   window.addEventListener('keydown', key);
   const close = (): Use | undefined => {
@@ -219,7 +232,8 @@ function enter(): void {
     if (!room) return;
     if (!me.busy && !panelOpen()) {
       const [dx, dz] = control.steer();
-      if (dx || dz) { const l = Math.hypot(dx, dz); void play.go(cat, [nearest(cat.pos.x + (dx / l) * 0.25, cat.pos.z + (dz / l) * 0.25)], PACE * 1.1); finger = null; }
+      if (sent) finger = null;
+      else if (dx || dz) { const l = Math.hypot(dx, dz); void play.go(cat, [nearest(cat.pos.x + (dx / l) * 0.25, cat.pos.z + (dz / l) * 0.25)], PACE * 1.1); finger = null; }
       else if (finger && Math.hypot(finger.to[0] - cat.pos.x, finger.to[1] - cat.pos.z) > 0.08) void walk(...finger.to);
     }
     if (!lying) stage.frame = FRAME(cat.pos.x);
