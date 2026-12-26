@@ -1,5 +1,5 @@
 // Eyes for whoever tests by hand: does one step after the other in the game, and takes pictures.
-//   node tests/look.mjs [--size 390x844] [--level 3] [--off story,guide] [--new] [--scale 1] "step" "step" …
+//   node tests/look.mjs [--size 390x844] [--level 3] [--off story,guide] [--new] [--role tea] [--scale 1] "step" "step" …
 // Steps:
 //   go 79.8,34        stand there            go stall         stand beside something that can be done (`acts` lists them)
 //   tap Your stall    press a button         hold Plant 3     keep it pressed for 3 seconds
@@ -10,7 +10,7 @@
 //   turn 844x390      turn the screen        hour 0…3         morning, noon, afternoon, evening
 //   hide              no buttons and panels in the pictures
 //   do <JavaScript>   runs in the page; `__paws` is the game: do __paws.save.bag.coins = 500
-// `--new`: as a new player, with the first morning. `--sources`: play the sources, so that `do` can import('/src/…').
+// `--new`: as a new player, with the first morning. `--role`: what that player begins as (`choose` for the cards). `--sources`: play the sources, so that `do` can import('/src/…').
 // Pictures land in tests/out/look/. Errors of the page are told at the end, and make the exit code 1.
 import { mkdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { OUT, ROOT, asked, page, serve, serveSources, withBrowser } from './host.mjs';
 
 const args = asked(), option = (name, other) => { const i = args.indexOf(`--${name}`); return i < 0 ? other : args.splice(i, 2)[1]; }, flag = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 && !!args.splice(i, 1); };
-const size = option('size', '390x844').split('x').map(Number), level = option('level'), off = option('off'), scale = +option('scale', '1'), fresh = flag('new'), sources = flag('sources');
+const size = option('size', '390x844').split('x').map(Number), level = option('level'), off = option('off'), role = option('role'), scale = +option('scale', '1'), fresh = flag('new'), sources = flag('sources');
 
 if (!process.env.LPT_PAGES) {
   if (!args.length) { console.error('What shall I do? See the first lines of tests/look.mjs.'); process.exit(2); }
@@ -27,7 +27,7 @@ if (!process.env.LPT_PAGES) {
 }
 
 const { open, browser } = await import('./player.mjs');
-const p = await open({ level, off: off?.split(','), size, scale, touch: size[0] < 1000, morning: fresh, sources }), dir = join(OUT, 'look');
+const p = await open({ level, off: off?.split(','), size, scale, touch: size[0] < 1000, morning: fresh, role, sources }), dir = join(OUT, 'look');
 mkdirSync(dir, { recursive: true });
 let n = 0, failed = false;
 const DO = {

@@ -10,9 +10,10 @@ const PLOTS = JSON.parse(process.env.LPT_PLOTS ?? '[]');
 
 /**
  * Opens the game. `level`: chapter, from 1. `off`: modules to leave out. `sources`: play the sources instead of the build, so
- * that `import('/src/…')` works in the page. `morning`: let the first morning come. `context`: go on with this save.
+ * that `import('/src/…')` works in the page. `morning`: let the first morning come. `role`: what a new player begins as.
+ * `context`: go on with this save.
  */
-export async function open({ level, off = [], sources = false, size = [800, 420], scale = 0.5, touch = false, morning = false, context, before, url = sources ? process.env.LPT_SOURCES : `${process.env.LPT_PAGES}game` } = {}) {
+export async function open({ level, off = [], sources = false, size = [800, 420], scale = 0.5, touch = false, morning = false, role, context, before, url = sources ? process.env.LPT_SOURCES : `${process.env.LPT_PAGES}game` } = {}) {
   context ??= await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale, hasTouch: touch });
   const p = await context.newPage();
   p.errors = [];
@@ -25,9 +26,11 @@ export async function open({ level, off = [], sources = false, size = [800, 420]
     const t = setInterval(() => { const g = window.__FALCON_GAME__; if (!g) return; clearInterval(t); for (const e of ['levelStart', 'win', 'lose']) g.on(e, (d) => __log.push(e + (d?.index ?? ''))); }, 1);
   });
   if (before) await p.addInitScript(...before);
-  const query = new URLSearchParams({ mock: 1, ...(level && { level }), ...(off.length && { off: off.join() }) });
+  const query = new URLSearchParams({ mock: 1, ...(level && { level }), ...(role && { role }), ...(off.length && { off: off.join() }) });
   await p.goto(`${url}?${query}`);
   await robot(p).ready(morning);
+  // what the first morning would have written down
+  if (role && !morning) await p.evaluate((r) => { __paws.save.trade.career = __paws.save.letter.first = r; }, role);
   return p;
 }
 

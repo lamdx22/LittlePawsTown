@@ -1,4 +1,5 @@
 // The first days: the small jobs with a prize, done one after the other, and left alone by who has played before
+import { enter, serve } from '../counter.mjs';
 import { ensure, same } from '../player.mjs';
 
 const shown = (p) => p.evaluate(() => { const s = document.querySelector('.strip.tip:not([hidden])'); return s && !document.querySelector('.panel') ? s.querySelector('.job strong')?.textContent ?? '' : ''; });
@@ -23,6 +24,21 @@ export default {
     const last = await p.save('bag'); await p.press('Today', '.tools'); await p.wait(0.4); await p.press('Open today\'s gift', '.panel'); await p.wait(0.4); await p.shut();
     await p.until(() => __paws.save.guide.settled, 9); const now = await p.save('bag'); ensure(now.coins >= last.coins + 35, `only ${now.coins - last.coins} coins for the last job and for all of them`);
     same((await p.save('guide')).won.length, 9, 'prizes');
+  },
+  'a tea maker does all of hers': async (t) => {
+    const p = await t.open({ level: 1, role: 'tea', off: ['story'], size: [390, 760], scale: 1, touch: true });
+    await asks(p, 'Take a few steps'); await p.keyboard.down('ArrowRight'); await p.wait(1); await p.keyboard.up('ArrowRight');
+    await asks(p, 'Serve three guests'); await enter(p, 'tea'); same(await serve(p, 'tea'), 3, 'guests of the first shift'); await p.press('Back to town');
+    await asks(p, 'Say hello to a neighbour'); await p.talk('bunny', 'Talk'); await p.wait(0.3); await p.shut();
+    await asks(p, 'Plant three beds'); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Plant'); await asks(p, 'Water them'); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Water');
+    // the second shift is like the first one (see "shifts")
+    await asks(p, 'Serve three more'); await p.evaluate(() => { __paws.save.stats.served_tea = 6; __paws.save.stats.served = 6; });
+    await asks(p, 'Harvest three beds'); await p.evaluate(() => { for (const b of __paws.save.farm.beds) if (b) b.t += 60; }); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Harvest');
+    // six guests and three beds: that is the first chapter of a tea maker
+    await p.won(); await p.next(); await asks(p, 'Sell three carrots'); await p.sell();
+    await p.until(() => (__paws.save.stats.sold ?? 0) >= 3, 60); await asks(p, 'Open today\'s gift');
+    await p.press('Today', '.tools'); await p.wait(0.4); await p.press('Open today\'s gift', '.panel'); await p.wait(0.4); await p.shut();
+    await p.until(() => __paws.save.guide.settled, 9); same((await p.save('guide')).won.length, 9, 'prizes');
   },
   'whoever knows it all can say so': async (t) => {
     const p = await t.open({ level: 1, off: ['story'], size: [844, 390], scale: 1, touch: true }); await asks(p, 'Take a few steps');

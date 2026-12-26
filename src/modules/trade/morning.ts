@@ -1,4 +1,4 @@
-// The first morning: Grandpa's key, three cards, and a go at whichever trade one picks, with borrowed things.
+// The first morning: Grandpa's key, a card for each trade, and a go at whichever trade one picks, with borrowed things.
 // Nothing can go wrong here: whoever slips tries again, or walks out into the garden.
 import * as THREE from 'three';
 import type { Actor } from '../../core/actors';
@@ -9,17 +9,20 @@ import { burst } from '../../core/fx';
 import { HOME_LOT } from '../../core/map';
 import type { Frame, Touch } from '../../core/stage';
 import { button, el, icon } from '../../core/ui';
+import { Cup, RIM, Spouts } from '../../town/cup';
+import type { Liquid } from '../../town/cup';
 import { NPCS } from '../../town/people';
 import type { NpcId } from '../../town/people';
 import { Play } from '../../town/scene';
 import type { Role } from '../../town/scene';
-import { CARDS, EARLY, FISH, HANDOVER, HELLO, IDS, KEY, MISSED, SAYS, TRADES } from './data';
+import { CARDS, EARLY, FISH, HANDOVER, HELLO, KEY, MISSED, SAYS, TRADES } from './data';
 import type { Said, TradeId } from './data';
 import './style.css';
 
 /** Where each trade has its place, from left to right. */
-const GARDEN = -4.4, TABLE = 2.7, BROOK = 9.2;
+const GARDEN = -4.4, TABLE = 2.7, TEA = 5.6, BROOK = 9.2;
 const BEDS = [-1.02, 0, 1.02].map((x) => GARDEN + x), BED_Z = 0.75;
+const GLASS = new THREE.Vector3(TEA, 0.52, 0.98);
 const TOP = 0.52, CAKE = new THREE.Vector3(TABLE, TOP, 0.75), ICED = TOP + 0.146 + 0.26, RING = 0.262, DOTS = 14;
 const FLOAT = new THREE.Vector3(BROOK - 0.15, 0.02, 1.55);
 const TAU = Math.PI * 2;
@@ -30,6 +33,7 @@ const view = (x: number, y: number, z: number, pitch: number, tall: [number, num
 const MEET = view(0.05, 0.95, 0, 0.18, [1.55, 2.2], [3.2, 1.6], 0.35);
 const LOOK: Record<TradeId, Both> = {
   farmer: view(GARDEN, 0.78, 0.3, 0.3, [1.72, 2.0], [3.0, 1.55], 0.35),
+  tea: view(TEA, 0.78, 0.4, 0.3, [1.2, 1.7], [2.4, 1.25], 0.3),
   baker: view(TABLE, 0.78, 0.4, 0.34, [1.3, 1.8], [2.6, 1.35], 0.3),
   angler: view(BROOK, 0.6, 0.6, 0.42, [1.72, 2.0], [3.4, 2.0], 0.55),
 };
@@ -40,6 +44,8 @@ const above = ({ tall, wide }: Both): Both => ({
 });
 /** Down on the cake; held flat there is room for the two who look on, too. */
 const CLOSE: Both = { tall: view(TABLE, 0.66, 0.68, 0.95, [0.78, 0.9], [1, 1]).tall, wide: { look: [TABLE, 0.7, 0.36], pitch: 0.78, w: 1.1, h: 0.82, clear: true } };
+/** Close to the cup, and low enough to see through the glass how high the tea is. */
+const POUR: Both = { tall: { look: [TEA, 0.86, 0.7], pitch: 0.24, w: 0.94, h: 0.9, clear: true }, wide: { look: [TEA, 0.9, 0.6], pitch: 0.22, w: 1.1, h: 0.76, clear: true } };
 /** From the hats down to the bobber, and nothing of it behind the words: one has to see it dip. */
 const WATCH: Both = (() => { const { tall, wide } = view(BROOK, 0.4, 0.6, 0.42, [1.72, 1.4], [2.6, 1.4]); return { tall: { ...tall, clear: true }, wide: { ...wide, clear: true } }; })();
 
@@ -113,11 +119,16 @@ function scenery(s: THREE.Scene): (dt: number) => void {
   for (const [x, z, k] of [[7.9, 0.72, 0.75], [11.3, 0.62, 0.9], [11.6, 0.8, 0.7], [7.6, 0.85, 0.9], [12.2, 0.7, 1]] as const) put('reed', x, z, x, k);
   // the little table: a board on a stump, with a cloth
   put('stump', TABLE, 0.75, 0.4, 1.02, undefined, 0, true);
-  const board = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.7, 0.05, 40), new THREE.MeshLambertMaterial({ color: '#c98d55' })), cloth = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.66, 0.012, 40), new THREE.MeshLambertMaterial({ color: '#fff4ea' }));
-  board.position.set(TABLE, TOP - 0.035, 0.75);
-  cloth.position.set(TABLE, TOP - 0.004, 0.75);
-  board.castShadow = board.receiveShadow = cloth.receiveShadow = true;
-  s.add(board, cloth);
+  const laid = (x: number, colour: string, r = 0.72): void => {
+    const board = new THREE.Mesh(new THREE.CylinderGeometry(r, r - 0.02, 0.05, 40), new THREE.MeshLambertMaterial({ color: '#c98d55' })), cloth = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.08, r - 0.06, 0.012, 40), new THREE.MeshLambertMaterial({ color: colour }));
+    board.position.set(x, TOP - 0.035, 0.75);
+    cloth.position.set(x, TOP - 0.004, 0.75);
+    board.castShadow = board.receiveShadow = cloth.receiveShadow = true;
+    s.add(board, cloth);
+  };
+  laid(TABLE, '#fff4ea');
+  put('stump', TEA, 0.75, 1.1, 1.02, undefined, 0, true);
+  laid(TEA, '#f58a74', 0.8);
   const many = (name: string, list: [number, number, number, number][]): void => {
     const m = new THREE.InstancedMesh(paintOf(name)!, paint, list.length), o = new THREE.Object3D();
     list.forEach(([x, z, r, k], i) => { o.position.set(x, 0, z); o.rotation.y = r; o.scale.setScalar(k); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
@@ -151,8 +162,8 @@ function scenery(s: THREE.Scene): (dt: number) => void {
   return (dt) => { t += dt; map.offset.set(t * 0.012, Math.sin(t * 0.5) * 0.02); foam.position.z = 0.555 + Math.sin(t * 1.3) * 0.015; };
 }
 
-/** Plays the morning. `start`: what it is going to be; null lets the player choose. `chosen` when a trade was tried out to the end, with what goes into the basket; `left` when the player went out before. */
-export function firstMorning(start: TradeId | null, on: { chosen(id: TradeId, kept: boolean): void; left(): void }): void {
+/** Plays the morning. `start`: what it is going to be; null lets the player choose from `cards`. `chosen` when a trade was tried out to the end, with what goes into the basket; `left` when the player went out before. */
+export function firstMorning(start: TradeId | null, cards: TradeId[], on: { chosen(id: TradeId, kept: boolean): void; left(): void }): void {
   let over = false;
   const always = new Map<string, (dt: number) => void>();
   const play = new Play({ frame: MEET, haze: [16, 52], leave: () => leave(), tick: (dt) => { for (const f of [...always.values()]) f(dt); } });
@@ -175,7 +186,7 @@ export function firstMorning(start: TradeId | null, on: { chosen(id: TradeId, ke
   const byItself = (t: Touch): boolean => t.px === 0 && t.py === 0;
   const home = (): HTMLElement => button('To the garden', leave, 'plain');
 
-  // ───────── the three places ─────────
+  // ───────── the places ─────────
   const beds = BEDS.map((x) => {
     const soil = add('bed', x, 0, BED_Z, 0.64), seeds = make('crop_seed', cropMat), sprouts = make('crop_sprout', cropMat);
     sprouts.visible = false;
@@ -193,6 +204,9 @@ export function firstMorning(start: TradeId | null, on: { chosen(id: TradeId, ke
   berry.add(fruit);
   berry.position.set(TABLE - 0.46, TOP + 0.01, 0.95);
   s.add(berry);
+  const pot = add('teapot', TEA - 0.5, TOP, 0.74), jug = add('milkjug', TEA + 0.5, TOP, 0.82), cup = new Cup();
+  cup.g.position.copy(GLASS);
+  s.add(cup.g);
   const net = add('landingnet', BROOK + 1.15, 0.12, 1.75, 0.9), bob = add('bobber', FLOAT.x, FLOAT.y, FLOAT.z, 0.9);
   bob.visible = net.visible = false;
 
@@ -252,6 +266,66 @@ export function firstMorning(start: TradeId | null, on: { chosen(id: TradeId, ke
     burst(sign.position, ['#a5cf68', '#8f6243', '#ffffff'], 10, { y: 0.1, up: 1.6, size: 0.03 });
     mochi.heading = -0.5;
     await told(SAYS.farmer.done);
+    return true;
+  }
+
+  // ───────── a tea maker ─────────
+  async function tea(): Promise<boolean> {
+    const clover = come('sheep', TEA + 2, -0.5, -1.3), spouts = new Spouts(s);
+    void play.go(clover, [[TEA + 0.74, -0.15]], 2.4).then(() => { clover.heading = -0.35; });
+    void play.go(cat, [[TEA - 0.58, -0.15]], 2.4).then(() => { cat.heading = 0.3; });
+    await stage.wait(0.7);
+    stage.frame = POUR;
+    let line: number | null = null, t = 0;
+    always.set('cup', (dt) => cup.tick(dt, t += dt, line));
+    /** Hold a pot over the cup until it is as full as that; whoever lets go may go on later. */
+    const fill = async (kind: Liquid, o: THREE.Group, name: string, full: number): Promise<void> => {
+      const at = o.position.clone(), back = (dt: number): void => { spouts.lean(kind, o, GLASS, dt, false); o.position.lerp(at, 1 - Math.exp(-dt * 11)); };
+      line = full;
+      await new Promise<void>((done) => {
+        let held = false, sound = 0;
+        const p = stage.prop(o, { name, r: 0.28, mid: [0, 0.16, 0], glow: true, down: () => { held = true; }, up: () => { held = false; }, until: () => cup.full >= full - 0.001 });
+        always.set(kind, (dt) => {
+          const left = full - cup.full;
+          if (!held) { spouts.stop(); back(dt); return; }
+          if (!spouts.lean(kind, o, GLASS, dt, true)) return;
+          // it runs slower close to the line
+          cup.pour(kind, Math.min(left, dt * (left < 0.13 ? 0.2 : 0.36)));
+          spouts.run(kind, o, cup);
+          if ((sound -= dt) <= 0) { sound = 0.2; sfx('water'); }
+          if (cup.full < full - 0.001) return;
+          stage.drop(p);
+          done();
+        });
+      });
+      spouts.stop();
+      always.set(kind, back);
+      line = null;
+      sfx('good');
+      stage.pop('Right on the line!', GLASS.clone().setY(TOP + RIM + 0.14));
+    };
+    play.tip(voice('sheep'), SAYS.tea.how);
+    await fill('tea', pot, 'Tea', 0.5);
+    play.tip(voice('sheep'), SAYS.tea.again);
+    await fill('milk', jug, 'Milk', 0.8);
+    await stage.wait(0.5);
+    play.tip(voice('sheep'), SAYS.tea.last!);
+    await new Promise<void>((done) => {
+      const p = stage.prop(cup.g, {
+        name: 'Cup', r: 0.25, mid: [0, 0.2, 0], glow: true,
+        move: ({ dy }) => { cup.g.position.z = GLASS.z - Math.min(0.5, Math.max(0, -dy)); },
+        up: (moved, { dy }) => { if (moved && dy > -0.1) { cup.g.position.copy(GLASS); return; } stage.drop(p); done(); },
+      });
+    });
+    play.quiet();
+    stage.frame = LOOK.tea;
+    await fly(cup.g, clover.g.localToWorld(new THREE.Vector3(0, 0.5, 0.42)), 0.5, 0.25);
+    clover.g.attach(cup.g);
+    clover.strike('cheer');
+    sfx('good');
+    burst(clover.pos.clone().setY(0.9), ['#ff9fbd', '#ffd75c', '#ffffff'], 18, { y: 0.2, up: 1.6, out: 0.8, size: 0.03, g: 4 });
+    await stage.wait(0.9);
+    await told(SAYS.tea.done);
     return true;
   }
 
@@ -488,8 +562,8 @@ export function firstMorning(start: TradeId | null, on: { chosen(id: TradeId, ke
     }
     return !free;
   }
-  const attempt: Record<TradeId, () => Promise<boolean>> = { farmer, baker, angler };
-  const SPOT: Record<TradeId, [number, number, number]> = { farmer: [BEDS[0], -0.35, 0.3], baker: [TABLE - 0.5, -0.15, 0.3], angler: [BROOK - 0.35, -0.1, 0.1] };
+  const attempt: Record<TradeId, () => Promise<boolean>> = { farmer, tea, baker, angler };
+  const SPOT: Record<TradeId, [number, number, number]> = { farmer: [BEDS[0], -0.35, 0.3], tea: [TEA - 0.58, -0.15, 0.3], baker: [TABLE - 0.5, -0.15, 0.3], angler: [BROOK - 0.35, -0.1, 0.1] };
 
   void (async () => {
     const jasper = come('raccoon', 3.1, 0.45, -1.57);
@@ -500,7 +574,7 @@ export function firstMorning(start: TradeId | null, on: { chosen(id: TradeId, ke
     letter.rotation.y = 0.3;
     sfx('page');
     await told([HELLO[1]]);
-    // the seal breaks: a key, and three cards
+    // the seal breaks: a key, and perhaps some cards
     const key = add('stallkey', 0.05, 0.6, 0.95, 1.5);
     letter.visible = false;
     sfx('gift');
@@ -513,8 +587,8 @@ export function firstMorning(start: TradeId | null, on: { chosen(id: TradeId, ke
     const id = start ?? await new Promise<TradeId>((start) => {
       let pick: TradeId = 'farmer', seen = false;
       const draw = (): void => {
-        play.tip(voice('raccoon'), CARDS, el('div', { class: 'answers trades' }, ...IDS.map((k) => el('button', { class: k === pick ? 'answer on' : 'answer', 'aria-pressed': `${k === pick}`, onclick: () => { sfx('tap'); pick = k; seen = true; visit(); draw(); } }, icon(TRADES[k].icon), el('span', {}, el('b', {}, TRADES[k].name), el('small', {}, TRADES[k].job))))),
-          button(`Start as ${pick === 'farmer' || pick === 'baker' ? 'a' : 'an'} ${TRADES[pick].name.toLowerCase()}`, () => { if (!seen) visit(); start(pick); }, 'main'));
+        play.tip(voice('raccoon'), CARDS, el('div', { class: 'answers trades' }, ...cards.map((k) => el('button', { class: k === pick ? 'answer on' : 'answer', 'aria-pressed': `${k === pick}`, onclick: () => { sfx('tap'); pick = k; seen = true; visit(); draw(); } }, icon(TRADES[k].icon), el('span', {}, el('b', {}, TRADES[k].name), el('small', {}, TRADES[k].job))))),
+          button(`Start as ${pick === 'angler' ? 'an' : 'a'} ${TRADES[pick].name.toLowerCase()}`, () => { if (!seen) visit(); start(pick); }, 'main'));
       };
       /** A look at where it happens: the cat runs ahead. */
       const visit = (): void => {

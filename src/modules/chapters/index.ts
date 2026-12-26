@@ -18,6 +18,7 @@ import { createFalconEvents } from '../../falcon-game';
 import { addCoins, give } from '../../town/bag';
 import { lead } from '../../town/lead';
 import { progress } from '../../town/progress';
+import { role } from '../../town/role';
 import { endNotes, gauges, menuParts } from '../../town/slots';
 import type { MenuPart } from '../../town/slots';
 import { allStats, stat } from '../../town/stats';
@@ -27,7 +28,9 @@ import './style.css';
 
 export const events = createFalconEvents();
 export const chapterCount = (): number => CHAPTERS.length;
-const now = (): Chapter => CHAPTERS[Math.max(0, progress.chapter)];
+/** A chapter, as it is for somebody of the player's trade. */
+const chapterOf = (i: number): Chapter | undefined => CHAPTERS[i] && { ...CHAPTERS[i], ...CHAPTERS[i].as?.[role.id] };
+const now = (): Chapter => chapterOf(Math.max(0, progress.chapter))!;
 
 // ───────── goals ─────────
 const goals = (): Goal[] => now().goals.filter((g) => place(g.at) && (!g.needs || place(g.needs)));
@@ -60,7 +63,7 @@ const box = el('button', { class: 'goals', 'aria-label': 'Go to the next goal', 
 let sig = '';
 function drawGoals(): void {
   const all = goals(), l = goalNow()?.goal;
-  const s = `${progress.chapter}|${all.map((g) => `${value(g)}${isDone(g)}`).join()}|${l?.stat}`;
+  const s = `${progress.chapter}|${role.id}|${all.map((g) => `${value(g)}${isDone(g)}`).join()}|${l?.stat}`;
   if (s === sig) return;
   sig = s;
   box.replaceChildren(...rows());
@@ -101,7 +104,7 @@ export function winChapter(): void {
   page = 1.5;
 }
 function openEnd(): void {
-  const next = CHAPTERS[progress.chapter + 1];
+  const next = chapterOf(progress.chapter + 1);
   openPanel(next ? 'Chapter complete' : 'A city of your own!', (b) => {
     b.append(el('div', { class: 'end' },
       ...endNotes.all().map((f) => f(progress.chapter)),

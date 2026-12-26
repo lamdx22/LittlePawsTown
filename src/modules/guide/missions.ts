@@ -10,17 +10,29 @@ const walk: Mission = { id: 'walk', in: 0, who: 'bunny', img: 'face_bunny', name
 const hello: Mission = { id: 'hello', in: 0, who: 'bunny', img: 'face_bunny', at: 'town', name: 'Say hello to a neighbour', of: ['talked', 1], prize: ['coins', 5], text: 'The garden can do without you for a moment. Follow the paw prints, and press Talk. Everybody here has a story.', done: did('talked') };
 const gift: Mission = { id: 'gift', in: 0, who: 'raccoon', img: 'giftbox', name: 'Open today\'s gift', of: ['gifts', 1], prize: ['coins', 5], text: 'Psst! Press the present at the top: it is the page of your day. There is a gift on it, and whatever the town is up to.', done: did('gifts') };
 
+/** The garden and the stall belong to everybody's first days. A list says it in its own words where that helps. */
+const plant: Mission = { id: 'plant', in: 0, who: 'bunny', img: 'seed_carrot', at: 'farm', name: 'Plant three beds', of: ['planted', 3], prize: ['seed_carrot', 2], text: 'Stand at an empty bed and press Plant. Keep holding, and you do one after the other.', done: did('planted:3', 'harvest:4') };
+const water: Mission = { id: 'water', in: 0, who: 'bunny', img: 'can', at: 'farm', name: 'Water them', of: ['watered', 3], prize: ['coins', 5], text: 'Dry seeds only sleep. Press Water at every bed you planted, and look at them wake up.', done: did('watered:3', 'harvest:4') };
+
 /** By trade. Whoever has none gets the first list. */
 export const MISSIONS: Record<string, Mission[]> = {
   farmer: [
-    walk,
-    { id: 'plant', in: 0, who: 'bunny', img: 'seed_carrot', at: 'farm', name: 'Plant three beds', of: ['planted', 3], prize: ['seed_carrot', 2], text: 'Stand at an empty bed and press Plant. Keep holding, and you do one after the other.', done: did('planted:3', 'harvest:4') },
-    { id: 'water', in: 0, who: 'bunny', img: 'can', at: 'farm', name: 'Water them', of: ['watered', 3], prize: ['coins', 5], text: 'Dry seeds only sleep. Press Water at every bed you planted, and look at them wake up.', done: did('watered:3', 'harvest:4') },
-    hello,
+    walk, plant, water, hello,
     { id: 'harvest', in: 0, who: 'bunny', img: 'carrot', at: 'farm', name: 'Pick four carrots', of: ['harvest', 4], prize: ['coins', 5], text: 'Now the garden works for you. When the carrots are big and wobble, press Harvest. Then plant again!', done: did('harvest:4') },
     { id: 'stock', in: 0, who: 'bear', img: 'up_stall', at: 'stall', name: 'Lay out your stall', of: ['stocked', 1], prize: ['coins', 5], text: 'Bring the carrots to your stall on Market Square, right behind your house. Press Your stall, then tap the carrots to lay them on a tray.', done: did('stocked', 'sold') },
     { id: 'sell', in: 0, who: 'bear', img: 'coins', at: 'stall', name: 'Sell three carrots', of: ['sold', 3], prize: ['coins', 10], text: 'Now let them look. Neighbours come by on their own. A fair price sells well, a high price only now and then.', done: did('sold:3') },
     { id: 'seeds', in: 0, who: 'bear', img: 'seed_carrot', at: 'shop', name: 'Buy seeds from Bruno', of: ['bought', 1], prize: ['seed_carrot', 2], text: 'Running out of seeds? I sell them, right in front of the red roof. Stand next to me and press Store.', done: did('bought') },
+    gift,
+  ],
+  tea: [
+    walk,
+    { id: 'cups', in: 0, who: 'sheep', img: 'cup_berry', at: 'teastand', name: 'Serve three guests', of: ['served_tea', 3], prize: ['coins', 5], text: 'My stand is on the square behind your house. Press Serve tea: every guest holds up a card, and you make what is on it.', done: did('served_tea:3') },
+    { ...hello, text: 'The kettle needs a rest, too. Look around, go up to somebody, and press Talk. Your guests have stories, dear.', who: 'sheep' },
+    { ...plant, text: 'Now for your own garden! Stand at an empty bed and press Plant. Keep holding, and you do one after the other.' },
+    water,
+    { id: 'usual', in: 0, who: 'sheep', img: 'teabook', at: 'teastand', name: 'Serve three more', of: ['served_tea', 6], prize: ['coins', 10], text: 'Mochi is back, and all she says is “the usual”. Do you remember what it was? If not, have a look in the book. Your garden grows meanwhile.', done: did('served_tea:6') },
+    { id: 'harvest', in: 0, who: 'bunny', img: 'carrot', at: 'farm', name: 'Harvest three beds', of: ['harvest', 3], prize: ['coins', 5], text: 'The garden was busy while you were pouring. When something is big and wobbles, press Harvest. Then plant again!', done: did('harvest:3') },
+    { id: 'sell', in: 0, who: 'bear', img: 'up_stall', at: 'stall', name: 'Sell three carrots', of: ['sold', 3], prize: ['coins', 10], text: 'Your Grandpa\'s stall is yours, too. Press Your stall and tap the carrots to lay them on a tray. Neighbours come by on their own.', done: did('sold:3') },
     gift,
   ],
 };

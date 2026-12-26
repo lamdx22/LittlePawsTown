@@ -20,6 +20,8 @@ export interface Chapter {
   gift?: Record<string, number>;
   /** this many times as many customers */
   crowd?: number;
+  /** asked for and told differently, for whoever has this trade (town/role.ts) */
+  as?: Record<string, Pick<Chapter, 'title' | 'intro' | 'goals'>>;
 }
 export const CHAPTERS: Chapter[] = [
   {
@@ -29,6 +31,15 @@ export const CHAPTERS: Chapter[] = [
       { stat: 'harvest', n: 4, text: 'Harvest carrots', at: 'farm' },
       { stat: 'sold', n: 3, text: 'Sell at your stall', at: 'stall' },
     ],
+    as: {
+      tea: {
+        title: 'The second apron', intro: 'Clover has two aprons and only two paws. Start with a cup of tea.',
+        goals: [
+          { stat: 'served_tea', n: 6, text: 'Serve tea to guests', at: 'teastand' },
+          { stat: 'harvest', n: 3, text: 'Harvest from your garden', at: 'farm' },
+        ],
+      },
+    },
   },
   {
     title: 'Open for business', intro: 'Neighbours with a bubble want something. Bring it to them.', coins: 40,

@@ -17,6 +17,8 @@ export interface Part {
   end: Said;
   /** what Jasper puts in the mailbox during the chapter, and the coins under the seal */
   letter: { title: string; text: string[]; coins: number; /** Grandpa when left out */ by?: 'marigold' };
+  /** told differently to whoever has this trade (town/role.ts); scenes with the same id take each other's place */
+  as?: Record<string, Pick<Part, 'scenes' | 'end'>>;
 }
 
 /** One part for every chapter in modules/chapters/data.ts, in the same order. */
@@ -35,6 +37,21 @@ export const STORY: Part[] = [
     letter: {
       title: 'The first letter', coins: 15,
       text: ['If you are reading this, Jasper has found the right mailbox at last. The garden is yours now. I live by the sea with my sister, where the wind does all the sweeping.', 'My paws grew too sore for the spade, but not for the pen. So I will write.', 'Water first, worry later.', 'P.S. Look under the seal. There is always a coin under the seal.'],
+    },
+    as: {
+      tea: {
+        scenes: [
+          { id: 'hello', lines: [
+            ['raccoon', 'So, this is your Grandpa\'s place: a house, a garden, and a stall by the square. It has all been asleep since he moved to the sea, three autumns ago.'],
+            ['sheep', 'All but my tea stand! I am Clover. Your Grandpa used to help me out on busy days. I kept his apron, and it is your size.'],
+            ['sheep', 'Come by as soon as you have found your feet, dear. The kettle is on, and nobody here is in a hurry.'],
+          ] },
+          { id: 'cup', when: ['served_tea', 3], lines: [['sheep', 'Three cups, three smiles, and only one puddle. I have seen worse first days. My own, for example.']] },
+          { id: 'carrot', when: ['harvest', 1], lines: [['bunny', 'Look at that! The first one from this garden in three years. Smell it before you do anything else.']] },
+          { id: 'coin', when: ['sold', 1], lines: [['bear', 'Was that a coin on Grandpa\'s old counter? I know that sound. I had missed it.']] },
+        ],
+        end: ['sheep', 'Two aprons, and nobody on the hook. All day long people asked me whose paws those are.'],
+      },
     },
   },
   {

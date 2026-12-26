@@ -34,7 +34,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | `store` | cửa hàng của Bruno | mỗi module tự khai món mình bán |
 | `upgrades` | thẻ nâng cấp (cần `store`) | module nào được nâng cấp thì khai ở đó |
 | `welcome` | màn chào mừng, chỉ hiện một lần với người chơi mới | `welcome/index.ts` |
-| `trade` | buổi sáng đầu tiên: nhận chìa khoá, làm thử nghề mặc định (hoặc chọn một nghề, khi `START.trade` là `null`); đổi nghề ở cửa hàng (cần `store`) | `trade/data.ts`; ba màn làm thử ở `trade/morning.ts` |
+| `trade` | buổi sáng đầu tiên: nhận chìa khoá, làm thử nghề mặc định (hoặc chọn một nghề, khi `START` là `null`); đổi nghề ở cửa hàng (cần `store`) | `trade/data.ts`; các màn làm thử ở `trade/morning.ts` |
 | `tea` | ca làm ở quầy trà: pha đúng ly khách gọi | `tea/data.ts` |
 | `flowers` | ca làm ở xe hoa: bó hoa, thắt nơ, viết thiệp | `flowers/data.ts` |
 | `cake` | ca làm ở bàn bánh: đánh bột, nướng, phết kem, trang trí | `cake/data.ts` |
@@ -86,7 +86,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Một dáng làm việc mới (quét, đóng đinh, đan…) | tên trong `Pose` và một `case` trong `core/actors.ts`; dụng cụ cầm thẳng dù tay cử động thì khai trong `STEADY` ở đó |
 | Đồ trang trí | một dòng trong `decor/data.ts` và model cùng tên |
 | Cư dân | một mục trong `town/people.ts` và bộ model `<id>_head`, `<id>_body`… |
-| Nghề | một mục trong `trade/data.ts` và một màn làm thử trong `trade/morning.ts` |
+| Nghề, vai khởi đầu | một mục trong `trade/data.ts` và một màn làm thử trong `trade/morning.ts`; xem "Mỗi nghề một khởi đầu riêng" |
 | Loại trà, câu khách nói | `tea/data.ts` |
 | Nguyên liệu mới trên khay của quầy trà | trong `tea/index.ts`: khai hình và tên ở `LOOKS`, thêm vào cuối `TRAY`, thêm một chỗ trong `TRAY_LOOK.wide`; đừng đổi thứ tự các món cũ |
 | Loại hoa, đồ trang trí bánh, màu kem | `town/made.ts` (dùng chung cho quầy, sổ kỷ niệm và sân ga) |
@@ -153,6 +153,8 @@ dùng được.
 - **Ca làm** (`town/shop.ts`): một quầy hàng, khách tới, nói điều mình muốn, có phiếu ghi món. Module cắm một `Shift` vào ổ `shifts`;
   trang "Today", cấp tay nghề, tiền công và trang tổng kết (`finishShift`) có sẵn. Mỗi khách xong là lưu ngay, nên bỏ dở giữa
   chừng rồi quay lại vẫn còn nguyên.
+- **Cốc thuỷ tinh và ấm rót** (`town/cup.ts`): `Cup` vẽ các lớp nước, đá, nắp, ống hút; `Spouts` nghiêng ấm trà hay bình sữa và cho dòng nước chảy. Quầy trà
+  và buổi sáng đầu tiên dùng chung; chuyện cốc có đúng món khách gọi không thì nằm riêng ở `tea/cup.ts`.
 - **Khay kéo trên quầy** (`town/tray.ts`): `new Tray(stage, quầy, { gap, z, wide })` cho một hàng chỗ cố định. Màn hẹp thì kéo sang
   trái, phải hoặc bấm mũi tên; màn rộng thì mọi món nằm sẵn trước mặt. Hiện quầy trà dùng khay này, quầy khác cắm vào được ngay.
 - **Cảnh diễn** (`town/scene.ts`): lớp `Play` cho nhân vật đi lại, nói, hỏi. Cả cảnh viết thành một hàm `async`, đọc từ trên xuống
@@ -170,6 +172,23 @@ Vài điều cần nhớ:
   xong, đừng để dồn tới cuối.
 - Trong cảnh dùng chất liệu `paint`, không dùng `houseMat` (loại này tự mờ đi quanh nhân vật chính ở thị trấn).
 - Thứ người chơi tự làm ra (bó hoa, bánh) lưu bằng vài con số trong `town/made.ts` và dựng lại được ở bất cứ đâu.
+
+### Mỗi nghề một khởi đầu riêng
+
+Module `trade` ghi nghề của người chơi vào `role.id` (`town/role.ts`); ai cần thì đọc ở đó, không ai phải biết module `trade`. Một nghề có thể có:
+
+| Phần | Ở đâu |
+|---|---|
+| Tên, lợi thế, quà buổi sáng, câu nói, nút đi tiếp | `TABLE`, `GIFTS`, `HANDOVER`, `SAYS`, `REMEMBER` trong `trade/data.ts` |
+| Màn làm thử | một hàm trong `trade/morning.ts` |
+| Quầy mở ngay từ ngày đầu | `trade: '<nghề>'` trong `Shift` của module có quầy đó |
+| Mục tiêu và tên chương 1 | `as: { <nghề>: … }` của chương đó trong `chapters/data.ts` |
+| Lời thoại chương 1 | `as: { <nghề>: … }` của phần đó trong `story/data.ts` |
+| Nhiệm vụ khởi đầu | một danh sách trong `MISSIONS`, `guide/missions.ts` |
+
+Phần nào không khai thì dùng bản chung. Người chơi mới hiện luôn bắt đầu bằng nghề nông dân. Muốn thử nghề khác thì mở một ván mới (cửa sổ
+ẩn danh) với `?role=tea` ở cuối địa chỉ; `?role=choose` cho hiện các lá bài để chọn. Muốn mọi người chơi mới đều được chọn thì cho `START` trong
+`trade/data.ts` mặc định là `null`.
 
 ### Giao diện của module
 

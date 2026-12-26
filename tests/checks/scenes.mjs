@@ -1,21 +1,36 @@
-// The scenes: the first morning in each of the three trades, and the four o'clock train both ways
+// The scenes: the first morning in each of the trades, and the four o'clock train both ways
 import { ensure, same } from '../player.mjs';
 
 const thing = (name) => `.thing[aria-label="${name}"]:not([hidden])`;
 const morning = (i, start, career, play, size, after) => async (t) => {
-  // the cards are put away for now (START in trade/data.ts), so they are laid out by hand while the welcome is still up
-  const p = await t.open({ level: 1, morning: true, size, scale: 1, touch: true, sources: true });
-  await p.evaluate(async () => { (await import('/src/modules/trade/data.ts')).START.trade = null; }); await p.press('Start', '.welcome');
+  // a new player gets no cards for now (START in trade/data.ts), but can ask for them
+  const p = await t.open({ level: 1, morning: true, role: 'choose', size, scale: 1, touch: true }); await p.press('Start', '.welcome');
   await p.until(() => document.querySelector('.scene-foot'), 15); await p.listen('.trades'); await p.wait(0.3);
-  await p.locator('.trades .answer').nth((i + 1) % 3).evaluate((b) => b.click()); await p.wait(0.4); await p.locator('.trades .answer').nth(i).evaluate((b) => b.click()); await p.wait(0.8);
+  await p.locator('.trades .answer').nth((i + 1) % 4).evaluate((b) => b.click()); await p.wait(0.4); await p.locator('.trades .answer').nth(i).evaluate((b) => b.click()); await p.wait(0.8);
   await p.press(start); await play(p); await p.listen('.prize-trade'); await p.wait(0.4);
-  same((await p.save('trade')).career, career, 'trade'); await p.press('To the garden'); await p.wait(2.6); await after?.(p);
+  same((await p.save('trade')).career, career, 'trade'); await p.press(career === 'tea' ? 'To the square' : 'To the garden'); await p.wait(2.6); await after?.(p);
   // it comes only once
   await p.reload(); await p.ready(true); await p.wait(4); same(await p.evaluate(() => !!document.querySelector('.scene-foot')), false, 'the morning comes again');
 };
 const water = async (p) => { await p.take('Watering can'); await p.until((s) => !document.querySelector(s), 25, thing('Watering can')); };
 /** What was watered in the scene grows in the real garden, and the way there leads to it once it is ripe. */
 const sprouting = async (p) => { const s = await p.save(); same(s.farm.beds.filter((b) => b?.wet).map((b) => b.crop), ['carrot', 'carrot', 'carrot'], 'beds that were watered'); same(s.bag.items.seed_carrot, 10, 'carrot seeds'); };
+/** Tea up to the line, milk up to the line, and over it goes. */
+const pour = async (p) => { for (const n of ['Tea', 'Milk']) { await p.take(n); await p.until((s) => !document.querySelector(s), 15, thing(n)); } await p.take('Cup'); };
+/** The same with a finger: let go half way and go on, and push the cup a little first, which is not enough. */
+const pourByHand = async (p) => {
+  for (const n of ['Tea', 'Milk']) for (let i = 0; i === 0 || await p.locator(thing(n)).count(); i++) {
+    if (i > 9) throw new Error(`the ${n} never comes up to the line`);
+    await p.locator(thing(n)).waitFor(); await p.wait(0.3); const b = await p.locator(thing(n)).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.wait(0.8); await p.mouse.up(); await p.wait(0.5);
+  }
+  await p.locator(thing('Cup')).waitFor(); await p.wait(0.4); await drag(p, 'Cup', 0, -14); same(await p.locator(thing('Cup')).count(), 1, 'cups on the table after a small push'); await drag(p, 'Cup', 20, -110);
+};
+/** Clover's stand is open for her second pair of paws at once, and the first chapter is about it. */
+const hired = async (p) => {
+  const s = await p.save(); same([s.bag.items.seed_strawberry, s.farm.beds.filter(Boolean).length], [3, 0], 'strawberry seeds, and beds that are sown');
+  ensure((await p.words('.goals')).join().includes('Serve tea to guests'), `the goals are ${await p.words('.goals')}`);
+  ensure(await p.evaluate(() => { const a = __paws.acts().find((q) => q.key === 'teastand'); return a && !a.off && a.text === 'Serve tea'; }), 'the tea stand is closed');
+};
 /** What a new player meets: the welcome, the letter, and the garden at once. */
 const welcomed = (size) => async (t) => {
   const p = await t.open({ morning: true, size, scale: 1, touch: true });
@@ -70,9 +85,11 @@ export default {
   'a new player is welcomed, and begins in the garden': welcomed(TALL),
   'a new player is welcomed, sideways': welcomed(WIDE),
   'the first morning as a farmer': morning(0, 'Start as a farmer', 'farmer', water, TALL, sprouting),
-  'the first morning as a baker': morning(1, 'Start as a baker', 'baker', ice, WIDE),
-  'the first morning as an angler': morning(2, 'Start as an angler', 'angler', angle, TALL),
-  'the first morning as an angler, sideways': morning(2, 'Start as an angler', 'angler', angle, WIDE),
+  'the first morning as a tea maker': morning(1, 'Start as a tea maker', 'tea', pour, TALL, hired),
+  'the first morning as a tea maker, sideways': morning(1, 'Start as a tea maker', 'tea', pourByHand, WIDE, hired),
+  'the first morning as a baker': morning(2, 'Start as a baker', 'baker', ice, WIDE),
+  'the first morning as an angler': morning(3, 'Start as an angler', 'angler', angle, TALL),
+  'the first morning as an angler, sideways': morning(3, 'Start as an angler', 'angler', angle, WIDE),
   'the four o\'clock train, waiting at the station with own presents': reunion(0, true, TALL),
   'the four o\'clock train, by way of the clock tower': reunion(1, false, WIDE),
 };

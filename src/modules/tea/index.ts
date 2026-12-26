@@ -17,23 +17,22 @@ import { row } from '../../town/cells';
 import { befriend } from '../../town/friends';
 import { NPCS } from '../../town/people';
 import type { NpcId } from '../../town/people';
-import { chapter } from '../../town/progress';
-import { finishShift, newSums, paid, shifts, skill, tip, wage, worked } from '../../town/shifts';
+import { finishShift, isOpen, newSums, paid, shifts, skill, tip, wage, worked } from '../../town/shifts';
 import type { Shift, Sums } from '../../town/shifts';
 import { SPOT, Shop, faceOf, guestOf, need, someGuests } from '../../town/shop';
 import type { Guest } from '../../town/shop';
 import { menuParts, smallTalk } from '../../town/slots';
 import { count, stat } from '../../town/stats';
 import { today } from '../../town/today';
+import { Cup, RIM, Spouts } from '../../town/cup';
 import { Tray } from '../../town/tray';
 import type { TrayLook } from '../../town/tray';
-import { COLOURS, Cup, RIM } from './cup';
+import { GuestCup } from './cup';
 import type { Fault } from './cup';
 import { CUPS, DRINKS, DRINK_IDS, EXTRAS, HAPPY, NEAR, PLEASED, TASTE, iceSays } from './data';
 import type { Order } from './data';
 
 const ID = 'tea';
-const OPENS = 1;
 interface Job { guest: Guest; order: Order; /** they only say "the usual" */ usual: boolean; /** the book was opened for it */ looked: boolean; tries: number }
 interface Regular { guest: Guest; order: Order; cups: number; sticker: boolean }
 const tea = slice(ID, () => ({
@@ -125,23 +124,21 @@ const THINGS = Object.keys(LOOKS) as Thing[];
 const comesAt = (id: Thing): number => EXTRAS[id as keyof typeof EXTRAS] ?? 1;
 /** So many shifts everything wears its name. */
 const NAMED = 2;
-const CUP = { x: 0, z: 0.14 };
+const CUP = new THREE.Vector3(0, 0, 0.14);
 const POUR = 0.4;
 
 function open(): void {
   const shift = (tea.shift ??= newShift());
   touch();
-  let cup = new Cup();
+  let cup = new GuestCup();
   /** the order that is being made; null while somebody comes or goes */
   let job: Job | null = null, served: ((ok: boolean) => void) | null = null;
   let help = false, pouring: 'tea' | 'milk' | null = null, back = false, stirred = 0, shaking = 0, shook = false, lastX = 0, busy = false;
   const shop = new Shop({ cloth: '#f2715c', leave: () => { shop.close(); toast('Your shift waits here. The cups you served are paid'); }, tick });
   const { stage } = shop;
   const tray = new Tray(stage, shop.top, TRAY_LOOK);
-  const things = {} as Record<Thing, { o: THREE.Object3D; p: Prop; tilt: number }>;
-  const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.008, 1, 10), new THREE.MeshPhongMaterial({ transparent: true, opacity: 0.9, shininess: 60 }));
-  stream.visible = false;
-  shop.top.add(stream);
+  const things = {} as Record<Thing, { o: THREE.Object3D; p: Prop }>;
+  const spouts = new Spouts(shop.top);
   shop.add('tipjar', 0.3, 0, -0.38);
   const napkin = shop.add('napkin', 0.28, 0.002, -0.2);
   napkin.rotation.y = -0.3;
@@ -198,13 +195,13 @@ function open(): void {
     if (size && o.name === model) o.scale.setScalar(size);
     const at = STAYS[id]?.[stage.tall ? 'tall' : 'wide'];
     if (at) o.position.set(at[0], 0, at[1]);
-    things[id] = { o, tilt: 0, p: stage.prop(o, { name, r, mid, ...DOES[id] }) };
+    things[id] = { o, p: stage.prop(o, { name, r, mid, ...DOES[id] }) };
   }
   const canShake = (): boolean => cup.lid && cup.mixed < 1 && !!cup.full;
   let grip: Prop;
   function takeCup(): void {
-    cup = new Cup();
-    cup.g.position.set(CUP.x, 0, CUP.z);
+    cup = new GuestCup();
+    cup.g.position.copy(CUP);
     shop.top.add(cup.g);
     stirred = 0;
     if (grip) stage.drop(grip);
@@ -263,7 +260,7 @@ function open(): void {
     }
   }
 
-  const spot = new THREE.Vector3(), tip3 = new THREE.Vector3();
+  const spot = new THREE.Vector3();
   function tick(dt: number): void {
     const way = stage.tall ? 'tall' : 'wide', [next, words] = nudge.t > 0 && nudge.to ? [nudge.to] : help ? hint() : [null], on = !!job;
     nudge.t -= dt;
@@ -284,22 +281,13 @@ function open(): void {
                 : named || p.glow ? undefined : '';
       const k = 1 - Math.exp(-dt * 11), mine = pouring === (id === 'teapot' ? 'tea' : id);
       if (id === 'teapot' || id === 'milk') {
-        const s = id === 'teapot' ? 1 : -1, a = s * (back ? 0 : id === 'teapot' ? -0.62 : -0.95), t = things[id];
-        t.tilt += ((mine ? a : 0) - t.tilt) * k;
-        o.rotation.z = t.tilt;
-        if (mine) {
-          // the tip of its spout over the cup
-          tip3.set(id === 'teapot' ? 0.31 : -0.12, id === 'teapot' ? 0.245 : 0.25, 0).applyAxisAngle(Z, t.tilt);
-          spot.set(CUP.x - s * 0.02 - tip3.x, RIM + 0.07 - tip3.y, CUP.z);
-          o.position.lerp(spot, k);
-          const ready = o.position.distanceTo(spot) < 0.09;
-          if (ready) flowOn(dt, id === 'teapot' ? 'tea' : 'milk', o, id);
-          continue;
-        }
+        const kind = id === 'teapot' ? 'tea' : 'milk';
+        if (spouts.lean(kind, o, CUP, dt, mine, back)) flowOn(dt, kind, o);
+        if (mine) continue;
       }
       if (i < 0) o.position.lerp(spot.set(STAYS[id]![way][0], 0, STAYS[id]![way][1]), k); else o.position.set(...tray.at(i));
     }
-    if (!pouring) stream.visible = false;
+    if (!pouring) spouts.stop();
     // shaking: holding is enough, moving is faster
     if (shaking && canShake()) {
       stirred += dt * 0.42;
@@ -318,22 +306,16 @@ function open(): void {
     cup.tick(dt, flow.now, line());
   }
   const dragging = (): boolean => stage.view.querySelector('.thing.held') !== null;
-  function flowOn(dt: number, kind: 'tea' | 'milk', o: THREE.Object3D, id: Thing): void {
+  function flowOn(dt: number, kind: 'tea' | 'milk', o: THREE.Object3D): void {
     const want = (kind === 'tea' ? drink().tea : drink().milk) ?? 0, have = cup.amount(kind);
     if (back) {
       if (have > want) cup.sip(kind, Math.min(dt * 0.3, have - want));
-      stream.visible = false;
+      spouts.stop();
       return;
     }
     // it runs slower close to the line
     cup.pour(kind, dt * POUR * (Math.abs(have - want) < 0.13 ? 0.55 : 1));
-    tip3.set(id === 'teapot' ? 0.31 : -0.12, id === 'teapot' ? 0.245 : 0.25, 0);
-    o.updateMatrixWorld();
-    const p = shop.top.worldToLocal(o.localToWorld(tip3)), low = 0.02 + cup.full * RIM;
-    stream.visible = p.y > low + 0.01;
-    stream.position.set(p.x + (id === 'teapot' ? 0.012 : -0.012), (p.y + low) / 2, p.z);
-    stream.scale.set(1, Math.max(0.01, p.y - low), 1);
-    (stream.material as THREE.MeshPhongMaterial).color.set(COLOURS[kind]);
+    spouts.run(kind, o, cup);
     if (Math.floor(flow.now * 5) !== Math.floor((flow.now - dt) * 5)) sfx('water');
   }
 
@@ -408,7 +390,6 @@ async function seeds(shop: Shop): Promise<void> {
   count('mumseeds');
   await shop.stage.wait(3.4);
 }
-const Z = new THREE.Vector3(0, 0, 1);
 
 // ───────── the book ─────────
 function openBook(): void {
@@ -421,7 +402,7 @@ function openBook(): void {
 
 const STAND = new THREE.Vector3(HUB.teastand.x, 0, HUB.teastand.z);
 export const teaShift: Shift = {
-  id: ID, name: 'Serve tea', host: 'sheep', img: 'cup_berry', from: OPENS,
+  id: ID, name: 'Serve tea', host: 'sheep', img: 'cup_berry', from: 1, trade: ID,
   titles: ['Apprentice', 'Tea maker', 'Tea expert', 'Tea master'],
   unlocks: DRINK_IDS.filter((d) => DRINKS[d].from > 1).map((d) => ({ level: DRINKS[d].from, text: `${DRINKS[d].name} is on the menu`, img: `cup_${d}` })),
   news() {
@@ -482,5 +463,5 @@ export const teaModule: GameModule = {
     menuParts.add(() => ({ pages: Object.keys(tea.known).length ? [{ img: 'teabook', name: 'My regulars', open: openBook }] : [] }), 5);
     smallTalk.add((id) => { const r = tea.known[id]; return r && (today.day + id.length) % 3 === 0 ? `I still think about that ${DRINKS[r.order.drink].name.toLowerCase()}. Are you at the tea stand today?` : null; });
   },
-  acts: () => [{ key: 'teastand', at: STAND, r: 1.9, img: 'cup_berry', text: chapter() >= OPENS ? 'Serve tea' : 'Opens in chapter 2', off: chapter() < OPENS, body: [2.6, 1.1], run: () => { if (chapter() >= OPENS) openFromHud(open); } }],
+  acts: () => [{ key: 'teastand', at: STAND, r: 1.9, img: 'cup_berry', text: isOpen(teaShift) ? 'Serve tea' : `Opens in chapter ${teaShift.from + 1}`, off: !isOpen(teaShift), body: [2.6, 1.1], run: () => { if (isOpen(teaShift)) openFromHud(open); } }],
 };

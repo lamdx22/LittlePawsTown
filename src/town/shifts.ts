@@ -4,10 +4,12 @@ import { sfx } from '../core/audio';
 import { slice, touch } from '../core/save';
 import { slot } from '../core/slot';
 import { button, closePanel, el, openPanel } from '../core/ui';
+import { bonus } from '../core/bonus';
 import { addCoins } from './bag';
 import { coins, row } from './cells';
 import type { NpcId } from './people';
 import { chapter } from './progress';
+import { role } from './role';
 import { count } from './stats';
 import { today } from './today';
 import { plan } from './week';
@@ -20,6 +22,8 @@ export interface Shift {
   img: string;
   /** the first chapter (0-based) that has it */
   from: number;
+  /** whoever has this trade works there from the first day on */
+  trade?: string;
   /** what the player is called from level 1, 6, 11 and 21 on */
   titles: [string, string, string, string];
   /** what a level brings, besides coins */
@@ -33,7 +37,9 @@ export interface Shift {
   start(): void;
 }
 export const shifts = slot<Shift>();
-export const openShifts = (): Shift[] => shifts.all().filter((s) => s.from <= chapter());
+/** Whether the player may work there yet. */
+export const isOpen = (s: Shift): boolean => s.from <= chapter() || (!!s.trade && s.trade === role.id);
+export const openShifts = (): Shift[] => shifts.all().filter(isOpen);
 
 const work = slice('work', () => ({
   /** what was learned at each shop */
@@ -57,7 +63,7 @@ export const worked = (id: string): number => work.all[id] ?? 0;
 /** What a piece of work is worth to somebody who is this good at it, in a town that has grown this far. */
 export const wage = (id: string, base: number): number => Math.round(base * (1 + 0.03 * (skill(id).level - 1)) * (1 + 0.16 * Math.max(0, chapter() - 1)));
 /** Tips are doubled on the day of the week that belongs to this shop. */
-export const tip = (id: string, base: number): number => wage(id, base) * (plan().shift === id ? 2 : 1);
+export const tip = (id: string, base: number): number => wage(id, bonus('tips', base, id)) * (plan().shift === id ? 2 : 1);
 
 export interface Sums { pay: number; tips: number; before: number }
 /** One customer is happy: money and experience at once, so that nothing is lost when the player leaves. */

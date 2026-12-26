@@ -20,11 +20,12 @@ import { addCoins } from '../../town/bag';
 import { personOf } from '../../town/folk';
 import { NPCS } from '../../town/people';
 import { chapter, progress } from '../../town/progress';
+import { role } from '../../town/role';
 import { link } from '../../town/cells';
 import { endNotes, menuParts, prologue, smallTalk } from '../../town/slots';
 import { count, stat } from '../../town/stats';
 import { ARRIVAL, GRANDPA, HOMECOMING, MARIGOLD, NEWS, STORY } from './data';
-import type { Said, Speaker } from './data';
+import type { Part, Said, Speaker } from './data';
 import './style.css';
 
 const story = slice('story', () => ({ /** scenes that were heard to the end */ seen: [] as string[], /** Grandpa came back */ home: false, /** and so did his sister */ sister: false, /** letters that were opened, by chapter */ read: [] as number[] }), { keep: true });
@@ -33,7 +34,9 @@ const nameOf = (s: Speaker): string => (s === 'grandpa' ? 'Grandpa' : s === 'mar
 const lineOf = ([who, text]: Said): Line => ({ img: `face_${who}`, name: nameOf(who), text });
 /** How far the colours of her clothes are turned from his. */
 const SISTER = 0.42;
-const part = () => STORY[Math.min(STORY.length - 1, Math.max(0, chapter()))];
+/** A chapter of the script, as it is told to somebody of the player's trade. */
+const tale = (i: number): Part => ({ ...STORY[i], ...STORY[i].as?.[role.id] });
+const part = (): Part => tale(Math.min(STORY.length - 1, Math.max(0, chapter())));
 
 // ───────── Grandpa, and later his sister ─────────
 interface Elder { id: 'grandpa' | 'marigold'; /** the scene that brings them, where they come from and where they stay */ scene: string; from: THREE.Vector3; spot: THREE.Vector3; says: string[]; here(): boolean; came(): void; a: Actor; way: THREE.Vector3[]; told: number }
@@ -117,7 +120,7 @@ function openLetter(i: number): void {
 /** Everything so far, to read again. */
 function openJournal(): void {
   openPanel('The story so far', (b) => {
-    STORY.slice(0, chapter() + 1).forEach((p, i) => {
+    STORY.slice(0, chapter() + 1).map((_, i) => tale(i)).forEach((p, i) => {
       // of a finished chapter everything, also what was cut short
       const over = i < chapter() || progress.done > i;
       const heard = p.scenes.filter((s) => over || story.seen.includes(s.id)).flatMap((s) => s.lines);
@@ -149,7 +152,7 @@ export const storyModule: GameModule = {
     scene.add(envelope);
     smallTalk.add((id) => NEWS[id][isHome() ? (chapter() > 8 ? 4 : 3) : chapter() < 3 ? 0 : chapter() < 6 ? 1 : 2]);
     endNotes.add((i) => {
-      const [who, text] = STORY[i].end;
+      const [who, text] = tale(i).end;
       return el('div', { class: 'quote last' }, icon(`face_${who}`), el('p', {}, el('b', {}, nameOf(who)), text));
     });
     menuParts.add(() => ({ pages: [{ img: 'letter', name: 'Story so far', open: openJournal }] }));

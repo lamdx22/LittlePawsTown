@@ -7,6 +7,7 @@ export type BonusKey =
   | 'biteWait'    // how long a fish takes to bite
   | 'reelEase'    // size of the net while reeling
   | 'customers'   // how often someone comes to the stall
+  | 'tips'        // what guests leave on the counter besides the price; `about` is the shift
   | 'walk';       // the player's walking speed
 
 type Change = (value: number, about: string) => number;

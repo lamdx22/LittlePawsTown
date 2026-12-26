@@ -14,10 +14,17 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Màn chào mừng, nhiệm vụ khởi đầu, và khuôn viên nhà mèo được lấp đầy** (đợt mới nhất)
+**Vai người pha trà** (đợt mới nhất)
+- Một cách bắt đầu khác: Clover mang ấm tới cổng, người chơi rót trà rồi rót sữa tới vạch, đẩy ly sang và nhận tấm tạp dề thứ hai.
+- Quầy trà mở ngay từ chương 1 cho vai này. Chương 1 có tên, mục tiêu, lời thoại và chín nhiệm vụ khởi đầu riêng: hai ca pha trà, xen với trồng
+  vườn, chào hàng xóm và bán hàng ở quầy. Lợi thế: khách ở mọi quầy để lại tiền tip nhiều gấp rưỡi.
+- Người chơi mới vẫn bắt đầu bằng vai nông dân. Để thử vai pha trà, mở cửa sổ ẩn danh và thêm `?role=tea` vào cuối địa chỉ game.
+- Trong cửa hàng Bruno (từ chương 4), "Tea maker" là nghề thứ tư có thể đổi sang.
+
+**Màn chào mừng, nhiệm vụ khởi đầu, và khuôn viên nhà mèo được lấp đầy**
 - Người chơi mới gặp màn chào mừng trước tiên: thị trấn thật đang sinh hoạt phía sau, tên game, một câu chào và nút "Start". Màn này chỉ
   hiện một lần.
-- Sau đó Jasper trao thư và chìa khoá, rồi vào thẳng vai người làm vườn: tưới ba luống cùng Mochi. Bước chọn nghề bằng ba lá bài tạm cất đi,
+- Sau đó Jasper trao thư và chìa khoá, rồi vào thẳng vai người làm vườn: tưới ba luống cùng Mochi. Bước chọn nghề bằng các lá bài tạm cất đi,
   mã vẫn còn, bật lại bằng một dòng (`START` trong `src/modules/trade/data.ts`).
 - Chín nhiệm vụ khởi đầu ("Your first days"): đi vài bước, trồng, tưới, chào hàng xóm, thu hoạch, bày quầy, bán hàng, mua hạt, mở quà. Mỗi việc
   có tiến độ và phần thưởng, có dấu chân dẫn đường. Chạm vào khung nhắc việc thì thấy cả danh sách. Xong cả chín thì có quà lớn.
@@ -93,8 +100,8 @@ Game chưa nộp duyệt trên Falcon.
 **Nhập vai mỗi ngày** (kịch bản 01 đến 05 và 09 trong `GAMEPLAY-SCENARIOS.md`)
 - Trang "Today" hỏi "What would you like to do?": lời hẹn đang chờ đứng trước, rồi tới các lựa chọn khác. Mỗi thứ trong tuần có
   một điểm riêng (tiền tip gấp đôi ở một quầy, chợ đông khách, cá koi vàng ra chơi…).
-- Buổi sáng đầu tiên: Jasper trao thư và chìa khoá của ông, người chơi chọn một trong ba nghề và làm thử ngay: tưới ba luống,
-  phết kem lên bánh, hoặc câu một con cá rồi giữ hay thả. Bỏ qua được, và chọn lại được ở cửa hàng Bruno.
+- Buổi sáng đầu tiên: Jasper trao thư và chìa khoá của ông, người chơi làm thử nghề của mình ngay: tưới ba luống,
+  rót một ly trà sữa, phết kem lên bánh, hoặc câu một con cá rồi giữ hay thả. Bỏ qua được, và chọn lại được ở cửa hàng Bruno.
 - Ca làm ở quầy trà: 8 loại trà, rót tới vạch, lắc ly, chọn ống hút. Khách quen được nhớ món.
 - Ca làm ở xe hoa: 8 loại hoa, chọn nơ và lời trên thiệp.
 - Ca làm ở bàn bánh: đánh bột, nướng, phết kem, trang trí; có chiếc bánh hình đồng hồ xoay kim được.
@@ -108,7 +115,7 @@ Game chưa nộp duyệt trên Falcon.
 - Trồng, tưới và thu hoạch 4 loại cây: cà rốt, dâu, lúa mì, bí ngô.
 - Nấu 4 món (mứt, bánh cà rốt, súp cá, bánh bí ngô) và câu 3 loại cá, mỗi việc có mini game riêng.
 - Bày bán ở quầy, giao đơn hàng, trò chuyện và tặng quà để tăng tim với cư dân.
-- 3 nghề để chọn (nông dân, thợ bánh, người câu cá), 4 loại nâng cấp, 16 món trang trí.
+- 4 nghề để chọn (nông dân, người pha trà, thợ bánh, người câu cá), 4 loại nâng cấp, 16 món trang trí.
 - Giữ nút là làm liên tục: mèo tự đi từ luống này sang luống kế tiếp.
 - Tự lưu tiến trình; có thể chơi lại chương từ đầu.
 
@@ -189,7 +196,8 @@ Lần chạy gần nhất, ngày 26/12/2026: cả 105 bài đều đạt, chạy
 | Hạng mục | Kết quả |
 |---|---|
 | 12 chương, máy tự chơi (tăng tốc cây lớn, thêm tiền và nguyên liệu) | Đạt, thắng được cả 12 |
-| Buổi sáng đầu tiên: cả ba nghề, bấm nút và kéo tay, bỏ ngang, tải lại giữa chừng, trên 5 cỡ màn hình | Đạt |
+| Buổi sáng đầu tiên: ba nghề đầu, bấm nút và kéo tay, bỏ ngang, tải lại giữa chừng, trên 5 cỡ màn hình | Đạt |
+| Vai người pha trà: buổi sáng đầu tiên bằng nút và bằng tay, chín nhiệm vụ, tới lúc thắng chương 1 | Đạt, màn dọc và màn ngang |
 | Ca trà, hoa, bánh: ca đầu và ca ở cấp 20, bỏ dở rồi quay lại, tải lại trang giữa ca | Đạt, màn dọc và màn ngang |
 | Chuyến tàu bốn giờ: cả hai cách, có và không có quà tự làm | Đạt ở 4 cỡ màn hình |
 | Nấu ăn, câu cá, nâng cấp, chọn nghề, trang trí, giao đơn, tặng quà | Đạt |

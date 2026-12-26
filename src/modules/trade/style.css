@@ -1,8 +1,9 @@
-/* the three cards in Grandpa's letter */
-#ui .trades .answer { padding: .55em .35em .65em; }
-.trades .answer img { width: 3.9em; height: 3.9em; }
-.trades .answer small { min-height: 2.4em; }
+/* the cards in Grandpa's letter: two and two on a phone held upright */
+.trades { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+#ui .trades .answer { grid-template-columns: auto 1fr; justify-items: start; align-items: center; text-align: left; }
+#ui .trades .answer { padding: .5em .6em .5em .4em; }
+.trades .answer img { width: 3.1em; height: 3.1em; }
 #ui .prize-trade { display: grid; justify-items: center; gap: .3em; padding: .4em 0 1em; text-align: center; }
 .prize-trade img { width: 7em; height: 7em; object-fit: contain; }
 .prize-trade p { margin: 0; font-size: 1.12em; line-height: 1.3; text-wrap: balance; }
-@media (min-aspect-ratio: 1/1) { .trades .answer small { min-height: 0; } .trades .answer img { width: 3em; height: 3em; } #ui .prize-trade > img { display: none; } }
+@media (min-aspect-ratio: 1/1) { .trades { grid-auto-flow: column; grid-template-columns: none; } .trades .answer img { width: 3em; height: 3em; } #ui .prize-trade > img { display: none; } }
