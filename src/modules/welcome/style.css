@@ -2,7 +2,7 @@
 #ui[data-welcome] > div { visibility: hidden; }
 #ui[data-welcome] .title { animation-play-state: paused; }
 #ui .welcome { position: absolute; inset: 0; pointer-events: auto; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1em;
-  padding: calc(var(--top) + 3.5vh) 0 0; background: linear-gradient(#8fd0f2e6, #bfe6fa80 20%, #bfe6fa00 42%, #2a1c2e00 62%, #2a1c2e59); }
+  padding: calc(var(--top) + max(3.5vh, 58px)) 0 0; background: linear-gradient(#8fd0f2e6, #bfe6fa80 20%, #bfe6fa00 42%, #2a1c2e00 62%, #2a1c2e59); }
 #ui .welcome.off { opacity: 0; pointer-events: none; transition: opacity .4s; }
 #ui .welcome.off .card { transform: translateY(60%); transition: transform .4s ease-in; }
 
@@ -21,6 +21,7 @@
 .welcome .ribbon::after { left: calc(100% - .3em); transform: scaleX(-1); }
 .welcome .garland { width: 3.6em; margin-top: .16em; filter: drop-shadow(0 .03em .04em #2b164066); }
 
+#ui .welcome .tongues { position: absolute; top: calc(var(--top) + 8px); right: max(10px, env(safe-area-inset-right)); font-size: .82em; background: #fffaebcc; box-shadow: var(--lift); }
 .welcome .card { position: relative; width: min(30em, 100%); display: grid; justify-items: center; gap: .9em; padding: 0 1.6em calc(1.5em + env(safe-area-inset-bottom)); text-align: center; background: var(--paper); border-radius: 2em 2em 0 0; box-shadow: 0 0 2.6em #1f102d59; animation: rise .5s .15s cubic-bezier(.2, .9, .3, 1) both; }
 .welcome .card > img { width: 7.4em; height: 7.4em; margin-top: -4.4em; object-fit: contain; filter: drop-shadow(0 .25em .3em #2a1c2e40); animation: nod 2.6s ease-in-out infinite; }
 .welcome h2 { margin: 0; font: 800 1.9em/1.05 Baloo, sans-serif; }

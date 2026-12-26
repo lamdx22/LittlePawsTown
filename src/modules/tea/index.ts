@@ -31,6 +31,8 @@ import { GuestCup } from './cup';
 import type { Fault } from './cup';
 import { CUPS, DRINKS, DRINK_IDS, EXTRAS, HAPPY, NEAR, PLEASED, TASTE, iceSays } from './data';
 import type { Order } from './data';
+import { phrase } from '../../core/words';
+import { vi } from './vi';
 
 const ID = 'tea';
 interface Job { guest: Guest; order: Order; /** they only say "the usual" */ usual: boolean; /** the book was opened for it */ looked: boolean; tries: number }
@@ -71,13 +73,13 @@ const asks = ({ guest, order, usual }: Job): string => {
   if (worked(ID) === 0 && guest.id === 'bear') return 'A plain tea for me. One paw has to stay free for the shopping.';
   if (worked(ID) === 0 && guest.id === 'bunny') return 'Strawberry tea with just one ice cube! I still have bouquets to tie.';
   if (worked(ID) === 0 && guest.id === 'mouse') return 'A milk tea with pearls and lots of ice. And may I borrow your pen?';
-  return `${tea.known[guest.id] ? 'Something new today:' : 'Hello! May I have'} ${DRINKS[order.drink].ask} with ${iceSays(order)}${tea.known[guest.id] ? '.' : ', please?'}`;
+  return phrase`${tea.known[guest.id] ? 'Something new today:' : 'Hello! May I have'} ${DRINKS[order.drink].ask} with ${iceSays(order)}${tea.known[guest.id] ? '.' : ', please?'}`;
 };
 function wrong(f: Fault, o: Order): string {
   switch (f.key) {
     case 'pearls': return f.more ? 'Something is missing at the bottom. Pearls! I would love some pearls.' : 'Pearls? How funny. But I would rather have it without.';
     case 'honey': return f.more ? 'Could it be a little sweeter? There is honey in it, normally.' : 'My whiskers stick together! A little less honey, please.';
-    case 'berry': return f.more ? `It needs ${DRINKS[o.drink].berry} strawberries. Fruit first, tea second!` : 'That is more fruit than tea! Fewer strawberries for me.';
+    case 'berry': return f.more ? phrase`It needs ${DRINKS[o.drink].berry!} strawberries. Fruit first, tea second!` : 'That is more fruit than tea! Fewer strawberries for me.';
     case 'tea': return f.more ? 'A little more tea, please. Right up to the line.' : 'Oops, that is a lot of tea. Pour some of it back?';
     case 'milk': return f.more ? 'More milk, please. I like it cloudy.' : DRINKS[o.drink].milk ? 'It is almost only milk now. A little less?' : 'No milk in mine, please.';
     case 'ice': return o.ice === 0 ? 'Brr! No ice for me, please.' : o.ice === 1 ? 'Just one ice cube, please. I count them.' : 'Is it a warm day or not? Three ice cubes, please!';
@@ -92,7 +94,7 @@ function slip(o: Order): Node[] {
   const d = DRINKS[o.drink], n = (img: string, k: number | undefined, name: string) => (k ? [need(img, k > 1 || img === 'icecube' ? k : undefined, name)] : []);
   return [need(`cup_${o.drink}`, undefined, d.name), ...n('strawberry', d.berry, 'Strawberries'), ...n('honeypot', d.honey, 'Honey'), ...n('mintleaf', d.mint, 'Mint'), ...n('milkjug', d.milk && 1, 'Milk'), ...n('pearl', d.pearls && 1, 'Pearls'), need('icecube', o.ice, 'Ice')];
 }
-const sayOrder = (o: Order): string => `${DRINKS[o.drink].name}, ${iceSays(o)}`;
+const sayOrder = (o: Order): string => phrase`${DRINKS[o.drink].name}, ${iceSays(o)}`;
 
 // ───────── the shift ─────────
 type Thing = 'teapot' | 'milk' | 'thin' | 'wide' | Tub;
@@ -176,7 +178,7 @@ function open(): void {
   });
   /** Something from the tray goes into the cup. */
   const tub = (id: Tub, go: () => void): Partial<Prop> => tray.thing(() => {
-    if (level() < comesAt(id)) { notYet(id, `${LOOKS[id].name}: from level ${comesAt(id)}`); return; }
+    if (level() < comesAt(id)) { notYet(id, phrase`${LOOKS[id].name}: from level ${comesAt(id)}`); return; }
     if (!job || busy) return;
     if (cup.lid && id !== 'lids') { notYet(id, OPEN_FIRST, 'lids'); return; }
     go();
@@ -274,10 +276,10 @@ function open(): void {
       p.glow = next === id && !pouring;
       p.at = id === 'thin' || id === 'wide' ? 'over' : i < 0 && stage.tall && !p.glow ? 'on' : '';
       p.label = next === id && words !== undefined ? words
-        : spare ? `Level ${comesAt(id)}`
+        : spare ? phrase`Level ${comesAt(id)}`
           : pouring && (id === 'teapot' || id === 'milk') ? ''
             : id === 'lids' && cup.lid ? 'Lid off'
-              : many ? `${LOOKS[id].name}: ${many}`
+              : many ? phrase`${LOOKS[id].name}: ${many}`
                 : named || p.glow ? undefined : '';
       const k = 1 - Math.exp(-dt * 11), mine = pouring === (id === 'teapot' ? 'tea' : id);
       if (id === 'teapot' || id === 'milk') {
@@ -329,7 +331,7 @@ function open(): void {
       touch();
       sfx('gift');
       const at = things[id].o.position.clone();
-      stage.pop(`New: ${LOOKS[id].name.toLowerCase()}!`, at.clone().setY(0.42));
+      stage.pop(phrase`New: ${LOOKS[id].name.toLowerCase()}!`, at.clone().setY(0.42));
       burst(at, ['#ffd75c', '#ffffff', '#ff9fbd'], 18, { y: 0.15, up: 1.5, out: 0.6, size: 0.02, g: 4 });
       await stage.wait(1.4);
     }
@@ -355,8 +357,8 @@ function open(): void {
       const usual = j.usual && !j.looked && j.tries === 0, r = tea.known[j.guest.id];
       const words = HAPPY[j.guest.id as NpcId], tips = tip(ID, 2 + (j.tries ? 0 : 2) + (cup.exact(j.order) ? 2 : 0) + (usual ? 3 : 0));
       paid(ID, shift.sums, wage(ID, DRINKS[j.order.drink].pay), tips, j.tries ? 1 : 2);
-      if (!r) shift.learned.push({ img: faceOf(j.guest), name: `${j.guest.name} is a regular now`, text: sayOrder(j.order) });
-      else if (usual && !r.sticker) shift.learned.push({ img: 'teabook', name: 'A sticker for your book', text: `You knew ${j.guest.name}'s usual by heart` });
+      if (!r) shift.learned.push({ img: faceOf(j.guest), name: phrase`${j.guest.name} is a regular now`, text: sayOrder(j.order) });
+      else if (usual && !r.sticker) shift.learned.push({ img: 'teabook', name: 'A sticker for your book', text: phrase`You knew ${j.guest.name}'s usual by heart` });
       tea.known[j.guest.id] = { guest: j.guest, order: r && !j.usual ? r.order : j.order, cups: (r?.cups ?? 0) + 1, sticker: (r?.sticker ?? false) || usual };
       if (j.guest.id in NPCS) befriend(j.guest.id as NpcId, usual ? 2 : 1);
       if (usual) count('remembered');
@@ -404,7 +406,7 @@ const STAND = new THREE.Vector3(HUB.teastand.x, 0, HUB.teastand.z);
 export const teaShift: Shift = {
   id: ID, name: 'Serve tea', host: 'sheep', img: 'cup_berry', from: 1, trade: ID,
   titles: ['Apprentice', 'Tea maker', 'Tea expert', 'Tea master'],
-  unlocks: DRINK_IDS.filter((d) => DRINKS[d].from > 1).map((d) => ({ level: DRINKS[d].from, text: `${DRINKS[d].name} is on the menu`, img: `cup_${d}` })),
+  unlocks: DRINK_IDS.filter((d) => DRINKS[d].from > 1).map((d) => ({ level: DRINKS[d].from, text: phrase`${DRINKS[d].name} is on the menu`, img: `cup_${d}` })),
   news() {
     if (tea.shift?.at) return 'Your shift is waiting for you';
     if (worked(ID) === 1) return 'Mochi has something for you';
@@ -430,6 +432,7 @@ function drawBook(): void {
 
 export const teaModule: GameModule = {
   id: ID,
+  words: { vi },
   places: { teastand: { at: () => STAND, front: 1.15, arrow: 3.4 } },
   icons() {
     drawBook();
@@ -461,7 +464,7 @@ export const teaModule: GameModule = {
     setObstacles('teastand', [-0.85, 0, 0.85].map((s) => ({ x: STAND.x + s, z: STAND.z, r: 0.5 })));
     shifts.add(teaShift, 1);
     menuParts.add(() => ({ pages: Object.keys(tea.known).length ? [{ img: 'teabook', name: 'My regulars', open: openBook }] : [] }), 5);
-    smallTalk.add((id) => { const r = tea.known[id]; return r && (today.day + id.length) % 3 === 0 ? `I still think about that ${DRINKS[r.order.drink].name.toLowerCase()}. Are you at the tea stand today?` : null; });
+    smallTalk.add((id) => { const r = tea.known[id]; return r && (today.day + id.length) % 3 === 0 ? phrase`I still think about that ${DRINKS[r.order.drink].name.toLowerCase()}. Are you at the tea stand today?` : null; });
   },
-  acts: () => [{ key: 'teastand', at: STAND, r: 1.9, img: 'cup_berry', text: isOpen(teaShift) ? 'Serve tea' : `Opens in chapter ${teaShift.from + 1}`, off: !isOpen(teaShift), body: [2.6, 1.1], run: () => { if (isOpen(teaShift)) openFromHud(open); } }],
+  acts: () => [{ key: 'teastand', at: STAND, r: 1.9, img: 'cup_berry', text: isOpen(teaShift) ? 'Serve tea' : phrase`Opens in chapter ${teaShift.from + 1}`, off: !isOpen(teaShift), body: [2.6, 1.1], run: () => { if (isOpen(teaShift)) openFromHud(open); } }],
 };

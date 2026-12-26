@@ -17,6 +17,7 @@ import { setObstacles } from '../../core/path';
 import { cull, scene } from '../../core/world';
 import { mapMovers } from '../../town/slots';
 import { count } from '../../town/stats';
+import { vi } from './vi';
 
 const CARS: Car[] = [
   { name: 'loco', back: 0, roof: '#4f9fd0', wall: '#fff0d0' },
@@ -81,6 +82,7 @@ function tick(dt: number): void {
 
 export const toytrainModule: GameModule = {
   id: 'toytrain',
+  words: { vi },
   places: { toytrain: { at: () => STOP, front: 0.4, arrow: 2.4 } },
   icons() { snap('toytrain', ride('loco', CARS[0], false).g, 0.6, 0.3); },
   init() {

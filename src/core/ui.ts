@@ -1,18 +1,22 @@
 // DOM helpers: the HUD, floating words over the 3D world, panels. What a panel says and does lives in the module that opens it.
 import * as THREE from 'three';
+import { TONGUES, choose, name, tongue, tr, words } from './words';
+import type { Tongue } from './words';
 import './ui.css';
 
 type Attrs = Record<string, unknown>;
+/** An element. Its words come out in the language of the player; `translate: 'no'` leaves them as they are. */
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = {}, ...kids: (Node | string | null | false | undefined)[]): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
+  const e = document.createElement(tag), own = attrs.translate === 'no';
   for (const [k, v] of Object.entries(attrs)) {
     if (k === 'class') e.className = String(v);
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v as EventListener);
     else if (k === 'style') e.setAttribute('style', String(v));
     else if (typeof v === 'boolean') e.toggleAttribute(k, v);
+    else if ((k === 'aria-label' || k === 'title' || (k === 'alt' && v)) && !own) name(e, k, String(v));
     else e.setAttribute(k, String(v));
   }
-  for (const c of kids) if (c) e.append(c);
+  for (const c of kids) if (c) e.append(typeof c === 'string' && !own ? words(c) : c);
   return e;
 }
 export const coin = (): HTMLElement => el('span', { class: 'coin' });
@@ -54,6 +58,14 @@ export function fly(text: string, at: THREE.Vector3, img?: string | HTMLElement)
   const p = at.clone();
   p.y += 1.7;
   tag(el('div', { class: 'fly' }, typeof img === 'string' ? icon(img) : img, text), p, 1.25);
+}
+
+/** English or Vietnamese? Each language is called by its own name, so that everybody finds theirs. */
+export function tongues(chosen?: () => void): HTMLElement {
+  const all = (Object.keys(TONGUES) as Tongue[]).map((id) => el('button', { role: 'radio', lang: id, translate: 'no', onclick: () => { choose(id); mark(); chosen?.(); } }, TONGUES[id]));
+  const mark = (): void => { for (const b of all) b.setAttribute('aria-checked', `${b.lang === tongue()}`); };
+  mark();
+  return el('div', { class: 'tongues', role: 'radiogroup', 'aria-label': 'Language' }, ...all);
 }
 
 let toastEl: HTMLElement | null = null;
@@ -121,9 +133,9 @@ export function openPanel(heading: string | (() => string), draw: (body: HTMLEle
   const head = el('header'), body = el('div', { class: 'body' }), foot = el('div', { class: 'foot' });
   const panel = el('div', { class: opts.wide ? 'panel wide' : 'panel', role: 'dialog', style: opts.tone ? `--tone:${opts.tone}` : '' }, head, body);
   const redraw = (): void => {
-    const y = body.scrollTop, name = said(heading), img = said(opts.img), sub = opts.sub && said<Node | string>(opts.sub);
-    panel.setAttribute('aria-label', name);
-    head.replaceChildren(...[img && icons[img] ? icon(img) : null, el('h1', {}, name), sub ? el('div', { class: 'sub' }, sub) : null, opts.fixed ? null : el('button', { class: 'x', 'aria-label': 'Close', onclick: closePanel }, '✕')].filter((e) => e !== null));
+    const y = body.scrollTop, called = said(heading), img = said(opts.img), sub = opts.sub && said<Node | string>(opts.sub);
+    panel.setAttribute('aria-label', tr(called));
+    head.replaceChildren(...[img && icons[img] ? icon(img) : null, el('h1', {}, called), sub ? el('div', { class: 'sub' }, sub) : null, opts.fixed ? null : el('button', { class: 'x', 'aria-label': 'Close', onclick: closePanel }, '✕')].filter((e) => e !== null));
     body.replaceChildren();
     draw(body, redraw);
     body.scrollTop = y;

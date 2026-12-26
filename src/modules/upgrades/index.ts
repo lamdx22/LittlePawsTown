@@ -9,9 +9,11 @@ import { row, tick } from '../../town/cells';
 import { level, raise } from '../../town/levels';
 import { gauges, storeTabs, upgrades } from '../../town/slots';
 import { count } from '../../town/stats';
+import { vi } from './vi';
 
 export const upgradesModule: GameModule = {
   id: 'upgrades',
+  words: { vi },
   needs: ['store'],
   icons() { shot('up_boots', ['cat_legL', 'cat_legR'], 0.7, 0.35); },
   init() {

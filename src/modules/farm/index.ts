@@ -24,7 +24,9 @@ import { gardens, makes, means, storeGoods, upgrades } from '../../town/slots';
 import { count } from '../../town/stats';
 import { BEDS, CROPS, CROP_IDS, LAYOUT, NOOK } from './data';
 import type { CropId } from './data';
+import { vi } from './vi';
 import './style.css';
+import { phrase } from '../../core/words';
 
 /** `t`: seconds grown since it was watered. */
 interface Bed { crop: CropId; wet: boolean; t: number }
@@ -174,7 +176,7 @@ function bedAct(i: number): Act {
     };
   }
   if (!b.wet) return { ...act, img: level('can') ? 'can2' : 'can', text: 'Water', run: doing('water', level('can') ? 'can2' : 'can', 0.62, () => water(i)) };
-  if (grown(b) < 1) return { ...act, img: b.crop, text: `Growing, ${Math.ceil((CROPS[b.crop].grow - b.t) / speed())}s`, off: true, run: () => {} };
+  if (grown(b) < 1) return { ...act, img: b.crop, text: phrase`Growing, ${Math.ceil((CROPS[b.crop].grow - b.t) / speed())}s`, off: true, run: () => {} };
   return { ...act, img: b.crop, text: 'Harvest', run: doing('dig', '', 0.34, () => harvest(i, b)) };
 }
 
@@ -198,6 +200,7 @@ function drawPacket(c: CropId): void {
 
 export const farmModule: GameModule = {
   id: 'farm',
+  words: { vi },
   // beside the bed, not on it
   places: { farm: { at: () => spot(nextBed()).add(new THREE.Vector3(PITCH / 2, 0, 0)), front: 0 } },
   icons() {
@@ -213,9 +216,9 @@ export const farmModule: GameModule = {
     means.add(() => farm.beds.some(Boolean) || ownSeeds().length > 0);
     storeGoods.add(() => CROP_IDS.filter((c) => CROPS[c].from <= chapter()).map((c) => {
       const { seed, grow, yield: [lo, hi] } = CROPS[c];
-      return { id: seedOf(c), cost: seed, text: `Ripe in ${grow}s, ${lo}–${hi} per bed, sells for ${worth(c)}` };
+      return { id: seedOf(c), cost: seed, text: phrase`Ripe in ${grow}s, ${lo}–${hi} per bed, sells for ${worth(c)}` };
     }));
-    upgrades.add({ id: 'beds', name: 'More garden beds', text: BEDS.slice(1).map((n) => `${n} beds`), cost: [60, 160, 320], bought: (n) => toast(`Your garden has ${BEDS[n]} beds now`) }, 0);
+    upgrades.add({ id: 'beds', name: 'More garden beds', text: BEDS.slice(1).map((n) => phrase`${n} beds`), cost: [60, 160, 320], bought: (n) => toast(phrase`Your garden has ${BEDS[n]} beds now`) }, 0);
     upgrades.add({ id: 'can', name: 'Copper watering can', text: ['Waters the neighbouring beds too'], cost: [140] }, 20);
   },
   // what was watered kept growing while the player was away

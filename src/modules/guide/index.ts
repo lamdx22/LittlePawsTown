@@ -23,7 +23,9 @@ import { PAGES, STEPS, nameOf } from './data';
 import type { Step } from './data';
 import { MISSIONS, SETTLED } from './missions';
 import type { Mission } from './missions';
+import { vi } from './vi';
 import './style.css';
+import { phrase } from '../../core/words';
 
 const guide = slice('guide', () => ({ on: true, /** steps that are done or were waved away */ past: [] as string[], /** first days that brought a prize */ won: [] as string[], settled: false }), { keep: true });
 
@@ -166,13 +168,13 @@ function openMissions(): void {
     const all = missions(), now = all.find((m) => !isPast(m));
     b.append(el('div', { class: 'list first-days' }, ...all.map((m) => {
       const [id, n] = m.prize, [v, of] = have(m), over = isPast(m);
-      const e = row(m.img, m.name, over ? null : of > 1 ? `${v} of ${of}` : m === now ? 'That is next' : null, over ? tick() : el('span', { class: 'prize-tag' }, `+${n}`, id === 'coins' ? coin() : icon(id)));
+      const e = row(m.img, m.name, over ? null : of > 1 ? phrase`${v} of ${of}` : m === now ? 'That is next' : null, over ? tick() : el('span', { class: 'prize-tag' }, `+${n}`, id === 'coins' ? coin() : icon(id)));
       e.classList.toggle('over', over);
       e.classList.toggle('now', m === now);
       return e;
     })));
   }, {
-    img: 'giftbox', tone: 'var(--gold)', sub: () => `${missions().filter(isPast).length} of ${missions().length} done. There is something for whoever does them all.`,
+    img: 'giftbox', tone: 'var(--gold)', sub: () => phrase`${missions().filter(isPast).length} of ${missions().length} done. There is something for whoever does them all.`,
     foot: () => [button('I know all this', () => { for (const m of missions()) if (!isPast(m)) wave(m); guide.settled = true; look = 0; closePanel(); }, 'plain'), button('Keep playing', closePanel, 'main')],
   });
 }
@@ -188,11 +190,12 @@ function openHelp(): void {
 
 export const guideModule: GameModule = {
   id: 'guide',
+  words: { vi },
   init() {
     scene.add(trail);
     menuParts.add(() => ({
       pages: [...(guide.settled || chapter() > 1 ? [] : [{ img: 'giftbox', name: 'Your first days', open: openMissions }]), { img: 'up_boots', name: 'How to play', open: openHelp }],
-      switches: [{ name: 'Tips', on: () => guide.on, flip: () => { guide.on = !guide.on; touch(); look = 0; } }],
+      switches: [{ name: 'Hints', on: () => guide.on, flip: () => { guide.on = !guide.on; touch(); look = 0; } }],
     }));
   },
   reset() { was.copy(me?.pos ?? SPAWN); walked = since = 0; look = joy = 0; glad = null; to = ''; },

@@ -6,12 +6,13 @@ import { HOME_LOT } from '../../core/map';
 import type { GameModule } from '../../core/module';
 import { me } from '../../core/player';
 import { slice, touch } from '../../core/save';
-import { GARLAND, button, el, icon, root } from '../../core/ui';
+import { GARLAND, button, el, icon, root, tongues } from '../../core/ui';
 import { flyIn } from '../../core/view';
 import { Vector3 } from 'three';
 import { chapter } from '../../town/progress';
 import { prologue } from '../../town/slots';
 import { stat } from '../../town/stats';
+import { vi } from './vi';
 import './style.css';
 
 const HELLO = 'Welcome home!';
@@ -31,7 +32,7 @@ function logo(): HTMLElement {
   vine.innerHTML = GARLAND;
   return el('h1', { class: 'logo', 'aria-label': 'Little Paws Town' },
     el('div', { class: 'name', 'aria-hidden': 'true' }, el('div', { class: 'edge' }, ...letters()), el('div', { class: 'face' }, ...letters())),
-    el('div', { class: 'ribbon', 'aria-hidden': 'true' }, 'Town'), vine);
+    el('div', { class: 'ribbon', translate: 'no', 'aria-hidden': 'true' }, 'Town'), vine);
 }
 
 let page: HTMLElement | null = null;
@@ -54,7 +55,7 @@ function begin(): void {
 function open(): void {
   t = 0;
   page = el('section', { class: 'welcome' }, logo(),
-    el('div', { class: 'card' }, icon('face_cat'), el('div', {}, el('h2', {}, HELLO), el('p', {}, TEXT)), button('Start', begin, 'main')));
+    el('div', { class: 'card' }, icon('face_cat'), el('div', {}, el('h2', {}, HELLO), el('p', {}, TEXT)), button('Start', begin, 'main')), tongues(() => sfx('tap')));
   root.append(page);
   root.toggleAttribute('data-welcome', true);
   enterMode({
@@ -75,6 +76,7 @@ function open(): void {
 
 export const welcomeModule: GameModule = {
   id: 'welcome',
+  words: { vi },
   init() { prologue.add(() => !!page); },
   reset() { if (isNew()) open(); else if (!welcome.seen) { welcome.seen = true; if (flow.playing) touch(); } },
 };

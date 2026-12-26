@@ -19,7 +19,9 @@ import { menuParts, roomThings, todayParts } from '../../town/slots';
 import { count } from '../../town/stats';
 import { dice, today } from '../../town/today';
 import { SETS, SET_PRIZE, SPARE } from './data';
+import { vi } from './vi';
 import './style.css';
+import { phrase } from '../../core/words';
 
 const OPENS = 1;
 interface Find { id: string; x: number; z: number; got: boolean }
@@ -103,7 +105,7 @@ function pickUp(f: Find): void {
     if (!flow.playing) return;
     openPanel(t.name, (b) => b.append(
       el('p', { class: 'end tale' }, t.story),
-      ...(whole ? [el('p', { class: 'end' }, el('b', {}, `${set.name}: the set is whole! `), `${set.perk}, for good. `, coin(), ` ${SET_PRIZE}`)] : isNew ? [] : [el('p', { class: 'aside-note' }, 'You have one already, so Jasper gives you ', coin(), ` ${SPARE}`)])),
+      ...(whole ? [el('p', { class: 'end' }, el('b', {}, phrase`${set.name}: the set is whole! `), phrase`${set.perk}, for good. `, coin(), ` ${SET_PRIZE}`)] : isNew ? [] : [el('p', { class: 'aside-note' }, 'You have one already, so Jasper gives you ', coin(), ` ${SPARE}`)])),
     { img: `find_${f.id}`, tone: 'var(--gold)', sub: isNew ? 'A new keepsake!' : 'One you know', foot: () => [button('Album', openAlbum, 'plain'), button('Keep it', closePanel, 'main')] });
   }, 900);
 }
@@ -111,14 +113,15 @@ function pickUp(f: Find): void {
 function openAlbum(): void {
   openPanel('Keepsakes', (b) => {
     for (const s of SETS) b.append(
-      el('h3', { class: 'set' }, s.name, el('span', { class: isWhole(s) ? 'whole' : '' }, `${isWhole(s) ? '' : 'All four: '}${s.perk.toLowerCase()}`)),
+      el('h3', { class: 'set' }, s.name, el('span', { class: isWhole(s) ? 'whole' : '' }, phrase`${isWhole(s) ? '' : 'All four: '}${s.perk.toLowerCase()}`)),
       el('div', { class: 'album' }, ...s.things.map(([id, name, story]) => el('div', { class: `cell${owned(id) ? '' : ' unknown'}`, title: owned(id) ? story : '' }, icon(`find_${id}`), el('span', {}, owned(id) ? name : '?'), finds.album[id] > 1 && el('span', { class: 'n' }, `×${finds.album[id]}`)))));
-  }, { img: 'find_shell', tone: 'var(--blue)', sub: `${ALL.filter((t) => owned(t.id)).length} of ${ALL.length} found. Three new ones lie around the valley every day.` });
+  }, { img: 'find_shell', tone: 'var(--blue)', sub: phrase`${ALL.filter((t) => owned(t.id)).length} of ${ALL.length} found. Three new ones lie around the valley every day.` });
 }
 
 let glitter = 0;
 export const findsModule: GameModule = {
   id: 'finds',
+  words: { vi },
   places: { finds: { at: () => { const f = nearest(); return f ? new THREE.Vector3(f.x, 0, f.z) : new THREE.Vector3(16.4, 0, 20.2); }, front: 0.6, arrow: 1.9 } },
   icons() { for (const { id } of ALL) shot(`find_${id}`, [`find_${id}`], 0.25, 0.18); },
   init() {
@@ -133,7 +136,7 @@ export const findsModule: GameModule = {
         if (finds.day !== today.day) return null;
         const next = nearest(), got = finds.out.filter((f) => f.got).length;
         if (!next) return row('find_shell', 'All keepsakes found', 'Three more will turn up tomorrow', tick());
-        return link('find_shell', 'Look for keepsakes', `Something glitters near ${areaOf(next).name}`, () => { closePanel(); walkTo(...areaOf(next).to); }, `${got}/${finds.out.length}`);
+        return link('find_shell', 'Look for keepsakes', phrase`Something glitters near ${areaOf(next).name}`, () => { closePanel(); walkTo(...areaOf(next).to); }, `${got}/${finds.out.length}`);
       },
     }, 20);
   },

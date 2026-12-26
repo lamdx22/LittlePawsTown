@@ -30,7 +30,9 @@ import { dice, draw, today } from '../../town/today';
 import { PASTIMES, isOn, plan } from '../../town/week';
 import { CRAZE, CRAZE_SAYS, GIFTS, JOBS, JOBS_A_DAY, MORNING, ROW, allPay, boxSeed, jobPay } from './data';
 import type { Gift, Job } from './data';
+import { vi } from './vi';
 import './style.css';
+import { phrase, tr } from '../../core/words';
 
 interface Task { id: string; /** the counter when it was put up */ base: number; paid: boolean }
 const daily = slice('daily', () => ({
@@ -43,7 +45,7 @@ const daily = slice('daily', () => ({
 // ───────── gifts ─────────
 const giftWaits = (): boolean => daily.gift !== today.day;
 const rowCoins = (): number => Math.min(ROW.most, today.row - 1) * ROW.each;
-const listOf = (g: Gift): string[] => [...(g.coins ? [`${g.coins} coins`] : []), ...Object.entries(g.items ?? {}).map(([k, n]) => `${n} × ${label(k)}`)];
+const listOf = (g: Gift): string[] => [...(g.coins ? [phrase`${g.coins} coins`] : []), ...Object.entries(g.items ?? {}).map(([k, n]) => phrase`${n} × ${label(k)}`)];
 function takeGift(): void {
   if (!giftWaits()) return;
   const g = GIFTS[daily.given % GIFTS.length];
@@ -91,7 +93,7 @@ function openBox(): void {
   count('boxes');
   touch();
   sfx('gift');
-  toast(`${allPay(chapter())} coins and 3 × ${label(boxSeed(chapter()))}`);
+  toast(phrase`${allPay(chapter())} coins and 3 × ${label(boxSeed(chapter()))}`);
   burst(me.pos, CONFETTI, 46, { y: 1.7, up: 4.6, out: 2.4, size: 0.08, life: 1.8, g: 7, flat: true });
 }
 
@@ -101,7 +103,7 @@ function week(): HTMLElement {
   const n = daily.given % GIFTS.length;
   return el('div', { class: 'week' }, ...GIFTS.map((g, i) => el('div', { class: i < n ? 'had' : i === n ? 'now' : '' }, el('i', {}, i < n ? tick() : icon(g.img)), el('small', {}, `${daily.given - n + i + 1}`))));
 }
-const tomorrow = (): string => `Tomorrow: ${listOf(GIFTS[daily.given % GIFTS.length]).join(' and ')}`;
+const tomorrow = (): string => phrase`Tomorrow: ${listOf(GIFTS[daily.given % GIFTS.length]).join(tr(' and '))}`;
 const jobs = (): ReturnType<typeof open> => (daily.day === today.day ? open() : []);
 const collectable = (): boolean => boxWaits() || jobs().some((q) => !q.t.paid && q.v >= q.j.n);
 
@@ -132,18 +134,18 @@ function openToday(): void {
     const list = choices().slice(0, MANY);
     b.append(el('div', { class: 'choices', style: `--n:${Math.max(1, list.length - 1)}` }, ...list.map((c, i) => card(c, i === 0))));
     const small = [
-      all.length ? link('notice', 'Small jobs', daily.box ? 'All done for today' : collectable() ? 'There is something to collect!' : `${paid} of ${all.length} done`, openJobs, collectable() ? el('i', { class: 'dot' }) : null) : null,
+      all.length ? link('notice', 'Small jobs', daily.box ? 'All done for today' : collectable() ? 'There is something to collect!' : phrase`${paid} of ${all.length} done`, openJobs, collectable() ? el('i', { class: 'dot' }) : null) : null,
       ...todayParts.all().map((p) => p.draw(redraw)),
-      all.length && daily.craze ? row(daily.craze, `Everyone wants ${ITEMS[daily.craze].name.toLowerCase()}`, 'It sells for half as much again') : null,
+      all.length && daily.craze ? row(daily.craze, phrase`Everyone wants ${ITEMS[daily.craze].name.toLowerCase()}`, 'It sells for half as much again') : null,
     ].filter((e) => e !== null);
     if (small.length) b.append(el('h3', {}, 'On the way'), el('div', { class: 'list' }, ...small));
     b.append(el('p', { class: 'aside-note' }, tomorrow()));
   }, {
     img: () => (giftWaits() ? GIFTS[daily.given % GIFTS.length].img : plan().img), tone: 'var(--pink)',
     sub: () => {
-      if (!giftWaits()) return el('span', {}, el('b', {}, plan().name), `: ${plan().text.charAt(0).toLowerCase()}${plan().text.slice(1)}`);
+      if (!giftWaits()) return el('span', {}, el('b', {}, plan().name), phrase`: ${plan().text.charAt(0).toLowerCase() + plan().text.slice(1)}`);
       const extra = rowCoins();
-      return `${listOf(GIFTS[daily.given % GIFTS.length]).join(' and ')}${extra ? `, and ${extra} coins for coming ${today.row} days in a row` : ''}`;
+      return phrase`${listOf(GIFTS[daily.given % GIFTS.length]).join(tr(' and '))}${extra ? phrase`, and ${extra} coins for coming ${today.row} days in a row` : ''}`;
     },
     foot: (redraw) => [giftWaits() && button('Open today\'s gift', () => { takeGift(); redraw(); }, 'main')],
   });
@@ -165,8 +167,8 @@ function openJobs(): void {
     sub: () => {
       const all = jobs(), paid = all.filter((q) => q.t.paid).length;
       if (daily.box) return 'All done. Three new ones hang here tomorrow';
-      return el('span', {}, boxWaits() ? 'All three done! In the box:' : 'Three done, and the box is yours:', el('br'), el('b', {}, coin(), ` ${allPay(c)} and 3 ${label(boxSeed(c)).toLowerCase()}`),
-        el('span', { class: 'pips', role: 'img', 'aria-label': `${paid} of ${all.length} done` }, ...all.map((_, i) => el('i', { class: i < paid ? 'on' : '' }))));
+      return el('span', {}, boxWaits() ? 'All three done! In the box:' : 'Three done, and the box is yours:', el('br'), el('b', {}, coin(), phrase` ${allPay(c)} and 3 ${label(boxSeed(c)).toLowerCase()}`),
+        el('span', { class: 'pips', role: 'img', 'aria-label': phrase`${paid} of ${all.length} done` }, ...all.map((_, i) => el('i', { class: i < paid ? 'on' : '' }))));
     },
     foot: (redraw) => [button('Back', openToday, 'plain'), boxWaits() && button('Open the box', () => { openBox(); redraw(); }, 'main')],
   });
@@ -199,6 +201,7 @@ function drawCoins(): void {
 
 export const dailyModule: GameModule = {
   id: 'daily',
+  words: { vi },
   places: { notice: { at: () => BOARD, front: 1.1, arrow: 2.7 } },
   icons() {
     shot('giftbox', ['giftbox'], 0.5, 0.45);
@@ -212,7 +215,7 @@ export const dailyModule: GameModule = {
     addBonus('price', (v, item) => (daily.craze === item && daily.day === today.day ? v * CRAZE : v));
     addBonus('customers', (v) => (isOn('market') ? v * 1.5 : v));
     roomThings.add({ spot: 'table', name: 'Your day', waiting: () => giftWaits() || collectable(), open: openToday });
-    stallNotes.add(() => (daily.craze && daily.day === today.day ? `Today's favourite is ${ITEMS[daily.craze].name.toLowerCase()}: it sells for half as much again.` : null));
+    stallNotes.add(() => (daily.craze && daily.day === today.day ? phrase`Today's favourite is ${ITEMS[daily.craze].name.toLowerCase()}: it sells for half as much again.` : null));
   },
   reset() {
     since = 0;
@@ -226,7 +229,7 @@ export const dailyModule: GameModule = {
     if (daily.day !== today.day && chapter() >= OPENS) newDay();
     const all = daily.day === today.day ? open() : [];
     tool.classList.toggle('new', giftWaits() || collectable() || openShifts().some((q) => q.waiting?.()) || todayCards.all().some((f) => { const c = f(); return !!c?.promised && !!c.run; }) || todayParts.all().some((p) => p.waiting()));
-    for (const { t, j, v } of all) if (!t.paid && v >= j.n && !told.has(t.id)) { told.add(t.id); sfx('good'); toast(`${j.text}: done! Your coins are at the notice board`); }
+    for (const { t, j, v } of all) if (!t.paid && v >= j.n && !told.has(t.id)) { told.add(t.id); sfx('good'); toast(phrase`${j.text}: done! Your coins are at the notice board`); }
     if (giftWaits() && greeted !== today.day && since > 5 && today.visits > 1 && !talking()) {
       greeted = today.day;
       const [who, text] = MORNING[today.day % MORNING.length];

@@ -5,6 +5,7 @@ import { currentMode, flow, leaveMode } from './flow';
 import { miniOpen } from './mini';
 import { control, isBusy, primary, reach } from './player';
 import { el, hudLayer, icon, panelOpen, root } from './ui';
+import { onTongue } from './words';
 import { floor, scene } from './world';
 
 /** Top left: modules append their own boxes. */
@@ -46,6 +47,7 @@ function big(img: string, text: string, off = false): HTMLElement {
 let sig = '';
 /** Draw the action button again even if nothing about it changed. */
 export function redrawActs(): void { sig = ''; }
+onTongue.add(redrawActs);
 export function drawActs(): void {
   const hidden = !flow.playing || panelOpen() || miniOpen();
   const m = hidden ? null : currentMode();

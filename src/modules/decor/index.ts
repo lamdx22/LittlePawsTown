@@ -17,6 +17,8 @@ import { addCoins, bag, pay } from '../../town/bag';
 import { stallNotes } from '../../town/slots';
 import { count } from '../../town/stats';
 import { CHARM, DECOR, MAX_DECOR } from './data';
+import { phrase } from '../../core/words';
+import { vi } from './vi';
 
 
 interface Placed { k: string; x: number; z: number; r: number }
@@ -70,7 +72,7 @@ function carry(k: string): void {
   scene.add(ghost);
   enterMode({
     id: 'decor',
-    button: () => ({ img: k, text: `Place, ${cost}`, off: !ok, extra: { sig: '', draw: buttons } }),
+    button: () => ({ img: k, text: phrase`Place, ${cost}`, off: !ok, extra: { sig: '', draw: buttons } }),
     focus: () => ghost.position,
     tick: follow,
     press() {
@@ -97,18 +99,19 @@ function openDecor(): void {
       el('div', { class: 'grid' }, ...Object.entries(DECOR).map(([k, d]) => el('button', { class: 'cell', style: bag.coins < d.price ? 'opacity:.5' : '', disabled: bag.coins < d.price || full, onclick: () => { closePanel(); carry(k); } },
         icon(k), el('span', {}, d.name), el('small', {}, price(d.price))))),
       el('p', { class: 'aside-note' }, 'Stand next to something you placed to pick it up again. You get its price back.'));
-  }, { img: 'planter', tone: 'var(--leaf)', spend: true, sub: `Pretty streets bring more customers. ${decor.placed.length} of ${MAX_DECOR} placed.` });
+  }, { img: 'planter', tone: 'var(--leaf)', spend: true, sub: phrase`Pretty streets bring more customers. ${decor.placed.length} of ${MAX_DECOR} placed.` });
 }
 
 export const decorModule: GameModule = {
   id: 'decor',
+  words: { vi },
   places: { home: { at: () => WALL, front: 0 } },
   icons() { for (const k of Object.keys(DECOR)) shot(k, [k], 0.5, 0.35); },
   init() {
     scene.add(meshes);
     addTool('Decorate', 'planter', openDecor);
     addBonus('customers', (v) => v * (1 + charm()));
-    stallNotes.add(() => (decor.placed.length ? `Your decorations bring ${Math.round(charm() * 100)}% more customers.` : null));
+    stallNotes.add(() => (decor.placed.length ? phrase`Your decorations bring ${Math.round(charm() * 100)}% more customers.` : null));
   },
   reset() {
     // the town was rebuilt since: what stands inside a wall or in a garden bed now goes back, and so does its price

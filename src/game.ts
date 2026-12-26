@@ -7,6 +7,7 @@ import { modules } from './core/module';
 import { goTo, me, primary, reach } from './core/player';
 import { flush, slicesByName } from './core/save';
 import { camera, renderer } from './core/view';
+import { missing, tongue, tr } from './core/words';
 import { scene } from './core/world';
 import type { FalconGame } from './falcon-game';
 import { MODULES } from './modules';
@@ -43,6 +44,7 @@ if (testing) {
   Object.assign(window, { __paws: {
     get save() { return slicesByName(); }, flush, get me() { return me; }, get mode() { return currentMode()?.id ?? null; }, folk, day, goTo, primary, reach, acts: allActs,
     modules: () => modules().map((m) => m.id), info: () => renderer.info.render, scene, camera, get set() { return miniSet(); },
+    tr, get tongue() { return tongue(); }, unsaid: () => [...missing],
     screen: (id: NpcId, h: number) => { const q = personOf(id).a.pos.clone().setY(h).project(camera); return [((q.x + 1) / 2) * innerWidth, ((1 - q.y) / 2) * innerHeight]; },
   } });
 }

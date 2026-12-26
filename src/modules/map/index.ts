@@ -8,6 +8,7 @@ import { closePanel, el, icon, icons, openPanel } from '../../core/ui';
 import { aerial, fromMap, skyline, toMap } from '../../core/view';
 import { mapPins } from '../../town/slots';
 import { addMini, drawMini } from './mini';
+import { vi } from './vi';
 import './style.css';
 
 /** A folded map with a river and a pin. */
@@ -39,6 +40,7 @@ function openMap(): void {
 
 export const mapModule: GameModule = {
   id: 'map',
+  words: { vi },
   icons() { icons.map = `data:image/svg+xml,${encodeURIComponent(FOLDED)}`; },
   init() { addMini(openMap); },
   tick: drawMini,

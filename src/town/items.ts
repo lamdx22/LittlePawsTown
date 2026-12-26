@@ -1,4 +1,5 @@
 // Everything that can lie in the basket. A new item is one line here and a model called `item_<id>`.
+import { phrase } from '../core/words';
 
 export interface Item {
   name: string;
@@ -31,4 +32,4 @@ export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
 
 /** Seeds lie in the basket too, as `seed_<crop>`. */
 export const seedOf = (crop: ItemId): string => `seed_${crop}`;
-export const label = (id: string): string => (id.startsWith('seed_') ? `${ITEMS[id.slice(5) as ItemId].name} seeds` : ITEMS[id as ItemId].name);
+export const label = (id: string): string => (id.startsWith('seed_') ? phrase`${ITEMS[id.slice(5) as ItemId].name} seeds` : ITEMS[id as ItemId].name);

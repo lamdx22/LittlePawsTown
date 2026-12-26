@@ -13,6 +13,7 @@ import { role } from './role';
 import { count } from './stats';
 import { today } from './today';
 import { plan } from './week';
+import { phrase } from '../core/words';
 
 export interface Shift {
   id: string;
@@ -92,13 +93,13 @@ export function finishShift(id: string, sums: Sums, learned: { img: string; name
   touch();
   sfx(up ? 'win' : 'good');
   let again = false;
-  openPanel(up ? `Level ${now.level}: ${titleOf(s)}` : 'What a good shift!', (b) => {
+  openPanel(up ? phrase`Level ${now.level}: ${titleOf(s)}` : 'What a good shift!', (b) => {
     b.append(el('div', { class: 'till' },
       el('div', {}, el('small', {}, 'Sold'), el('b', {}, coins(sums.pay))),
       el('div', {}, el('small', {}, plan().shift === id ? 'Tips, doubled today' : 'Tips'), el('b', {}, coins(sums.tips))),
       gift > 0 && el('div', {}, el('small', {}, 'New level'), el('b', {}, coins(gift)))));
     b.append(el('div', { class: 'list' },
-      row(s.img, `${titleOf(s)}, level ${now.level}`, el('i', { class: 'bar', style: `--p:${now.part}` })),
+      row(s.img, phrase`${titleOf(s)}, level ${now.level}`, el('i', { class: 'bar', style: `--p:${now.part}` })),
       ...news.map((u) => row(u.img, 'New', u.text)),
       ...learned.map((l) => row(l.img, l.name, l.text))));
   }, {

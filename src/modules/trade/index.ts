@@ -24,6 +24,8 @@ import { gardens, gauges, prologue, smallTalk, storeTabs } from '../../town/slot
 import { FREED, GIFTS, IDS, REMEMBER, START, TRADES } from './data';
 import type { TradeId } from './data';
 import { firstMorning } from './morning';
+import { phrase } from '../../core/words';
+import { vi } from './vi';
 
 /** The first chapter (0-based) that sells other trades, and what changing costs. */
 const OPENS = 3;
@@ -75,8 +77,8 @@ function morning(): void {
       if (gift) give(gift[0], gift[1]); else befriend('frog', 4);
       touch();
       sfx('win');
-      openPanel(`You are ${id === 'angler' ? 'an' : 'a'} ${t.name.toLowerCase()} now`, (b) => {
-        b.append(el('div', { class: 'prize-trade' }, icon(t.icon), el('p', {}, `${t.text}. You can still do everything else, whenever you like.`)),
+      openPanel(phrase`You are ${id === 'angler' ? 'an' : 'a'} ${t.name.toLowerCase()} now`, (b) => {
+        b.append(el('div', { class: 'prize-trade' }, icon(t.icon), el('p', {}, phrase`${t.text}. You can still do everything else, whenever you like.`)),
           el('div', { class: 'list' }, gift ? row(gift[0], gift[2], gift[3]) : row('face_frog', 'A friend in the brook', 'Puddle likes you more'), row('stallkey', 'The key to your stall', 'By the square, under the striped roof')));
       }, { img: 'stallkey', tone: 'var(--gold)', foot: () => [button(t.out, closePanel, 'main')] });
     },
@@ -85,6 +87,7 @@ function morning(): void {
 
 export const tradeModule: GameModule = {
   id: 'trade',
+  words: { vi },
   needs: ['store'],
   icons() { shot('stallkey', ['stallkey'], 0.25, 0.1); shot('lily', ['lily'], 0.4, 0.75); },
   init() {
@@ -100,7 +103,7 @@ export const tradeModule: GameModule = {
       draw(b, redraw) {
         const cost = trade.career ? SWITCH : 0;
         b.append(
-          el('p', {}, trade.career ? `Changing your trade costs ${SWITCH} coins.` : 'Pick what you want to be known for. You can still do everything else.'),
+          el('p', {}, trade.career ? phrase`Changing your trade costs ${SWITCH} coins.` : 'Pick what you want to be known for. You can still do everything else.'),
           el('div', { class: 'list' }, ...offered().map((id) => {
             const t = TRADES[id];
             return row(t.icon, t.name, t.text, trade.career === id ? tick() : button(cost ? price(cost) : 'Choose', () => {

@@ -11,9 +11,9 @@ const PLOTS = JSON.parse(process.env.LPT_PLOTS ?? '[]');
 /**
  * Opens the game. `level`: chapter, from 1. `off`: modules to leave out. `sources`: play the sources instead of the build, so
  * that `import('/src/…')` works in the page. `morning`: let the first morning come. `role`: what a new player begins as.
- * `context`: go on with this save.
+ * `lang`: what the game speaks; the robot goes on pressing buttons by their English words. `context`: go on with this save.
  */
-export async function open({ level, off = [], sources = false, size = [800, 420], scale = 0.5, touch = false, morning = false, role, context, before, url = sources ? process.env.LPT_SOURCES : `${process.env.LPT_PAGES}game` } = {}) {
+export async function open({ level, off = [], sources = false, size = [800, 420], scale = 0.5, touch = false, morning = false, role, lang = process.env.LPT_LANG, context, before, url = sources ? process.env.LPT_SOURCES : `${process.env.LPT_PAGES}game` } = {}) {
   context ??= await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale, hasTouch: touch });
   const p = await context.newPage();
   p.errors = [];
@@ -26,7 +26,7 @@ export async function open({ level, off = [], sources = false, size = [800, 420]
     const t = setInterval(() => { const g = window.__FALCON_GAME__; if (!g) return; clearInterval(t); for (const e of ['levelStart', 'win', 'lose']) g.on(e, (d) => __log.push(e + (d?.index ?? ''))); }, 1);
   });
   if (before) await p.addInitScript(...before);
-  const query = new URLSearchParams({ mock: 1, ...(level && { level }), ...(role && { role }), ...(off.length && { off: off.join() }) });
+  const query = new URLSearchParams({ mock: 1, ...(level && { level }), ...(role && { role }), ...(lang && { lang }), ...(off.length && { off: off.join() }) });
   await p.goto(`${url}?${query}`);
   await robot(p).ready(morning);
   // what the first morning would have written down
@@ -38,7 +38,8 @@ export async function open({ level, off = [], sources = false, size = [800, 420]
 export function robot(p) {
   const wait = (s) => p.waitForTimeout(s * 1000);
   /** the button that can be pressed and says `text`; if there is none, the first whose text begins so */
-  const click = (text, within = '') => p.evaluate(([t, w]) => {
+  const click = (text, within = '') => p.evaluate(([english, w]) => {
+    const t = window.__paws?.tr?.(english) ?? english;
     const all = [...document.querySelectorAll(`${w} button`)].filter((b) => !b.disabled && b.offsetParent), says = (f) => all.find((b) => [b.ariaLabel, b.textContent].some((s) => s && f(s.trim())));
     const e = says((s) => s === t) ?? says((s) => s.startsWith(t));
     e?.click();
@@ -222,6 +223,8 @@ export function robot(p) {
   });
 }
 
+/** With another language: words that nobody has translated, wherever a check came by. */
+export const unsaid = new Set();
 /** One check's own pages. Whatever goes wrong in them fails the check, unless it `forgives`. */
 export function table() {
   const pages = [];
@@ -230,7 +233,10 @@ export function table() {
     async open(options) { const p = await open(options); pages.push(p); return p; },
     errors: () => pages.flatMap((p) => p.errors),
     last: () => pages.at(-1),
-    async clear() { await Promise.all([...new Set(pages.map((p) => p.context()))].map((c) => c.close().catch(() => {}))); },
+    async clear() {
+      if (process.env.LPT_LANG) for (const p of pages) for (const s of await p.evaluate(() => __paws.unsaid()).catch(() => [])) unsaid.add(s);
+      await Promise.all([...new Set(pages.map((p) => p.context()))].map((c) => c.close().catch(() => {})));
+    },
   };
 }
 

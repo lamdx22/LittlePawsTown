@@ -71,6 +71,8 @@ later tools (playable ads, animated thumbnails) start from it too. Keep it true 
 
 - `npm run dev` or the IDE's Preview runs the game. `?level=N` jumps to a level.
 - `npm run build` must keep producing exactly one file, `dist/index.html`.
+- The game speaks English and Vietnamese. Every new text needs its Vietnamese in the `vi.ts` beside it, or `npm run check` fails; a sentence with
+  a value in it is written with `phrase`. See "Ngôn ngữ" in ARCHITECTURE.md.
 - Assets go through Vite imports so they are inlined into that one file.
 - `.falcon/sdk-config.json` holds the way the game is held: `"orientation"` is `"landscape"`, `"portrait"` or `"auto"`
   (either way). Falcon IDE opens the Preview that way; the player can still rotate it by hand. It never reaches the

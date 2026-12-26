@@ -17,7 +17,9 @@ import { createPlayer, me, stopPlayer, tickPlayer } from './player';
 import { flush, loadSave } from './save';
 import { hush, stripHeight, tickTalk } from './talk';
 import { clearTitle, closePanel, placeTags } from './ui';
+import { vi } from './vi';
 import { camera, flyIn, keepClear, moveCamera, render, renderSet, resize, useShadows } from './view';
+import { settle, teach } from './words';
 import { SPAWN, buildWorld, setTime, tickWorld } from './world';
 
 let ready = false;
@@ -35,6 +37,7 @@ export function whenReady(f: () => void): void {
   if (!loaded) {
     loaded = true;
     const away = loadSave(olderSaves);
+    settle();
     for (const m of modules()) safely(m, 'away', () => m.away?.(away));
   }
   f();
@@ -95,6 +98,7 @@ function frame(ms: number): void {
 
 export async function boot(list: GameModule[], opts: { off?: string[]; olderSaves?: Older } = {}): Promise<void> {
   olderSaves = opts.olderSaves;
+  teach({ vi });
   install(list, opts.off);
   await loadAssets();
   buildWorld(buildCity);

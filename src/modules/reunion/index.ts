@@ -31,6 +31,7 @@ import * as T from './data';
 import type { Said, Voice } from './data';
 import { BELL, COACH, DIAL, RAILS, SQUARE, build, ground, hands, show, train } from './set';
 import type { Hands } from './set';
+import { vi } from './vi';
 import './style.css';
 
 /** `day`: when the first present was made. `clock`: what the town's clock does since then. */
@@ -560,6 +561,7 @@ function setClock(): void {
 
 export const reunionModule: GameModule = {
   id: 'reunion',
+  words: { vi },
   places: { photo: { at: () => FRAME, front: 1, arrow: 2.9 } },
   icons() {
     shot('face_mum', ['head', 'eyes', 'body', 'armL', 'armR'].map((p) => `mouse_${p}`), 0.25, 0.08, (p) => inOtherClothes(p, MUM));

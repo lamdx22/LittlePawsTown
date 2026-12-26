@@ -6,6 +6,7 @@ import { shot } from '../../core/view';
 import { bag, has } from '../../town/bag';
 import { cell } from '../../town/cells';
 import { ITEM_IDS, seedOf } from '../../town/items';
+import { vi } from './vi';
 
 const sum = el('b');
 const purse = el('button', { class: 'purse', 'aria-label': 'Basket', onclick: () => openFromHud(openBag) }, coin(), sum);
@@ -20,6 +21,7 @@ function openBag(): void {
 
 export const bagModule: GameModule = {
   id: 'bag',
+  words: { vi },
   icons() { shot('basket', ['crate0'], 0.5, 0.5); },
   init() {
     purse.append(icon('basket'));

@@ -16,6 +16,7 @@ import { HOME_LOT } from '../../core/map';
 import { collide, floor, scene } from '../../core/world';
 import { chapter } from '../../town/progress';
 import { count, stat } from '../../town/stats';
+import { vi } from './vi';
 
 /** The chapter it comes with, from 0. */
 const OPENS = 1;
@@ -51,6 +52,7 @@ function on(): void {
 
 export const bikeModule: GameModule = {
   id: 'bike',
+  words: { vi },
   places: { bike: { at: () => new THREE.Vector3(bike.x, 0, bike.z), front: 0.5, arrow: 2 } },
   icons() { snap('bike', ride('bike', DYE, false).g, 1.15, 0.22); },
   init() {

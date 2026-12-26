@@ -1,6 +1,7 @@
 import { sfx } from '../../core/audio';
 import { playMini } from '../../core/mini';
 import { el, icon } from '../../core/ui';
+import { tr } from '../../core/words';
 import './style.css';
 
 /** Four stirs; tap while the spoon is over the green. Gives 1 to 3 portions. */
@@ -21,7 +22,7 @@ export function stirPot(name: string, out: string, broth: string, done: (portion
     const d = diff(), top = d < width * 0.2, ok = d < width / 2 + 0.04;
     pips.children[round].className = top ? 'top' : ok ? 'ok' : 'no';
     score += top ? 2 : ok ? 1 : 0;
-    line.textContent = top ? 'Perfect!' : ok ? 'Good stir' : 'A little lumpy';
+    line.textContent = tr(top ? 'Perfect!' : ok ? 'Good stir' : 'A little lumpy');
     sfx(top ? 'good' : ok ? 'pop' : 'bad');
     flash = 1; flashCol = top ? '#86b444' : ok ? '#f0b83e' : '#9a8066';
     round++; dir = -dir; hold = 0.32;

@@ -14,7 +14,14 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Căn phòng của mèo kín tường, kín mái** (đợt mới nhất)
+**Tiếng Việt** (đợt mới nhất)
+- Toàn bộ game có hai ngôn ngữ, tiếng Anh và tiếng Việt: giao diện, lời thoại của cả 12 chương, thư của ông và bà, lời khách ở các quầy, tên đồ vật
+  và địa danh. Tổng cộng gần 1.500 câu.
+- Máy dùng tiếng Việt thì game tự nói tiếng Việt. Người chơi đổi ngôn ngữ ở màn chào mừng hoặc trong Menu, đổi lúc nào cũng được, không phải tải lại.
+- Tên nhân vật và tên game giữ nguyên. Mỗi nhân vật có cách xưng hô riêng.
+- Mỗi lần build đều tự kiểm tra: thêm câu mới mà quên dịch thì build báo ngay.
+
+**Căn phòng của mèo kín tường, kín mái**
 - Trước đây trên màn dọc, phía trên bức tường lộ ra nhà cửa và cây ngoài phố. Giờ phòng có mái gác bằng gỗ với cửa sổ trời, chùm sao
   treo trên giường, thảo mộc khô trên bếp, và hai bức tường bên cao kín có treo tranh. Màn hình nào cũng chỉ thấy bên ngoài qua cửa sổ.
 - Chạm vào giường hai lần, mèo không còn ngủ lơ lửng bên cạnh giường. Đang đi tới một chỗ mà được gọi đi chỗ khác thì mèo đổi hướng, không
@@ -200,7 +207,7 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Kết quả kiểm tra
 
-Lần chạy gần nhất, ngày 26/12/2026: cả 112 bài đều đạt ngay lần đầu, chạy thành hai lượt, tổng cộng khoảng 11 phút (`npm test`). Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
+Lần chạy gần nhất, ngày 26/12/2026: cả 116 bài đều đạt, chạy thành hai lượt, tổng cộng khoảng 11 phút (`npm test`). Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
 
 | Hạng mục | Kết quả |
 |---|---|
@@ -226,6 +233,7 @@ Lần chạy gần nhất, ngày 26/12/2026: cả 112 bài đều đạt ngay l�
 | Xe cộ: 20 xe trong nửa giờ, và giờ cao điểm 38 xe | Không xe nào ra khỏi đường, không xe nào chạm nhau |
 | Làn xe: 13.101 điểm dọc mọi làn | Không có cây, đèn hay nhà nào chắn |
 | Tắt lần lượt 33 module (tất cả trừ `chapters`) | Phần còn lại vẫn chạy. Riêng chương 6 chỉ có mục tiêu với cư dân, nên tắt `neighbours` thì chương đó thắng ngay |
+| Tiếng Việt: mở mọi trang, nói chuyện với mười hàng xóm, đứng các quầy, ở cả 12 chương | Không còn câu tiếng Anh nào; chữ không tràn khung ở màn dọc và màn ngang |
 | Chạm để nói chuyện và mở cửa hàng (màn hình cảm ứng giả lập) | Đạt 7/7 trường hợp |
 | Giả lập hai tuần chơi: nhận quà, bỏ lỡ ngày, qua nửa đêm lúc đang chơi, chỉnh lùi đồng hồ, chơi lại chương | Đạt |
 | Bộ kiểm tra của Falcon IDE, Preview, và lượt chạy thử của IDE | Đạt, không có lỗi |
@@ -265,6 +273,7 @@ Lần chạy gần nhất, ngày 26/12/2026: cả 112 bài đều đạt ngay l�
 |---|---|
 | Chạy thử | `npm run dev`; thêm `?level=N` để vào thẳng một chương (1 đến 12) |
 | Bản build | `npm run build`, ra `dist/index.html` |
+| Sửa một câu tiếng Việt | file `vi.ts` cạnh phần đó của game; cách tìm: mục "Ngôn ngữ" trong `ARCHITECTURE.md` |
 | Cho robot chơi thử | `npm test`; thêm `-- --list` để xem các nhóm bài. Lần đầu trên một máy mới: `npm install --prefix tests` |
 | Ảnh chụp lúc robot gặp lỗi | `tests/out/failed/` |
 | Gọi một trợ lý AI | trong Claude Code, nói tự nhiên: "cho test-qa chơi thử quán trà"; các cách khác ở `ARCHITECTURE.md` |

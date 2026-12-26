@@ -27,6 +27,8 @@ import { count } from '../../town/stats';
 import { draw } from '../../town/today';
 import { BAKE, CAKES, CLOCK, CLOCK_THANKS, FIRST, MOST, ORDERS, STIR } from './data';
 import type { CakeOrder } from './data';
+import { phrase } from '../../core/words';
+import { vi } from './vi';
 
 const ID = 'cake';
 type Step = 'stir' | 'bake' | 'dress';
@@ -57,10 +59,10 @@ function faults(c: Cake, o: CakeOrder): Fault[] {
 }
 function wrong(f: Fault, c: Cake, o: CakeOrder): string {
   switch (f.key) {
-    case 'icing': return c.icing ? `Mmm. But could the cream be ${ICINGS[o.icing!].name.toLowerCase()}?` : 'It is still wearing nothing! Some cream, please.';
+    case 'icing': return c.icing ? phrase`Mmm. But could the cream be ${ICINGS[o.icing!].name.toLowerCase()}?` : 'It is still wearing nothing! Some cream, please.';
     case 'marks': return 'A clock needs its twelve, three, six and nine.';
-    case 'time': return `Our clock says ${clockSays(TOWN_TIME)} when the train comes. The ticket says ${clockSays(TRAIN_TIME)}. Either is fine!`;
-    case 'top': return f.t === 'candle' ? (f.more ? 'Count the candles with me? There are a few missing.' : 'That is a lot of candles! Nobody is that old yet.') : `A few more ${TOPPINGS[f.t].name.toLowerCase()}, please. I asked for ${o.wants.find((w) => w.t === f.t)!.n}.`;
+    case 'time': return phrase`Our clock says ${clockSays(TOWN_TIME)} when the train comes. The ticket says ${clockSays(TRAIN_TIME)}. Either is fine!`;
+    case 'top': return f.t === 'candle' ? (f.more ? 'Count the candles with me? There are a few missing.' : 'That is a lot of candles! Nobody is that old yet.') : phrase`A few more ${TOPPINGS[f.t].name.toLowerCase()}, please. I asked for ${o.wants.find((w) => w.t === f.t)!.n}.`;
   }
 }
 const DISH: Record<ToppingId, string> = { strawberry: '#fff1dc', carrot: '#a9d3c4', cookie: '#ffd9a8', candle: '#ffc9d6', choc: '#fff1dc', flower: '#c9d9f2' };
@@ -206,7 +208,7 @@ function open(): void {
   const creams: Dish[] = ICING_IDS.filter((k) => ICINGS[k].from <= level()).map((k) => {
     const o = dish('#ffffff'), m = new THREE.MeshPhongMaterial({ color: ICINGS[k].wall, shininess: 25 });
     for (const [r, y, s] of [[0.118, 0.07, 0.42], [0.085, 0.105, 0.5], [0.05, 0.14, 0.6], [0.02, 0.17, 1]]) { const q = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 14), m); q.scale.y = s; q.position.y = y; q.castShadow = true; o.add(q); }
-    return { o, k, low: 1, p: stage.prop(o, { name: `${ICINGS[k].name} cream`, label: ICINGS[k].name, r: 0.16, mid: [0, 0.09, 0], shown: false, down: () => {
+    return { o, k, low: 1, p: stage.prop(o, { name: phrase`${ICINGS[k].name} cream`, label: ICINGS[k].name, r: 0.16, mid: [0, 0.09, 0], shown: false, down: () => {
       if (!job || busy || job.c.icing === k) return;
       job.c.icing = k;
       touch();
@@ -255,8 +257,8 @@ function open(): void {
     const o = order(job.what), { c } = job, ok = (e: HTMLElement, yes: boolean): HTMLElement => { e.classList.toggle('ok', yes); return e; };
     shop.ticket([
       icon(faceOf(job.guest)),
-      o.icing ? ok(need(`cream_${o.icing}`, c.icing === o.icing ? '✓' : undefined, `${ICINGS[o.icing].name} cream`), c.icing === o.icing) : null,
-      ...o.wants.map(({ t, n }) => ok(need(`tp_${t}`, `${n}`, `${n} ${TOPPINGS[t].name}`), t === 'candle' ? lying(c, t) === n : lying(c, t) >= n)),
+      o.icing ? ok(need(`cream_${o.icing}`, c.icing === o.icing ? '✓' : undefined, phrase`${ICINGS[o.icing].name} cream`), c.icing === o.icing) : null,
+      ...o.wants.map(({ t, n }) => ok(need(`tp_${t}`, `${n}`, phrase`${n} ${TOPPINGS[t].name}`), t === 'candle' ? lying(c, t) === n : lying(c, t) >= n)),
       ...(o.clock ? [need('napkin', clockSays(TOWN_TIME), 'What the town clock says'), el('small', {}, 'or'), need('ticket', clockSays(TRAIN_TIME), 'What the ticket says')] : []),
     ], () => { help = !help; sfx('tap'); });
   }
@@ -387,7 +389,7 @@ function open(): void {
       if (o.clock && !made.cake) {
         made.cake = JSON.parse(JSON.stringify(j.c)) as Cake;
         count('mumcake');
-        shift.learned.push({ img: 'cake_party', name: 'Pip has a cake for the station', text: `It says ${clockSays(j.c.time!)}` });
+        shift.learned.push({ img: 'cake_party', name: 'Pip has a cake for the station', text: phrase`It says ${clockSays(j.c.time!)}` });
       }
       shift.at++;
       touch();
@@ -437,7 +439,7 @@ const TABLE = new THREE.Vector3(HUB.caketable.x, 0, HUB.caketable.z);
 export const cakeShift: Shift = {
   id: ID, name: 'Bake a cake', host: 'pig', img: 'cake_party', from: 2, trade: 'baker',
   titles: ['Apprentice', 'Baker', 'Cake expert', 'Cake master'],
-  unlocks: [...ICING_IDS.filter((k) => ICINGS[k].from > 1).map((k) => ({ level: ICINGS[k].from, text: `${ICINGS[k].name} cream`, img: 'cake_party' })), ...TOPPING_IDS.filter((t) => TOPPINGS[t].from > 1).map((t) => ({ level: TOPPINGS[t].from, text: TOPPINGS[t].name, img: `tp_${t}` }))],
+  unlocks: [...ICING_IDS.filter((k) => ICINGS[k].from > 1).map((k) => ({ level: ICINGS[k].from, text: phrase`${ICINGS[k].name} cream`, img: 'cake_party' })), ...TOPPING_IDS.filter((t) => TOPPINGS[t].from > 1).map((t) => ({ level: TOPPINGS[t].from, text: TOPPINGS[t].name, img: `tp_${t}` }))],
   news() {
     const s = cake.shift;
     if (s && (s.at || s.jobs[0].taps)) return 'A cake is waiting for you, half done';
@@ -450,6 +452,7 @@ export const cakeShift: Shift = {
 
 export const cakeModule: GameModule = {
   id: ID,
+  words: { vi },
   places: { caketable: { at: () => TABLE, front: 1.1, arrow: 2.4 } },
   icons() {
     snap('cake_party', buildCake({ icing: 'berry', time: null, for: '', bits: [...[0, 1, 2, 3, 4, 5].map((i): Cake['bits'][number] => ['strawberry', Math.sin(i * 1.047) * 0.17, Math.cos(i * 1.047) * 0.17]), ['candle', -0.05, -0.02], ['candle', 0.05, 0.02]] }).g, 0.3, 0.42);
@@ -461,5 +464,5 @@ export const cakeModule: GameModule = {
     setObstacles('caketable', [{ x: TABLE.x, z: TABLE.z, r: 0.72 }]);
     shifts.add(cakeShift, 3);
   },
-  acts: () => [{ key: 'caketable', at: TABLE, r: 1.6, img: 'cake_party', text: isOpen(cakeShift) ? 'Bake a cake' : `Opens in chapter ${cakeShift.from + 1}`, off: !isOpen(cakeShift), body: [1.6, 0.8], run: () => { if (isOpen(cakeShift)) openFromHud(open); } }],
+  acts: () => [{ key: 'caketable', at: TABLE, r: 1.6, img: 'cake_party', text: isOpen(cakeShift) ? 'Bake a cake' : phrase`Opens in chapter ${cakeShift.from + 1}`, off: !isOpen(cakeShift), body: [1.6, 0.8], run: () => { if (isOpen(cakeShift)) openFromHud(open); } }],
 };

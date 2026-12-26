@@ -14,6 +14,8 @@ import type { NpcId } from '../../town/people';
 import { chapter } from '../../town/progress';
 import { canMake, errands } from '../../town/slots';
 import { count } from '../../town/stats';
+import { phrase } from '../../core/words';
+import { vi } from './vi';
 
 interface Order { item: ItemId; n: number; pay: number }
 const orders = slice('orders', (): Partial<Record<NpcId, Order>> => ({}));
@@ -47,6 +49,7 @@ function deliver(id: NpcId): boolean {
 
 export const ordersModule: GameModule = {
   id: 'orders',
+  words: { vi },
   // whoever can be served now stands first there
   places: { order: { at: () => place('town')!.at() } },
   needs: ['neighbours'],
@@ -59,7 +62,7 @@ export const ordersModule: GameModule = {
         if (!o) return null;
         const ok = isReady(o);
         const done = (): void => { if (deliver(id)) say('Just what I was hoping for. Thank you!'); redraw(); };
-        return el('div', { class: 'item' }, icon(o.item), el('div', {}, el('b', {}, `${o.n} × ${ITEMS[o.item].name}`), el('small', {}, `You have ${has(o.item)}`)), button(price(o.pay), done, ok ? 'main' : '', !ok));
+        return el('div', { class: 'item' }, icon(o.item), el('div', {}, el('b', {}, phrase`${o.n} × ${ITEMS[o.item].name}`), el('small', {}, phrase`You have ${has(o.item)}`)), button(price(o.pay), done, ok ? 'main' : '', !ok));
       },
     });
   },

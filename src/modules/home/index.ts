@@ -17,6 +17,7 @@ import { DOORSTEP, HOME } from '../../core/world';
 import { Play } from '../../town/scene';
 import { roomThings } from '../../town/slots';
 import { BED, BY_BED, BY_DOOR, BY_STOVE, CLOCK, FRAME, FURNITURE, HINGE, KETTLE, SPOTS, THRESHOLD, WALLPAPER, nearest, route } from './plan';
+import { vi } from './vi';
 import './style.css';
 
 const SIZE = 1.02, PACE = 2.5, NEAR = 0.95;
@@ -249,6 +250,7 @@ function enter(): void {
 
 export const homeModule: GameModule = {
   id: 'home',
+  words: { vi },
   icons() { shot('indoors', ['roomdoor'], -0.25, 0.1); },
   acts: () => (flow.playing ? [{ key: 'indoors', at: DOOR, r: 1.05, img: 'indoors', text: 'Go inside', body: [2.1, 0.7], run: () => { sfx('door'); enter(); } }] : []),
 };

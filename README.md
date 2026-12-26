@@ -20,6 +20,7 @@ npm test                     # robot tự chơi thử game; cách chạy từng 
   bản build trong trình duyệt thật trước khi gửi.
 - `gameId` của SDK KHÔNG nằm trong source: lúc Publish, Falcon IDE đặt nó bằng **package name** của game
   (`VITE_FALCON_GAME_ID`). Lúc develop nó là `dev`.
+- Game có tiếng Anh và tiếng Việt. Cách dịch một câu mới: mục "Ngôn ngữ" trong [ARCHITECTURE.md](ARCHITECTURE.md).
 - Hướng màn hình của game (`"orientation"`) đặt trong `.falcon/sdk-config.json`.
 
 ## Model 3D

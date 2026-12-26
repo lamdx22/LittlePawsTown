@@ -10,6 +10,7 @@ import type { Stand } from './hub';
 import { RAILWAYS, REACH, TABLE, pathGap, railGap, roadGap, streetGap } from './lines';
 import { BOUNDS, BUSHES, DRIFTS, GREEN, GROUND, HOME_LOT, ISLE, LAKE, OLD_GREEN, OLD_TOWN, PATHS, PLACES, PROMENADE, ROCKS, ROSES, ROWS_OF_FLOWERS, SQUARE, TOWN_HOUSES, TREES, WATERS, northEnd } from './map';
 import type { Water } from './map';
+import { onTongue, tr } from './words';
 import { EARTH, PATCHES, houseOf, mailboxOf } from './yards';
 
 /** The player's house, between Market Square and a street of its kind; its garden lies between the door and the gate. */
@@ -546,12 +547,12 @@ function sign(text: string, x: number, z: number, rot: number): void {
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   const write = (): void => {
-    const c = cv.getContext('2d')!;
+    const words = tr(text), c = cv.getContext('2d')!;
     c.clearRect(0, 0, 512, 192);
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#2f6d74';
     let size = 124;
-    do c.font = `800 ${size -= 4}px Baloo, sans-serif`; while (c.measureText(text).width > 500);
-    c.fillText(text, 256, 78);
+    do c.font = `800 ${size -= 4}px Baloo, sans-serif`; while (c.measureText(words).width > 500);
+    c.fillText(words, 256, 78);
     // a little garland under the name
     c.strokeStyle = '#7bb23c'; c.lineWidth = 5; c.lineCap = 'round';
     c.beginPath(); c.moveTo(136, 158); c.quadraticCurveTo(256, 172, 376, 158); c.stroke();
@@ -561,8 +562,10 @@ function sign(text: string, x: number, z: number, rot: number): void {
     });
     t.needsUpdate = true;
   };
+  const again = (): void => { void document.fonts.load('800 60px Baloo', tr(text)).then(write); };
   write();
-  void document.fonts.load('800 60px Baloo').then(write);
+  again();
+  onTongue.add(again);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.28, 0.48), new THREE.MeshLambertMaterial({ map: t, transparent: true }));
   face.position.set(0, 0.85, 0.052);
   g.add(face);

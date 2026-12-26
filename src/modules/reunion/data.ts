@@ -2,6 +2,7 @@
 import { ICINGS, TOWN_TIME } from '../../town/made';
 import type { Bouquet, Cake } from '../../town/made';
 import type { NpcId } from '../../town/people';
+import { phrase } from '../../core/words';
 
 export type Voice = 'mum' | NpcId;
 export type Said = [Voice, string];
@@ -46,15 +47,15 @@ export function aboutFlowers(b: Bouquet, own: boolean, on: boolean): Said[] {
   const first = b.stems.some(([f]) => f === 'mum') ? 'Mums! For a mum. Did you two do that on purpose?'
     : yellow >= 3 ? 'So much yellow! It is like carrying a small morning.' : 'You remembered the yellow. And it fits in one hand, so I still have one for you.';
   const late = b.note.includes('on time');
-  return [['mum', first], ['mum', late ? `And a card: “${b.note}”. Pip! Were you really?` : `And a card: “${b.note}”. Well. Now I am.`], ...(late ? [['mouse', on ? 'Four minutes early! Ask anybody!' : 'I was at the tower on time. That counts.'] as Said] : [])];
+  return [['mum', first], ['mum', late ? phrase`And a card: “${b.note}”. Pip! Were you really?` : phrase`And a card: “${b.note}”. Well. Now I am.`], ...(late ? [['mouse', on ? 'Four minutes early! Ask anybody!' : 'I was at the tower on time. That counts.'] as Said] : [])];
 }
 /** And about the cake. */
 export function aboutCake(c: Cake, own: boolean): Said[] {
   if (!own || c.time === null) return [['mum', 'Truffle\'s round one! I have been thinking about it since the harbour.'], ['pig', 'No fuss, no secrets. All right, one secret. Nutmeg.']];
-  const cream = c.icing ? `${ICINGS[c.icing].name.toLowerCase()} cream` : 'cream';
+  const cream = c.icing ? ICINGS[c.icing].name.toLowerCase() : 'plain';
   return c.time === TOWN_TIME
-    ? [['mum', `A clock in ${cream}, and it says four minutes to four! Then nobody has to hurry. We have four minutes left to eat it.`]]
-    : [['mum', `Four on the dot, in ${cream}, just like on my ticket.`], ['mouse', 'And you looked at me first! Did you notice? You looked at me first!']];
+    ? [['mum', phrase`A clock in ${cream} cream, and it says four minutes to four! Then nobody has to hurry. We have four minutes left to eat it.`]]
+    : [['mum', phrase`Four on the dot, in ${cream} cream, just like on my ticket.`], ['mouse', 'And you looked at me first! Did you notice? You looked at me first!']];
 }
 
 export const WHY: Said[] = [

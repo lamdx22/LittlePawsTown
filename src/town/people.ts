@@ -1,4 +1,5 @@
 // Who lives here. A new neighbour is one entry in this table, named like their model (`<id>_head`, `<id>_body`, …).
+import { names } from '../core/words';
 import { HUB, KITCHEN_STEP, STORE_STEP, STROLLS } from '../core/hub';
 import type { ItemId } from './items';
 
@@ -58,3 +59,4 @@ const TABLE = {
 export type NpcId = keyof typeof TABLE;
 export const NPCS: Record<NpcId, Npc> = TABLE;
 export const NPC_IDS = Object.keys(NPCS) as NpcId[];
+names(Object.values(NPCS).map((n) => n.name));

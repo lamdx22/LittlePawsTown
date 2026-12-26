@@ -26,7 +26,9 @@ import { endNotes, menuParts, prologue, smallTalk } from '../../town/slots';
 import { count, stat } from '../../town/stats';
 import { ARRIVAL, GRANDPA, HOMECOMING, MARIGOLD, NEWS, STORY } from './data';
 import type { Part, Said, Speaker } from './data';
+import { vi } from './vi';
 import './style.css';
+import { phrase } from '../../core/words';
 
 const story = slice('story', () => ({ /** scenes that were heard to the end */ seen: [] as string[], /** Grandpa came back */ home: false, /** and so did his sister */ sister: false, /** letters that were opened, by chapter */ read: [] as number[] }), { keep: true });
 
@@ -126,7 +128,7 @@ function openJournal(): void {
       const heard = p.scenes.filter((s) => over || story.seen.includes(s.id)).flatMap((s) => s.lines);
       if (over) heard.push(p.end);
       b.append(el('div', { class: 'chapter' },
-        el('h3', {}, `Chapter ${i + 1}`),
+        el('h3', {}, phrase`Chapter ${i + 1}`),
         ...heard.map(([who, text]) => el('div', { class: 'quote' }, icon(`face_${who}`), el('p', {}, el('b', {}, nameOf(who)), text))),
         story.read.includes(i) ? el('div', { class: 'list' }, link('letter', p.letter.title, '', () => openLetter(i))) : el('p', { class: 'aside-note' }, 'A letter is waiting in your mailbox.')));
     });
@@ -135,6 +137,7 @@ function openJournal(): void {
 
 export const storyModule: GameModule = {
   id: 'story',
+  words: { vi },
   places: { mail: { at: () => BOX, front: 1, arrow: 2.4 } },
   icons() {
     const bust = ['head', 'eyes', 'body', 'armL', 'armR'].map((p) => `grandpa_${p}`);

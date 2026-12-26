@@ -5,6 +5,7 @@ import { unlock } from './audio';
 import { fxIn } from './fx';
 import { abortMini, playMini } from './mini';
 import { el, icon, root } from './ui';
+import { tr } from './words';
 
 /** What the camera has to show: the point it looks at, from how steep above, and how far to each side and up and down of it. `clear`: all of it above what lies over the foot of the screen (`covered`). */
 export interface Frame { look: [number, number, number]; pitch: number; w: number; h: number; yaw?: number; clear?: true }
@@ -193,8 +194,8 @@ export class Stage {
       p.sig = sig;
       p.b.hidden = !p.shown;
       p.b.classList.toggle('glow', p.glow);
-      p.b.setAttribute('aria-label', p.name);
-      p.tag.textContent = p.label ?? p.name;
+      p.b.setAttribute('aria-label', tr(p.name));
+      p.tag.textContent = tr(p.label ?? p.name);
       p.tag.hidden = p.tag.textContent === '';
       p.tag.className = p.at ?? '';
     }

@@ -2,6 +2,7 @@
 //   npm test                         everything but the measuring of speed
 //   npm test -- chapters save        only these groups
 //   npm test -- --only "chapter 4"   only checks with this in their name
+//   npm test -- screens --lang vi    in another language (checks that read what is written want English)
 //   npm test -- --list               what there is
 //   npm test -- speed --base HEAD~1  how fast it is, compared with an earlier commit
 // A check that fails is played once more at the end, alone: a busy computer fails good ones. Pictures of failures: tests/out/.
@@ -11,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { OUT, ROOT, asked, page, pageOf, serve, serveSources, takeTurn, withBrowser } from './host.mjs';
 
 const args = asked(), option = (name) => { const i = args.indexOf(`--${name}`); return i < 0 ? undefined : args.splice(i, 2)[1]; }, flag = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 && !!args.splice(i, 1); };
-const only = option('only')?.toLowerCase(), base = option('base'), jobs = +(option('jobs') ?? 4), list = flag('list');
+const only = option('only')?.toLowerCase(), base = option('base'), lang = option('lang') ?? process.env.LPT_LANG ?? '', jobs = +(option('jobs') ?? 4), list = flag('list');
 
 // the head of a file is all that is needed to choose from: the checks themselves want a browser
 const dir = join(ROOT, 'tests/checks');
@@ -25,14 +26,14 @@ if (!process.env.LPT_PAGES) {
   const turn = await takeTurn(), t = Date.now();
   rmSync(join(OUT, 'failed'), { recursive: true, force: true });
   const pages = { game: await page(), ...(base && { base: await pageOf(base) }) };
-  const env = { LPT_PAGES: await serve(pages), LPT_SOURCES: groups.some((g) => about[g].sources) ? await serveSources() : '', LPT_SIZE: String(pages.game.length), LPT_BASE: base ?? '' };
+  const env = { LPT_PAGES: await serve(pages), LPT_SOURCES: groups.some((g) => about[g].sources) ? await serveSources() : '', LPT_SIZE: String(pages.game.length), LPT_BASE: base ?? '', LPT_LANG: lang };
   const code = await withBrowser(fileURLToPath(import.meta.url), env);
   console.log(`${((Date.now() - t) / 1000).toFixed(0)} s`);
   turn.close();
   process.exit(code);
 }
 
-const { browser, table } = await import('./player.mjs');
+const { browser, table, unsaid } = await import('./player.mjs');
 const todo = [];
 for (const g of groups) for (const [name, play] of Object.entries((await import(`./checks/${g}.mjs`)).default)) if (!only || `${g} ${name}`.toLowerCase().includes(only)) todo.push({ g, name, play, alone: about[g].alone });
 const done = [];
@@ -66,6 +67,7 @@ for (const c of todo.filter((q) => q.alone)) await check(c, false);
 
 const failed = done.filter((d) => d.wrong), shaky = done.filter((d) => d.shaky);
 console.log(`\n${done.length - failed.length} of ${done.length} checks passed${shaky.length ? `, ${shaky.length} of them only on the second try: ${shaky.map((d) => d.name).join(', ')}` : ''}.${failed.length ? ` FAILED: ${failed.map((d) => d.name).join(', ')}` : ''}`);
+if (unsaid.size) console.log(`Not translated: ${[...unsaid].map((s) => JSON.stringify(s)).join(', ')}`);
 if (!done.length) console.log('Nothing matched, so nothing was checked.');
 await browser.close();
 process.exit(failed.length || !done.length ? 1 : 0);

@@ -16,6 +16,8 @@ import { snap } from '../../core/view';
 import { link, roof } from '../../town/cells';
 import { mapMovers, mapPins } from '../../town/slots';
 import { count } from '../../town/stats';
+import { phrase } from '../../core/words';
+import { vi } from './vi';
 
 /** Behind the engine: what it is, how far back its middle is, and its colours. */
 const CARS: Car[] = ([
@@ -70,7 +72,7 @@ function openStation(from: Stop): void {
   openPanel('Where to?', (b) => {
     const go = (to: Stop) => (): void => { closePanel(); send(from, to); };
     b.append(el('div', { class: 'list' }, ...stops.filter((q) => q !== from).map((q) => link(roof(DISTRICTS[q.st.district].roofs[0]), q.st.name, DISTRICTS[q.st.district].about, go(q))), link('train', 'Once around the city', 'And back to this platform', go(from))));
-  }, { img: 'train', tone: 'var(--blue)', sub: `From ${from.st.name}. The train is free, and the ducks do not bite.` });
+  }, { img: 'train', tone: 'var(--blue)', sub: phrase`From ${from.st.name}. The train is free, and the ducks do not bite.` });
 }
 
 function tick(dt: number): void {
@@ -92,7 +94,7 @@ function tick(dt: number): void {
       here = trip?.to ?? next!;
       stand = STOPS;
       if (train.near(26)) sfx('bell');
-      if (trip) { train.place(); me.stand(); trip.left = 0; toast(`${here.st.name}!`); leaveMode(); }
+      if (trip) { train.place(); me.stand(); trip.left = 0; toast(phrase`${here.st.name}!`); leaveMode(); }
     } else {
       train.at = train.wrap(train.at + step);
       if (trip) trip.left -= step;
@@ -106,10 +108,11 @@ function tick(dt: number): void {
 const platform = (q: Station): THREE.Vector3 => new THREE.Vector3(q.at[0], 0.16, q.at[1]);
 export const trainModule: GameModule = {
   id: 'train',
+  words: { vi },
   places: { station: { at: () => platform(stops.reduce((a, b) => (Math.hypot(b.st.x - me.pos.x, b.st.z - me.pos.z) < Math.hypot(a.st.x - me.pos.x, a.st.z - me.pos.z) ? b : a)).st), front: 0.4, arrow: 3.4 } },
   icons() { snap('train', ride('loco', CARS[0], false).g, 0.6, 0.3); },
   init() {
-    mapPins.add(() => STATIONS.map((s) => ({ x: s.at[0], z: s.at[1], img: 'train', name: `${s.name} station` })));
+    mapPins.add(() => STATIONS.map((s) => ({ x: s.at[0], z: s.at[1], img: 'train', name: phrase`${s.name} station` })));
     train = new Train('train', CITY_RAIL, CARS);
     mapMovers.add(() => train.onMap());
     for (const [i, [name, x, z, r]] of ([['duckling', -0.3, 0.45, 0.4], ['duckling', 0.28, 0.1, 2], ['duckie', 0, -0.42, 0.2], ['duckling', -0.22, -0.02, 5]] as const).entries()) {

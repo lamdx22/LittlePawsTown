@@ -14,6 +14,8 @@ import { bag, pay } from '../../town/bag';
 import { link, roof } from '../../town/cells';
 import { mapPins } from '../../town/slots';
 import { count } from '../../town/stats';
+import { phrase } from '../../core/words';
+import { vi } from './vi';
 
 const FARE = 5, BASKET = 0.42, COLOURS = ['#e2604c', '#4f9fb5', '#f2b54a', '#e87f9a', '#e0763c', '#6aa862'];
 const docks = BALLOONS.map((b, i) => ({ ...b, about: Object.values(DISTRICTS).find((d) => d.name === b.name)?.about ?? 'Home, the garden and the stall', y: 0, dye: { roof: COLOURS[i % COLOURS.length] }, g: null as unknown as THREE.Group }));
@@ -42,7 +44,7 @@ function fly(from: Dock, to: Dock): void {
   me.heading = me.g.rotation.y = 0.2;
   enterMode({
     id: 'balloon', ride: true, zoom: 1.65,
-    button: () => ({ img: 'balloon', text: `To ${to.name}`, off: true }),
+    button: () => ({ img: 'balloon', text: phrase`To ${to.name}`, off: true }),
     press() { /* nobody gets off up there */ },
     focus: () => from.g.position,
     end: land,
@@ -56,10 +58,11 @@ function openDock(from: Dock): void {
 
 export const balloonModule: GameModule = {
   id: 'balloon',
+  words: { vi },
   places: { balloon: { at: () => new THREE.Vector3(docks[0].x, 0, docks[0].z), front: 1.6, arrow: 6.4 } },
   icons() { shot('balloon', ['balloon'], 0.4, 0.1, (p) => make(p, paint, false, docks[0].dye)); },
   init() {
-    mapPins.add(() => docks.map((d) => ({ x: d.x, z: d.z + 1.7, img: 'balloon', name: `Balloon, ${d.name}` })));
+    mapPins.add(() => docks.map((d) => ({ x: d.x, z: d.z + 1.7, img: 'balloon', name: phrase`Balloon, ${d.name}` })));
     for (const d of docks) {
       d.y = floor(d.x, d.z);
       put('balloondeck', d.x, d.z, 0, 1, paint, d.y);

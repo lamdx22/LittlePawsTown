@@ -33,7 +33,9 @@ import { count } from '../../town/stats';
 import { BUILDINGS, DEARER, FIRST, HOMELY, RANKS, RENT_HOURS, REPAINT, ROOFS, WALLS } from './data';
 import type { Building } from './data';
 import { SMALLEST, fits } from './fits';
+import { vi } from './vi';
 import './style.css';
+import { phrase } from '../../core/words';
 
 /** The chapter in which plots go on sale, from 0. */
 const OPENS = 1;
@@ -80,7 +82,7 @@ function collect(from: [string, Built][], at: THREE.Vector3): void {
   fly(`+${n}`, at, coin());
 }
 
-const tellTime = (s: number): string => (s < 60 ? `${Math.ceil(s)} s` : s < 3600 ? `${Math.ceil(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.ceil((s % 3600) / 60)} min`);
+const tellTime = (s: number): string => (s < 60 ? phrase`${Math.ceil(s)} s` : s < 3600 ? phrase`${Math.ceil(s / 60)} min` : phrase`${Math.floor(s / 3600)} h ${Math.ceil((s % 3600) / 60)} min`);
 const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 // ───────────────────────── what stands on the plots ─────────────────────────
@@ -137,7 +139,7 @@ function finish(p: Plot, b: Built): void {
     burst(at, ['#fff4dc', '#e9dcc0'], 24, { y: 0.4, out: 3.4, up: 1.4, size: 0.2, life: 0.9 });
   }
   sfx('win');
-  toast(kind.kind === 'mark' ? `The ${kind.name.toLowerCase()} is ready!` : `The ${kind.name.toLowerCase()} is ready. ${who.name} is moving in!`, 3600);
+  toast(kind.kind === 'mark' ? phrase`The ${kind.name.toLowerCase()} is ready!` : phrase`The ${kind.name.toLowerCase()} is ready. ${who.name} is moving in!`, 3600);
 }
 /** Seconds until the new rank is announced. */
 let party = 0;
@@ -147,7 +149,7 @@ function announce(): void {
   sfx('win');
   me.strike('cheer');
   burst(me.pos, CONFETTI, 90, { y: 1.6, up: 6, out: 3.2, size: 0.1, life: 2.2, g: 7, flat: true });
-  title('Your town has become a', r.name, `${r.text}. +${r.coins} coins`);
+  title('Your town has become a', r.name, phrase`${r.text}. +${r.coins} coins`);
 }
 
 const tenant = (id: string, b: Built): Resident => { const p = plotOf(id); return person(30 + b.n, p.d, [p.x + (DOOR[b.m] ?? 0), p.z + SIZE[b.m][1] + 0.8], BUILDINGS[b.m].line); };
@@ -156,7 +158,7 @@ const tenant = (id: string, b: Built): Resident => { const p = plotOf(id); retur
 const last: Dye & { m?: string } = {};
 const picture = (m: string, dye: Dye): string => { const id = `b_${m}`; if (!icons[id]) shotNow(id, [m], 0.5, 0.3, (q) => make(q, houseMat, false, dye)); return id; };
 function swatches(list: string[], now: string, name: string, set: (c: string) => void): HTMLElement {
-  return el('div', { class: 'swatches', role: 'group', 'aria-label': name }, el('small', {}, name), ...list.map((c, i) => el('button', { class: c === now ? 'sel' : '', style: `background:${c}`, 'aria-label': `${name} ${i + 1}`, onclick: () => set(c) })));
+  return el('div', { class: 'swatches', role: 'group', 'aria-label': name }, el('small', {}, name), ...list.map((c, i) => el('button', { class: c === now ? 'sel' : '', style: `background:${c}`, 'aria-label': phrase`${name} ${i + 1}`, onclick: () => set(c) })));
 }
 /** Stand back, and try on houses and colours right where they will be. `old`: only new paint for what is there. */
 function choose(p: Plot, old?: Built): void {
@@ -181,8 +183,8 @@ function choose(p: Plot, old?: Built): void {
       list.length > 1 && strip,
       swatches(allRoofs, now.roof, 'Roof', (roof) => change({ roof })()),
       swatches(allWalls, now.wall, 'Walls', (wall) => change({ wall })()),
-      !old && el('div', { class: 'facts' }, el('span', {}, `Ready in ${tellTime(timeOf(now.m))}`), el('span', {}, coin(), ` ${b.rent} an hour`), ...goodsOf(now.m).map(([id, n]) => el('span', { class: has(id) < n ? 'less' : '' }, icon(id), `${Math.min(has(id), n)}/${n}`))),
-      !old && lacks && el('small', { class: 'less' }, `You will learn about ${label(lacks).toLowerCase()} later in the story.`));
+      !old && el('div', { class: 'facts' }, el('span', {}, phrase`Ready in ${tellTime(timeOf(now.m))}`), el('span', {}, coin(), phrase` ${b.rent} an hour`), ...goodsOf(now.m).map(([id, n]) => el('span', { class: has(id) < n ? 'less' : '' }, icon(id), `${Math.min(has(id), n)}/${n}`))),
+      !old && lacks && el('small', { class: 'less' }, phrase`You will learn about ${label(lacks).toLowerCase()} later in the story.`));
   };
   const sound = (): boolean => !old || now.roof !== old.roof || now.wall !== old.wall;
   enterMode({
@@ -190,14 +192,14 @@ function choose(p: Plot, old?: Built): void {
     focus: () => eye,
     button: () => {
       const cost = old ? REPAINT : costOf(now.m), off = old ? bag.coins < cost || !sound() : !affords(now.m) || !!unknown(now.m);
-      return { img: `b_${now.m}`, text: `${old ? 'Paint' : 'Build'}, ${cost}`, off, extra: { sig: `${draw}`, draw: sheet } };
+      return { img: `b_${now.m}`, text: phrase`${old ? 'Paint' : 'Build'}, ${cost}`, off, extra: { sig: `${draw}`, draw: sheet } };
     },
     tick(dt) { pop = Math.max(0, pop - dt * 4); holder.scale.setScalar(1 - Math.sin(pop * Math.PI) * 0.08); },
     press() {
       const cost = old ? REPAINT : costOf(now.m);
       if (old && !sound()) { toast('Choose another colour first'); sfx('bad'); return; }
-      if (!old && !affords(now.m)) { const miss = goodsOf(now.m).find(([id, n]) => has(id) < n); sfx('bad'); toast(bag.coins < cost ? `You need ${cost - bag.coins} more coins` : `Bring ${miss![1]} ${label(miss![0]).toLowerCase()} first`); return; }
-      if (!pay(cost)) { sfx('bad'); toast(`You need ${cost - bag.coins} more coins`); return; }
+      if (!old && !affords(now.m)) { const miss = goodsOf(now.m).find(([id, n]) => has(id) < n); sfx('bad'); toast(bag.coins < cost ? phrase`You need ${cost - bag.coins} more coins` : phrase`Bring ${miss![1]} ${label(miss![0]).toLowerCase()} first`); return; }
+      if (!pay(cost)) { sfx('bad'); toast(phrase`You need ${cost - bag.coins} more coins`); return; }
       if (old) { old.roof = now.roof; old.wall = now.wall; count('painted'); burst(eye, [now.roof, now.wall], 30, { up: 3, out: 3, y: 1 }); sfx('good'); } else {
         for (const [id, n] of goodsOf(now.m)) take(id, n);
         const time = timeOf(now.m), t = Date.now();
@@ -230,14 +232,14 @@ function openCity(): void {
         el('div', {}, el('b', {}, `${everyone().length}`), el('small', {}, 'residents')), el('div', {}, el('b', {}, `${n}`), el('small', {}, 'built by you')), el('div', {}, el('b', {}, coin(), ` ${perHour()}`), el('small', {}, 'rent an hour'))),
       el('div', { class: 'list' }, ...mine.filter(isOpen).map((d) => {
         const plots = PLOTS.filter((p) => p.d === d), used = plots.filter((p) => city.built[p.id]).length, p = nextPlot(d), full = used === plots.length;
-        return p ? link(roof(DISTRICTS[d].roofs[0]), DISTRICTS[d].name, `${plots.length - used} ${plots.length - used === 1 ? 'plot' : 'plots'} left`, go(p)) : row('city', DISTRICTS[d].name, full ? 'Every plot is taken' : 'A special plot is left, for later', full && tick());
+        return p ? link(roof(DISTRICTS[d].roofs[0]), DISTRICTS[d].name, phrase`${plots.length - used} ${plots.length - used === 1 ? 'plot' : 'plots'} left`, go(p)) : row('city', DISTRICTS[d].name, full ? 'Every plot is taken' : 'A special plot is left, for later', full && tick());
       })),
-      ...(shut ? [el('p', { class: 'aside-note' }, `${DISTRICTS[shut].name} opens when your town is a ${RANKS[opensAt(shut)].name}`)] : []));
+      ...(shut ? [el('p', { class: 'aside-note' }, phrase`${DISTRICTS[shut].name} opens when your town is a ${RANKS[opensAt(shut)].name}`)] : []));
     const perks = finished().filter(([, q]) => BUILDINGS[q.m].perk);
     if (perks.length) b.append(el('h3', {}, 'What your buildings do for you'), el('div', { class: 'list' }, ...perks.map(([, q]) => row(picture(q.m, q), BUILDINGS[q.m].name, BUILDINGS[q.m].text))));
   }, {
     img: 'city', tone: 'var(--blue)', spend: true,
-    sub: () => (next ? el('span', {}, `${next.at - n} more ${next.at - n === 1 ? 'building' : 'buildings'} to become a ${next.name}`, el('i', { class: 'bar', style: `--p:${(n - r.at) / (next.at - r.at)}` })) : 'It cannot get any greater. Or can it?'),
+    sub: () => (next ? el('span', {}, phrase`${next.at - n} more ${next.at - n === 1 ? 'building' : 'buildings'} to become a ${next.name}`, el('i', { class: 'bar', style: `--p:${(n - r.at) / (next.at - r.at)}` })) : 'It cannot get any greater. Or can it?'),
     foot: () => [rent ? button(el('span', {}, 'Collect ', coin(), ` ${rent}`), () => { closePanel(); collect(all(), me.pos); }, 'main') : free ? button('To the next plot', go(free), 'main') : null],
   });
 }
@@ -272,8 +274,8 @@ const visit = (p: Plot, b: Built): void => {
   const who = tenant(p.id, b), k = BUILDINGS[b.m];
   // in its own colours
   delete icons[`b_${b.m}`];
-  const about = k.kind === 'mark' ? `${k.text}.` : k.kind === 'shop' ? `${who.name} runs it. ${k.text}.` : `${who.name} lives here, and could not be happier.`;
-  openPanel(k.name, (body) => body.append(el('p', { class: 'end' }, coin(), ` ${k.rent} rent an hour`)), {
+  const about = k.kind === 'mark' ? phrase`${k.text}.` : k.kind === 'shop' ? phrase`${who.name} runs it. ${k.text}.` : phrase`${who.name} lives here, and could not be happier.`;
+  openPanel(k.name, (body) => body.append(el('p', { class: 'end' }, coin(), phrase` ${k.rent} rent an hour`)), {
     img: picture(b.m, b), tone: 'var(--blue)', spend: true, sub: about,
     foot: () => [button(el('span', {}, 'New paint, ', coin(), ` ${REPAINT}`), () => { closePanel(); choose(p, b); }, 'plain'), button('Goodbye', closePanel, 'main')],
   });
@@ -283,6 +285,7 @@ const lunch = (): ItemId | undefined => ITEM_IDS.filter((id) => ITEMS[id].kind =
 
 export const cityModule: GameModule = {
   id: 'city',
+  words: { vi },
   places: {
     plot: { at: () => { const p = nextPlot() ?? PLOTS[8]; return front(p, 0.7); }, front: 0.8, arrow: 2.6 },
     landmark: { at: () => front(PLOTS.filter((p) => p.mark && !city.built[p.id]).sort((a, b) => Number(isOpen(b.d)) - Number(isOpen(a.d)))[0] ?? PLOTS[8], 0.7), front: 0.8, arrow: 2.6 },
@@ -333,13 +336,13 @@ export const cityModule: GameModule = {
     const one = { key: `plot_${p.id}`, at, body: [2.4, 1.6] as [number, number] };
     if (!b) return chapter() < OPENS ? [] : [isOpen(p.d)
       ? { ...one, r: 1.9, img: 'lot', text: 'Build here', run: () => choose(p) }
-      : { ...one, r: 1.6, img: 'lot', text: 'Not for sale yet', off: true, run: () => toast(`This plot is for sale once your town is a ${RANKS[opensAt(p.d)].name}`) }];
+      : { ...one, r: 1.6, img: 'lot', text: 'Not for sale yet', off: true, run: () => toast(phrase`This plot is for sale once your town is a ${RANKS[opensAt(p.d)].name}`) }];
     if (shown.get(p.id)?.stage === 'site') {
       const food = lunch();
-      return [food ? { ...one, r: 1.9, img: food, text: 'Bring lunch', run: () => { take(food); b.done = Date.now(); count('lunches'); me.strike('cheer'); fly('Finished!', at); } } : { ...one, r: 1.9, img: 'jam', text: `Ready in ${tellTime(Math.ceil((b.done - Date.now()) / 5000) * 5)}`, off: true, run: () => toast('Bring the carpenter something you cooked, and it is done at once') }];
+      return [food ? { ...one, r: 1.9, img: food, text: 'Bring lunch', run: () => { take(food); b.done = Date.now(); count('lunches'); me.strike('cheer'); fly('Finished!', at); } } : { ...one, r: 1.9, img: 'jam', text: phrase`Ready in ${tellTime(Math.ceil((b.done - Date.now()) / 5000) * 5)}`, off: true, run: () => toast('Bring the carpenter something you cooked, and it is done at once') }];
     }
     const due = Math.floor(waitingRent(b));
-    return [due >= Math.max(3, BUILDINGS[b.m].rent) ? { ...one, r: 1.7, img: 'coins', text: `Collect ${due}`, run: () => collect([[p.id, b]], at) } : { ...one, r: 1.3, img: `b_${b.m}`, text: 'Visit', low: true as const, run: () => visit(p, b) }];
+    return [due >= Math.max(3, BUILDINGS[b.m].rent) ? { ...one, r: 1.7, img: 'coins', text: phrase`Collect ${due}`, run: () => collect([[p.id, b]], at) } : { ...one, r: 1.3, img: `b_${b.m}`, text: 'Visit', low: true as const, run: () => visit(p, b) }];
   }),
   icons() {
     shot('lot', ['lot'], 0.4, 0.4);

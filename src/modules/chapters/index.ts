@@ -24,7 +24,9 @@ import type { MenuPart } from '../../town/slots';
 import { allStats, stat } from '../../town/stats';
 import { CHAPTERS } from './data';
 import type { Chapter, Goal } from './data';
+import { vi } from './vi';
 import './style.css';
+import { phrase } from '../../core/words';
 
 export const events = createFalconEvents();
 export const chapterCount = (): number => CHAPTERS.length;
@@ -109,7 +111,7 @@ function openEnd(): void {
     b.append(el('div', { class: 'end' },
       ...endNotes.all().map((f) => f(progress.chapter)),
       el('div', { class: 'prize' }, coin(), `+${now().coins}`),
-      el('p', {}, next ? `Next: ${next.title}. ${next.intro}` : 'The story is told, the city goes on. There are plots to fill, a rank to reach, and a gift for every day you come by.')));
+      el('p', {}, next ? phrase`Next: ${next.title}. ${next.intro}` : 'The story is told, the city goes on. There are plots to fill, a rank to reach, and a gift for every day you come by.')));
   }, { fixed: true, img: 'face_cat', tone: 'var(--gold)', sub: now().title, foot: () => [button(next ? 'Next chapter' : 'Another season', () => startChapter(progress.chapter + 1), 'main')] });
 }
 
@@ -138,7 +140,7 @@ export function startChapter(index: number): void {
     snapshot();
   }
   beginPlay();
-  title(`Chapter ${index + 1}`, now().title, now().intro);
+  title(phrase`Chapter ${index + 1}`, now().title, now().intro);
   events.emit('levelStart', { index, difficulty: 'normal' });
 }
 /** Where to go on: past a chapter that was finished before the game was closed. */
@@ -147,7 +149,7 @@ export const resumeAt = (index: number): number => (progress.chapter === index &
 function menuPart(): MenuPart {
   let sure = false;
   return {
-    text: () => `Chapter ${progress.chapter + 1}: ${now().title}`,
+    text: () => phrase`Chapter ${progress.chapter + 1}: ${now().title}`,
     top: () => el('div', { class: 'list todo' }, ...rows()),
     buttons: (redraw) => [button(sure ? 'Yes, start it over' : 'Start chapter over', () => { if (sure) { closePanel(); startOver(); } else { sure = true; redraw(); } }, sure ? '' : 'plain')],
     note: () => (sure ? 'Everything since this chapter began will be undone.' : null),
@@ -156,6 +158,7 @@ function menuPart(): MenuPart {
 
 export const chaptersModule: GameModule = {
   id: 'chapters',
+  words: { vi },
   init() {
     corner.append(box);
     scene.add(arrow);

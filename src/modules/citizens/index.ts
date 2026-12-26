@@ -27,6 +27,7 @@ import { today } from '../../town/today';
 import { isOn } from '../../town/week';
 import { CHILDISH, DAY, HELLOS, SPOTS, TALK } from './data';
 import type { Doing, Spot } from './data';
+import { vi } from './vi';
 
 /** So many at a time, fewer where the ten neighbours are about as well, and how near and how far from the player they are. */
 const MOST = 13, AMONG_FRIENDS = 10, OUT_OF_SIGHT = 21, GONE = 46;
@@ -194,6 +195,7 @@ function hello(b: Body): void {
 let look = 0, first = true;
 export const citizensModule: GameModule = {
   id: 'citizens',
+  words: { vi },
   places: { citizens: { at: () => { const b = [...bodies].sort((p, q) => near(p.a.pos.x, p.a.pos.z, me.pos) - near(q.a.pos.x, q.a.pos.z, me.pos))[0]; return b ? b.a.pos : new THREE.Vector3(78, 0, 1.6); }, front: 0.9, arrow: 2.2 } },
   init() {
     const homes = HOUSES.filter((h) => !['cityhall', 'fishhall', 'school'].includes(h.m)).map((h, i) => person(i, h.d, [h.x + DOOR[h.m], h.z + SIZE[h.m][1] + 0.8]));

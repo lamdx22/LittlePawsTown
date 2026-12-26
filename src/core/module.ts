@@ -1,6 +1,8 @@
 // What a piece of gameplay looks like to the rest of the game, and the list of those that are switched on.
 import type * as THREE from 'three';
 import type { Act } from './acts';
+import { teach } from './words';
+import type { Words } from './words';
 
 /** Somewhere a goal can send the player. */
 export interface Place {
@@ -13,6 +15,8 @@ export interface Place {
 
 export interface GameModule {
   id: string;
+  /** What it says, in other languages: its `vi.ts`. */
+  words?: { vi: Words };
   /** Modules it cannot do without; when one of them is off, this one is off too. */
   needs?: string[];
   /** Draw pictures of its models for the UI, with `shot` from view.ts. */
@@ -52,7 +56,7 @@ export function install(list: GameModule[], off: string[] = []): void {
     const missing = m.needs?.find((n) => !active.some((q) => q.id === n));
     if (off.includes(m.id)) continue;
     if (missing) console.warn(`Module "${m.id}" is off: it needs "${missing}", which is off or comes later in the list`);
-    else active.push(m);
+    else { active.push(m); if (m.words) teach(m.words); }
   }
 }
 /** Start them all; one that cannot start is left out. */

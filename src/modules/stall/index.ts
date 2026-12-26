@@ -23,7 +23,9 @@ import type { NpcId } from '../../town/people';
 import { means, stallNotes, upgrades } from '../../town/slots';
 import { count } from '../../town/stats';
 import { CUSTOMER_EVERY, PRICES, TRAYS, TRAY_SIZE } from './data';
+import { vi } from './vi';
 import './style.css';
+import { phrase } from '../../core/words';
 
 interface Tray { item: ItemId; n: number; price: number }
 const stall = slice('stall', () => ({ trays: [] as Tray[] }));
@@ -154,7 +156,7 @@ function openStall(): void {
       const t = stall.trays[i];
       if (!t) return el('div', { class: 'tray none' }, 'Empty tray');
       return el('div', { class: 'tray' },
-        cell(t.item, t.n, () => { empty(t); redraw(); }, `${Math.round(worth(t.item) * PRICES[t.price].mul)} each`),
+        cell(t.item, t.n, () => { empty(t); redraw(); }, phrase`${Math.round(worth(t.item) * PRICES[t.price].mul)} each`),
         el('div', { class: 'seg', role: 'group', 'aria-label': 'Price' }, ...PRICES.map((p, k) => el('button', { class: k === t.price ? 'sel' : '', onclick: () => { t.price = k; touch(); sfx('tap'); redraw(); } }, p.name))));
     });
     const g = goods();
@@ -171,6 +173,7 @@ function openStall(): void {
 
 export const stallModule: GameModule = {
   id: 'stall',
+  words: { vi },
   places: { stall: { at: () => FRONT, front: 0, arrow: 2.6 } },
   icons() { shot('up_stall', ['stall'], 0.4, 0.35); },
   init() {
@@ -178,7 +181,7 @@ export const stallModule: GameModule = {
     shelf.rotation.y = STALL.r;
     scene.add(shelf);
     means.add(() => stall.trays.length > 0);
-    upgrades.add({ id: 'stall', name: 'Bigger stall', text: TRAYS.slice(1).map((n) => `${n} trays`), cost: [70, 180, 360], bought: drawShelf }, 10);
+    upgrades.add({ id: 'stall', name: 'Bigger stall', text: TRAYS.slice(1).map((n) => phrase`${n} trays`), cost: [70, 180, 360], bought: drawShelf }, 10);
   },
   reset() {
     visits.fill(null);

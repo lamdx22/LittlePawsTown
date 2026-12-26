@@ -11,11 +11,12 @@ src/
   modules/         từng gameplay; index.ts là danh sách module đang bật
 ```
 
-Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`. `npm run check` (chạy sẵn trong `npm run build`) kiểm tra ba thứ:
+Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`. `npm run check` (chạy sẵn trong `npm run build`) kiểm tra bốn thứ:
 
 - `tools/check-modules.mjs`: báo lỗi nếu một file gọi sai chiều hoặc một module gọi thẳng module khác.
 - `tools/check-traffic.mjs`: cho xe chạy thử nửa giờ (tính nhanh, mất vài giây), báo lỗi nếu có xe ra khỏi đường, chạm xe khác hoặc
   bị kẹt; thuyền và đàn vịt cũng phải tránh nhau.
+- `tools/check-words.mjs`: câu nào người chơi đọc được cũng phải có bản tiếng Việt (xem "Ngôn ngữ").
 - `tsc`: kiểm tra kiểu dữ liệu.
 
 ## Các module
@@ -144,6 +145,24 @@ ban đầu. Đổi dữ liệu xong thì gọi `touch()`. Thêm `{ keep: true }`
 Việc kéo dài và chiếm nút bấm (thả câu, cầm đồ đi đặt) dùng `enterMode` trong `core/flow.ts`. Mini game phủ màn hình dùng
 `playMini` trong `core/mini.ts`. Khi có thứ chở người chơi đi (tàu, khinh khí cầu) thì đặt `ride: true`: người chơi không tự đi
 được, và chương đợi họ xuống mới báo thắng. `focus` và `zoom` cho camera đi theo thứ khác và lùi ra xa.
+
+### Ngôn ngữ
+
+Mã nguồn viết bằng tiếng Anh. Bản dịch là một danh sách "câu tiếng Anh → câu tiếng Việt", mỗi phần của game giữ danh sách của mình trong
+file `vi.ts` nằm cạnh nó (`src/core/vi.ts`, `src/town/vi.ts`, `src/modules/<tên>/vi.ts`) và đăng ký bằng dòng `words: { vi }`.
+Câu nào nhiều module cùng nói thì để ở `src/town/vi.ts`.
+
+- **Chữ đi qua `el`, `toast`, `title`, `openPanel`… được dịch tự động**, không phải gọi gì thêm.
+- **Câu có chèn số hay tên** phải viết `` phrase`You need ${n} more coins` ``; khoá trong danh sách là `'You need {0} more coins'`. Đừng nối chuỗi
+  bằng dấu `+`: câu ghép như vậy không tra được. Bản dịch được đổi thứ tự `{0}`, `{1}`; `{0~}` là chèn vào và viết thường chữ đầu.
+- **Vẽ chữ lên canvas** thì gọi `tr('…')`, và thêm một hàm vào `onTongue` để vẽ lại khi người chơi đổi ngôn ngữ.
+- Tên người không dịch: `names([...])` trong `src/town/people.ts`.
+- `npm run check` báo câu chưa dịch và câu dịch không còn ai nói. `node tools/check-words.mjs --todo` in ra những câu còn thiếu.
+- Máy của người chơi dùng tiếng Việt thì game nói tiếng Việt. Người chơi đổi ở màn chào mừng hoặc trong Menu; lựa chọn nằm trong save. Khi thử,
+  thêm `?lang=vi` hoặc `?lang=en` vào địa chỉ.
+- **Thêm một ngôn ngữ nữa**: thêm một dòng vào `TONGUES` trong `src/core/words.ts`, rồi thêm danh sách tương tự cạnh mỗi file `vi.ts`.
+- Cách xưng hô: ông và bà nói "ông/bà – cháu"; Bruno, Truffle, Jasper, Clover, Biscuit nói "bác – cháu"; các bạn còn lại nói "mình – bạn"; trẻ con nói
+  "tớ – cậu". Giao diện gọi người chơi là "bạn".
 
 ### Ca làm và cảnh diễn
 
@@ -354,6 +373,7 @@ npm test -- garden people                # chỉ chạy vài nhóm
 npm test -- chapters --only "chapter 4"  # chỉ chạy bài có chữ này trong tên
 npm test                                 # tất cả, trừ nhóm đo tốc độ
 npm test -- speed --base HEAD            # tốc độ và dung lượng, so với lần commit gần nhất
+npm test -- screens --lang vi            # một nhóm bài, chơi bằng tiếng Việt
 ```
 
 - Lệnh tự dựng game từ mã nguồn và giữ trong bộ nhớ, không đụng tới `dist/`. Mỗi lúc chỉ một lượt chạy, lượt sau tự xếp hàng.

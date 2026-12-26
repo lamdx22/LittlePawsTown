@@ -19,6 +19,8 @@ import { count } from '../../town/stats';
 import { BITE, FISH, OPENS } from './data';
 import type { Fish } from './data';
 import { reelIn } from './reel';
+import { phrase } from '../../core/words';
+import { vi } from './vi';
 
 const isOpen = (): boolean => chapter() >= OPENS;
 function whichFish(): Fish {
@@ -105,8 +107,9 @@ function cast(): void {
 
 export const fishingModule: GameModule = {
   id: 'fishing',
+  words: { vi },
   places: { pond: { at: () => FISH_SPOT, front: 0 } },
   icons() { shot('rod', ['rod'], 1.3, 0.1); },
   init() { makes.add(FISH.map((f) => f.id)); },
-  acts: () => [{ key: 'fish', at: FISH_SPOT, r: 1.25, img: 'rod', text: isOpen() ? 'Fish' : `Opens in chapter ${OPENS + 1}`, off: !isOpen(), run: () => { if (isOpen()) cast(); } }],
+  acts: () => [{ key: 'fish', at: FISH_SPOT, r: 1.25, img: 'rod', text: isOpen() ? 'Fish' : phrase`Opens in chapter ${OPENS + 1}`, off: !isOpen(), run: () => { if (isOpen()) cast(); } }],
 };

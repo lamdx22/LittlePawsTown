@@ -18,6 +18,7 @@ import type { Role } from '../../town/scene';
 import { CARDS, EARLY, FISH, HANDOVER, HELLO, KEY, MISSED, SAYS, TRADES } from './data';
 import type { Said, TradeId } from './data';
 import './style.css';
+import { phrase } from '../../core/words';
 
 /** Where each trade has its place, from left to right. */
 const GARDEN = -4.4, TABLE = 2.7, TEA = 5.6, BROOK = 9.2;
@@ -588,7 +589,7 @@ export function firstMorning(start: TradeId | null, cards: TradeId[], on: { chos
       let pick: TradeId = 'farmer', seen = false;
       const draw = (): void => {
         play.tip(voice('raccoon'), CARDS, el('div', { class: 'answers trades' }, ...cards.map((k) => el('button', { class: k === pick ? 'answer on' : 'answer', 'aria-pressed': `${k === pick}`, onclick: () => { sfx('tap'); pick = k; seen = true; visit(); draw(); } }, icon(TRADES[k].icon), el('span', {}, el('b', {}, TRADES[k].name), el('small', {}, TRADES[k].job))))),
-          button(`Start as ${pick === 'angler' ? 'an' : 'a'} ${TRADES[pick].name.toLowerCase()}`, () => { if (!seen) visit(); start(pick); }, 'main'));
+          button(phrase`Start as ${pick === 'angler' ? 'an' : 'a'} ${TRADES[pick].name.toLowerCase()}`, () => { if (!seen) visit(); start(pick); }, 'main'));
       };
       /** A look at where it happens: the cat runs ahead. */
       const visit = (): void => {

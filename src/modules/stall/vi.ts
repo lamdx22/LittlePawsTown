@@ -1,0 +1,20 @@
+// What this part of the game says, in Vietnamese. "Ngôn ngữ" in ARCHITECTURE.md tells how.
+export const vi = {
+  'Low': 'Rẻ',
+  'Fair': 'Vừa',
+  'High': 'Cao',
+  'Hmm…': 'Hừm…',
+  'Every tray is taken': 'Khay nào cũng có hàng rồi',
+  'Empty tray': 'Khay trống',
+  '{0} each': '{0} mỗi món',
+  'Price': 'Giá',
+  'Touch something to put it on the stall': 'Chạm vào một món để bày lên quầy',
+  'All laid out! Now let them look': 'Bày xong rồi! Giờ cứ để họ ngắm',
+  'Nothing in your basket to sell yet': 'Trong giỏ chưa có gì để bán',
+  'Touch a tray to take the goods back.': 'Chạm vào khay để lấy hàng về.',
+  'What would you like to sell?': 'Bạn muốn bán gì?',
+  'Open the stall': 'Mở quầy',
+  'Later': 'Để sau',
+  'Bigger stall': 'Quầy lớn hơn',
+  '{0} trays': '{0} khay',
+};

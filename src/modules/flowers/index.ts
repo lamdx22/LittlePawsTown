@@ -29,6 +29,8 @@ import { count, stat } from '../../town/stats';
 import { draw } from '../../town/today';
 import { BOWS, BUNCHES, COLOUR, FIRST, LOOKS, MUM, OCCASIONS, PAPERS } from './data';
 import type { Occasion } from './data';
+import { phrase } from '../../core/words';
+import { vi } from './vi';
 
 const ID = 'flowers';
 const OPENS = 1;
@@ -61,11 +63,11 @@ function faults(b: Bouquet, o: Occasion): Fault[] {
 }
 function wrong(f: Fault, o: Occasion, g: Guest): string {
   switch (f.key) {
-    case 'few': return `It looks a little lonely. At least ${o.min} stems, please?`;
+    case 'few': return phrase`It looks a little lonely. At least ${o.min} stems, please?`;
     case 'many': return g.id === 'mouse' ? 'I can only see flowers! Is anybody there? Could you take one out?' : 'Hello? Where did everybody go? One or two fewer, please.';
-    case 'no': return `Lovely, but nothing ${COLOUR[o.no!]} in it, please.`;
-    case 'kinds': return `More kinds of flowers, please! At least ${o.kinds}.`;
-    case 'want': return `A little more ${COLOUR[f.tint]} would be perfect.`;
+    case 'no': return phrase`Lovely, but nothing ${COLOUR[o.no!]} in it, please.`;
+    case 'kinds': return phrase`More kinds of flowers, please! At least ${o.kinds!}.`;
+    case 'want': return phrase`A little more ${COLOUR[f.tint]} would be perfect.`;
   }
 }
 const TINT_IMG = (t: Tint): string => `fl_${FLOWER_IDS.find((f) => FLOWERS[f].tint === t)!}`;
@@ -185,10 +187,10 @@ function open(): void {
     const o = occasion(job.what), { b } = job, ok = (e: HTMLElement, yes: boolean): HTMLElement => { e.classList.toggle('ok', yes); return e; };
     shop.ticket([
       icon(faceOf(job.guest)),
-      ...o.wants.map((w) => ok(need(TINT_IMG(w.tint), `${w.n}`, `${w.n} ${COLOUR[w.tint]}`), of(b, w.tint) >= w.n)),
-      o.no ? el('span', { class: 'need not', title: `Nothing ${COLOUR[o.no]}` }, icon(TINT_IMG(o.no))) : null,
-      o.kinds ? ok(need('bouquet', `${o.kinds} kinds`), new Set(b.stems.map(([f]) => f)).size >= o.kinds) : null,
-      ok(el('span', { class: 'need count' }, el('b', {}, `${b.stems.length}`), el('small', {}, o.min === o.max ? `of ${o.min}` : `of ${o.min}–${o.max}`)), b.stems.length >= o.min && b.stems.length <= o.max),
+      ...o.wants.map((w) => ok(need(TINT_IMG(w.tint), `${w.n}`, phrase`${w.n} ${COLOUR[w.tint]}`), of(b, w.tint) >= w.n)),
+      o.no ? el('span', { class: 'need not', title: phrase`Nothing ${COLOUR[o.no]}` }, icon(TINT_IMG(o.no))) : null,
+      o.kinds ? ok(need('bouquet', phrase`${o.kinds} kinds`), new Set(b.stems.map(([f]) => f)).size >= o.kinds) : null,
+      ok(el('span', { class: 'need count' }, el('b', {}, `${b.stems.length}`), el('small', {}, o.min === o.max ? phrase`of ${o.min}` : phrase`of ${o.min}–${o.max}`)), b.stems.length >= o.min && b.stems.length <= o.max),
     ], () => { help = !help; sfx('tap'); });
   }
   function keys(): void {
@@ -206,7 +208,7 @@ function open(): void {
     const tie = button('Hand it over', () => { if (b.bow && b.note) handed?.(); }, 'main');
     tie.disabled = !b.bow || !b.note;
     shop.buttons(el('div', { class: 'pick' },
-      el('div', { class: 'swatches' }, ...BOWS.map((q, i) => el('button', { class: b.bow === q.color ? 'swatch on' : 'swatch', 'aria-label': `${q.name} bow`, onclick: () => { b.bow = q.color; touch(); sfx('tap'); redraw(); } }, icon(`bow${i}`)))),
+      el('div', { class: 'swatches' }, ...BOWS.map((q, i) => el('button', { class: b.bow === q.color ? 'swatch on' : 'swatch', 'aria-label': phrase`${q.name} bow`, onclick: () => { b.bow = q.color; touch(); sfx('tap'); redraw(); } }, icon(`bow${i}`)))),
       el('div', { class: 'cards' }, ...o.notes.map((n) => el('button', { class: b.note === n ? 'card on' : 'card', onclick: () => { b.note = n; touch(); sfx('page'); redraw(); } }, n))),
       tie));
   }
@@ -293,7 +295,7 @@ function open(): void {
       if (o === MUM && !made.bouquet) {
         made.bouquet = JSON.parse(JSON.stringify(j.b)) as Bouquet;
         count('mumbouquet');
-        shift.learned.push({ img: 'bouquet', name: 'Pip has a bouquet for the station', text: `The card says “${j.b.note}”` });
+        shift.learned.push({ img: 'bouquet', name: 'Pip has a bouquet for the station', text: phrase`The card says “${j.b.note}”` });
       }
       shift.at++;
       touch();
@@ -328,7 +330,7 @@ const CART = new THREE.Vector3(HUB.flowercart.x, 0, HUB.flowercart.z);
 export const flowerShift: Shift = {
   id: ID, name: 'Tie a bouquet', host: 'bunny', img: 'bouquet', from: OPENS,
   titles: ['Apprentice', 'Florist', 'Flower expert', 'Flower master'],
-  unlocks: FLOWER_IDS.filter((f) => FLOWERS[f].from > 1).map((f) => ({ level: FLOWERS[f].from, text: `${FLOWERS[f].name}s stand on the cart now`, img: `fl_${f}` })),
+  unlocks: FLOWER_IDS.filter((f) => FLOWERS[f].from > 1).map((f) => ({ level: FLOWERS[f].from, text: phrase`${FLOWERS[f].name}s stand on the cart now`, img: `fl_${f}` })),
   news() {
     const s = flowers.shift;
     if (s && (s.at || s.jobs[0].b.stems.length)) return 'A bouquet is waiting for you, half tied';
@@ -341,6 +343,7 @@ export const flowerShift: Shift = {
 
 export const flowersModule: GameModule = {
   id: ID,
+  words: { vi },
   places: { flowercart: { at: () => CART, front: 1.25, arrow: 3.4 } },
   icons() {
     for (const f of FLOWER_IDS) snap(`fl_${f}`, make(FLOWERS[f].model, paint, false), 0.2, 1.32);
@@ -350,7 +353,7 @@ export const flowersModule: GameModule = {
     put('flowercart', CART.x, CART.z, HUB.flowercart.r);
     setObstacles('flowercart', [-0.75, 0, 0.75].map((s) => ({ x: CART.x + s, z: CART.z, r: 0.55 })));
     shifts.add(flowerShift, 2);
-    smallTalk.add((id) => (id === 'mouse' && made.bouquet && !stat('reunion') ? `I look at the bouquet every hour. The card says “${made.bouquet.note}”. Every hour it still does.` : null));
+    smallTalk.add((id) => (id === 'mouse' && made.bouquet && !stat('reunion') ? phrase`I look at the bouquet every hour. The card says “${made.bouquet.note}”. Every hour it still does.` : null));
   },
   acts: () => [{ key: 'flowercart', at: CART, r: 1.9, img: 'bouquet', text: chapter() >= OPENS ? 'Tie a bouquet' : 'Opens in chapter 2', off: chapter() < OPENS, body: [2.6, 1.1], run: () => { if (chapter() >= OPENS) openFromHud(open); } }],
 };

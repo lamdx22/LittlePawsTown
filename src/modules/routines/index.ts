@@ -20,6 +20,7 @@ import type { NpcId } from '../../town/people';
 import { pastimes } from '../../town/slots';
 import { HABITS, RESTS, STROLL, WORKBENCH } from './data';
 import type { Habit, Where } from './data';
+import { vi } from './vi';
 
 const between = ([a, b]: [number, number]): number => a + Math.random() * (b - a);
 /** One of them, by weight; null when nothing weighs anything. */
@@ -115,6 +116,7 @@ function next(f: Folk): Pastime | null {
 
 export const routinesModule: GameModule = {
   id: 'routines',
+  words: { vi },
   init() {
     [bench, easel, basket] = ['workbench', 'easel', 'woolbasket'].map((n) => { const o = make(n); o.visible = false; scene.add(o); return o; });
     easel.scale.setScalar(0.8);

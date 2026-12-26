@@ -19,6 +19,8 @@ import { count } from '../../town/stats';
 import { HELPER, OPENS, RECIPES } from './data';
 import type { Recipe } from './data';
 import { stirPot } from './stir';
+import { phrase } from '../../core/words';
+import { vi } from './vi';
 
 const helps = (): boolean => role.id === HELPER;
 const isOpen = (): boolean => chapter() >= OPENS || helps();
@@ -57,6 +59,7 @@ function openKitchen(): void {
 
 export const kitchenModule: GameModule = {
   id: 'kitchen',
+  words: { vi },
   places: { kitchen: { at: () => STOVE } },
   init() {
     makes.add(RECIPES.map((r) => r.out));
@@ -65,5 +68,5 @@ export const kitchenModule: GameModule = {
       ...(['wheat', 'strawberry'] as const).map((id) => ({ id, cost: Math.round(ITEMS[id].price * 1.7), text: 'From the next valley, for busy cooks' })),
     ] : []), 10);
   },
-  acts: () => [{ key: 'stove', at: STOVE, r: 1.7, img: 'stew', text: isOpen() ? 'Cook' : `Opens in chapter ${OPENS + 1}`, off: !isOpen(), body: [1.5, 0.75], run: () => { if (isOpen()) openKitchen(); } }],
+  acts: () => [{ key: 'stove', at: STOVE, r: 1.7, img: 'stew', text: isOpen() ? 'Cook' : phrase`Opens in chapter ${OPENS + 1}`, off: !isOpen(), body: [1.5, 0.75], run: () => { if (isOpen()) openKitchen(); } }],
 };

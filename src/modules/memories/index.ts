@@ -7,16 +7,18 @@ import { snap, snapNow } from '../../core/view';
 import { buildBouquet, buildCake, clockSays, made } from '../../town/made';
 import type { Bouquet, Cake } from '../../town/made';
 import { menuParts, roomThings } from '../../town/slots';
+import { vi } from './vi';
 import './style.css';
+import { phrase } from '../../core/words';
 
 /** `id`: where its picture is kept once it was drawn. */
 interface Page { id: string; name: string; text: string; build?(): THREE.Object3D; photo?: string }
 
 const bouquet = (b: Bouquet, extra = ''): Page => ({
-  id: `made_${JSON.stringify(b)}`, name: b.for ? `A bouquet for ${b.for}` : 'A bouquet', text: b.note ? `“${b.note}”` : extra || 'Without a card. The flowers said it all.', build: () => buildBouquet(b),
+  id: `made_${JSON.stringify(b)}`, name: b.for ? phrase`A bouquet for ${b.for}` : 'A bouquet', text: b.note ? phrase`“${b.note}”` : extra || 'Without a card. The flowers said it all.', build: () => buildBouquet(b),
 });
 const cake = (c: Cake, extra = ''): Page => ({
-  id: `made_${JSON.stringify(c)}`, name: c.for ? `A cake for ${c.for}` : 'A cake', text: c.time !== null ? `A clock that says ${clockSays(c.time)}` : extra || 'Not a crumb of it is left', build: () => buildCake(c).g,
+  id: `made_${JSON.stringify(c)}`, name: c.for ? phrase`A cake for ${c.for}` : 'A cake', text: c.time !== null ? phrase`A clock that says ${clockSays(c.time)}` : extra || 'Not a crumb of it is left', build: () => buildCake(c).g,
 });
 /** The two for Pip's mum go first, then the newest; one and the same thing is not shown twice. */
 function pages(): Page[] {
@@ -74,6 +76,7 @@ function framed(): THREE.Object3D[] {
 
 export const memoriesModule: GameModule = {
   id: 'memories',
+  words: { vi },
   icons() {
     const g = new THREE.Group(), c = buildCake({ icing: 'berry', time: null, for: '', bits: [['strawberry', 0, 0.1], ['strawberry', -0.12, -0.06], ['strawberry', 0.12, -0.06]] }).g, f = buildBouquet({ stems: [['mum', 0], ['daisy', 1], ['sun', 2], ['fern', 3], ['daisy', 4]], wrap: '#cfe6f7', bow: '#ee5f52', note: '', turn: 0, for: '' });
     c.position.set(-0.16, 0, 0.12);

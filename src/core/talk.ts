@@ -4,6 +4,7 @@ import { sfx, unlock } from './audio';
 import { currentMode, flow } from './flow';
 import { miniOpen } from './mini';
 import { coin, el, hudLayer, icon, panelOpen } from './ui';
+import { onTongue, phrase, tr } from './words';
 
 export interface Line { img: string; name: string; text: string }
 /** What to do next. `step`: this one, of how many. `skip`: the player knows it already. */
@@ -15,6 +16,8 @@ interface Speech { lines: Line[]; begin?(l: Line): void; done?(): void }
 const LETTERS_A_SECOND = 46;
 const queue: Speech[] = [];
 let line: Line | null = null;
+/** what the line says, in the language of the player, and how many letters of it are there */
+let full = '';
 let shown = 0;
 /** seconds until the next line comes without a tap */
 let rest = 0;
@@ -43,6 +46,7 @@ export function speak(lines: Line[], on: { begin?(l: Line): void; done?(): void 
 export function hint(h: Hint | null): void { tip = h; }
 /** End everything that is being said: what waits behind it is not said either. */
 export function hush(): void { queue.length = 0; line = null; }
+onTongue.add(() => { sig = ''; if (line) { full = tr(line.text); shown = full.length; } });
 
 function drop(): void {
   const s = queue.shift();
@@ -51,7 +55,7 @@ function drop(): void {
 }
 function next(): void {
   // the first tap shows the whole line, the second goes on
-  if (line && shown < line.text.length) { shown = line.text.length; return; }
+  if (line && shown < full.length) { shown = full.length; return; }
   const s = queue[0];
   sfx('page');
   s.lines.shift();
@@ -65,8 +69,9 @@ export function tickTalk(dt: number): void {
   if (!away && currentMode()?.still) { if (line) { line = null; } }
   else if (!away && !line && queue.length) {
     line = queue[0].lines[0];
+    full = tr(line.text);
     shown = 0;
-    rest = 3.4 + line.text.length * 0.045;
+    rest = 3.4 + full.length * 0.045;
     queue[0].begin?.(line);
   }
   const now = away ? '' : line ? `say ${line.text}` : tip ? `tip ${tip.id} ${tip.text} ${tip.step} ${tip.job?.have} ${tip.job?.won}` : '';
@@ -84,21 +89,21 @@ export function tickTalk(dt: number): void {
       job.hidden = !j;
       if (j) job.replaceChildren(el('strong', {}, j.title), el('span', { class: 'won-mark' }, j.have && j.have[1] > 1 && !j.won ? `${j.have[0]}/${j.have[1]}` : ''), el('span', { class: 'prize-tag' }, '+', `${j.amount}`, j.prize === 'coins' ? coin() : icon(j.prize)));
       face.replaceChildren(icon(q.img));
-      name.textContent = line ? q.name : j ? `First days · ${tip!.step![0]} of ${tip!.step![1]}` : tip!.step ? `${q.name} · step ${tip!.step[0]} of ${tip!.step[1]}` : q.name;
-      said.textContent = line ? '' : q.text;
-      unsaid.textContent = line ? q.text : '';
-      side.textContent = line ? 'Skip' : 'Got it';
+      name.textContent = line ? tr(q.name) : j ? phrase`First days · ${tip!.step![0]} of ${tip!.step![1]}` : tip!.step ? phrase`${q.name} · step ${tip!.step[0]} of ${tip!.step[1]}` : tr(q.name);
+      said.textContent = line ? '' : tr(q.text);
+      unsaid.textContent = line ? full : '';
+      side.textContent = tr(line ? 'Skip' : 'Got it');
       side.hidden = line ? false : !tip!.skip;
       words.disabled = !line && !j;
     }
   }
   if (away || !line) { more.hidden = true; return; }
   const before = Math.floor(shown);
-  if (shown < line.text.length) {
-    shown = Math.min(line.text.length, shown + dt * LETTERS_A_SECOND);
+  if (shown < full.length) {
+    shown = Math.min(full.length, shown + dt * LETTERS_A_SECOND);
     const n = Math.floor(shown);
     if (n !== before && n % 4 === 0) sfx('voice');
   } else if ((rest -= dt) <= 0) { next(); return; }
-  if (Math.floor(shown) !== said.textContent!.length) { said.textContent = line.text.slice(0, shown); unsaid.textContent = line.text.slice(shown); }
-  more.hidden = shown < line.text.length;
+  if (Math.floor(shown) !== said.textContent!.length) { said.textContent = full.slice(0, shown); unsaid.textContent = full.slice(shown); }
+  more.hidden = shown < full.length;
 }

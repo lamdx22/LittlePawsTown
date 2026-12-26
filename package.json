@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "check": "node tools/check-modules.mjs && node tools/check-traffic.mjs && tsc",
+    "check": "node tools/check-modules.mjs && node tools/check-traffic.mjs && node tools/check-words.mjs && tsc",
     "build": "npm run check && vite build",
     "preview": "vite preview",
     "test": "node tests/run.mjs",
