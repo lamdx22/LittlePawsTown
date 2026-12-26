@@ -63,7 +63,7 @@ def grey(k):
 
 
 # the finer building blocks, and the models that fill files of their own
-for _part in ("parts", "build_street", "build_rides", "build_garden"):
+for _part in ("parts", "build_street", "build_rides", "build_garden", "build_nook"):
     exec(compile(open(os.path.join(ROOT, "tools", "art", _part + ".py"), encoding="utf8").read(), _part + ".py", "exec"))
 
 
@@ -920,7 +920,7 @@ def run():
             bpy.data.meshes.remove(d)
     if not bpy.app.background and bpy.context.window:
         bpy.context.window.scene = scene
-    build_homes(); build_shops(); build_landmarks(); build_crossings(); build_green(); build_street(); build_things(); build_rides(); build_garden(); build_backs()
+    build_homes(); build_shops(); build_landmarks(); build_crossings(); build_green(); build_street(); build_things(); build_rides(); build_garden(); build_backs(); build_nook()
     scene.view_layers[0].update()
     kw = dict(filepath=OUT, export_format='GLB', use_active_scene=True, export_yup=True, export_apply=False,
               export_texcoords=False, export_animations=False, export_skins=False, export_morph=False,

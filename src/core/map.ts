@@ -109,8 +109,8 @@ export const PATHS: [number, number][][] = [
   ...LOTS.flatMap((l): [number, number][][] => {
     const [hw, hd] = SIZE[l.m], door = DOOR[l.m] ?? 0, k = facing(l), step = l.z + k * (hd + 0.5), middle = l.x - door;
     if (l.back === undefined) return [[[l.x, step], [l.x, l.front + 0.5]]];
-    // to the gate, and to the garden beside the house
-    if (l.closed) return [[[l.x, step], [l.x, l.front + k * 0.4]], ...(l.mine ? [[[l.x, l.front - 1.75], [l.x - 3, l.front - 1.75]] as [number, number][]] : [])];
+    // to the gate; at home also to the garden and to the table
+    if (l.closed) return [[[l.x, step], [l.x, l.front + k * 0.4]], ...(l.mine ? [[[l.x, l.front - 1.75], [l.x - 3, l.front - 1.75]] as [number, number][], [[l.x, l.front - 2.3], [l.x + 2.7, l.front - 2.6]] as [number, number][]] : [])];
     // on the side of the house that has more room
     const p = door < 0 ? (l.x - l.half + middle - hw) / 2 : (l.x + l.half + middle + hw) / 2;
     return [[[l.x, step], [l.x, l.front + 0.4]], [[l.x, step + 0.4], [p, step - 0.2], [p, l.back], [p, l.back - 2.9]]];

@@ -128,7 +128,7 @@ function markings(): void {
 
 // ───────────────────────── houses ─────────────────────────
 /** What a thing in a yard is painted with: plants move in the wind. */
-export const matOf = (q: Piece): THREE.Material => (q.name.startsWith('crop_') ? cropMat : ['flowerbush', 'cypress', 'blossom', 'citytree', 'appletree', 'border'].includes(q.name) ? treeMat : paint);
+export const matOf = (q: Piece): THREE.Material => (q.name.startsWith('crop_') ? cropMat : ['flowerbush', 'hydrangea', 'sunflowers', 'cypress', 'blossom', 'citytree', 'appletree', 'border'].includes(q.name) ? treeMat : paint);
 /** Every yard has flowers of one colour. */
 export const dyeOf = (q: Piece, petals: string): Dye | undefined => (q.dye ? { roof: q.dye } : ['flowerbed', 'border', 'pots'].includes(q.name) ? { roof: petals } : undefined);
 /** Puts the things of a yard around the middle of its house. `k`: which way it looks, as `facing` says. */

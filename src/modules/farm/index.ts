@@ -4,23 +4,25 @@ import type { Act } from '../../core/acts';
 import { cropMat, make, paint, treeMat, wetMat } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { bonus } from '../../core/bonus';
+import { matOf } from '../../core/city';
 import { flow } from '../../core/flow';
 import { burst } from '../../core/fx';
 import { quick, redrawActs } from '../../core/hud';
 import type { GameModule } from '../../core/module';
+import { setObstacles } from '../../core/path';
 import { me, work } from '../../core/player';
 import { slice, touch } from '../../core/save';
 import { el, fly, icon, icons, toast } from '../../core/ui';
 import { shot } from '../../core/view';
 import { scene } from '../../core/world';
-import { PITCH, bedAt } from '../../core/yards';
+import { PITCH, bedAt, inYard, solid } from '../../core/yards';
 import { give, has, take, worth } from '../../town/bag';
 import { label, seedOf } from '../../town/items';
 import { level } from '../../town/levels';
 import { chapter } from '../../town/progress';
 import { gardens, makes, means, storeGoods, upgrades } from '../../town/slots';
 import { count } from '../../town/stats';
-import { BEDS, CROPS, CROP_IDS, LAYOUT } from './data';
+import { BEDS, CROPS, CROP_IDS, LAYOUT, NOOK } from './data';
 import type { CropId } from './data';
 import './style.css';
 
@@ -58,9 +60,24 @@ function drawBed(i: number, dt: number): void {
   const k = 1 + Math.sin(p.pop * 9) * p.pop * 0.22 + (g >= 1 ? Math.sin(flow.now * 3 + i) * 0.025 : 0);
   p.crop.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k));
 }
-/** Where nobody has dug yet wild flowers stand; they make room for a bed. */
-const wild: THREE.Object3D[] = [];
-function drawWild(beds: number): void {
+/** Where nobody has dug yet there is a corner to rest in, and wild flowers grow in between; all of it makes room for the beds. */
+const nook = NOOK.map((p) => ({ ...p, ...inYard(p.x, p.z) })), rests: THREE.Object3D[] = [], wild: THREE.Object3D[] = [];
+let drawn = -1;
+function drawNook(beds: number): void {
+  if (drawn === beds) return;
+  drawn = beds;
+  const there = nook.filter((p) => level('beds') < p.until);
+  nook.forEach((p, i) => {
+    if (!rests[i]) {
+      const o = rests[i] = make(p.name, matOf(p), true, p.dye ? { roof: p.dye, wall: p.wall } : undefined);
+      o.position.set(p.x, 0, p.z);
+      o.rotation.y = p.r;
+      o.scale.setScalar(p.s);
+      scene.add(o);
+    }
+    rests[i].visible = there.includes(p);
+  });
+  setObstacles('farm', there.flatMap(solid));
   LAYOUT.forEach((_, i) => {
     if (!wild[i]) {
       const o = wild[i] = make(`wild${(i * 2) % 3}`, treeMat);
@@ -68,7 +85,7 @@ function drawWild(beds: number): void {
       o.rotation.y = i * 2.4;
       scene.add(o);
     }
-    wild[i].visible = i >= beds;
+    wild[i].visible = i >= beds && !there.some((p) => Math.hypot(p.x - spot(i).x, p.z - spot(i).z) < 0.62);
   });
 }
 function dropBed(p: Plot): void { scene.remove(p.soil); if (p.crop) scene.remove(p.crop); }
@@ -215,7 +232,7 @@ export const farmModule: GameModule = {
     }
     // starting a chapter over can take beds away again
     plots.splice(n).forEach(dropBed);
-    drawWild(n);
+    drawNook(n);
   },
   acts: () => Array.from({ length: bedCount() }, (_, i) => bedAct(i)),
 };

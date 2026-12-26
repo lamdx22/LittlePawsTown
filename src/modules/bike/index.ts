@@ -21,7 +21,7 @@ import { count, stat } from '../../town/stats';
 const OPENS = 1;
 const SADDLE = 0.75, FASTER = 1.9;
 /** Inside the fence, right of the path. */
-const HERE = { x: HOME_LOT.x + 2, z: HOME_LOT.front - 1.7, r: 0.3 };
+const HERE = { x: HOME_LOT.x + 1.35, z: HOME_LOT.front - 1.85, r: 0.12 };
 const bike = slice('bike', () => ({ ...HERE, used: false }), { keep: true });
 const DYE = { roof: '#4f9fb5' };
 let it: Ride;
