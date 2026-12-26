@@ -53,8 +53,8 @@ export const CARDS = 'A key, and a few cards. What you do this morning, he says,
 
 export const SAYS: Record<TradeId, { who: NpcId; how: string; again: string; last?: string; done: Said[] }> = {
   farmer: {
-    who: 'bunny', how: 'Take my can! Hold it over a bed until the soil is dark, then on to the next.', again: '',
-    done: [['bunny', 'Look, they are waking up! I painted you a sign. It says “Garden”, and there is a paw on it. That is you. It goes to your farm, right beside the beds.']],
+    who: 'bunny', how: 'Take my can! Press on a bed and hold, until the soil is dark. Then on to the next.', again: '',
+    done: [['bunny', 'Look, they are waking up! I painted you a sign, with a paw on it. That is you. Now everybody can see whose beds these are.']],
   },
   tea: {
     who: 'sheep', how: 'Welcome, dear! Hold my pot over the cup, until the tea is up to the line.', again: 'And now a cloud of milk. Up to the line again.', last: 'Lovely. Now slide it over to me. That is the part they come back for.',
@@ -84,7 +84,7 @@ export const GIFTS: Record<TradeId, [string, number, string, string]> = {
 
 /** Later on, in a chat: they were there. */
 export const REMEMBER: Record<TradeId, Said> = {
-  farmer: ['bunny', 'I still have paint behind my ear, from your garden sign. I think I will keep it.'],
+  farmer: ['bunny', 'I still have paint behind my ear, from the sign at your beds. I think I will keep it.'],
   tea: ['sheep', 'The first cup you ever poured? I kept the glass. There are buttons in it now, the good ones.'],
   baker: ['pig', 'Remember our half a cake? Nobody ever asked about the other half. I will not bring it up.'],
   angler: ['dog', 'That first fish got you right on the hat. I tell it to everybody on the dock, and it gets bigger.'],

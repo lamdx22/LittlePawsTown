@@ -14,7 +14,12 @@ Người thật chưa chơi liền mạch, và game chưa được thử trên �
 
 ## Đã làm xong
 
-**Chọn nhân vật, rồi tới thẳng nông trại** (đợt mới nhất)
+**Tưới ba luống đầu tiên, làm lại** (đợt mới nhất)
+- Nhân vật cầm bình tưới trên tay và đi theo ngón tay hay chuột tới từng luống; trước đây chiếc bình bay một mình. Giữ ở luống nào thì tưới luống đó.
+- Cảnh diễn ra ở nông trại: giếng, nhà kho, cổng, hàng rào hoa, bù nhìn, đống rơm. Cỏ được vẽ thành từng ngọn, lối đi có đá hai bên. Camera lùi ra, nên cửa sổ lớn không còn trống.
+- Cảnh trước nhà của các nghề khác cũng có cỏ và lối đi mới. Khi cầm ngang, khung lời thoại không che các luống.
+
+**Chọn nhân vật, rồi tới thẳng nông trại**
 - Người chơi mới gặp lời chào, rồi trang "Who are you?": sáu nhân vật đứng trên một bàn xoay trước nông trại. Vuốt, bấm vào ảnh nhỏ hoặc chạm vào ai là người đó bước ra trước.
 - Sáu nhân vật: Miso (mèo), Kiko (cún), Lulu (thỏ cụp tai), Bao (gấu trúc), Momo (gấu trúc đỏ), Bibi (hamster). Mỗi bạn có một câu giới thiệu và năm màu quần áo.
 - Nhân vật đã chọn có mặt ở mọi nơi: ngoài phố, trên xe đạp, trong phòng, lúc ngủ, trong buổi sáng đầu tiên và chuyến tàu bốn giờ.

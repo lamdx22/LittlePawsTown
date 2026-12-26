@@ -13,6 +13,21 @@ const morning = (i, start, career, play, size, after) => async (t) => {
   await p.reload(); await p.ready(true); await p.wait(4); same(await p.evaluate(() => !!document.querySelector('.scene-foot')), false, 'the morning comes again');
 };
 const water = async (p) => { await p.take('Watering can'); await p.until((s) => !document.querySelector(s), 25, thing('Watering can')); };
+/** With a finger, from right to left: whoever holds a bed has the can over it, and it comes along to the next without letting go. */
+const waterByHand = async (p) => {
+  const middle = async (n) => { const b = await p.locator(thing(n)).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  await p.locator(thing('Bed 3')).waitFor({ timeout: 20000 }); await p.wait(1.2);
+  const spots = []; for (const n of [3, 2, 1]) spots.push(await middle(`Bed ${n}`));
+  const apart = spots[0][0] - spots[1][0];
+  await p.mouse.move(...spots[0]); await p.mouse.down();
+  for (const [i, n] of [3, 2, 1].entries()) {
+    if (i) for (let k = 1; k <= 6; k++) { await p.mouse.move(spots[i - 1][0] + ((spots[i][0] - spots[i - 1][0]) * k) / 6, spots[i][1]); await p.wait(0.02); }
+    if (n > 1) { await p.wait(0.9); const [x] = await middle('Watering can'); ensure(Math.abs(x - spots[i][0]) < apart * 0.45, `the finger is on bed ${n} at ${Math.round(spots[i][0])}, and the can hangs at ${Math.round(x)}`); }
+    // the game counts aloud
+    await p.until((s) => [...document.querySelectorAll('.fly')].some((e) => e.textContent === s), 12, ['One!', 'Two!', 'Three!'][i]);
+  }
+  await p.mouse.up(); await p.until((s) => !document.querySelector(s), 12, thing('Watering can'));
+};
 /** What was watered in the scene grows in the real garden, and the way there leads to it once it is ripe. */
 const sprouting = async (p) => { const s = await p.save(); same(s.farm.beds.filter((b) => b?.wet).map((b) => b.crop), ['carrot', 'carrot', 'carrot'], 'beds that were watered'); same(s.bag.items.seed_carrot, 10, 'carrot seeds'); };
 /** Tea up to the line, milk up to the line, and over it goes. */
@@ -37,7 +52,7 @@ const helping = async (p) => {
   same(await p.evaluate(() => ['caketable', 'stove'].map((k) => { const a = __paws.acts().find((q) => q.key === k); return a.off ? 'closed' : a.text; })), ['Bake a cake', 'Cook'], 'at the table and at the stove');
 };
 /** What a new player meets: the welcome, who they want to be, the letter, and the farm at once. */
-const welcomed = (size) => async (t) => {
+const welcomed = (size, water) => async (t) => {
   const p = await t.open({ morning: true, size, scale: 1, touch: true });
   await p.until(() => document.querySelector('.welcome .btn'), 9); await p.wait(1);
   same(await p.evaluate(() => [...document.querySelectorAll('.hud, .side, .strip, .title')].filter((e) => e.checkVisibility({ visibilityProperty: true })).length), 0, 'things that lie behind the welcome');
@@ -88,8 +103,8 @@ const reunion = (way, own, size) => async (t) => {
 };
 const TALL = [390, 760], WIDE = [844, 390];
 export default {
-  'a new player is welcomed, and begins on the farm': welcomed(TALL),
-  'a new player is welcomed, sideways': welcomed(WIDE),
+  'a new player is welcomed, and begins on the farm': welcomed(TALL, waterByHand),
+  'a new player is welcomed, sideways': welcomed(WIDE, waterByHand),
   'the first morning as a farmer': morning(0, 'Start as a farmer', 'farmer', water, TALL, sprouting),
   'the first morning as a tea maker': morning(1, 'Start as a tea maker', 'tea', pour, TALL, hired),
   'the first morning as a tea maker, sideways': morning(1, 'Start as a tea maker', 'tea', pourByHand, WIDE, hired),

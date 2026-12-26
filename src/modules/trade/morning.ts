@@ -1,8 +1,9 @@
 // The first morning: Grandpa's key, a card for each trade, and a go at whichever trade one picks, with borrowed things.
+// It begins in front of the house; a farmer then goes over to the farm, everybody else has their place beside the house.
 // Nothing can go wrong here: whoever slips tries again, or walks out into the garden.
 import * as THREE from 'three';
 import type { Actor } from '../../core/actors';
-import { cropMat, make, paint, paintOf, wetMat } from '../../core/assets';
+import { cropMat, make, paint, wetMat } from '../../core/assets';
 import type { Dye } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { burst } from '../../core/fx';
@@ -11,6 +12,7 @@ import type { Frame, Touch } from '../../core/stage';
 import { button, el, icon } from '../../core/ui';
 import { Cup, RIM, Spouts } from '../../town/cup';
 import type { Liquid } from '../../town/cup';
+import { grow, lawn, scatter, way } from '../../town/lawn';
 import { NPCS } from '../../town/people';
 import type { NpcId } from '../../town/people';
 import { Play } from '../../town/scene';
@@ -20,9 +22,11 @@ import type { Said, TradeId } from './data';
 import './style.css';
 import { phrase } from '../../core/words';
 
-/** Where each trade has its place, from left to right. */
-const GARDEN = -4.4, TABLE = 2.7, TEA = 5.6, BROOK = 9.2;
-const BEDS = [-1.02, 0, 1.02].map((x) => GARDEN + x), BED_Z = 0.75;
+/** Where each trade has its place, from left to right. The beds are on the farm, which is a set of its own. */
+const TABLE = 2.7, TEA = 5.6, BROOK = 9.2;
+const BEDS = [-1.02, 0, 1.02], BED_Z = 0.75;
+/** Where one stands to water them, and how far beside its middle the can then hangs. Mochi looks on from the left. */
+const BEHIND = -0.16, HAND = 0.3, LOOKS_ON = -1.85;
 const GLASS = new THREE.Vector3(TEA, 0.52, 0.98);
 const TOP = 0.52, CAKE = new THREE.Vector3(TABLE, TOP, 0.75), ICED = TOP + 0.146 + 0.26, RING = 0.262, DOTS = 14;
 const FLOAT = new THREE.Vector3(BROOK - 0.15, 0.02, 1.55);
@@ -31,9 +35,10 @@ const TAU = Math.PI * 2;
 type Both = { tall: Frame; wide: Frame };
 const view = (x: number, y: number, z: number, pitch: number, tall: [number, number], wide: [number, number], low = 0): Both =>
   ({ tall: { look: [x, y, z], pitch, w: tall[0], h: tall[1] }, wide: { look: [x, y - low, z], pitch, w: wide[0], h: wide[1] } });
-const MEET = view(0.05, 0.95, 0, 0.18, [1.55, 2.2], [3.2, 1.6], 0.35);
+const MEET = view(0.05, 0.95, 0, 0.18, [1.55, 2.2], [3.7, 1.85], 0.4);
 const LOOK: Record<TradeId, Both> = {
-  farmer: view(GARDEN, 0.78, 0.3, 0.3, [1.72, 2.0], [3.0, 1.55], 0.35),
+  // the beds are low down, and nothing of them behind the words
+  farmer: (() => { const { tall, wide } = view(-0.3, 0.8, 0, 0.3, [2.2, 2.1], [4.1, 1.95], -0.2); return { tall, wide: { ...wide, clear: true } }; })(),
   tea: view(TEA, 0.78, 0.4, 0.3, [1.2, 1.7], [2.4, 1.25], 0.3),
   baker: view(TABLE, 0.78, 0.4, 0.34, [1.3, 1.8], [2.6, 1.35], 0.3),
   angler: view(BROOK, 0.6, 0.6, 0.42, [1.72, 2.0], [3.4, 2.0], 0.55),
@@ -41,7 +46,7 @@ const LOOK: Record<TradeId, Both> = {
 /** The same place while the cards lie over the lower half of the screen. */
 const above = ({ tall, wide }: Both): Both => ({
   tall: { ...tall, look: [tall.look[0], tall.look[1] - 0.32, tall.look[2]], w: tall.w * 1.12, h: tall.h * 1.3 },
-  wide: { ...wide, look: [wide.look[0], wide.look[1] - 0.62, wide.look[2]], w: wide.w * 1.5, h: wide.h * 1.75 },
+  wide: { look: [wide.look[0], wide.look[1] - 0.62, wide.look[2]], pitch: wide.pitch, w: wide.w * 1.5, h: wide.h * 1.75 },
 });
 /** Down on the cake; held flat there is room for the two who look on, too. */
 const CLOSE: Both = { tall: view(TABLE, 0.66, 0.68, 0.95, [0.78, 0.9], [1, 1]).tall, wide: { look: [TABLE, 0.7, 0.36], pitch: 0.78, w: 1.1, h: 0.82, clear: true } };
@@ -72,7 +77,7 @@ function ripples(): THREE.CanvasTexture {
 }
 
 /** Returns what has to be moved along. */
-function scenery(s: THREE.Scene): (dt: number) => void {
+function scenery(s: THREE.Object3D): (dt: number) => void {
   const put = (name: string, x: number, z: number, r = 0, k = 1, dye?: Dye, y = 0, shadow = false): THREE.Group => {
     const o = make(name, paint, shadow, dye);
     o.position.set(x, y, z);
@@ -81,16 +86,9 @@ function scenery(s: THREE.Scene): (dt: number) => void {
     s.add(o);
     return o;
   };
-  const flat = (w: number, d: number, color: string, x: number, y: number, z: number): void => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color }));
-    m.rotation.x = -Math.PI / 2;
-    m.position.set(x, y, z);
-    m.receiveShadow = true;
-    s.add(m);
-  };
   // the meadow ends at the bank of the brook
-  flat(60, 60, '#a5cf68', 0, -0.02, -29.6);
-  flat(37, 14, '#a5cf68', -11.2, -0.02, 7.4);
+  lawn(s, -30, 30, -60, 0.4);
+  lawn(s, -30, 7.3, 0.4, 14.4);
   const map = ripples(), brook = new THREE.Mesh(new THREE.PlaneGeometry(16, 14), new THREE.MeshLambertMaterial({ map }));
   brook.rotation.x = -Math.PI / 2;
   brook.position.set(15.2, -0.1, 7.4);
@@ -107,14 +105,17 @@ function scenery(s: THREE.Scene): (dt: number) => void {
   side.rotation.y = Math.PI / 2;
   side.position.set(7.3, -0.1, 7.6);
   s.add(bank, side);
-  flat(13, 1.5, '#ecd9b4', 0.6, 0, -0.35);
+  way(s, [[-14, -0.35], [7.2, -0.35]], 1.5);
+  way(s, [[0.2, -0.7], [0.2, -3.2], [-0.35, -4.9]], 1.05);
+  put('flowerarch', 0.2, -2.15, 0, 0.95, undefined, 0, true);
   put('cottage2', -1.1, -6.4, 0.12, 1, { roof: HOME_LOT.roof, wall: HOME_LOT.wall });
   put('mailbox', 1.35, -1.55, -0.2, 1, undefined, 0, true);
-  for (let i = 0; i < 9; i++) if (i !== 4) put('picket', -8 + i * 2.05, -2.15, 0, 1, undefined, 0, true);
+  for (let i = -3; i < 9; i++) if (i !== 4) put('picket', -8 + i * 2.05, -2.15, 0, 1, undefined, 0, true);
   for (const [n, x, z, k] of [['tree0', -7, -5.4, 0.8], ['tree1', 4.6, -5.8, 0.85], ['appletree', 8.0, -5.4, 0.85], ['tree0', 13, -6, 0.9], ['appletree', -11, -5, 0.9], ['cypress', 11, -8, 0.9], ['blossom', -5.2, -7.2, 0.9], ['cypress', -9, -7.6, 1], ['cypress', 3.4, -9, 1.1], ['tree1', 6.6, -8.4, 1], ['tree0', -13, -8.5, 1.1]] as const) put(n, x, z, x, k);
   for (const [x, z, k] of [[-2.5, -2.75, 0.75], [3.1, -2.8, 0.7], [6.3, -2.9, 0.8], [-6.6, -2.9, 0.75], [10.6, -2.7, 0.8]] as const) put('flowerbush', x, z, x, k);
-  put('scarecrow', -6.6, -1.3, 0.3, 0.9, undefined, 0, true);
-  put('haybale', -8.2, -1.2, 0.5, 0.8);
+  put('hydrangea', -2.4, -1.65, 0.4, 0.75, { roof: '#8fb4f2' });
+  put('birdbath', -4.1, -1.5, 0, 0.9, undefined, 0, true);
+  put('flowerbush', -5.6, 1.3, 1, 0.8);
   put('beehive', 4.9, -1.5, -0.2, 0.9);
   for (const [x, z, k] of [[10.45, 1.25, 0.95], [8.05, 2.5, 0.9], [10.3, 2.95, 1.1], [11.9, 2.1, 1]] as const) put('lily', x, z, x, k, undefined, -0.09);
   for (const [x, z, k] of [[7.9, 0.72, 0.75], [11.3, 0.62, 0.9], [11.6, 0.8, 0.7], [7.6, 0.85, 0.9], [12.2, 0.7, 1]] as const) put('reed', x, z, x, k);
@@ -130,21 +131,8 @@ function scenery(s: THREE.Scene): (dt: number) => void {
   laid(TABLE, '#fff4ea');
   put('stump', TEA, 0.75, 1.1, 1.02, undefined, 0, true);
   laid(TEA, '#f58a74', 0.8);
-  const many = (name: string, list: [number, number, number, number][]): void => {
-    const m = new THREE.InstancedMesh(paintOf(name)!, paint, list.length), o = new THREE.Object3D();
-    list.forEach(([x, z, r, k], i) => { o.position.set(x, 0, z); o.rotation.y = r; o.scale.setScalar(k); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
-    m.receiveShadow = true;
-    m.frustumCulled = false;
-    s.add(m);
-  };
-  const tufts: [number, number, number, number][] = [], petals: [number, number, number, number][][] = [[], [], [], [], [], []];
-  for (let i = 0; i < 620; i++) {
-    const a = (i * 0.618034) % 1, b = (i * 0.754878) % 1, front = i % 5 === 0, x = front ? -12 + a * 19 : -14 + a * 30, z = front ? 2.4 + b * 2.4 : -2.6 - b * 3.4;
-    if (!front && Math.abs(x + 1.1) < 3 && z < -3.6) continue;
-    if (i % 3) tufts.push([x, z, i, 0.9 + a * 0.4]); else petals[i % 6].push([x, z, i, 0.7]);
-  }
-  many('grass', tufts);
-  petals.forEach((l, i) => { if (l.length) many(`flower${i}`, l); });
+  grow(s, 900, [-15, 16, -6, -1.3], (x, z) => (z < -2.35 || x < 0) && Math.abs(x - 0.1) > 0.85 && !(Math.abs(x + 1.1) < 3 && z < -3.6));
+  grow(s, 420, [-12, 7, 1.7, 5], () => true);
   // pebbles along the water
   const pebble = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshLambertMaterial(), 46), o = new THREE.Object3D(), c = new THREE.Color();
   for (let i = 0; i < 46; i++) {
@@ -163,6 +151,42 @@ function scenery(s: THREE.Scene): (dt: number) => void {
   return (dt) => { t += dt; map.offset.set(t * 0.012, Math.sin(t * 0.5) * 0.02); foam.position.z = 0.555 + Math.sin(t * 1.3) * 0.015; };
 }
 
+/** The farm as it is on the first day: behind Daisy Green, with a well, a shed, and a gate that leads to the houses. */
+function farmland(s: THREE.Object3D): void {
+  const put = (name: string, x: number, z: number, r = 0, k = 1, dye?: Dye, shadow = true): void => {
+    const o = make(name, paint, shadow, dye);
+    o.position.set(x, 0, z);
+    o.rotation.y = r;
+    o.scale.setScalar(k);
+    s.add(o);
+  };
+  const GATE = 2.6, BACK = -4.3;
+  lawn(s, -40, 40, -60, 14);
+  way(s, [[-14, -0.42], [14, -0.42]], 1.35);
+  way(s, [[GATE, -0.9], [GATE, -8]], 1.3);
+  put('farmgate', GATE, BACK);
+  for (let i = 1; i < 9; i++) for (const q of [-1, 1]) put('picket', GATE + q * (0.35 + i * 2.05), BACK);
+  // along the fence, and what stands about on the farm
+  for (const [x, c] of [[-0.4, '#ffd24f'], [-2.6, '#ff9a6e'], [-6.9, '#b79bf0'], [5.4, '#ff8fb0'], [9.4, '#ffd24f']] as const) put('border', x, BACK + 0.55, 0, 0.95, { roof: c });
+  put('well', -4.5, -2.5, 0.2, 0.95);
+  put('toolshed', 5.9, -2.2, -0.12, 0.95);
+  put('barrel', 4.55, -1.75, 0, 0.75);
+  put('scarecrow', 4.15, -3.05, -0.2, 0.85);
+  put('haystack', -7.6, -1.9, 0.3, 0.9);
+  put('haybale', -6.2, 1.5, 0.5, 0.7);
+  put('sunflowers', 7.9, -2.6, 0, 0.95);
+  put('sunflowers', -9.4, -2.9, 0, 0.95);
+  put('crate2', 4.6, 0.95, 0.3, 0.8);
+  put('hydrangea', 5.9, 1.3, 0.4, 0.75, { roof: '#8fb4f2' });
+  // the green and the houses on the other side of it
+  for (const [n, x, z, k, c] of [['citytree', -1.6, -7.4, 0.95, '#a9d95a'], ['blossom', -5.8, -7, 0.95, '#ffb3cc'], ['citytree', 7.2, -7.2, 1, '#8ccb52'], ['blossom', 11.4, -7.8, 1, '#ffb3cc'], ['poplar', -9.8, -8, 1, '#a9d95a'], ['poplar', 0.4, -10.4, 1, '#8ccb52'], ['citytree', -13, -7.6, 1, '#a9d95a'], ['poplar', 14.6, -9, 1, '#a9d95a']] as const) put(n, x, z, x, k, { roof: c }, false);
+  for (const [n, x, roof] of [['cottage', -11.6, '#e98a4b'], ['cottage2', -4.6, '#6f9fd0'], ['cottage', 3.6, '#7fb768'], ['cottage2', 11.2, '#d9705c']] as const) put(n, x, -16.5, 0, 1, { roof, wall: '#fff3de' }, false);
+  const room = (x: number, z: number): boolean => Math.abs(z + 0.42) > 0.85 && Math.abs(x - GATE) > 0.85 && !(Math.abs(x) < 1.75 && z > 0 && z < 1.8);
+  grow(s, 1000, [-15, 15, BACK + 0.3, 5], room);
+  grow(s, 380, [-15, 15, -9.5, BACK - 0.3], (x) => Math.abs(x - GATE) > 0.85);
+  scatter(s, 'straw', [[-6.6, -1.2, 0, 1], [-7.9, -0.9, 1, 1], [-5.6, 1.9, 2, 0.8], [5.1, 1.2, 1, 0.7]]);
+}
+
 /** Plays the morning. `start`: what it is going to be; null lets the player choose from `cards`. `chosen` when a trade was tried out to the end, with what goes into the basket; `left` when the player went out before. */
 export function firstMorning(start: TradeId | null, cards: TradeId[], on: { chosen(id: TradeId, kept: boolean): void; left(): void }): void {
   let over = false;
@@ -171,14 +195,19 @@ export function firstMorning(start: TradeId | null, cards: TradeId[], on: { chos
   const { stage } = play, s = stage.scene;
   const leave = (): void => { if (over) return; over = true; stage.close(); on.left(); };
   stage.shade(0, 0.2, 4.5);
-  always.set('brook', scenery(s));
+  // two places, and only one of them is ever there
+  const yard = new THREE.Group(), farm = new THREE.Group();
+  s.add(yard, farm);
+  always.set('brook', scenery(yard));
+  farmland(farm);
+  farm.visible = false;
 
   const who: Partial<Record<NpcId, Actor>> = {};
   const cat = play.player(-0.55, 0.35, 1.02, 0.9);
   const come = (v: NpcId, x: number, z: number, heading = 0): Actor => (who[v] ??= play.actor(v, x, z, NPCS[v].size ?? 1, 0, heading));
   const voice = (v: NpcId): Role => ({ face: `face_${v}`, name: NPCS[v].name, a: who[v] });
   const told = async (lines: Said[]): Promise<void> => { for (const [v, text] of lines) await play.say(voice(v), text); };
-  const add = (name: string, x: number, y: number, z: number, k = 1, dye?: Dye): THREE.Group => { const o = make(name, paint, true, dye); o.position.set(x, y, z); o.scale.setScalar(k); s.add(o); return o; };
+  const add = (name: string, x: number, y: number, z: number, k = 1, dye?: Dye, on: THREE.Object3D = s): THREE.Group => { const o = make(name, paint, true, dye); o.position.set(x, y, z); o.scale.setScalar(k); on.add(o); return o; };
   const fly = async (o: THREE.Object3D, to: THREE.Vector3, long = 0.45, high = 0.3): Promise<void> => {
     const from = o.position.clone();
     await stage.glide(long, (k) => { o.position.lerpVectors(from, to, k); o.position.y += Math.sin(k * Math.PI) * high; });
@@ -189,13 +218,11 @@ export function firstMorning(start: TradeId | null, cards: TradeId[], on: { chos
 
   // ───────── the places ─────────
   const beds = BEDS.map((x) => {
-    const soil = add('bed', x, 0, BED_Z, 0.64), seeds = make('crop_seed', cropMat), sprouts = make('crop_sprout', cropMat);
+    const soil = add('bed', x, 0, BED_Z, 0.64, undefined, farm), seeds = make('crop_seed', cropMat), sprouts = make('crop_sprout', cropMat);
     sprouts.visible = false;
     soil.add(seeds, sprouts);
     return { x, soil, seeds, sprouts, wet: 0 };
   });
-  const can = add('can', GARDEN - 1.65, 0.46, 0.35, 0.95);
-  can.rotation.y = 0.5;
   const stand = add('cakestand', CAKE.x, CAKE.y, CAKE.z), cake = add('roundcake', CAKE.x, CAKE.y + 0.146, CAKE.z, 1, { wall: '#fff3da', roof: '#ffffff' });
   const bag = add('pipingbag', TABLE + 0.5, TOP + 0.05, 0.98, 0.8), basket = add('marketbasket', TABLE - 0.98, 0, 1.1, 1.15);
   bag.rotation.z = -1.35;
@@ -212,32 +239,48 @@ export function firstMorning(start: TradeId | null, cards: TradeId[], on: { chos
   bob.visible = net.visible = false;
 
   // ───────── a farmer ─────────
+  /** Mochi hands over her can. Then a finger on a bed is where one goes, and as long as it stays there, water runs. */
   async function farmer(): Promise<boolean> {
-    let pouring = false, alone = false, drops = 0, sound = 0, left = beds.length;
-    const HOVER = 0.92, aim = new THREE.Vector3(BEDS[0] - 0.15, HOVER, BED_Z - 0.35), spout = new THREE.Vector3();
+    const mochi = who.bunny!, first = BEDS[0] + HAND, grip = new THREE.Object3D(), spout = new THREE.Vector3();
+    let to = first, pouring = false, alone = false, drops = 0, sound = 0, left = beds.length;
     play.tip(voice('bunny'), SAYS.farmer.how);
-    void play.go(cat, [[BEDS[0], -0.35]], 2.4).then(() => { cat.heading = 0; });
+    await play.go(cat, [[first, BEHIND]], 3.4);
+    cat.heading = -0.9;
+    const can = add('can', 0, 0, 0, 1.12);
+    can.position.copy(mochi.toolPoint(0, 0, 0)!);
+    mochi.tool('');
+    play.hold(mochi, 'none');
+    play.hold(cat, 'carry');
+    sfx('pop');
+    await fly(can, cat.g.localToWorld(new THREE.Vector3(-0.3, 0.52, 0.3)), 0.4, 0.25);
+    can.removeFromParent();
+    cat.tool('can');
+    s.add(grip);
     await new Promise<void>((done) => {
-      const p = stage.prop(can, {
-        name: 'Watering can', r: 0.4, mid: [0, -0.2, 0.05], glow: true,
-        down: (t) => { pouring = true; alone = byItself(t); },
-        move: (t) => { const q = stage.level(t, HOVER); aim.set(Math.min(BEDS[2] + 0.5, Math.max(BEDS[0] - 0.6, q.x)), HOVER, Math.min(BED_Z + 0.2, Math.max(BED_Z - 0.75, q.z - 0.1))); },
-        up: () => { pouring = alone = false; },
-        until: () => !left,
-      });
+      const reach = (x: number): number => Math.min(BEDS[2] + 0.3, Math.max(BEDS[0] - 0.3, x)) + HAND;
+      const press = (t: Touch): void => { pouring = true; alone = byItself(t); }, stop = (): void => { pouring = alone = false; };
+      const things = [
+        stage.prop(grip, { name: 'Watering can', r: 0.36, mid: [0, 0, 0], glow: true, down: press, move: (t) => { to = reach(stage.level(t, 0.5).x); }, up: stop, until: () => !left }),
+        ...beds.map((b, i) => stage.prop(b.soil, {
+          name: phrase`Bed ${i + 1}`, label: '', r: 0.62, mid: [0, 0.2, 0],
+          down: (t) => { press(t); alone = false; to = reach(b.x); }, move: (t) => { to = reach(stage.level(t, 0.2).x); }, up: stop, until: () => b.wet >= 1,
+        })),
+      ];
       always.set('can', (dt) => {
-        if (alone) { const next = beds.find((b) => b.wet < 1); if (next) aim.set(next.x - 0.1, HOVER, BED_Z - 0.35); }
-        can.position.lerp(aim, 1 - Math.exp(-dt * 9));
-        can.rotation.x += ((pouring ? 0.62 : 0) - can.rotation.x) * (1 - Math.exp(-dt * 10));
-        can.rotation.y += (0.12 - can.rotation.y) * (1 - Math.exp(-dt * 6));
-        cat.heading = 0;
-        if (!pouring) return;
-        spout.set(0, -0.05, 0.5);
-        can.localToWorld(spout);
-        if ((drops -= dt) <= 0) { drops = 0.035; burst(spout, ['#bfe9ff', '#8fd6ef', '#ffffff'], 2, { up: 0.1, out: 0.35, size: 0.024, life: 0.5, g: 8, y: 0, spread: 0.05 }); }
+        if (alone) { const next = beds.find((b) => b.wet < 1); if (next) to = reach(next.x); }
+        play.drift(cat, to, BEHIND);
+        // a bed that has had enough is no longer something to press, once the finger is off it
+        if (!pouring) beds.forEach((b, i) => { if (b.wet >= 1) stage.drop(things[i + 1]); });
+        // it is tipped when it has come to where it is wanted
+        const there = Math.abs(cat.pos.x - to) < 0.45;
+        cat.pour += ((pouring && there ? 1 : 0) - cat.pour) * (1 - Math.exp(-dt * 11));
+        grip.position.copy(cat.toolPoint(0, -0.16, 0.05)!);
+        if (cat.pour < 0.6) return;
+        spout.copy(cat.toolPoint(0, -0.05, 0.5)!);
+        if ((drops -= dt) <= 0) { drops = 0.03; burst(spout, ['#bfe9ff', '#8fd6ef', '#ffffff'], 3, { up: 0.1, out: 0.26, size: 0.034, life: 0.42, g: 8, y: 0, spread: 0.07 }); }
         if ((sound -= dt) <= 0) { sound = 0.36; sfx('water'); }
         for (const b of beds) {
-          if (b.wet >= 1 || Math.abs(spout.x - b.x) > 0.56) continue;
+          if (b.wet >= 1 || Math.abs(spout.x - b.x) > 0.5) continue;
           b.wet += dt / 1.1;
           if (b.wet > 0.45) (b.soil.children[0] as THREE.Mesh).material = wetMat;
           if (b.wet < 1) continue;
@@ -245,28 +288,38 @@ export function firstMorning(start: TradeId | null, cards: TradeId[], on: { chos
           sfx('pop');
           b.sprouts.visible = true;
           void stage.glide(0.6, (k) => { b.sprouts.scale.set(1, 0.05 + 0.95 * k + Math.sin(k * Math.PI) * 0.35, 1); b.seeds.scale.setScalar(Math.max(0.01, 1 - k)); });
-          stage.pop(['Three!', 'Two!', 'One!'][left] ?? '', new THREE.Vector3(b.x, 0.7, BED_Z));
+          stage.pop(['Three!', 'Two!', 'One!'][left] ?? '', new THREE.Vector3(b.x, 0, BED_Z + 0.6));
           if (left) continue;
-          pouring = false;
-          stage.drop(p);
-          void stage.wait(0.6).then(done);
+          stop();
+          for (const p of things) stage.drop(p);
+          void stage.wait(0.7).then(done);
         }
       });
     });
+    always.delete('can');
+    cat.pour = 0;
     play.quiet();
-    aim.set(GARDEN - 1.7, 0.46, 0.5);
+    play.hold(cat, 'carry');
     cat.strike('cheer');
+    mochi.strike('cheer');
     sfx('good');
     // and somebody has been painting
-    const mochi = come('bunny', GARDEN + 3.6, 0.1, -1.57), sign = add('gardensign', mochi.pos.x - 0.45, 0.12, 0.2, 0.95);
-    always.set('sign', () => { sign.position.x = mochi.pos.x - 0.45; });
-    await play.go(mochi, [[GARDEN + 1.12, -0.3]], 2.6);
-    always.delete('sign');
-    await fly(sign, new THREE.Vector3(GARDEN + 0.42, 0, -0.1), 0.35, 0.25);
+    void play.go(cat, [[0.55, BEHIND]], 2).then(() => { cat.heading = -0.6; });
+    await stage.wait(0.8);
+    const sign = add('gardensign', LOOKS_ON + 0.1, 0.35, 0.1, 0.95);
+    await fly(sign, new THREE.Vector3(LOOKS_ON + 0.92, 0, -0.1), 0.45, 0.5);
     sfx('hammer');
     burst(sign.position, ['#a5cf68', '#8f6243', '#ffffff'], 10, { y: 0.1, up: 1.6, size: 0.03 });
-    mochi.heading = -0.5;
     await told(SAYS.farmer.done);
+    // both paws free, for what comes next
+    play.hold(cat, 'none');
+    cat.tool('');
+    const down = add('can', 0, 0, 0, 1.12, undefined, farm);
+    down.position.set(cat.pos.x - 0.72, 0, -0.4);
+    down.rotation.y = -0.7;
+    // its origin is up at the handle
+    down.position.y = -new THREE.Box3().setFromObject(down).min.y;
+    sfx('tap');
     return true;
   }
 
@@ -564,9 +617,24 @@ export function firstMorning(start: TradeId | null, cards: TradeId[], on: { chos
     return !free;
   }
   const attempt: Record<TradeId, () => Promise<boolean>> = { farmer, tea, baker, angler };
-  const SPOT: Record<TradeId, [number, number, number]> = { farmer: [BEDS[0], -0.35, 0.3], tea: [TEA - 0.58, -0.15, 0.3], baker: [TABLE - 0.5, -0.15, 0.3], angler: [BROOK - 0.35, -0.1, 0.1] };
+  const SPOT: Record<TradeId, [number, number, number]> = { farmer: [1.5, BEHIND, -0.5], tea: [TEA - 0.58, -0.15, 0.3], baker: [TABLE - 0.5, -0.15, 0.3], angler: [BROOK - 0.35, -0.1, 0.1] };
 
   void (async () => {
+    /** In front of the house, or over at the farm, where Mochi is waiting. */
+    const change = (id: TradeId): void => {
+      const over = id === 'farmer';
+      if (farm.visible === over) return;
+      farm.visible = over;
+      yard.visible = jasper.g.visible = key.visible = !over;
+      for (const o of [stand, cake, bag, basket, berry, pot, jug, cup.g]) o.visible = !over;
+      cat.pos.x = over ? 3.4 : 0.6;
+      cat.pos.z = over ? BEHIND : -0.15;
+      const mochi = come('bunny', LOOKS_ON, -0.3, 0.45);
+      mochi.g.visible = over;
+      mochi.tool(over ? 'can' : '');
+      play.hold(mochi, over ? 'carry' : 'none');
+      stage.cut();
+    };
     const jasper = come('raccoon', 3.1, 0.45, -1.57);
     await play.go(jasper, [[0.62, 0.4]], 2.4);
     jasper.heading = -0.9;
@@ -595,6 +663,7 @@ export function firstMorning(start: TradeId | null, cards: TradeId[], on: { chos
       const visit = (): void => {
         const [x, z, r] = SPOT[pick];
         stage.frame = above(LOOK[pick]);
+        change(pick);
         stage.shade(x + 0.5, 0.3, 4);
         void play.go(cat, [[x, z]], 5).then(() => { cat.heading = r; });
       };
@@ -603,32 +672,29 @@ export function firstMorning(start: TradeId | null, cards: TradeId[], on: { chos
     });
     if (start) {
       await told([['raccoon', HANDOVER[start]]]);
-      const [x, z, r] = SPOT[start];
-      stage.shade(x + 0.5, 0.3, 4);
-      void play.go(cat, [[x, z]], 5).then(() => { cat.heading = r; });
+      play.quiet();
     }
-    always.delete('key');
-    stage.frame = LOOK[id];
-    key.visible = false;
+    const [x0, z0, r0] = SPOT[id], settle = (): void => { change(id); always.delete('key'); key.visible = false; stage.frame = LOOK[id]; stage.shade(id === 'farmer' ? 0 : x0 + 0.5, id === 'farmer' ? -0.6 : 0.3, id === 'farmer' ? 5.2 : 4); };
+    if (id === 'farmer' && !farm.visible) await play.turn(settle); else settle();
+    if (start) void play.go(cat, [[x0, z0]], id === 'farmer' ? 3.4 : 5).then(() => { cat.heading = r0; });
     play.quiet();
-    if (id === 'farmer') { const mochi = come('bunny', GARDEN + 1.12, -0.3, -0.5); mochi.strike('cheer'); }
     await stage.wait(0.5);
     const kept = await attempt[id]();
 
     // the key, at last
     const [x, z] = [cat.pos.x, cat.pos.z];
-    if (id === 'farmer') play.send(who.bunny!);
+    jasper.g.visible = true;
     // on the side where nobody stands
     const side = id === 'farmer' ? 1 : -1, { tall, wide } = LOOK[id], far = (f: Frame): Frame => ({ ...f, look: [x + side * 0.3, f.look[1] + 0.05, f.look[2]], w: Math.max(f.w, 1.72), h: Math.max(f.h, f === wide ? 1.55 : 2) });
     stage.frame = { tall: far(tall), wide: far(wide) };
-    jasper.pos.set(x + side * 2.7, 0, z + 0.2);
-    await play.go(jasper, [[x + side * 0.85, z + 0.2]], 2.6);
-    jasper.heading = -1.1 * side;
-    cat.heading = 0.9 * side;
+    jasper.pos.set(x + side * 2.9, 0, z + 0.1);
+    await play.go(jasper, [[x + side * 1.12, z + 0.1]], 2.6);
+    jasper.heading = -0.8 * side;
+    cat.heading = 0.6 * side;
     key.position.set(jasper.pos.x - side * 0.35, 0.7, z + 0.6);
     key.rotation.y = 0;
     key.visible = true;
-    await fly(key, new THREE.Vector3(x + side * 0.1, 0.85, z + 0.55), 0.5, 0.35);
+    await fly(key, new THREE.Vector3(x + side * 0.42, 0.62, z + 0.5), 0.5, 0.35);
     sfx('gift');
     burst(key.position, ['#ffe89a', '#ffd34d', '#ffffff'], 18, { y: 0.1, up: 1.8, size: 0.03, g: 4 });
     cat.strike('cheer');

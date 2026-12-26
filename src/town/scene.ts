@@ -13,7 +13,7 @@ import './shop.css';
 import './scene.css';
 
 export interface Answer { text: string; more?: string; img?: string }
-interface Player { a: Actor; set: { on: THREE.Object3D; y: number }; way: [number, number][]; speed: number; there: ((all: boolean) => void) | null; /** they keep doing it until told otherwise */ keeps: Pose; /** in the air */ hop: { from: THREE.Vector3; to: THREE.Vector3; t: number; long: number; high: number; done(): void } | null }
+interface Player { a: Actor; set: { on: THREE.Object3D; y: number }; way: [number, number][]; speed: number; there: ((all: boolean) => void) | null; /** a step to the side or two, without turning away from what is in front of them */ drift: { x: number; z: number; speed: number } | null; /** they keep doing it until told otherwise */ keeps: Pose; /** in the air */ hop: { from: THREE.Vector3; to: THREE.Vector3; t: number; long: number; high: number; done(): void } | null }
 /** `face`: a picture in `icons`; `a`: who moves while it is said. */
 export interface Role { face: string; name: string; a?: Actor }
 
@@ -39,7 +39,7 @@ export class Play {
   actor(kind: string, x: number, z: number, size = 1, turn = 0, heading = 0): Actor {
     const set = { on: this.stage.scene as THREE.Object3D, y: this.ground(x, z) }, a = new Actor(kind, x, z, size, turn, set);
     a.heading = a.g.rotation.y = heading;
-    this.cast.push({ a, set, way: [], speed: 0, there: null, keeps: 'none', hop: null });
+    this.cast.push({ a, set, way: [], speed: 0, there: null, drift: null, keeps: 'none', hop: null });
     return a;
   }
   /** The player themselves, as whoever they chose to be. */
@@ -61,7 +61,9 @@ export class Play {
     this.halt(p);
     return new Promise((done) => { p.hop = { from: a.pos.clone(), to: new THREE.Vector3(x, this.ground(x, z), z), t: 0, long, high, done }; });
   }
-  private halt(p: Player): void { const f = p.there; p.way = []; p.there = null; f?.(false); }
+  /** Shuffle over to (x, z), facing the camera all the way: for whoever works along a row. Told anew as often as one likes. */
+  drift(a: Actor, x: number, z: number, speed = 2.4): void { const p = this.of(a); if (p.there) this.halt(p); p.drift = { x, z, speed }; }
+  private halt(p: Player): void { const f = p.there; p.way = []; p.there = null; p.drift = null; f?.(false); }
   /** Do something until told otherwise; 'none' to stop. */
   hold(a: Actor, pose: Pose): void { this.of(a).keeps = pose; a.strike(pose); }
   send(a: Actor): void { a.leave(); this.cast.splice(this.cast.findIndex((p) => p.a === a), 1); }
@@ -125,6 +127,13 @@ export class Play {
       while (p.way.length && left > 0) {
         const [x, z] = p.way[0], dx = x - a.pos.x, dz = z - a.pos.z, d = Math.hypot(dx, dz);
         if (d <= left) { a.pos.x = x; a.pos.z = z; left -= d; p.way.shift(); if (!p.way.length) { const f = p.there; p.there = null; f?.(true); } } else { a.move(dx, dz, p.speed, left / p.speed); left = 0; }
+      }
+      if (p.drift) {
+        const dx = p.drift.x - a.pos.x, dz = p.drift.z - a.pos.z, d = Math.hypot(dx, dz), v = Math.min(p.drift.speed, d * 8), k = d > 0.005 ? Math.min(1, (v * dt) / d) : 0;
+        a.pos.x += dx * k;
+        a.pos.z += dz * k;
+        a.speed = v > 0.2 ? v : 0;
+        a.heading = Math.max(-0.5, Math.min(0.5, dx * 0.9));
       }
       p.set.y = this.ground(a.pos.x, a.pos.z);
       if (a.pose !== 'none' && a.pose !== a.gait && a.pose !== p.keeps && a.t > (a.pose === 'cheer' ? 1.1 : 1.8)) a.strike(p.keeps);

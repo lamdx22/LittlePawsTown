@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { clothed, hasModel, make, model } from './assets';
 import { collide, floor, scene } from './world';
 
-export type Pose = 'none' | 'dig' | 'water' | 'fish' | 'cheer' | 'talk' | 'stir' | 'sit' | 'ride' | 'sweep' | 'hammer' | 'paint' | 'knit' | 'skim' | 'post' | 'gaze';
+export type Pose = 'none' | 'dig' | 'water' | 'fish' | 'cheer' | 'talk' | 'stir' | 'sit' | 'ride' | 'sweep' | 'hammer' | 'paint' | 'knit' | 'skim' | 'post' | 'gaze' | 'carry';
 /** Hammer blows in a second: four of them, then two beats to look at it. */
 export const BLOWS = { rate: 1.7, of: 6, hit: 4 };
 /** Tools that point the same way whatever the arm does: how far each is tipped, how large it is for a paw, how far in front of it, and whether it is held by its other end. */
@@ -22,6 +22,8 @@ export class Actor {
   perch = 0;
   /** fast asleep, with closed eyes */
   asleep = false;
+  /** `carry`: how far the can in their paw is tipped, from 0 to 1 */
+  pour = 0;
   /** seconds the pose has been held */
   t = 0;
   /** which animal, and the colours of the clothes, as for `clothed` */
@@ -143,6 +145,8 @@ export class Actor {
     switch (this.pose) {
       case 'dig': { const k = Math.sin(Math.min(1, q / 0.36) * Math.PI); armL = armR = -1.25 * k; bow = 0.55 * k; nod = 0.12 * k; break; }
       case 'water': { const k = Math.min(1, q / 0.14); armR = -1.35 * k; bow = 0.14 * k; spreadR = 0; nod = 0.18 * k; break; }
+      // a can held out in front of them, whatever their feet do
+      case 'carry': { armR = -0.92 - 0.42 * this.pour; armL *= 0.5; bow = 0.05 * go + 0.13 * this.pour; spreadR = 0; nod = 0.1 + 0.1 * this.pour; break; }
       case 'fish': { const cast = q < 0.45 ? Math.sin((q / 0.45) * Math.PI) * 1.3 : 0; armR = -1.0 - cast; armL = -0.8; spreadL = -0.35; break; }
       case 'cheer': { lift = Math.abs(Math.sin(q * 6.5)) * 0.24; armL = armR = -2.75 + Math.sin(q * 13) * 0.2; spreadL = spreadR = 0.35; nod = -0.14; break; }
       case 'talk': { armR = -0.55 + Math.sin(q * 6) * 0.25; nod = Math.sin(q * 7) * 0.06; break; }
@@ -183,7 +187,7 @@ export class Actor {
     }
     // a can hangs level until it is tipped, a spoon stands in the pot and ice cream stays in its cone, whatever the arm does
     const inHand = this.held && this.tools[this.held];
-    if (inHand && this.held.startsWith('can')) inHand.rotation.x = -armR + 0.75 * Math.min(1, Math.max(0, (q - 0.1) / 0.16));
+    if (inHand && this.held.startsWith('can')) inHand.rotation.x = -armR + 0.75 * (this.pose === 'carry' ? this.pour : this.pose === 'water' ? Math.min(1, Math.max(0, (q - 0.1) / 0.16)) : 0);
     if (inHand && (this.held === 'ladle' || this.held === 'icecream')) inHand.rotation.x = -armR;
     const steady = inHand && STEADY[this.held];
     if (steady) {

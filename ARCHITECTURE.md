@@ -192,6 +192,10 @@ dùng được.
   `trade/morning.ts`. `play.go` trả về `false` khi nhân vật bị gọi đi chỗ khác giữa đường, nên việc chỉ làm được ở nơi đến phải hỏi lại kết quả này.
 - **Khung hình không bị lời thoại che** (chỉ trong cảnh diễn): thêm `clear: true` vào khung hình, camera lùi ra và đưa cả cảnh lên phần màn
   hình phía trên khung lời thoại. Dùng khi người chơi phải nhìn thấy một thứ nhỏ, như phao câu: `WATCH` trong `trade/morning.ts`.
+- **Vừa đi vừa làm** (trong cảnh diễn): `play.drift(a, x, z)` cho nhân vật bước ngang mà mặt vẫn hướng về người chơi, gọi lại mỗi khung hình với chỗ ngón tay
+  đang chỉ. Đồ phải nằm trong tay nhân vật (`a.tool('can')`, `play.hold(a, 'carry')`, `a.pour` từ 0 tới 1 là độ nghiêng của bình), đừng để nó bay riêng.
+- **Mặt đất ngoài trời** (`town/lawn.ts`): `lawn` cỏ vẽ sẵn, `way` lối đi có mép mềm và đá hai bên, `grow` cỏ và hoa ở chỗ còn trống, `scatter` một món
+  đặt nhiều lần. Cảnh ngoài trời mới nên dùng lại mấy hàm này thay cho một tấm nền một màu.
 
 Vài điều cần nhớ:
 
