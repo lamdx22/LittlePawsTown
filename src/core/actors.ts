@@ -24,8 +24,11 @@ export class Actor {
   asleep = false;
   /** seconds the pose has been held */
   t = 0;
+  /** which animal, and the colours of the clothes, as for `clothed` */
+  kind = '';
+  turn = 0;
   /** top of the head and hat above the ground, where a bubble may float */
-  readonly top: number;
+  top = 0;
   private walk = 0;
   private pedal = 0;
   private blink = 1 + Math.random() * 4;
@@ -36,8 +39,25 @@ export class Actor {
   private held = '';
 
   /** `turn`: the colours of the clothes, as for `clothed`. `set`: a place outside the town, and how high its ground is. */
-  constructor(readonly kind: string, x: number, z: number, readonly scale = 1, turn = 0, private readonly set?: { on: THREE.Object3D; y: number }) {
-    const dress = (o: THREE.Group, p: string): void => { if (turn) (o.children[0] as THREE.Mesh).geometry = clothed(kind, p, turn)!; };
+  constructor(kind: string, x: number, z: number, readonly scale = 1, turn = 0, private readonly set?: { on: THREE.Object3D; y: number }) {
+    this.g.scale.setScalar(scale);
+    this.pos.set(x, set?.y ?? 0, z);
+    this.become(kind, turn);
+    (set?.on ?? scene).add(this.g);
+    if (!set) Actor.all.add(this);
+  }
+  /** Everybody there is, for whoever has to stop for them. */
+  static readonly all = new Set<Actor>();
+  leave(): void { this.g.removeFromParent(); Actor.all.delete(this); }
+  /** Be somebody else from now on, on the same spot. `hat`: what they wear on the head takes the colours, too. */
+  become(kind: string, turn = 0, hat = true): void {
+    const { held } = this;
+    this.g.clear();
+    this.part = {};
+    this.tools = {};
+    this.kind = kind;
+    this.turn = turn;
+    const dress = (o: THREE.Group, p: string): void => { if (turn && (hat || p !== 'head')) (o.children[0] as THREE.Mesh).geometry = clothed(kind, p, turn)!; };
     for (const p of ['body', 'head', 'armL', 'armR', 'legL', 'legR']) {
       const o = make(`${kind}_${p}`);
       dress(o, p);
@@ -46,7 +66,7 @@ export class Actor {
       this.part[p] = o;
       this.g.add(o);
     }
-    this.top = new THREE.Box3().setFromObject(this.g).max.y * scale;
+    this.top = new THREE.Box3().setFromObject(this.g).max.y - this.pos.y;
     // eyes ride on the head and the tail on the body; the first cast has neither as a part of its own
     for (const [p, on] of [['eyes', 'head'], ['tail', 'body']] as const) {
       const name = `${kind}_${p}`;
@@ -57,14 +77,8 @@ export class Actor {
       this.part[p] = o;
       this.part[on].add(o);
     }
-    this.g.scale.setScalar(scale);
-    this.pos.set(x, set?.y ?? 0, z);
-    (set?.on ?? scene).add(this.g);
-    if (!set) Actor.all.add(this);
+    this.tool(held);
   }
-  /** Everybody there is, for whoever has to stop for them. */
-  static readonly all = new Set<Actor>();
-  leave(): void { this.g.removeFromParent(); Actor.all.delete(this); }
   /** Sit down on something `seat` metres high; `pose` ride: on a saddle. */
   sit(seat: number, pose: 'sit' | 'ride' = 'sit'): void {
     this.perch = seat - this.rest.legL.y * this.scale + 0.03;

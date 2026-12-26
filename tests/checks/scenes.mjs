@@ -4,11 +4,11 @@ import { ensure, same } from '../player.mjs';
 const thing = (name) => `.thing[aria-label="${name}"]:not([hidden])`;
 const morning = (i, start, career, play, size, after) => async (t) => {
   // a new player gets no cards for now (START in trade/data.ts), but can ask for them
-  const p = await t.open({ level: 1, morning: true, role: 'choose', size, scale: 1, touch: true }); await p.press('Start', '.welcome');
+  const p = await t.open({ level: 1, morning: true, role: 'choose', size, scale: 1, touch: true }); await p.press('Start', '.welcome'); await p.press('That is me!', '.who');
   await p.until(() => document.querySelector('.scene-foot'), 15); await p.listen('.trades'); await p.wait(0.3);
   await p.locator('.trades .answer').nth((i + 1) % 4).evaluate((b) => b.click()); await p.wait(0.4); await p.locator('.trades .answer').nth(i).evaluate((b) => b.click()); await p.wait(0.8);
   await p.press(start); await play(p); await p.listen('.prize-trade'); await p.wait(0.4);
-  same((await p.save('trade')).career, career, 'trade'); await p.press(/tea|baker/.test(career) ? 'To the square' : 'To the garden'); await p.wait(2.6); await after?.(p);
+  same((await p.save('trade')).career, career, 'trade'); await p.press({ farmer: 'To the farm', angler: 'To the garden' }[career] ?? 'To the square'); await p.wait(2.6); await after?.(p);
   // it comes only once
   await p.reload(); await p.ready(true); await p.wait(4); same(await p.evaluate(() => !!document.querySelector('.scene-foot')), false, 'the morning comes again');
 };
@@ -36,14 +36,15 @@ const helping = async (p) => {
   same((await p.save('bag')).items.cake, 1, 'half cakes'); ensure((await p.words('.goals')).join().includes('Bake cakes for guests'), `the goals are ${await p.words('.goals')}`);
   same(await p.evaluate(() => ['caketable', 'stove'].map((k) => { const a = __paws.acts().find((q) => q.key === k); return a.off ? 'closed' : a.text; })), ['Bake a cake', 'Cook'], 'at the table and at the stove');
 };
-/** What a new player meets: the welcome, the letter, and the garden at once. */
+/** What a new player meets: the welcome, who they want to be, the letter, and the farm at once. */
 const welcomed = (size) => async (t) => {
   const p = await t.open({ morning: true, size, scale: 1, touch: true });
   await p.until(() => document.querySelector('.welcome .btn'), 9); await p.wait(1);
   same(await p.evaluate(() => [...document.querySelectorAll('.hud, .side, .strip, .title')].filter((e) => e.checkVisibility({ visibilityProperty: true })).length), 0, 'things that lie behind the welcome');
   const out = await p.evaluate(() => [...document.querySelectorAll('.welcome .logo, .welcome .ribbon, .welcome .card, .welcome .card *')].map((e) => [e.className || e.tagName, e.getBoundingClientRect()]).filter(([, b]) => b.left < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 || b.top < -1).map(([n]) => n)); same(out, [], 'parts of the welcome that are cut off');
-  await p.press('Start', '.welcome'); await p.until(() => document.querySelector('.scene-foot'), 15); await p.listen(thing('Watering can')); same(await p.locator('.trades').count(), 0, 'cards to choose from');
-  await water(p); await p.listen('.prize-trade'); await p.wait(0.4); same((await p.save('trade')).career, 'farmer', 'trade'); await p.press('To the garden'); await p.wait(2.6); await sprouting(p);
+  await p.press('Start', '.welcome'); await p.press('That is me!', '.who'); await p.until(() => document.querySelector('.scene-foot'), 15); await p.listen(thing('Watering can')); same(await p.locator('.trades').count(), 0, 'cards to choose from');
+  await water(p); await p.listen('.prize-trade'); await p.wait(0.4); same((await p.save('trade')).career, 'farmer', 'trade'); await p.press('To the farm'); await p.wait(2.6); await sprouting(p);
+  const [x, z] = await p.evaluate(() => [__paws.me.pos.x, __paws.me.pos.z]); ensure(Math.hypot(x - 71, z - 71) < 2, `the day begins at ${x.toFixed(1)}, ${z.toFixed(1)}, not at the farm`);
   await p.reload(); await p.ready(true); await p.wait(2); same(await p.locator('.welcome').count(), 0, 'the welcome comes again');
 };
 const ice = async (p) => { await p.take('Cream'); await p.locator(thing('Strawberry')).waitFor({ timeout: 25000 }); await p.wait(0.6); await p.take('Strawberry'); };
@@ -87,7 +88,7 @@ const reunion = (way, own, size) => async (t) => {
 };
 const TALL = [390, 760], WIDE = [844, 390];
 export default {
-  'a new player is welcomed, and begins in the garden': welcomed(TALL),
+  'a new player is welcomed, and begins on the farm': welcomed(TALL),
   'a new player is welcomed, sideways': welcomed(WIDE),
   'the first morning as a farmer': morning(0, 'Start as a farmer', 'farmer', water, TALL, sprouting),
   'the first morning as a tea maker': morning(1, 'Start as a tea maker', 'tea', pour, TALL, hired),

@@ -16,7 +16,7 @@ const wonAfter = async (p, least, most) => { await p.until(() => window.__won, 3
 export default {
   'a new player: the morning comes, can be left, and then somebody speaks': async (t) => {
     const p = await t.open({ size: [390, 760], morning: true, touch: true });
-    await p.press('Start', '.welcome'); await p.until(() => document.querySelector('.scene-foot .words'), 15);
+    await p.press('Start', '.welcome'); await p.press('That is me!', '.who'); await p.until(() => document.querySelector('.scene-foot .words'), 15);
     await p.press('Leave'); await p.until(() => !document.querySelector('.stage, .staged'), 5);
     await p.until(() => { const s = document.querySelector('.strip'); return s && !s.hidden && s.textContent.length > 10; }, 9);
     const [x, z] = await p.where(); await p.keyboard.down('ArrowRight'); await p.wait(1); await p.keyboard.up('ArrowRight');
@@ -27,7 +27,7 @@ export default {
     const s = await wonAfter(p, 9, 16); same((await p.evaluate(() => __said)).some((x) => /A carrot!|Was that a coin/.test(x)), false, 'a new scene began');
     await p.wait(0.6); same(await p.evaluate(() => document.querySelector('.strip').hidden), true, 'silence after the win'); await p.next(); await p.wait(0.5);
     await p.press('Menu', '.tools'); await p.press('Story so far', '.panel'); const all = (await p.words('.panel .chapter'))[0];
-    same([/So, this is your/, /A carrot!/, /Was that a coin/, /old stall is open again/].map((r) => r.test(all)), [true, true, true, true], 'the journal has all of it'); return s;
+    same([/all of this is yours now/, /A carrot!/, /Was that a coin/, /old stall is open again/].map((r) => r.test(all)), [true, true, true, true], 'the journal has all of it'); return s;
   },
   'finished while one line is being said': async (t) => {
     const p = await t.open({ level: 1 }); await p.evaluate(() => { __paws.save.story.seen.push('hello'); }); await count(p, { harvest: 1 });

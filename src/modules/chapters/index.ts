@@ -17,9 +17,10 @@ import { floor, scene } from '../../core/world';
 import { createFalconEvents } from '../../falcon-game';
 import { addCoins, give } from '../../town/bag';
 import { lead } from '../../town/lead';
+import { portrait } from '../../town/hero';
 import { progress } from '../../town/progress';
 import { role } from '../../town/role';
-import { endNotes, gauges, menuParts } from '../../town/slots';
+import { endNotes, gauges, menuParts, prologue } from '../../town/slots';
 import type { MenuPart } from '../../town/slots';
 import { allStats, stat } from '../../town/stats';
 import { CHAPTERS } from './data';
@@ -112,7 +113,7 @@ function openEnd(): void {
       ...endNotes.all().map((f) => f(progress.chapter)),
       el('div', { class: 'prize' }, coin(), `+${now().coins}`),
       el('p', {}, next ? phrase`Next: ${next.title}. ${next.intro}` : 'The story is told, life goes on. There are eggs to collect, plots to fill, and a gift for every day you come by.')));
-  }, { fixed: true, img: 'face_cat', tone: 'var(--gold)', sub: now().title, foot: () => [button(next ? 'Next chapter' : 'Another season', () => startChapter(progress.chapter + 1), 'main')] });
+  }, { fixed: true, img: portrait(), tone: 'var(--gold)', sub: now().title, foot: () => [button(next ? 'Next chapter' : 'Another season', () => startChapter(progress.chapter + 1), 'main')] });
 }
 
 /** Starting a chapter over is this game's only way to lose one: there is no failing otherwise. */
@@ -122,6 +123,13 @@ export function startOver(): void {
   events.emit('lose', { canRevive: false });
   restoreSnapshot((all) => (all.progress as typeof progress | undefined)?.chapter === progress.chapter);
   startChapter(progress.chapter);
+}
+
+/** The chapter has begun without its name: a new player is welcomed first, and hears it when they start to work. */
+let untold = false;
+function announce(): void {
+  untold = prologue.all().some((f) => f());
+  if (!untold) title(phrase`Chapter ${progress.chapter + 1}`, now().title, now().intro);
 }
 
 export function startChapter(index: number): void {
@@ -140,7 +148,7 @@ export function startChapter(index: number): void {
     snapshot();
   }
   beginPlay();
-  title(phrase`Chapter ${index + 1}`, now().title, now().intro);
+  announce();
   events.emit('levelStart', { index, difficulty: 'normal' });
 }
 /** Where to go on: past a chapter that was finished before the game was closed. */
@@ -168,6 +176,7 @@ export const chaptersModule: GameModule = {
   tick(dt) {
     drawGoals();
     drawArrow();
+    if (untold && flow.playing && !currentMode() && !miniOpen() && !panelOpen()) announce();
     if (page > 0 && (page -= dt) <= 0) openEnd();
     if ((check -= dt) > 0) return;
     check = 0.25;

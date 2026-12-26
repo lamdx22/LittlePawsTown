@@ -174,7 +174,7 @@ export function firstMorning(start: TradeId | null, cards: TradeId[], on: { chos
   always.set('brook', scenery(s));
 
   const who: Partial<Record<NpcId, Actor>> = {};
-  const cat = play.actor('cat', -0.55, 0.35, 1.02, 0, 0.9);
+  const cat = play.player(-0.55, 0.35, 1.02, 0.9);
   const come = (v: NpcId, x: number, z: number, heading = 0): Actor => (who[v] ??= play.actor(v, x, z, NPCS[v].size ?? 1, 0, heading));
   const voice = (v: NpcId): Role => ({ face: `face_${v}`, name: NPCS[v].name, a: who[v] });
   const told = async (lines: Said[]): Promise<void> => { for (const [v, text] of lines) await play.say(voice(v), text); };
@@ -185,7 +185,7 @@ export function firstMorning(start: TradeId | null, cards: TradeId[], on: { chos
   };
   /** A click that no finger made: things then go about it by themselves. */
   const byItself = (t: Touch): boolean => t.px === 0 && t.py === 0;
-  const home = (): HTMLElement => button('To the garden', leave, 'plain');
+  const home = (): HTMLElement => button(start === 'farmer' ? 'To the farm' : 'To the garden', leave, 'plain');
 
   // ───────── the places ─────────
   const beds = BEDS.map((x) => {

@@ -103,7 +103,7 @@ function enter(): void {
   }
 
   // ───────── who lives here ─────────
-  const cat = play.actor('cat', ...BY_DOOR, SIZE, 0, 0);
+  const cat = play.player(...BY_DOOR, SIZE);
   const cover = (k: number): void => { quilt.scale.y = BED.empty + (1 - BED.empty) * k; };
   cover(0);
   const me: Room = room = { play, cat, leaf, busy: false, done: false };

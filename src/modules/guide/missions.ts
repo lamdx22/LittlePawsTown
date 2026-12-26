@@ -11,7 +11,7 @@ const hello: Mission = { id: 'hello', in: 0, who: 'bunny', img: 'face_bunny', at
 const gift: Mission = { id: 'gift', in: 0, who: 'raccoon', img: 'giftbox', name: 'Open today\'s gift', of: ['gifts', 1], prize: ['coins', 5], text: 'Psst! Press the present at the top: it is the page of your day. There is a gift on it, and whatever the town is up to.', done: did('gifts') };
 
 /** The farm and the stall belong to everybody's first days. A list says it in its own words where that helps. */
-const plant: Mission = { id: 'plant', in: 0, who: 'bunny', img: 'seed_carrot', at: 'farm', name: 'Plant three beds', of: ['planted', 3], prize: ['seed_carrot', 2], text: 'Your farm is across the street, behind Daisy Green. Stand at an empty bed there and press Plant. Keep holding, and you do one after the other.', done: did('planted:3', 'harvest:4') };
+const plant: Mission = { id: 'plant', in: 0, who: 'bunny', img: 'seed_carrot', at: 'farm', name: 'Plant three beds', of: ['planted', 3], prize: ['seed_carrot', 2], text: 'The farm behind Daisy Green is all yours. Stand at an empty bed there and press Plant. Keep holding, and you do one after the other.', done: did('planted:3', 'harvest:4') };
 const water: Mission = { id: 'water', in: 0, who: 'bunny', img: 'can', at: 'farm', name: 'Water them', of: ['watered', 3], prize: ['coins', 5], text: 'Dry seeds only sleep. Press Water at every bed you planted, and look at them wake up.', done: did('watered:3', 'harvest:4') };
 
 /** By trade. Whoever has none gets the first list. */

@@ -23,7 +23,7 @@ export default {
     same(await p.words('.welcome h2'), ['Mừng bạn về nhà!'], 'the welcome');
     await p.click('English'); same(await p.words('.welcome h2'), ['Welcome home!'], 'the welcome after the switch');
     same(await p.evaluate(() => document.documentElement.lang), 'en', 'the language of the page');
-    await p.press('Start', '.welcome'); await p.until(() => document.querySelector('.scene-foot'), 15); await p.wait(1);
+    await p.press('Start', '.welcome'); await p.until(() => document.querySelector('.who .about'), 9); await p.wait(0.5);
     // the choice stays, whatever the device says, and goes through the menu, too
     await p.reload(); await p.ready(); await p.wait(1); await p.press('Menu'); ensure((await p.words('.panel')).join().includes('Keep playing'), 'the choice was forgotten');
     await p.click('Tiếng Việt'); await p.wait(0.2); const text = (await p.words('.panel')).join(); ensure(text.includes('Chơi tiếp') && !text.includes('Keep playing'), `the menu after the switch: ${text}`);
@@ -31,6 +31,11 @@ export default {
     // what was on the screen before the switch, a sentence and a number in it
     same(await p.evaluate(() => [...document.querySelectorAll('.purse')].map((e) => e.ariaLabel)), ['Giỏ'], 'the basket');
     same(await unsaid(p), [], 'English');
+  },
+  async 'the first minutes of a new player'(t) {
+    const p = await t.open({ morning: true, lang: 'vi', size: [390, 760] }); await p.press('Start', '.welcome'); await p.until(() => document.querySelector('.who .about'), 9);
+    for (let i = 0; i < await p.locator('.who .faces button').count(); i++) { await p.locator('.who .faces button').nth(i).click(); await p.wait(0.1); ensure(VI.test((await p.words('.who .about')).join()), `character ${i + 1} speaks no Vietnamese`); }
+    await p.press('That is me!', '.who'); await p.listen('.thing[aria-label="Bình tưới"]'); same(await unsaid(p), [], 'English');
   },
   'chapters 1 to 6': round([1, 2, 3, 4, 5, 6]),
   'chapters 7 to 12': round([7, 8, 9, 10, 11, 12]),

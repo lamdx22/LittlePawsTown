@@ -1,12 +1,11 @@
 // The menu: the sound, the language, and whatever other modules put there.
-import { hasModel } from '../../core/assets';
 import { setSound, sfx } from '../../core/audio';
 import { addTool } from '../../core/hud';
 import type { GameModule } from '../../core/module';
 import { slice, touch } from '../../core/save';
 import { button, closePanel, el, icons, openPanel, tongues } from '../../core/ui';
-import { shot } from '../../core/view';
 import { link } from '../../town/cells';
+import { portrait } from '../../town/hero';
 import { menuParts } from '../../town/slots';
 import { vi } from './vi';
 import './style.css';
@@ -27,16 +26,13 @@ function openMenu(): void {
       ...parts.flatMap((p) => { const n = p.note?.(); return n ? [el('p', { class: 'aside-note' }, n)] : []; }),
       el('div', { class: 'foot' }, ...parts.flatMap((p) => p.buttons?.(redraw) ?? [])),
     ].filter((e) => !!e));
-  }, { img: 'face_cat', sub: () => parts.map((p) => p.text?.() ?? '').join(''), foot: () => [button('Keep playing', closePanel, 'main')] });
+  }, { img: portrait(), sub: () => parts.map((p) => p.text?.() ?? '').join(''), foot: () => [button('Keep playing', closePanel, 'main')] });
 }
 
 export const menuModule: GameModule = {
   id: 'menu',
   words: { vi },
-  icons() {
-    shot('face_cat', ['head', 'eyes', 'body', 'armL', 'armR'].map((p) => `cat_${p}`).filter(hasModel), 0.25, 0.08);
-    icons.menu = `data:image/svg+xml,${encodeURIComponent(BARS)}`;
-  },
+  icons() { icons.menu = `data:image/svg+xml,${encodeURIComponent(BARS)}`; },
   init() { addTool('Menu', 'menu', openMenu); },
   reset() { setSound(settings.sound); },
 };

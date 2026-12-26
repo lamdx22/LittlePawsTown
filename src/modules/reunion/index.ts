@@ -72,9 +72,9 @@ function open(): void {
   const spot = (x: number, z: number): [number, number] => [x + at.x, z + at.z];
 
   // ───────── who is there ─────────
-  const who: Partial<Record<Voice | 'cat', Actor>> = {};
-  const come = (v: Voice | 'cat', x: number, z: number, heading = 0): Actor => {
-    const a = who[v] ?? play.actor(v === 'mum' ? 'mouse' : v, x, z, v === 'cat' ? 1.02 : v === 'mum' ? 1.02 : NPCS[v].size ?? 1, v === 'mum' ? MUM : 0, heading);
+  const who: Partial<Record<Voice | 'me', Actor>> = {};
+  const come = (v: Voice | 'me', x: number, z: number, heading = 0): Actor => {
+    const a = who[v] ?? (v === 'me' ? play.player(x, z, 1.02, heading) : play.actor(v === 'mum' ? 'mouse' : v, x, z, v === 'mum' ? 1.02 : NPCS[v].size ?? 1, v === 'mum' ? MUM : 0, heading));
     a.pos.set(x, ground(x, z), z);
     a.heading = a.g.rotation.y = heading;
     return (who[v] = a);
@@ -83,7 +83,7 @@ function open(): void {
   const told = async (lines: Said[]): Promise<void> => { for (const [v, text] of lines) await play.say(voice(v), text); };
   const love = (a: Actor): void => burst(a.pos, ['#ff8fb4', '#ff6f8f', '#ffd0dc'], 16, { y: 1.2, up: 2, out: 0.9, size: 0.05, life: 1.1, g: 2 });
 
-  const cat = come('cat', 0.75, 0.45, 0.5), pip = come('mouse', 1.75, 0.35, -0.5);
+  const cat = come('me', 0.75, 0.45, 0.5), pip = come('mouse', 1.75, 0.35, -0.5);
   come('bunny', -1.25, 0.4, 1.1);
   come('pig', -2.1, 0.25, 1.2);
 
@@ -419,10 +419,10 @@ function open(): void {
       always.delete('camera');
       duck.g.visible = set.camera.visible = trolley.visible = false;
       const c = 1.5;
-      const stand = (v: Voice | 'cat', x: number, z: number): void => { come(v, ...spot(c + x, z), (Math.random() - 0.5) * 2.4); };
+      const stand = (v: Voice | 'me', x: number, z: number): void => { come(v, ...spot(c + x, z), (Math.random() - 0.5) * 2.4); };
       stand('mouse', -0.42, 0.74);
       stand('mum', 0.42, 0.74);
-      stand('cat', -1.24, 0.68);
+      stand('me', -1.24, 0.68);
       stand('bunny', 1.28, 0.68);
       stand('bear', 0, -0.05);
       stand('pig', -0.86, -0.05);

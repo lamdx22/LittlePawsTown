@@ -115,7 +115,7 @@ function openLetter(i: number): void {
   sfx('page');
   openPanel(letter.title, (b) => {
     b.append(
-      el('div', { class: 'letter' }, el('p', {}, letter.by ? 'Dear kitten,' : 'Dear little one,'), ...letter.text.map((t) => el('p', {}, t)), el('p', { class: 'sign' }, icon(`face_${letter.by ?? 'grandpa'}`), nameOf(letter.by ?? 'grandpa'))),
+      el('div', { class: 'letter' }, el('p', {}, 'Dear little one,'), ...letter.text.map((t) => el('p', {}, t)), el('p', { class: 'sign' }, icon(`face_${letter.by ?? 'grandpa'}`), nameOf(letter.by ?? 'grandpa'))),
       ...(first ? [el('p', { class: 'aside-note' }, 'Under the seal: ', coin(), ` ${letter.coins}`)] : []));
   }, { img: 'letter', tone: 'var(--gold)', foot: () => { const more = unread(); return [!!more && button('Next letter', () => openLetter(more - 1), 'plain'), button('Fold it up', closePanel, 'main')]; } });
 }

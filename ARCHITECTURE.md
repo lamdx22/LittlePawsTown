@@ -24,7 +24,10 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Module | Làm gì | Chỉnh số liệu ở |
 |---|---|---|
 | `home` | căn phòng của mèo, vào từ cửa nhà trong vườn ("Go inside"): đi lại, xem đồ, pha trà, ra cửa | `home/plan.ts` (đồ đạc, chỗ đứng, camera) |
-| `farm` | trồng, tưới, thu hoạch | `farm/data.ts` |
+| `farm` | các luống ở nông trại: trồng, tưới, thu hoạch | `farm/data.ts`; chỗ của luống ở `core/farmland.ts` |
+| `works` | xây ở nông trại và xây thêm cho nhà mèo: xem thử, trả tiền, giàn giáo, đếm giờ; trang "My farm" | giá và thời gian nằm ở `barnyard` và `house` |
+| `barnyard` | bảy công trình của nông trại; gà, ong, bò và những gì chúng cho (cần `works`) | `barnyard/data.ts`; chỗ dựng ở `core/farmland.ts` |
+| `house` | nhà mèo lớn thêm: phòng nắng, tầng trên, tháp tròn (cần `works`) | `house/data.ts` |
 | `stall` | quầy hàng, khách mua | `stall/data.ts` |
 | `kitchen` | nấu ăn, mini game khuấy nồi | `kitchen/data.ts` |
 | `fishing` | câu cá, mini game kéo cá | `fishing/data.ts` |
@@ -35,6 +38,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | `store` | cửa hàng của Bruno | mỗi module tự khai món mình bán |
 | `upgrades` | thẻ nâng cấp (cần `store`) | module nào được nâng cấp thì khai ở đó |
 | `welcome` | màn chào mừng, chỉ hiện một lần với người chơi mới | `welcome/index.ts` |
+| `hero` | người chơi là con vật nào, mặc đồ màu gì: hỏi người chơi mới ngay sau màn chào mừng, đổi lại được trong Menu | `hero/data.ts` |
 | `trade` | buổi sáng đầu tiên: nhận chìa khoá, làm thử nghề mặc định (hoặc chọn một nghề, khi `START` là `null`); đổi nghề ở cửa hàng (cần `store`) | `trade/data.ts`; các màn làm thử ở `trade/morning.ts` |
 | `tea` | ca làm ở quầy trà: pha đúng ly khách gọi | `tea/data.ts` |
 | `flowers` | ca làm ở xe hoa: bó hoa, thắt nơ, viết thiệp | `flowers/data.ts` |
@@ -48,7 +52,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | `daily` | trang "Today": quà, hôm nay muốn làm gì, 3 việc nhỏ, món được ưa chuộng | `daily/data.ts`; lịch trong tuần ở `town/week.ts` |
 | `wishtree` | cây điều ước, tưới mỗi ngày một lần | `wishtree/data.ts` |
 | `finds` | kỷ vật rải trong thung lũng, bộ sưu tập 12 món | `finds/data.ts` |
-| `city` | mua lô đất, xây và sơn nhà, tiền thuê, cấp thành phố | `city/data.ts` |
+| `city` | việc thêm, từ chương 9: mua lô đất, xây và sơn nhà, tiền thuê, cấp thành phố; trang "My city" trong Menu | `city/data.ts`; chương bắt đầu bán đất là `OPENS` trong `city/index.ts` |
 | `citizens` | người dân thành phố: đi chợ, ngồi quán, chờ tàu, về nhà | `citizens/data.ts` |
 | `train` | tàu hoả chạy vòng quanh thành phố, đi nhờ tàu | đầu file `train/index.ts`; đường ray và ga ở `core/citymap.ts` |
 | `toytrain` | đoàn tàu nhỏ chạy vòng quanh công viên trước nhà: rung chuông gọi tàu, nhảy lên, nhảy xuống | đầu file `toytrain/index.ts`; đường ray là `TOY_RAIL` trong `core/map.ts` |
@@ -63,12 +67,16 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 |---|---|
 | Món hàng | một dòng trong `town/items.ts` và model `item_<id>` |
 | Cây trồng | một dòng trong `farm/data.ts`, món hàng cùng tên, model `crop_<id>1` và `crop_<id>2` |
-| Món ăn | một dòng trong `kitchen/data.ts` và món hàng cùng tên |
+| Thêm luống trồng, giá mỗi lần thêm | `BEDS`, `BED_COSTS`, `LAYOUT` trong `farm/data.ts`; hàng, cột và khoảnh đất dành cho luống là `COLS`, `ROWS`, `FIELD` trong `core/farmland.ts` |
+| Một công trình ở nông trại, một hoạt động trên đất trống | xem mục "Nông trại" |
+| Hàng rào, lối đi, ao, cây và đồ có sẵn ở nông trại | `FARM`, `FARM_PATHS`, `FARM_POND`, `FARM_THINGS` trong `core/farmland.ts` |
+| Một bước xây thêm cho nhà mèo | một mục trong `EXTENSIONS` của `house/data.ts`; model là một cấp nữa của hàm `home` trong `tools/art/build_farm.py` |
+| Món ăn | một dòng trong `kitchen/data.ts` và món hàng cùng tên. Món cần đồ của nông trại (`kind: 'yard'`) chỉ hiện khi đã có công trình cho thứ đó |
 | Loại cá | một dòng trong `fishing/data.ts` và món hàng cùng tên |
 | Chỗ đứng của cửa hàng, quầy, bếp, bảng tin, quầy trà, bàn bánh, xe hoa, cây điều ước; chỗ hàng xóm hay dạo tới | `HUB`, `STROLLS` trong `core/hub.ts`; chuyển một quán ở đây thì đồ đạc, nút bấm, người đứng cạnh và bản đồ đều theo |
-| Đất rộng hơn, lối đi, hồ, cây, mảng hoa, địa điểm có tên | `core/map.ts` (chỉ có số liệu; `world.ts` dựng theo đó). Mép đất phía bắc là `northEnd`, bờ kè phía đông là `PROMENADE`, bờ biển là `COAST` và `BAY` trong `core/citymap.ts` |
+| Đất rộng hơn, lối đi, hồ, cây, mảng hoa, địa điểm có tên | `core/map.ts` (chỉ có số liệu; `world.ts` dựng theo đó). Mép đất phía bắc là `northEnd`, phía nam là `southEnd` (chỉ lùi xa ở chỗ nông trại), bờ kè phía đông là `PROMENADE`, bờ biển là `COAST` và `BAY` trong `core/citymap.ts`. Mặt đất vẽ theo ô vuông 36 m, nên `w` và `d` của `GROUND` phải chia hết cho `tile` |
 | Luống hoa oải hương, hoa tulip | một dòng trong `ROWS_OF_FLOWERS` của `core/map.ts` |
-| Một thứ hiện trên bản đồ nhỏ | thứ đứng yên: ổ `mapPins`; nhà người chơi xây: ổ `mapHouses`; thứ đang chạy: ổ `mapMovers` (đều trong `town/slots.ts`) |
+| Một thứ hiện trên bản đồ nhỏ | thứ đứng yên: ổ `mapPins`; nhà và công trình người chơi xây: ổ `mapHouses` (thứ không có trong bảng `SIZE` thì khai thêm `size`); thứ đang chạy: ổ `mapMovers` (đều trong `town/slots.ts`) |
 | Kiểu nhà nào vừa lô nào | `city/fits.ts` tự tính từ bề rộng trong `SIZE`: không ra đường xe chạy, không đâm vào nhà bên cạnh |
 | Khuôn viên trong phố (của mèo và hàng xóm): chỗ nào, rộng bao nhiêu, cây gì, luống trồng gì | một dòng trong `LOTS` của `core/map.ts` |
 | Kiểu bày của mọi khuôn viên: hàng rào, cổng hoa, lối đi, luống, viền hoa, cây hai bên nhà | `core/yards.ts`; sửa một chỗ, mọi khuôn viên đổi theo |
@@ -77,7 +85,8 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Đồ đạc trong nhà | một dòng trong `FURNITURE` của `home/plan.ts`; model dựng ở `tools/art/build_room.py` |
 | Tường bên và mái gác của căn phòng (che kín cảnh phố ở mọi cỡ màn hình) | `build_sides`, `build_loft` trong `tools/art/build_room.py`. Nới `FRAME` rộng ra thì chạy lại `npm test -- rides` |
 | Một thứ để xem hoặc làm trong nhà (trên bàn, trên kệ, trên tường) | ổ `roomThings` trong `town/slots.ts` |
-| Một cảnh phải diễn ra trước cốt truyện và mẹo hướng dẫn | ổ `prologue` trong `town/slots.ts` |
+| Một cảnh phải diễn ra trước cốt truyện, mẹo hướng dẫn và tên chương | ổ `prologue` trong `town/slots.ts` |
+| Một nhân vật nữa để người chơi chọn | xem "Nhân vật của người chơi" |
 | Loại nhà, cửa hàng, công trình lớn | một mục trong `BUILDINGS` của `city/data.ts`, chỗ đứng trong `SIZE` và cửa trong `DOOR` của `core/citymap.ts`, model cùng tên |
 | Cấp thành phố, tiền thưởng, khu nào mở lúc nào | `RANKS` trong `city/data.ts` |
 | Lô đất, nhà có sẵn, đường phố, cầu, ga tàu, bến khinh khí cầu | `core/citymap.ts` (chỉ có số liệu; `city.ts` dựng theo đó) |
@@ -115,7 +124,8 @@ Không import nhau, mà qua bốn chỗ chung:
 
 1. **Ổ cắm** (`town/slots.ts`): thêm một phần vào chỗ của module khác. Ví dụ `farm` cắm hạt giống vào `storeGoods`, cửa hàng
    tự hiện ra mà không cần biết `farm` là gì. Có ổ cho món bán, thẻ cửa hàng, nâng cấp, việc với cư dân, menu, trang "Today"
-   (`todayParts`), câu tán gẫu (`smallTalk`), trang cuối chương (`endNotes`), việc hằng ngày của hàng xóm (`pastimes`), luống ai đó gieo sẵn trong vườn (`gardens`), hình nhỏ trên bản đồ (`mapPins`), tàu và xe đang chạy trên bản đồ nhỏ (`mapMovers`)…
+   (`todayParts`), câu tán gẫu (`smallTalk`), trang cuối chương (`endNotes`), việc hằng ngày của hàng xóm (`pastimes`), luống ai đó gieo sẵn (`gardens`), hình nhỏ trên bản đồ (`mapPins`), tàu và xe đang chạy trên bản đồ nhỏ (`mapMovers`)…
+   Những gì xây được ở nông trại và cho nhà mèo thì cắm vào ổ `works`, nằm riêng ở `town/works.ts`.
    Căn phòng của mèo cũng chỉ là chỗ cắm: cuốn sổ trên bàn là của `daily`, kỷ vật trên kệ là của `finds`, tấm ảnh trên tường là của
    `memories`. Tắt module nào thì chỉ thứ đó biến mất.
    Người dân thành phố cũng vậy: ai có nhà cho họ ở thì thêm vào ổ `residents` (`town/residents.ts`).
@@ -288,22 +298,80 @@ export const forageModule: GameModule = {
 Thêm vào `src/modules/index.ts` một dòng `import` và một dòng trong `MODULES` là xong. Muốn chương nào đó yêu cầu hái dâu dại,
 thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawberries', at: 'wild' }`.
 
+## Nhân vật của người chơi
+
+Người chơi có thể là bất cứ con vật nào trong `HEROES` của `modules/hero/data.ts`. Module `hero` giữ lựa chọn trong ngăn lưu `hero` (`kind`: con vật, `turn`: màu quần
+áo) và chỉ làm một việc với phần còn lại của game: gọi `me.become(kind, turn, false)`. Nhờ vậy chỗ khác không cần biết người chơi là ai:
+
+- Ngoài thị trấn, `me` là chính nhân vật đó, `me.pos` không đổi khi đổi nhân vật.
+- Trong cảnh diễn, dùng `play.player(x, z)`, đừng gọi `play.actor('cat', …)`.
+- Ảnh chân dung cho nút bấm và trang: `portrait()` trong `town/hero.ts`.
+- Lời thoại không gọi người chơi là "kitten" hay "mèo con", mà là "little one", "nhóc con".
+
+**Thêm một nhân vật:** dựng model trong `tools/art/build_heroes.py` với tên `n_<kind>_body`, `_head`, `_eyes`, `_tail`, `_armL`, `_armR`, `_legL`, `_legR`; chạy
+`npm run art:pack-heroes`; thêm một dòng vào `HEROES` và một tên vào `NAMES`; thêm tiếng Việt vào `hero/vi.ts`. Vòng xoay, hàng ảnh nhỏ và phần chọn màu tự nhận thêm.
+
+Trình tự của người chơi mới: `welcome` → `hero` → `trade` (bác đưa thư, thử việc) → đứng ở cổng nông trại, tên chương hiện ra. Mỗi module tự biết khi nào tới lượt mình: ổ
+`prologue` báo rằng phần mở đầu còn dở, và ai cũng chờ khi một trang hay một cảnh đang mở.
+
+## Nông trại
+
+Nông trại của người chơi rộng 48 × 26 m, ở phía nam công viên Daisy Green. Từ cổng nhà mèo: qua phố, theo lối nhỏ giữa hai nhà, qua đường ray,
+băng qua công viên là tới cổng nông trại. Việc trồng trọt và các công trình đều ở đây; vườn cạnh nhà chỉ để nghỉ chân.
+
+- `core/farmland.ts` là toàn bộ số liệu: hàng rào, lối đi, 32 ô luống, ao, đồ có sẵn, bảy chỗ dựng công trình (`SITES`), thứ đứng tạm ở đó khi chưa
+  xây được (`STANDINS`), và bốn khoảng đất trống (`OPEN_GROUND`). Phần luôn có mặt do `core/city.ts` dựng.
+- Luống: chỗ từng luống là `bedAt` trong `core/farmland.ts`, thứ tự mở luống là `LAYOUT` trong `farm/data.ts`. Chỗ chưa đào không để trống: `NOOK` trong `farm/data.ts`
+  ghi món nào đứng ở đâu, từ cấp nâng cấp nào (`from`) tới trước cấp nào (`until`).
+- `town/works.ts` là lõi của việc xây: ổ `works` nhận mọi thứ xây được, ngăn lưu `works` nhớ mỗi thứ đã xong mấy bước và đang xây gì. Chỉ module `works` ghi vào
+  đó; ai cũng hỏi được, ví dụ `workLevel('coop')`.
+- `town/carpenter.ts` là phần chung của mọi công trường, module `city` cũng dùng: trả tiền và nộp nguyên liệu (`settle`), thợ mộc (`Carpenter`), biển
+  đếm giờ (`countdown`), bữa trưa để xây xong ngay (`siteAct`).
+- Module `works` bán từng bước, dựng giàn giáo và đếm giờ. `barnyard` và `house` chỉ khai có gì để xây, nên tắt `works` thì hai module này tắt theo.
+- Gà, ong, táo, bò góp đồ cả khi game đóng, tới mức `keeps` thì dừng (`BARNS` trong `barnyard/data.ts`).
+- Hàng xóm không đi đường tắt qua nông trại (`core/path.ts`), và cây rải tự động đứng cách rào ít nhất 3 m (hàm `room` trong `core/city.ts`).
+- Mục tiêu chương có sẵn: `farm_buildings` (số công trình, dẫn tới `site`), `house` (số bước xây thêm, dẫn tới `house`), `gathered` (số món đã thu, dẫn tới `produce`).
+- Đường tàu thành phố vòng ra ngoài nông trại: `RAIL` trong `core/citymap.ts`.
+
+### Thêm một công trình
+
+1. **Chỗ**: một dòng trong `SITES` và một dòng trong `STANDINS` của `core/farmland.ts`. Dùng một khoảng của `OPEN_GROUND` thì bỏ khoảng đó khỏi bảng.
+   `at` là chỗ đứng để bấm, `top` là chiều cao chừa cho giàn giáo và biển báo.
+2. **Số liệu**: một mục cùng tên trong `BARNS` của `barnyard/data.ts`: các bước, giá, nguyên liệu, thời gian, chương mở (`from` đếm từ 0), rồi `gives` nếu nó cho đồ, hoặc
+   `perk` nếu nó đổi một con số trong `core/bonus.ts`. Quên mục này thì `npm run check` báo lỗi.
+3. **Hình**: model dựng ở `tools/art/build_farm.py`, nén bằng `npm run art:pack-farm`. Trong `barnyard/index.ts`, toà nhà chắn lối đi thì thêm vào `BUILT`, đồ đặt quanh thì
+   thêm vào `AROUND`; muốn thấy mái trên bản đồ thì thêm tên vào danh sách ở lời gọi `mapHouses`.
+4. **Đồ mới nó cho**: một dòng có `kind: 'yard'` trong `town/items.ts` và model `item_<id>`.
+5. Câu tiếng Việt trong `barnyard/vi.ts`, và một dòng trong `ALL` của `tests/checks/farm.mjs`. Chương 12 đòi 7 công trình; muốn đòi cả công trình mới thì sửa `n` trong `chapters/data.ts`.
+
+Giàn giáo, đếm giờ, trang "My farm", dấu búa trên bản đồ và bài test "đi tới được" có sẵn, không phải viết thêm.
+
+### Thêm một hoạt động trên đất trống
+
+- `OPEN_GROUND` trong `core/farmland.ts` ghi bốn khoảng (tâm, nửa bề rộng, nửa bề sâu): giữa ao và vườn táo, góc tây bắc, góc đông nam, và giữa chuồng bò với chuồng gà. Không có
+  mã nào giữ chỗ: chỉ nhóm test `town` đọc bảng này, để chắc là đi tới được.
+- Viết hoạt động thành một module mới, như ví dụ "bụi dâu dại" ở trên. Toạ độ thêm thành một bảng trong `core/farmland.ts`, đừng ghi trong module.
+- Đồ đặt ở đó: `pieceOf` của `core/city.ts` dựng từng món, `cull` của `core/world.ts` ẩn chúng khi ở xa, `setObstacles` của `core/path.ts` báo chỗ không đi qua được.
+- Người chơi có thể đã bày đồ trang trí ở đất trống. Gọi `setObstacles` ngay trong `init` thì món nào vướng tự được cất đi và trả lại tiền khi chương bắt đầu.
+- Hoạt động phải xây rồi mới chơi được: thêm một công trình như trên, rồi hỏi `workLevel('<tên>')` trong `acts`.
+
 ## Thành phố dựng từ đâu
 
 - Trung tâm của cuộc sống hằng ngày là khối nhà của mèo: sau nhà là quảng trường chợ (`core/hub.ts`), trước cổng là con phố, bên kia phố
-  là một dãy nhà nữa, và sau dãy đó, qua đường ray, là công viên Daisy Green (`GREEN` trong `core/map.ts`). Muốn dời cả khu đi chỗ khác thì đổi `HUB`, khuôn viên có `mine` trong `LOTS`, và `GREEN`; các module không ghi toạ độ riêng.
+  là một dãy nhà nữa, sau dãy đó, qua đường ray, là công viên Daisy Green (`GREEN` trong `core/map.ts`), rồi tới nông trại. Muốn dời cả khu đi chỗ khác thì đổi `HUB`, khuôn viên có `mine` trong `LOTS`, `GREEN`, và các số trong `core/farmland.ts`; các module không ghi toạ độ riêng.
 - `core/citymap.ts` là toàn bộ số liệu: sông, cầu, đường, ray, ga, nhà có sẵn, lô đất. `x` sang phải, `z` về phía camera, nhà nhìn về phía camera.
 - `core/city.ts` dựng cảnh theo số liệu đó. `core/lines.ts` lo những thứ chạy theo đường: vị trí trên ray, khoảng cách tới phố.
 - Model nằm trong `src/assets/city.glb`, dựng bằng `tools/art/build_city.py`. Xe và tàu ở `build_rides.py`, đồ đạc ngoài phố ở
   `build_street.py`, đồ trong vườn (viền hoa, khóm hoa dại, chậu cây, bồn nước cho chim, dây phơi) ở `build_garden.py`, phần dùng chung (bo góc, bánh xe, vải…) ở `parts.py`; các file này được gọi từ script chính. Phần mái và phần tường tô màu riêng, nên một model
-  nhà dùng được với mọi màu.
+  nhà dùng được với mọi màu. Chuồng gà, chuồng bò, tháp nước, con vật và những gì chúng cho, cùng ba cỡ nhà lớn hơn của mèo, nằm ở `src/assets/farm.glb`, dựng bằng
+  `tools/art/build_farm.py`; nhà kính, cối xay gió, tổ ong và cây táo dùng lại model có sẵn.
 - Chỉ người dân ở quanh người chơi mới thật sự có trong cảnh (nhiều nhất 13), nên thêm nhà không làm game chậm vì đông người.
 - Tên lô đất (`m1`, `g2`…) và tên loại nhà được lưu trong save: thêm thì được, đừng đổi tên hay dùng lại tên cũ cho chỗ khác.
 
 ### Rải cây và bụi
 
 - Cây và bụi ngoài kế hoạch được rải tự động (`WOODS` trong `city.ts`). Hàm `room` ở đó quyết định chỗ nào còn trống: tránh đường, lối đi,
-  vòng xe đạp, ga tàu, bến khinh khí cầu, nhà và lô đất. Thêm một loại công trình cần chỗ trống thì thêm một điều kiện vào hàm này.
+  vòng xe đạp, ga tàu, bến khinh khí cầu, nhà, lô đất và nông trại. Thêm một loại công trình cần chỗ trống thì thêm một điều kiện vào hàm này.
 - Mỗi khu rừng có dãy số ngẫu nhiên riêng (`dice` trong `WOODS`, đặt lại bằng `strewFrom` của `core/world.ts`), nên thêm đồ vào một sân không làm
   cây ở nơi khác đổi chỗ. Một khu rừng che mất thứ gì thì đổi số `dice` của riêng khu đó.
 - Thứ xa quá `HAZE` (trong `core/world.ts`) đã chìm hẳn trong sương nên không vẽ nữa.
@@ -334,18 +402,16 @@ thêm vào `chapters/data.ts`: `{ stat: 'foraged', n: 4, text: 'Pick wild strawb
 
 - `core/yards.ts` là một bản thiết kế duy nhất: cổng ở giữa, lối đi tới cửa, luống hai bên, nhà ở cuối, cây hai bên nhà. Nhà ở phố cũ
   và nhà người chơi tự xây đều bày theo nó, chỉ khác bề rộng, màu và loại cây.
-- Khuôn viên của mèo khép kín (`closed`: không có cổng sau): vườn bên trái nhà (`left` là bề rộng phía đó), bãi cỏ có cây và ghế bên phải.
-  Sáu nhà hàng xóm quanh đó là các dòng ngay dưới nó trong `LOTS`: hai dãy, ở giữa là một lối nhỏ, và một nhà cạnh bờ sông. Thêm hay bớt một nhà là thêm hay bớt một dòng.
-  Khoảng trống bên cạnh nhà quyết định ở đó có gì: trên 1,9 m thì có cây, trên 2,2 m thì có thêm món ghi ở `beside`. Chỗ của từng luống là `bedAt` trong `yards.ts`, thứ tự mở luống là `LAYOUT` trong `farm/data.ts`.
-- Chỗ chưa đào luống không để trống: `NOOK` trong `farm/data.ts` ghi món nào đứng ở đâu và nhường chỗ ở cấp nâng cấp nào (`until`); module `farm`
-  đặt và cất chúng. Phần cố định của sân (bàn trà, dây đèn, cẩm tú cầu bên phải) nằm trong `core/yards.ts`.
+- Khuôn viên của mèo khép kín (`closed`: không có cổng sau): bên trái nhà (`left` là bề rộng phía đó) là góc nghỉ chân có chòi, ao sen, xích đu; bên phải là bàn trà dưới ô.
+  Không có luống nào ở đây, luống nằm ở nông trại. Nhà lớn thêm thì `homeAs` trong `core/city.ts` đổi model tại chỗ. Sáu nhà hàng xóm quanh đó là các dòng ngay dưới nó trong `LOTS`: hai dãy, ở giữa là một lối nhỏ, và một nhà cạnh bờ sông. Thêm hay bớt một nhà là thêm hay bớt một dòng.
+  Khoảng trống bên cạnh nhà quyết định ở đó có gì: trên 1,9 m thì có cây, trên 2,2 m thì có thêm món ghi ở `beside`. Đồ riêng của sân nhà mèo (chòi, ao sen, xích đu, giàn hồng, bàn trà, dây đèn) nằm trong hàm `yard` của `core/yards.ts`, ở những chỗ hỏi `mine`.
 - Bên kia phố, đối diện nhà mèo, là một dãy ba nhà quay mặt vào phố, nên ta thấy lưng nhà. Trong `LOTS`, nhà như vậy có `front` nhỏ hơn `z`;
   hàm `facing` trong `core/map.ts` trả về 1 hoặc -1, mọi chỗ tính theo khuôn viên đều nhân với nó. Mặt lưng là model riêng: `cottage_back`,
   `cottage2_back` (hàm `build_backs` trong `build_city.py`). Giữa hai nhà có lối đi thẳng từ vạch sang đường trước cổng nhà mèo tới Daisy Green.
 - Giữa các sân ở dãy sau có một góc nhỏ (`corner` trong `city.ts`): ghế, bồn hoa, cây, bàn thợ mộc của Rusty.
 - Ghế trong sân nhà ai thì có `yard` trong `SEATS`: mười hàng xóm không vào đó ngồi, người dân thì có.
 - Làng cũ bên kia sông giữ kiểu nông thôn: chỉ có nhà thấp (`TOWN_HOUSES` trong `core/map.ts`), đèn gỗ, và ruộng lúa mì, rơm, tổ ong do `village` trong `city.ts` đặt.
-- File này chỉ tính vị trí. `city.ts` đặt đồ cho nhà có sẵn, module `city` đặt cho nhà mới xây, module `farm` đặt các luống của mèo.
+- File này chỉ tính vị trí. `city.ts` đặt đồ cho nhà có sẵn, module `city` đặt cho nhà mới xây.
 - Đồ thấp sát đất (luống, viền hoa, chậu…) không đổ bóng để cảnh nhẹ hơn: danh sách `LOW` trong `city.ts`.
 
 ### Tàu chạy thế nào
@@ -380,6 +446,7 @@ npm test -- screens --lang vi            # một nhóm bài, chơi bằng tiến
 - Bài hỏng được chơi lại một lần ở cuối. Vẫn hỏng thì ảnh màn hình và trạng thái game nằm trong `tests/out/failed/`.
 - **Thêm một bài**: thêm một hàm vào nhóm gần nhất trong `tests/checks/`. Mỗi file ở đó là một nhóm, dòng chú thích đầu tiên là câu mô tả
   cho `--list`. Xem mẫu ở `tests/checks/garden.mjs`; các động tác có sẵn (trồng, bán, nấu, câu, xây…) ở `tests/player.mjs`.
+  Với nông trại và nhà mèo: `raise('coop')` trả tiền và bắt đầu xây, `finish()` cho xây xong ngay, `stands({ coop: 2 })` coi như đã đứng sẵn.
 - Robot hỏi game xem có thể làm gì, ở đâu, nên dời một quán hay một ngôi nhà không làm hỏng bài. Đừng ghi cứng toạ độ trong bài.
 - **Tự xem bằng mắt**: `node tests/look.mjs "go stall" "tap Your stall" "shot quay-hang"` làm từng bước rồi chụp ảnh vào `tests/out/look/`.
   Đầu file đó ghi đủ các lệnh.

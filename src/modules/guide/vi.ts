@@ -60,7 +60,7 @@ export const vi = {
   'The farm can do without you for a moment. Follow the paw prints, and press Talk. Everybody here has a story.': 'Nông trại vắng bạn một lát cũng không sao. Đi theo dấu chân, rồi nhấn Trò chuyện. Ở đây ai cũng có chuyện để kể.',
   'Psst! Press the present at the top: it is the page of your day. There is a gift on it, and whatever the town is up to.': 'Suỵt! Nhấn hộp quà ở phía trên: đó là trang ngày của cháu. Trong đó có một món quà, và mọi chuyện của thị trấn hôm nay.',
   'Plant three beds': 'Gieo ba luống',
-  'Your farm is across the street, behind Daisy Green. Stand at an empty bed there and press Plant. Keep holding, and you do one after the other.': 'Nông trại của bạn ở bên kia đường, sau Bãi Cúc Trắng. Tới đó, đứng cạnh một luống trống rồi nhấn Gieo. Cứ giữ nút là gieo hết luống này tới luống khác.',
+  'The farm behind Daisy Green is all yours. Stand at an empty bed there and press Plant. Keep holding, and you do one after the other.': 'Nông trại sau Bãi Cúc Trắng là của bạn hết đấy. Đứng cạnh một luống trống ở đó rồi nhấn Gieo. Cứ giữ nút là gieo hết luống này tới luống khác.',
   'Water them': 'Tưới nước cho hạt',
   'Dry seeds only sleep. Press Water at every bed you planted, and look at them wake up.': 'Hạt khô chỉ biết ngủ. Nhấn Tưới ở từng luống bạn đã gieo, rồi nhìn chúng tỉnh dậy nhé.',
   'Pick four carrots': 'Hái bốn củ cà rốt',

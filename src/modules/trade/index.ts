@@ -5,15 +5,16 @@ import { make } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { addBonus } from '../../core/bonus';
 import type { BonusKey } from '../../core/bonus';
-import { SIGN } from '../../core/farmland';
+import { FARM, SIGN } from '../../core/farmland';
 import { currentMode, flow } from '../../core/flow';
 import { miniOpen } from '../../core/mini';
 import { place } from '../../core/module';
 import type { GameModule } from '../../core/module';
 import { setObstacles } from '../../core/path';
+import { setDown } from '../../core/player';
 import { slice, touch } from '../../core/save';
 import { button, closePanel, el, icon, openPanel, panelOpen, price, toast } from '../../core/ui';
-import { shot } from '../../core/view';
+import { flyIn, shot } from '../../core/view';
 import { scene } from '../../core/world';
 import { bag, give, pay } from '../../town/bag';
 import { row, tick } from '../../town/cells';
@@ -49,9 +50,9 @@ function putSign(): void {
   setObstacles('trade', [{ x, z, r: 0.2 }]);
 }
 
-/** Seconds since the chapter began: its title goes first, and a look at the street. */
+/** Seconds since the player stands in front of the house: a look at the street goes first. */
 let since = 0;
-const TITLE = 4.4;
+const LOOK = 2.6;
 
 /** Nobody has worked here yet, so somebody comes to the gate with a key. */
 const expected = (): boolean => !letter.open && !trade.career && chapter() === 0;
@@ -61,17 +62,25 @@ function begin(id: TradeId): void {
   // what was watered that morning is what grows in the garden now
   if (id === 'farmer') { for (const sow of gardens.all()) sow('carrot', WATERED); putSign(); }
 }
+/** The day begins where the work is: a farmer finds themselves behind the gate of the farm, in front of the first beds. */
+function arrive(): void {
+  if (trade.career !== 'farmer') return;
+  setDown(FARM.gate, FARM.z0 + 1.9);
+  flyIn(2.4);
+}
 function morning(): void {
   firstMorning(START, offered(), {
     left() {
       letter.open = true;
       // whoever has nothing to choose is what they are, scene or no scene
       if (START) begin(START); else toast('Bruno\'s store has trades to choose from, later on');
+      arrive();
       touch();
     },
     chosen(id, kept) {
       letter.open = true;
       begin(id);
+      arrive();
       letter.freed = id === 'angler' && !kept;
       const t = TRADES[id], gift = letter.freed ? null : GIFTS[id];
       if (gift) give(gift[0], gift[1]); else befriend('frog', 4);
@@ -120,7 +129,7 @@ export const tradeModule: GameModule = {
   reset() {
     since = 0;
     if (!trade.career && letter.first) trade.career = letter.first;
-    // the title of the chapter comes before the letter, and belongs to the trade as well
+    // what the first page says belongs to the trade, before anybody has opened the letter
     role.id = trade.career || (expected() && START) || '';
     putSign();
   },
@@ -128,7 +137,7 @@ export const tradeModule: GameModule = {
     if (letter.open || !flow.playing) return;
     // whoever has worked here before knows what they like doing
     if (!expected()) { letter.open = true; return; }
-    if (currentMode()) return;
-    if ((since += dt) > TITLE && !miniOpen() && !panelOpen()) morning();
+    if (currentMode() || miniOpen() || panelOpen()) return;
+    if ((since += dt) > LOOK) morning();
   },
 };

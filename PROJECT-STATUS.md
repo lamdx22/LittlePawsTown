@@ -4,19 +4,42 @@ Cập nhật: 26/12/2026
 
 ## Tóm tắt
 
-Hướng của game: **một thế giới sống, nơi mỗi ngày người chơi tự chọn mình muốn làm gì.** Xây thị trấn là mục tiêu dài hạn; các
-trải nghiệm nhập vai ngắn (pha trà, bó hoa, làm bánh, đón tàu) là lý do để mở game mỗi ngày.
+Hướng của game: **một thế giới sống, nơi mỗi ngày người chơi tự chọn mình muốn làm gì.** Dựng nông trại và ngôi nhà của mình là mục tiêu dài hạn;
+các trải nghiệm nhập vai ngắn (pha trà, bó hoa, làm bánh, đón tàu) là lý do để mở game mỗi ngày.
 
-Game đã dựng đủ nội dung: 12 chương có cốt truyện xuyên suốt. Mèo sống ngay giữa thành phố, bên quảng trường chợ. 8 chương đầu gây dựng lại
-quầy hàng và hội chợ; 4 chương sau xây thêm cả thành phố. Thành phố có tàu hoả, khinh khí cầu, xe đạp và người dân sinh hoạt cả ngày.
-Cả 12 chương đã được máy chơi thử tới lúc thắng. Người thật chưa chơi liền mạch, và game chưa được thử trên điện thoại thật.
-Game chưa nộp duyệt trên Falcon.
+Game đã dựng đủ nội dung: 12 chương có cốt truyện xuyên suốt. Người chơi chọn một trong sáu nhân vật (tài liệu này gọi chung là "mèo"), sống ngay giữa thành phố, bên quảng trường chợ, và có một nông trại riêng
+sau công viên bên kia phố. 8 chương đầu gây dựng lại quầy hàng và hội chợ; 4 chương sau làm nông trại và ngôi nhà lớn thêm. Thành phố có tàu hoả, khinh khí cầu,
+xe đạp và người dân sinh hoạt cả ngày. Robot đã chơi thử bản này: cả 12 chương tới lúc thắng, và 129 bài kiểm tra đều đạt.
+Người thật chưa chơi liền mạch, và game chưa được thử trên điện thoại thật. Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Tiếng Việt** (đợt mới nhất)
+**Chọn nhân vật, rồi tới thẳng nông trại** (đợt mới nhất)
+- Người chơi mới gặp lời chào, rồi trang "Who are you?": sáu nhân vật đứng trên một bàn xoay trước nông trại. Vuốt, bấm vào ảnh nhỏ hoặc chạm vào ai là người đó bước ra trước.
+- Sáu nhân vật: Miso (mèo), Kiko (cún), Lulu (thỏ cụp tai), Bao (gấu trúc), Momo (gấu trúc đỏ), Bibi (hamster). Mỗi bạn có một câu giới thiệu và năm màu quần áo.
+- Nhân vật đã chọn có mặt ở mọi nơi: ngoài phố, trên xe đạp, trong phòng, lúc ngủ, trong buổi sáng đầu tiên và chuyến tàu bốn giờ.
+- Buổi sáng đầu tiên kết thúc ngay ở cổng nông trại, cạnh ba luống vừa tưới; tên chương 1 hiện ở đó thay vì hiện trước khi người chơi kịp làm gì.
+- Ai đang chơi dở vẫn là mèo, và đổi nhân vật được trong Menu → "Your character".
+- Chọn một trong ba vai (nông dân, trà sữa, hoa) chưa làm, để đợt sau.
+
+**Nông trại của riêng mình**
+- Người chơi có một nông trại rộng 48 × 26 m, ngay sau công viên Daisy Green, qua con phố trước nhà. Việc trồng trọt chuyển hẳn ra đó: lúc đầu 6 luống,
+  mua thêm dần tới 32 (trước đây nhiều nhất là 16). Chỗ chưa đào có bù nhìn, hoa hướng dương, đống rơm, đào tới đâu thì chúng nhường chỗ tới đó.
+- Trên nông trại dựng được bảy thứ: chuồng gà, tổ ong, vườn táo, tháp nước, chuồng bò, nhà kính, cối xay gió. Gà, ong, cây táo và bò cho trứng, mật ong, táo,
+  sữa, cả khi không mở game. Tháp nước tự tưới luống vừa gieo, nhà kính giúp cây lớn nhanh hơn, cối xay giúp lúa mì và bánh bán đắt hơn.
+- Gà mổ thóc và chạy khi mèo vội, gà con theo mẹ, bò gặm cỏ; gà và bò vuốt ve được.
+- Ngôi nhà của mèo lớn thêm ba lần: phòng nắng, tầng trên, rồi tháp tròn. Mỗi lần cho một lợi ích lâu dài.
+- Đứng ở chỗ căng dây và bấm "Build here": công trình hiện ra ngay tại chỗ để xem, trả tiền rồi mới xây. Thợ mộc tới làm, có giàn giáo và đồng hồ đếm.
+  Công trình đầu tiên xong sau 15 giây. Mang tới một món đã nấu thì xong ngay.
+- Nút "My farm" trên thanh nút liệt kê mọi thứ xây được ở nông trại và ở nhà, giá, và chỗ cần tới.
+- Hai món nấu mới: bánh tart táo và bánh kếp.
+- Lời thoại và mục tiêu của các chương 5, 9, 10, 11, 12 viết lại theo nông trại. Xây nhà cho thành phố giờ là việc thêm, ai thích thì làm (xem "Xây thành phố").
+- Góc vườn cạnh nhà, nơi trước đây là luống, thành chỗ nghỉ chân: chòi, ao sen, xích đu, giàn hồng, cẩm tú cầu.
+- Bốn khoảng đất trên nông trại được để trống, dành cho hoạt động sau này.
+
+**Tiếng Việt**
 - Toàn bộ game có hai ngôn ngữ, tiếng Anh và tiếng Việt: giao diện, lời thoại của cả 12 chương, thư của ông và bà, lời khách ở các quầy, tên đồ vật
-  và địa danh. Tổng cộng gần 1.500 câu.
+  và địa danh. Tổng cộng gần 1.600 câu.
 - Máy dùng tiếng Việt thì game tự nói tiếng Việt. Người chơi đổi ngôn ngữ ở màn chào mừng hoặc trong Menu, đổi lúc nào cũng được, không phải tải lại.
 - Tên nhân vật và tên game giữ nguyên. Mỗi nhân vật có cách xưng hô riêng.
 - Mỗi lần build đều tự kiểm tra: thêm câu mới mà quên dịch thì build báo ngay.
@@ -44,14 +67,13 @@ Game chưa nộp duyệt trên Falcon.
   mã vẫn còn, bật lại bằng một dòng (`START` trong `src/modules/trade/data.ts`).
 - Chín nhiệm vụ khởi đầu ("Your first days"): đi vài bước, trồng, tưới, chào hàng xóm, thu hoạch, bày quầy, bán hàng, mua hạt, mở quà. Mỗi việc
   có tiến độ và phần thưởng, có dấu chân dẫn đường. Chạm vào khung nhắc việc thì thấy cả danh sách. Xong cả chín thì có quà lớn.
-- Khuôn viên nhà mèo hết trống: chỗ chưa đào luống giờ có ghế xích đu, ao sen, giàn hồng, hoa hướng dương, xe cút kít chở hoa, tấm bạt dã ngoại; mua thêm
-  luống thì các món này lùi dần. Bãi cỏ bên phải có bàn trà dưới ô và cẩm tú cầu. Dọc rào sau có dây đèn.
+- Khuôn viên nhà mèo hết trống: bên phải có bàn trà dưới ô và cẩm tú cầu, dọc rào sau có dây đèn (góc bên trái: xem mục nông trại ở trên).
 
 **Dãy nhà đối diện nhà mèo, và sửa các lỗi chơi thử tìm ra**
 - Bên kia phố, đối diện nhà mèo, giờ cũng là một dãy ba nhà có sân, rào trắng, cổng hoa và người ở. Giữa hai nhà có lối nhỏ, nối thẳng
   với vạch sang đường trước cổng nhà mèo.
 - Công viên Daisy Green và đoàn tàu nhỏ dời ra sau dãy nhà đó, qua đường ray. Từ cổng nhà mèo đi bộ khoảng 30 m là tới.
-- Nghề Farmer: ba luống tưới trong buổi sáng đầu tiên giờ lớn tiếp trong vườn thật, và tấm biển của Mochi đứng ở đó luôn.
+- Nghề Farmer: ba luống tưới trong buổi sáng đầu tiên lớn tiếp ở nông trại, và tấm biển của Mochi đứng ở đó luôn.
 - Mũi tên và dấu chân dẫn tới luống gần nhất đang cần người: luống chín trước, rồi luống khô, rồi luống trống.
 - Kỷ vật to hơn, có vầng sáng vàng trên mặt đất và một cột sáng phía trên. Tám chỗ rơi được dời để không nằm trong sân nhà ai hay sau cây.
 - Quầy hàng: hàng bày từ giữa quầy ra, nhìn thấy ngay. Mèo đứng ở đầu quầy, khách đi vòng qua mèo và đứng trước quầy. Bảng quầy hàng có nút
@@ -78,7 +100,7 @@ Game chưa nộp duyệt trên Falcon.
 - Làng cũ bên kia sông (trên bản đồ là "Old Village") chỉ còn nhà thấp kiểu nông thôn, đèn gỗ, thêm ruộng lúa mì có bù nhìn, cuộn rơm, tổ ong.
 
 **Khuôn viên khép kín, hàng xóm có việc hằng ngày**
-- Nhà của mèo là ngôi nhà mái cam, khung gỗ, cửa xanh, nằm trong khuôn viên khép kín. Sáu luống đầu ở cùng một phía.
+- Nhà của mèo là ngôi nhà mái cam, khung gỗ, cửa xanh, nằm trong khuôn viên khép kín.
 - Mười hàng xóm có việc riêng theo nghề và theo buổi: Bruno quét bậc cửa, Truffle khuấy nồi, Mochi tưới bồn hoa và xem xe hoa, Rusty đóng ghế ở bàn
   thợ, Pip quét bậc toà thị chính và ngó đồng hồ, Biscuit câu cá bên sông, Clover ngồi đan khăn, Puddle vớt lá trong đài phun nước, Jasper đưa thư
   từng nhà, Dilly vẽ tranh. Buổi tối nhiều người ngồi ghế đá, ngồi quán.
@@ -128,14 +150,15 @@ Game chưa nộp duyệt trên Falcon.
 - Sổ kỷ niệm trong menu giữ tấm ảnh, 9 bó hoa và 9 chiếc bánh gần nhất.
 
 **Lối chơi hằng ngày**
-- Trồng, tưới và thu hoạch 4 loại cây: cà rốt, dâu, lúa mì, bí ngô.
-- Nấu 4 món (mứt, bánh cà rốt, súp cá, bánh bí ngô) và câu 3 loại cá, mỗi việc có mini game riêng.
+- Trồng, tưới và thu hoạch 4 loại cây ở nông trại: cà rốt, dâu, lúa mì, bí ngô. Thu trứng, mật ong, táo và sữa.
+- Nấu 6 món (mứt, bánh cà rốt, súp cá, bánh tart táo, bánh kếp, bánh bí ngô) và câu 3 loại cá, mỗi việc có mini game riêng.
 - Bày bán ở quầy, giao đơn hàng, trò chuyện và tặng quà để tăng tim với cư dân.
 - 4 nghề để chọn (nông dân, người pha trà, thợ bánh, người câu cá), 4 loại nâng cấp, 16 món trang trí.
 - Giữ nút là làm liên tục: mèo tự đi từ luống này sang luống kế tiếp.
 - Tự lưu tiến trình; có thể chơi lại chương từ đầu.
 
-**Xây thành phố**
+**Xây thành phố** (việc thêm, không có trong mục tiêu chương nào)
+- Mở từ chương 9 (trước đây từ chương 2). Xem ở Menu, trang "My city".
 - 6 khu: quảng trường chợ (Market Square, nơi mèo ở), bến cảng (Harbour), công viên hoa (Blossom Park), đồi lá đỏ (Maple Hill), vườn ven suối
   (Riverside Gardens) và Buttercup Row ở phía bắc phố cũ. Cả 6 khu có 36 lô đất trống để người chơi mua.
 - 14 loại công trình: 4 kiểu nhà ở, 5 cửa hàng, 5 công trình lớn (vòng quay ngựa gỗ, nhà kính, hải đăng, quán trà, đài thiên văn).
@@ -154,13 +177,13 @@ Game chưa nộp duyệt trên Falcon.
 **Kịch bản**
 - Ông của mèo rời thung lũng ba mùa thu trước, và hội chợ mùa màng cũng ngừng từ đó. Qua từng chương, quầy hàng mở lại, mỗi
   cư dân góp một phần cho hội chợ, và ông trở về ở chương 8.
-- Sau hội chợ, khách muốn ở lại nên thị trấn mọc thành thành phố. Bà Marigold, em gái của ông, gửi thư từ chương 9 và dọn tới ở chương 12.
-- 26 cảnh thoại ngắn (bỏ qua được), 12 bức thư, lời kết cho từng chương. Nhật ký "Story so far" trong menu để đọc lại.
+- Sau hội chợ, nửa số khách ở lại, nên nông trại và ngôi nhà phải lớn theo. Bà Marigold, em gái của ông, gửi thư từ chương 9 và dọn tới ở chương 12.
+- 28 cảnh thoại ngắn (bỏ qua được), thêm 11 cảnh riêng cho vai pha trà và thợ bánh, 12 bức thư, lời kết cho từng chương. Nhật ký "Story so far" trong menu để đọc lại.
 
 **Hướng dẫn**
-- 28 mẹo, mỗi lần một mẹo, đúng lúc cần; việc nào người chơi đã tự làm được thì mẹo đó không hiện.
+- Chương 1 có danh sách nhiệm vụ khởi đầu. Từ chương 2 có 21 mẹo, mỗi lần một mẹo, đúng lúc cần; việc nào người chơi đã tự làm được thì mẹo đó không hiện.
 - Dấu chân phát sáng dẫn tới nơi cần đến, nút liên quan được làm nổi.
-- Trang "How to play" 14 mục trong menu, và nút tắt mẹo.
+- Trang "How to play" 16 mục trong menu, và nút tắt mẹo.
 
 **Mỗi ngày một lần ghé**
 - Quà mỗi ngày, vòng 7 món. Bỏ lỡ một ngày không mất quà, chỉ mất phần thưởng ghé liên tiếp.
@@ -177,7 +200,7 @@ Game chưa nộp duyệt trên Falcon.
 - Cầm dọc thì bảng trượt lên từ dưới, nút xếp thành cột. Cầm ngang thì bảng ở giữa, nút xếp thành hàng. Có màn hình chờ lúc mở game.
 
 **Hình ảnh**
-- Thế giới 3D dựng bằng Blender, rộng 179 × 147 m (trước đây 179 × 97 m), ánh sáng ban ngày, tông tươi sáng kiểu đồng cỏ.
+- Thế giới 3D dựng bằng Blender, rộng 179 × 163 m (phía nam chỉ kéo dài ở chỗ nông trại), ánh sáng ban ngày, tông tươi sáng kiểu đồng cỏ.
 - Xe đạp, tàu hoả, đồ đạc trên phố và quanh làng được dựng lại kỹ hơn; đồ dùng trên quầy có chi tiết nhìn gần được.
 - Cỏ dày, hoa mọc thành mảng màu, phố lát đá, hai con sông có cầu, mặt nước kiểu tranh vẽ.
 - Mèo và 10 cư dân chính, mỗi con có dáng, màu mắt và trang phục riêng, biết chớp mắt. Người dân thành phố dùng cùng dáng với màu áo khác.
@@ -185,7 +208,7 @@ Game chưa nộp duyệt trên Falcon.
 
 **Kỹ thuật**
 - Đã nối Falcon SDK: lưu game và ghi nhận chơi / thắng / thua từng chương.
-- Mã nguồn chia thành 34 module gameplay độc lập (xem `ARCHITECTURE.md`). Mỗi lần build đều tự kiểm tra ranh giới giữa các module và
+- Mã nguồn chia thành 38 module gameplay độc lập (xem `ARCHITECTURE.md`). Mỗi lần build đều tự kiểm tra ranh giới giữa các module và
   cho xe chạy thử nửa giờ.
 
 ## 12 chương
@@ -196,18 +219,32 @@ Game chưa nộp duyệt trên Falcon.
 | 2 | Open for business | Giao đơn hàng, trồng dâu; có xe đạp; mở quầy trà và xe hoa |
 | 3 | The smell of jam | Mở bếp, nấu và bán món đã nấu; mở bàn bánh |
 | 4 | By the pond | Câu cá; chọn nghề nếu buổi đầu đã bỏ qua; đón chuyến tàu bốn giờ |
-| 5 | A place of my own | Trang trí, mua nâng cấp, xây ngôi nhà đầu tiên bên suối |
+| 5 | A place of my own | Trang trí, mua nâng cấp, có ít nhất một công trình ở nông trại |
 | 6 | Good neighbours | Kết thân với cư dân, giao đơn |
 | 7 | Golden fields | Trồng bí ngô, làm bánh bí ngô |
 | 8 | The town fair | Hội chợ: bán hàng và giao đơn số lượng lớn, ông trở về |
-| 9 | Down by the brook | Đủ 3 công trình, đi tàu, chào người dân |
-| 10 | Market days | Đủ 7 công trình, mở cửa hàng, thu tiền thuê |
-| 11 | Salt and petals | Đủ 12 công trình, một công trình lớn, bay khinh khí cầu |
-| 12 | The city of little paws | Đủ 17 công trình, chào người dân, kiếm 1.500 xu; bà Marigold tới ở |
+| 9 | Room to grow | Đủ 3 công trình ở nông trại, đi tàu, chào người dân |
+| 10 | One more chair | Xây thêm phòng nắng cho nhà, đủ 5 công trình ở nông trại, thu 15 món nông trại cho |
+| 11 | Salt and petals | Đủ 6 công trình ở nông trại, nhà có tầng trên, bay khinh khí cầu |
+| 12 | The city of little paws | Đủ cả 7 công trình ở nông trại, nhà có tháp tròn, chào người dân; bà Marigold tới ở |
+
+Công trình ở nông trại mở dần theo chương: chuồng gà (3), tổ ong (4), vườn táo (5), tháp nước (6), chuồng bò (7), nhà kính (8), cối xay gió (9). Nhà mèo:
+phòng nắng (5), tầng trên (9), tháp tròn (11). Xây sớm hơn lúc chương đòi thì vẫn được tính.
 
 ## Kết quả kiểm tra
 
-Lần chạy gần nhất, ngày 26/12/2026: cả 116 bài đều đạt, chạy thành hai lượt, tổng cộng khoảng 11 phút (`npm test`). Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
+**Bản có nông trại và sáu nhân vật (26/12/2026):**
+
+| Hạng mục | Kết quả |
+|---|---|
+| Ranh giới module, 20 xe chạy thử nửa giờ và giờ cao điểm 38 xe, câu nào cũng có tiếng Việt, kiểu dữ liệu (`npm run check`) | Đạt |
+| Dung lượng bản build | 20,0 MB, khoảng 9,7 MB khi nén gzip (trước khi có nông trại: 17,3 MB và 8,4 MB). Mức trần tự đặt trong `tests/checks/speed.mjs` nâng từ 18 lên 21 MB |
+| Robot chơi thử (`npm test`), gồm nhóm bài mới `farm`, `hero` và các chương 5, 9, 10, 11, 12 đã viết lại | Đạt cả 129 bài, chạy thành ba lượt, khoảng 15 phút. Một bài về đoàn tàu nhỏ phải chơi lại lần hai mới đạt |
+| Cỡ màn hình, câu chữ, chọn nhân vật khi game nói tiếng Việt (`npm test -- screens words hero --lang vi`) | Đạt |
+| Tốc độ (`npm test -- speed --base 5d99ff1`) | Không chậm hơn bản trước nông trại, kể cả khi đã xây đủ. Đo hai lần đổi thứ tự, trên máy tính: 14,4 so với 11,7 ms một khung hình, rồi 12,1 so với 13,0 ms (bản đo sau luôn thiệt hơn). Nhiều nhất 1,41 triệu tam giác. Chưa đo trên điện thoại thật |
+
+**Các bản trước nông trại:** lượt chạy đủ gần nhất, ngày 26/12/2026, cả 116 bài đều đạt, chạy thành hai lượt, tổng cộng khoảng 11 phút.
+Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
 
 | Hạng mục | Kết quả |
 |---|---|
@@ -238,27 +275,35 @@ Lần chạy gần nhất, ngày 26/12/2026: cả 116 bài đều đạt, chạy
 | Giả lập hai tuần chơi: nhận quà, bỏ lỡ ngày, qua nửa đêm lúc đang chơi, chỉnh lùi đồng hồ, chơi lại chương | Đạt |
 | Bộ kiểm tra của Falcon IDE, Preview, và lượt chạy thử của IDE | Đạt, không có lỗi |
 | Tốc độ | Vẽ một khung hình mất khoảng 6–11 mili giây trên máy tính phát triển lúc IDE và trình duyệt cùng chạy, tuỳ chỗ đứng. Máy yếu tự giảm độ nét, bớt cỏ hoa và vẽ bóng thưa hơn |
-| Dung lượng bản build | 17,3 MB, khoảng 8,4 MB khi nén gzip (trước khi có các ca làm và đồ vật dựng lại: 10,4 MB và 5,0 MB) |
+
+**Chưa ai làm, ở mọi bản:**
+
+| Hạng mục | Kết quả |
+|---|---|
 | Người thật chơi liền mạch 12 chương | **Chưa làm** |
 | Điện thoại thật | **Chưa làm** |
 
 ## Việc còn lại
 
 1. Thử trên điện thoại thật: tốc độ, độ nóng máy, thao tác chạm, cả màn dọc lẫn màn ngang. Thành phố làm cảnh nặng hơn trước
-   (góc nặng nhất là vườn nhà mèo, khoảng 1,4 triệu tam giác một khung hình, tính cả bóng đổ), nên đây là việc cần làm trước nhất.
-2. Cho người thật chơi liền mạch 12 chương để chỉnh giá nhà, tiền thuê, tiền công mỗi ca, thời gian chờ và nhịp của lời thoại.
+   (góc nặng nhất là bến đoàn tàu nhỏ cạnh nông trại: khoảng 1,4 triệu tam giác một khung hình, tính cả bóng đổ), nên đây là việc cần làm trước nhất.
+2. Cho người thật chơi liền mạch 12 chương để chỉnh giá công trình, tiền công mỗi ca, thời gian chờ và nhịp của lời thoại.
 3. Làm tiếp các kịch bản còn lại trong `GAMEPLAY-SCENARIOS.md`: chuyến phà gặp mưa (06), chợ đêm (07), hai chiếc va li (08), bức ảnh trong cửa tiệm (10).
-4. Nghĩ hoạt động riêng cho phố cũ và các vùng ngoài (hái táo, câu cá ở hồ sen, hái oải hương). Hồ câu cá giờ cách nhà mèo khoảng 65 m,
+4. Thêm hoạt động ở nông trại, trên bốn khoảng đất đang để trống. Đây là việc dài hạn, làm từng hoạt động một; cách thêm: mục "Nông trại" trong `ARCHITECTURE.md`.
+5. Nghĩ hoạt động riêng cho phố cũ và các vùng ngoài (câu cá ở hồ sen, hái oải hương). Hồ câu cá cách nhà mèo khoảng 65 m,
    nên phố cũ cần thêm lý do để ghé.
-5. Dùng khay kéo của quầy trà cho quầy hoa và quầy bánh, nếu kiểu bày này được ưng.
-6. Chạy bước chuẩn bị nộp trong Falcon IDE, rồi bấm Submit.
+6. Dùng khay kéo của quầy trà cho quầy hoa và quầy bánh, nếu kiểu bày này được ưng.
+7. Chạy bước chuẩn bị nộp trong Falcon IDE, rồi bấm Submit.
 
 **Chưa có trong game:** quảng cáo, cửa hàng nạp tiền, mạng chơi, thông báo nhắc người chơi quay lại. Các phần này chỉ làm khi có yêu cầu.
 
 ## Lưu ý
 
 - "Ngày mới" tính theo đồng hồ trên máy người chơi, nên chỉnh đồng hồ tới trước sẽ nhận được quà sớm.
-- Chơi lại một chương thì những ngôi nhà xây trong chương đó biến mất, và tiền trở về như lúc bắt đầu chương.
+- Chơi lại một chương thì mọi thứ xây trong chương đó biến mất, và tiền trở về như lúc bắt đầu chương.
+- Save cũ và nông trại: luống đã mua có ngay ở nông trại, nhà đã xây trong thành phố vẫn còn. Nhưng công trình ở nông trại bắt đầu từ con số không, nên
+  ai đang ở chương 9 đến 12 phải xây đủ số công trình mà chương đó đòi.
+- Nhà mèo lớn thêm ở bên ngoài; căn phòng bên trong vẫn như cũ.
 - Save cũ: nhà đã xây trên những lô được dời thì dời theo lô. Đồ trang trí từng bày ở phố cũ vẫn ở đó; món nào vướng cảnh mới thì được cất đi và trả lại tiền.
 - Màn chào mừng, buổi sáng đầu tiên và nhiệm vụ khởi đầu chỉ mở với người chơi mới. Save cũ không thấy chúng; muốn xem lại thì mở game bằng một trình duyệt ẩn danh.
 - Ảnh, bó hoa và bánh lưu trong save trên máy người chơi (ảnh khoảng 35 KB), không gửi đi đâu.
@@ -280,6 +325,10 @@ Lần chạy gần nhất, ngày 26/12/2026: cả 116 bài đều đạt, chạy
 | Kiểm tra tài liệu còn đúng không | `npm run check:docs` |
 | Bản chơi thử trên web | https://lamdx22.github.io/LittlePawsTown/ (nhánh `gh-pages`, chỉ chứa bản build; có thể cũ hơn mã nguồn) |
 | Thêm, sửa gameplay và số liệu | `ARCHITECTURE.md` chỉ rõ từng file |
+| Công trình ở nông trại: giá, thời gian, cho gì | `src/modules/barnyard/data.ts` |
+| Các bước xây thêm cho nhà mèo | `src/modules/house/data.ts` |
+| Số luống, giá mỗi lần thêm luống, cây trồng | `src/modules/farm/data.ts` |
+| Nông trại: hàng rào, lối đi, chỗ dựng, đất trống | `src/core/farmland.ts` |
 | Giá nhà, tiền thuê, cấp thành phố | `src/modules/city/data.ts` |
 | Cửa hàng, các quầy, bếp, chỗ hàng xóm đi dạo | `src/core/hub.ts` |
 | Việc hằng ngày của hàng xóm và câu họ nói | `src/modules/routines/data.ts` |
@@ -288,6 +337,7 @@ Lần chạy gần nhất, ngày 26/12/2026: cả 116 bài đều đạt, chạy
 | Đoàn tàu nhỏ | `src/modules/toytrain/index.ts` |
 | Kịch bản, lời thoại, thư | `src/modules/story/data.ts` |
 | Màn chào mừng | `src/modules/welcome/` |
+| Các nhân vật để chọn, câu giới thiệu, màu quần áo | `src/modules/hero/data.ts` |
 | Nhiệm vụ khởi đầu của từng nghề, và phần thưởng | `src/modules/guide/missions.ts` |
 | Mẹo hướng dẫn | `src/modules/guide/data.ts` |
 | Quà và việc mỗi ngày | `src/modules/daily/data.ts`; lịch trong tuần ở `src/town/week.ts` |
@@ -296,7 +346,9 @@ Lần chạy gần nhất, ngày 26/12/2026: cả 116 bài đều đạt, chạy
 | Xe chạy ở đâu, bao nhiêu xe | `src/modules/traffic/data.ts`; luật đi đường ở `src/core/roads.ts` |
 | Buổi sáng đầu tiên, chuyến tàu bốn giờ | `src/modules/trade/`, `src/modules/reunion/` |
 | Đồ dùng trên quầy và trong các cảnh | `tools/art/build_shop.py`, `src/assets/shop.glb` |
-| Nhân vật | `tools/art/build_folk.py`, `src/assets/folk.glb` |
+| Hàng xóm và mèo | `tools/art/build_folk.py`, `src/assets/folk.glb` |
+| Năm nhân vật khác của người chơi | `tools/art/build_heroes.py`, `src/assets/heroes.glb` |
 | Thị trấn cũ và nhân vật cũ | `tools/art/build_town.py`, `src/assets/town.glb` |
 | Thành phố và phương tiện | `tools/art/build_city.py`, `src/assets/city.glb` |
+| Chuồng gà, chuồng bò, tháp nước, con vật ở nông trại, và nhà mèo khi lớn thêm | `tools/art/build_farm.py`, `src/assets/farm.glb` |
 | Giải thích mã nguồn | `README.md` |

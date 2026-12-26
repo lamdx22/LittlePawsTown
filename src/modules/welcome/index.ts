@@ -9,6 +9,7 @@ import { slice, touch } from '../../core/save';
 import { GARLAND, button, el, icon, root, tongues } from '../../core/ui';
 import { flyIn } from '../../core/view';
 import { Vector3 } from 'three';
+import { portrait } from '../../town/hero';
 import { chapter } from '../../town/progress';
 import { prologue } from '../../town/slots';
 import { stat } from '../../town/stats';
@@ -55,14 +56,14 @@ function begin(): void {
 function open(): void {
   t = 0;
   page = el('section', { class: 'welcome' }, logo(),
-    el('div', { class: 'card' }, icon('face_cat'), el('div', {}, el('h2', {}, HELLO), el('p', {}, TEXT)), button('Start', begin, 'main')), tongues(() => sfx('tap')));
+    el('div', { class: 'card' }, icon(portrait()), el('div', {}, el('h2', {}, HELLO), el('p', {}, TEXT)), button('Start', begin, 'main')), tongues(() => sfx('tap')));
   root.append(page);
   root.toggleAttribute('data-welcome', true);
   enterMode({
     id: 'welcome',
     still: true,
     press: begin,
-    button: () => ({ img: 'face_cat', text: 'Start' }),
+    button: () => ({ img: portrait(), text: 'Start' }),
     tick(dt) { t += dt; if (welcome.seen) begin(); else flyIn(1e6, eye()); },
     end() {
       const old = page;

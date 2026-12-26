@@ -19,6 +19,7 @@ import { guideModule } from './guide';
 import { kitchenModule } from './kitchen';
 import { mapModule } from './map';
 import { memoriesModule } from './memories';
+import { heroModule } from './hero';
 import { homeModule } from './home';
 import { houseModule } from './house';
 import { menuModule } from './menu';
@@ -41,6 +42,7 @@ import { worksModule } from './works';
 
 export const MODULES: GameModule[] = [
   welcomeModule,
+  heroModule,
   bagModule,
   chaptersModule,
   farmModule,

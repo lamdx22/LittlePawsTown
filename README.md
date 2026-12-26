@@ -1,5 +1,8 @@
 # Little Paws Town
 
+Chọn một trong sáu nhân vật (mèo, cún, thỏ, gấu trúc, gấu trúc đỏ, hamster) rồi về sống ở thị trấn của ông: làm nông trại riêng (trồng cây, nuôi gà, ong, bò, dựng chuồng trại và cối xay gió), bán hàng ở quầy, làm ca
+ở quầy trà, xe hoa, bàn bánh, kết thân với hàng xóm. 12 chương, chơi được cả màn dọc lẫn màn ngang. Tình hình hiện tại: [PROJECT-STATUS.md](PROJECT-STATUS.md).
+
 Game web của Falcon, khung chuẩn: Vite + TypeScript + `@falcongames/game-client-sdk`.
 
 ```bash
@@ -39,11 +42,17 @@ nén bằng `npm run art:pack-shop` thành `src/assets/shop.glb`.
 
 Căn phòng của mèo nằm ở `tools/art/build_room.py`; nén bằng `npm run art:pack-room` thành `src/assets/room.glb`.
 
+Nông trại (chuồng gà, chuồng bò, tháp nước, cổng, gà, bò, trứng, mật ong, táo, sữa…) và nhà mèo ở ba cỡ lớn hơn nằm ở `tools/art/build_farm.py`;
+nén bằng `npm run art:pack-farm` thành `src/assets/farm.glb`.
+
 Dàn nhân vật hiện tại (12 con vật, mắt và đuôi là phần rời để chớp mắt, vẫy đuôi) nằm ở `tools/art/build_folk.py`;
 nén bằng `npm run art:pack-folk` thành `src/assets/folk.glb`. Dàn nhân vật đầu tiên vẫn còn nguyên trong
 `build_town.py` và `town.glb`: mở game với `?folk=old` để xem lại.
 
+Năm nhân vật nữa để người chơi chọn (cún, thỏ cụp tai, gấu trúc, gấu trúc đỏ, hamster) nằm ở `tools/art/build_heroes.py`, dùng lại các hàm của `build_folk.py`;
+nén bằng `npm run art:pack-heroes` thành `src/assets/heroes.glb`.
+
 ## Code nằm ở đâu
 
-Mỗi gameplay (trồng trọt, quầy hàng, quầy trà, bó hoa, làm bánh, câu cá, xây thành phố, tàu hoả, cốt truyện, trang "Today"…) là một module riêng trong `src/modules/`, chạy trên phần chung `src/core/` và
-`src/town/`. Cách thêm, sửa, bỏ một phần: xem [ARCHITECTURE.md](ARCHITECTURE.md).
+Mỗi gameplay (trồng trọt, công trình nông trại, xây thêm nhà, quầy hàng, quầy trà, bó hoa, làm bánh, câu cá, tàu hoả, cốt truyện, trang "Today"…)
+là một module riêng trong `src/modules/`, chạy trên phần chung `src/core/` và `src/town/`. Cách thêm, sửa, bỏ một phần: xem [ARCHITECTURE.md](ARCHITECTURE.md).

@@ -23,6 +23,11 @@ const screen = (w, h) => async (t) => {
   }
   // a few words from above leave the pages along the side alone
   await p.use('toystop', 'Ring the bell'); await p.wait(0.4); ensure((await p.words('.toast')).length, 'no words were shown'); bad.push(...await clashes(p, ['.toast', '.side .tool', '.mini', '.act button']));
+  // a page with a picture of its own above it
+  await p.press('Menu'); await p.press('Your character', '.panel'); await p.wait(0.8);
+  for (const b of await clashes(p, ['.who > h1', '.who .card', '.stage .x'])) bad.push(`choosing a character: ${b}`);
+  for (const s of ['.faces button', '.dyes button', '.card .btn']) for (const b of await clashes(p, [`.who ${s}`])) bad.push(`choosing a character: ${b}`);
+  await p.press('Leave', '.who');
   same(bad, [], 'on the screen');
 };
 export default Object.fromEntries([[320, 568], [390, 844], [768, 1024], [568, 320], [844, 390], [1280, 720]].map(([w, h]) => [`${w} × ${h}`, screen(w, h)]));

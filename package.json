@@ -16,7 +16,8 @@
     "art:pack-city": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/city.raw.glb src/assets/city.glb --level medium",
     "art:pack-shop": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/shop.raw.glb src/assets/shop.glb --level medium",
     "art:pack-room": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/room.raw.glb src/assets/room.glb --level medium",
-    "art:pack-farm": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/farm.raw.glb src/assets/farm.glb --level medium"
+    "art:pack-farm": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/farm.raw.glb src/assets/farm.glb --level medium",
+    "art:pack-heroes": "npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/heroes.raw.glb src/assets/heroes.glb --level medium"
   },
   "dependencies": {
     "@falcongames/game-client-sdk": "^2.1.0",

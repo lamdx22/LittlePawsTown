@@ -1,4 +1,4 @@
-// Loads the models built by tools/art/build_town.py, build_city.py, build_shop.py, build_room.py and build_farm.py, and the animals of build_folk.py. Every model is plain geometry with
+// Loads the models built by tools/art/build_town.py, build_city.py, build_shop.py, build_room.py and build_farm.py, and the animals of build_folk.py and build_heroes.py. Every model is plain geometry with
 // painted vertex colours; the parts named "glow" (windows, lamps, embers) are kept apart so they can light up at dusk, and the parts named
 // "roof" and "wall" come in grey and take any colour (`Dye`).
 import * as THREE from 'three';
@@ -7,6 +7,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import cityUrl from '../assets/city.glb?url&inline';
 import farmUrl from '../assets/farm.glb?url&inline';
 import folkUrl from '../assets/folk.glb?url&inline';
+import heroesUrl from '../assets/heroes.glb?url&inline';
 import roomUrl from '../assets/room.glb?url&inline';
 import shopUrl from '../assets/shop.glb?url&inline';
 import townUrl from '../assets/town.glb?url&inline';
@@ -107,7 +108,7 @@ function toFloat(src: THREE.BufferGeometry, m: THREE.Matrix4, pivot: THREE.Vecto
 const FIRST_CAST = new URLSearchParams(location.search).get('folk') === 'old';
 
 export async function loadAssets(): Promise<void> {
-  await Promise.all([load(townUrl, models), load(cityUrl, models), load(shopUrl, models), load(roomUrl, models), load(farmUrl, models), load(folkUrl, newFolk)]);
+  await Promise.all([load(townUrl, models), load(cityUrl, models), load(shopUrl, models), load(roomUrl, models), load(farmUrl, models), load(folkUrl, newFolk), load(heroesUrl, newFolk)]);
   const old = new Set([...models.keys()].filter((k) => k.endsWith('_body')).map((k) => k.slice(0, -5)));
   for (const [key, m] of newFolk) {
     const name = key.slice(2);      // the second cast is named n_<animal>_<part>
@@ -220,7 +221,12 @@ function fur(kind: string): number {
   }
   return hue;
 }
-/** A part of an animal in other clothes: their colours move `turn` (0 to 1) around the wheel. */
+/** The colour a piece of clothing takes: `turn` (0 to 1) further around the wheel, and never as loud as a street sign. */
+export function recolour(c: THREE.Color, turn: number): THREE.Color {
+  const { h, s, l } = c.getHSL(hsl, THREE.LinearSRGBColorSpace);
+  return turn ? c.setHSL((h + turn) % 1, Math.min(s, 0.62), l, THREE.LinearSRGBColorSpace) : c;
+}
+/** A part of an animal in other clothes, `turn` as for `recolour`. */
 export function clothed(kind: string, part: string, turn: number): THREE.BufferGeometry | undefined {
   const geo = models.get(`${kind}_${part}`)?.paint;
   if (!geo || !turn) return geo;
@@ -229,9 +235,9 @@ export function clothed(kind: string, part: string, turn: number): THREE.BufferG
   if (!g) {
     const skin = fur(kind), c = new Uint8Array(geo.getAttribute('color').array);
     for (let i = 0; i < c.length / 4; i++) {
-      const { h, s, l } = read(c, i), off = Math.abs(((h - skin + 1.5) % 1) - 0.5);
+      const { h, s } = read(c, i), off = Math.abs(((h - skin + 1.5) % 1) - 0.5);
       if (s < 0.12 || off < 0.055) continue;
-      tint.setHSL((h + turn) % 1, s, l, THREE.LinearSRGBColorSpace);
+      recolour(tint, turn);
       c[i * 4] = tint.r * 255; c[i * 4 + 1] = tint.g * 255; c[i * 4 + 2] = tint.b * 255;
     }
     g = new THREE.BufferGeometry();

@@ -5,6 +5,7 @@ import { Actor } from '../core/actors';
 import type { Pose } from '../core/actors';
 import { sfx, unlock } from '../core/audio';
 import { flow } from '../core/flow';
+import { me } from '../core/player';
 import { Stage } from '../core/stage';
 import type { Frame } from '../core/stage';
 import { button, el, icon } from '../core/ui';
@@ -39,6 +40,12 @@ export class Play {
     const set = { on: this.stage.scene as THREE.Object3D, y: this.ground(x, z) }, a = new Actor(kind, x, z, size, turn, set);
     a.heading = a.g.rotation.y = heading;
     this.cast.push({ a, set, way: [], speed: 0, there: null, keeps: 'none', hop: null });
+    return a;
+  }
+  /** The player themselves, as whoever they chose to be. */
+  player(x: number, z: number, size = 1.02, heading = 0): Actor {
+    const a = this.actor(me.kind, x, z, size, 0, heading);
+    if (me.turn) a.become(me.kind, me.turn, false);
     return a;
   }
   private of(a: Actor): Player { return this.cast.find((p) => p.a === a)!; }

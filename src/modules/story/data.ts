@@ -26,8 +26,8 @@ export const STORY: Part[] = [
   {
     scenes: [
       { id: 'hello', lines: [
-        ['raccoon', 'So, this is your Grandpa\'s house. His farm is just behind Daisy Green, and it has been asleep since he moved to the sea, three autumns ago.'],
-        ['bunny', 'He left a tin of carrot seeds with a note on it: "For when the kitten comes." That is you!'],
+        ['raccoon', 'So, all of this is yours now: your Grandpa\'s house, and the farm behind Daisy Green. It has been asleep since he moved to the sea, three autumns ago.'],
+        ['bunny', 'He left a tin of carrot seeds with a note on it: "For when the little one comes." That is you!'],
         ['bunny', 'I will show you the first steps, or my name is not Mochi. Take your time, nobody here is in a hurry.'],
       ] },
       { id: 'carrot', when: ['harvest', 1], lines: [['bunny', 'A carrot! The first one from this farm in three years. Smell it before you sell it.']] },
@@ -175,7 +175,7 @@ export const STORY: Part[] = [
       ] },
       { id: 'home', when: ['sold', 6], lines: [
         ['dog', 'The ferry is in! And look who is first down the plank. One small bag, and it is full of empty jam jars.'],
-        ['grandpa', 'So that is my kitten, behind my counter. Go on, go on! Do not let an old cat hold up the queue.'],
+        ['grandpa', 'So that is my little one, behind my counter. Go on, go on! Do not let an old cat hold up the queue.'],
         ['grandpa', 'I thought a fair is over when somebody leaves. It was only waiting for somebody to come.'],
       ] },
     ],
@@ -190,7 +190,7 @@ export const STORY: Part[] = [
       { id: 'stay', lines: [
         ['pig', 'The fair is over, and nobody went home. There is a family of mice asleep in my flour bin.'],
         ['bear', 'Forty breakfasts this morning! I sold my last egg to somebody who had asked for bread.'],
-        ['grandpa', 'We had a barn once, and a mill that one could see from the sea. The pegs are still in the ground. Go and have a look, kitten.'],
+        ['grandpa', 'We had a barn once, and a mill that one could see from the sea. The pegs are still in the ground. Go and have a look, little one.'],
       ] },
       { id: 'roof', when: ['started', 1], lines: [['fox', 'My cousin builds it for you. Bring him something you cooked, and it is done at once. That is not magic, that is carpenters.']] },
       { id: 'ducks', when: ['rides', 1], lines: [['dog', 'So you took the train. I have rowed for twenty years, and nobody ever put ducklings in MY boat.']] },
@@ -242,7 +242,7 @@ export const STORY: Part[] = [
         ['marigold', 'It was too quiet where I was. And I thought: in a whole city, somebody must have use for a chair.'],
       ] },
     ],
-    end: ['grandpa', 'One sleepy farm, kitten. That was all I left you, and look at it now. Come, sit down with us. We have enough chairs.'],
+    end: ['grandpa', 'One sleepy farm, little one. That was all I left you, and look at it now. Come, sit down with us. We have enough chairs.'],
     letter: {
       title: 'The shortest letter', coins: 100, by: 'marigold',
       text: ['I am on the noon train.', 'P.S. He has to carry the chairs.'],

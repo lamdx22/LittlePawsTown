@@ -4,10 +4,10 @@ import { ensure } from '../player.mjs';
 
 export const alone = true;
 /** What must not be exceeded. The time depends on the computer and on what else it does, so only a comparison (--base) judges it. */
-const MOST = { triangles: 1.9e6, megabytes: 18 };
+const MOST = { triangles: 1.9e6, megabytes: 21 };
 /** This much slower than the earlier commit is a failure. Whichever is measured second comes out up to 1 ms slower: when it is close, swap the two in the check below and look again. */
 const SLOWER = { times: 1.25, ms: 1.5 };
-const PLACES = ['bed0', 'stall', 'wish', 'toystop', 'station_market', 'station_blossom', 'station_harbour', 'station_maple', 'balloon1', 'balloon5', 'balloon6', 'fish'];
+const PLACES = ['bed0', 'indoors', 'stall', 'wish', 'toystop', 'station_market', 'station_blossom', 'station_harbour', 'station_maple', 'balloon1', 'balloon5', 'balloon6', 'fish'];
 
 async function measure(t, page) {
   const p = await t.open({
@@ -24,6 +24,8 @@ async function measure(t, page) {
     }],
   });
   await p.wait(3);
+  // the most there can be to draw: everything on the farm is built (commits before the farm have none)
+  if (await p.evaluate(() => !!__paws.save.works)) { await p.stands({ coop: 2, hives: 2, orchard: 1, tower: 1, barn: 2, greenhouse: 1, windmill: 1, house: 3 }); await p.evaluate(() => { __paws.save.upgrades.beds = 7; }); await p.wait(2.4); }
   const r = {};
   for (const key of PLACES) {
     await p.near(key); await p.wait(0.9);

@@ -828,4 +828,5 @@ def run():
     return {"tris": tris, "bytes": os.path.getsize(OUT)}
 
 
-result = run()
+if globals().get("LPT_RUN", True):  # build_heroes.py borrows what is above without rebuilding the folk
+    result = run()

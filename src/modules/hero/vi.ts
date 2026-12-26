@@ -1,0 +1,21 @@
+// What this part of the game says, in Vietnamese. "Ngôn ngữ" in ARCHITECTURE.md tells how.
+export const vi = {
+  'Who are you?': 'Bạn là ai?',
+  'Characters': 'Nhân vật',
+  'Colour of the clothes': 'Màu quần áo',
+  'Clothes {0}': 'Bộ đồ {0}',
+  'That is me!': 'Là mình đây!',
+  'Your character': 'Nhân vật của bạn',
+  'Kitten': 'Mèo con',
+  'Always lands on all four paws. Nearly always.': 'Lúc nào cũng tiếp đất bằng cả bốn chân. Gần như lúc nào cũng thế.',
+  'Puppy': 'Cún con',
+  'Has said hello to everybody already. Twice.': 'Đã chào hết mọi người rồi. Hai lần.',
+  'Bunny': 'Thỏ con',
+  'Long ears, short naps, and a bow for every day.': 'Tai dài, ngủ ngắn, và ngày nào cũng có nơ.',
+  'Panda': 'Gấu trúc',
+  'Never in a hurry. The bamboo is not running away.': 'Chẳng bao giờ vội. Tre có chạy đi đâu mà.',
+  'Red panda': 'Gấu trúc đỏ',
+  'Found the hat under an oak. It fits!': 'Nhặt được cái mũ dưới gốc sồi. Đội vừa in!',
+  'Hamster': 'Chuột hamster',
+  'Small paws, full cheeks, big plans.': 'Tay nhỏ, má đầy, kế hoạch lớn.',
+};
