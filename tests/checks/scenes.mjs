@@ -8,7 +8,7 @@ const morning = (i, start, career, play, size, after) => async (t) => {
   await p.until(() => document.querySelector('.scene-foot'), 15); await p.listen('.trades'); await p.wait(0.3);
   await p.locator('.trades .answer').nth((i + 1) % 4).evaluate((b) => b.click()); await p.wait(0.4); await p.locator('.trades .answer').nth(i).evaluate((b) => b.click()); await p.wait(0.8);
   await p.press(start); await play(p); await p.listen('.prize-trade'); await p.wait(0.4);
-  same((await p.save('trade')).career, career, 'trade'); await p.press(career === 'tea' ? 'To the square' : 'To the garden'); await p.wait(2.6); await after?.(p);
+  same((await p.save('trade')).career, career, 'trade'); await p.press(/tea|baker/.test(career) ? 'To the square' : 'To the garden'); await p.wait(2.6); await after?.(p);
   // it comes only once
   await p.reload(); await p.ready(true); await p.wait(4); same(await p.evaluate(() => !!document.querySelector('.scene-foot')), false, 'the morning comes again');
 };
@@ -30,6 +30,11 @@ const hired = async (p) => {
   const s = await p.save(); same([s.bag.items.seed_strawberry, s.farm.beds.filter(Boolean).length], [3, 0], 'strawberry seeds, and beds that are sown');
   ensure((await p.words('.goals')).join().includes('Serve tea to guests'), `the goals are ${await p.words('.goals')}`);
   ensure(await p.evaluate(() => { const a = __paws.acts().find((q) => q.key === 'teastand'); return a && !a.off && a.text === 'Serve tea'; }), 'the tea stand is closed');
+};
+/** Truffle's helper finds the cake table and the stove open on the first day, and can buy what a carrot cake needs. */
+const helping = async (p) => {
+  same((await p.save('bag')).items.cake, 1, 'half cakes'); ensure((await p.words('.goals')).join().includes('Bake cakes for guests'), `the goals are ${await p.words('.goals')}`);
+  same(await p.evaluate(() => ['caketable', 'stove'].map((k) => { const a = __paws.acts().find((q) => q.key === k); return a.off ? 'closed' : a.text; })), ['Bake a cake', 'Cook'], 'at the table and at the stove');
 };
 /** What a new player meets: the welcome, the letter, and the garden at once. */
 const welcomed = (size) => async (t) => {
@@ -87,7 +92,7 @@ export default {
   'the first morning as a farmer': morning(0, 'Start as a farmer', 'farmer', water, TALL, sprouting),
   'the first morning as a tea maker': morning(1, 'Start as a tea maker', 'tea', pour, TALL, hired),
   'the first morning as a tea maker, sideways': morning(1, 'Start as a tea maker', 'tea', pourByHand, WIDE, hired),
-  'the first morning as a baker': morning(2, 'Start as a baker', 'baker', ice, WIDE),
+  'the first morning as a baker': morning(2, 'Start as a baker', 'baker', ice, WIDE, helping),
   'the first morning as an angler': morning(3, 'Start as an angler', 'angler', angle, TALL),
   'the first morning as an angler, sideways': morning(3, 'Start as an angler', 'angler', angle, WIDE),
   'the four o\'clock train, waiting at the station with own presents': reunion(0, true, TALL),

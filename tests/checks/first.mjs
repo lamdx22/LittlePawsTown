@@ -40,6 +40,20 @@ export default {
     await p.press('Today', '.tools'); await p.wait(0.4); await p.press('Open today\'s gift', '.panel'); await p.wait(0.4); await p.shut();
     await p.until(() => __paws.save.guide.settled, 9); same((await p.save('guide')).won.length, 9, 'prizes');
   },
+  'a baker does all of them, from the first cake to the first sale': async (t) => {
+    const p = await t.open({ level: 1, role: 'baker', off: ['story'], size: [844, 390], scale: 1, touch: true });
+    await asks(p, 'Take a few steps'); await p.keyboard.down('ArrowRight'); await p.wait(1); await p.keyboard.up('ArrowRight');
+    await asks(p, 'Bake two cakes'); await enter(p, 'cake'); same(await serve(p, 'cake'), 2, 'guests of the first shift'); await p.press('Back to town');
+    await asks(p, 'Say hello to a neighbour'); await p.talk('bunny', 'Talk'); await p.wait(0.3); await p.shut();
+    await asks(p, 'Plant three beds'); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Plant'); await asks(p, 'Water them'); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Water');
+    // paid for with what the two cakes brought in
+    await asks(p, 'Buy sugar and wheat'); await p.buy('Sugar', 1); await p.buy('Wheat', 1);
+    await asks(p, 'Harvest two beds'); await p.evaluate(() => { for (const b of __paws.save.farm.beds) if (b) b.t += 60; }); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Harvest');
+    await asks(p, 'Bake a carrot cake'); await p.cook('Carrot cake'); ensure((await p.save('bag')).items.cake >= 2, 'a baker gets one portion more');
+    await p.won(); await p.next(); await asks(p, 'Sell a piece of cake'); await p.sell(); await p.until(() => __paws.save.stats.sold_cooked, 60); await asks(p, 'Open today\'s gift');
+    await p.press('Today', '.tools'); await p.wait(0.4); await p.press('Open today\'s gift', '.panel'); await p.wait(0.4); await p.shut();
+    await p.until(() => __paws.save.guide.settled, 9); same((await p.save('guide')).won.length, 10, 'prizes');
+  },
   'whoever knows it all can say so': async (t) => {
     const p = await t.open({ level: 1, off: ['story'], size: [844, 390], scale: 1, touch: true }); await asks(p, 'Take a few steps');
     await p.evaluate(() => document.querySelector('.strip .words').click()); await p.press('I know all this', '.panel'); await p.wait(0.8);

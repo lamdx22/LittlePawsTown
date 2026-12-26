@@ -3,7 +3,7 @@ import type { Step } from './data';
 import { did } from './data';
 
 /** `of`: a counter (town/stats.ts), and how often. `prize`: 'coins' or something for the basket, and how much of it. */
-export interface Mission extends Step { name: string; of: [string, number]; prize: [string, number] }
+export interface Mission extends Step { name: string; of: [string, number]; prize: [string, number]; /** another place it depends on, like `at` */ needs?: string }
 
 /** What everybody learns, whatever they do. */
 const walk: Mission = { id: 'walk', in: 0, who: 'bunny', img: 'face_bunny', name: 'Take a few steps', of: ['strolled', 1], prize: ['coins', 2], text: 'Drag anywhere to walk, or tap the spot you want to go to. Try it!', done: did('strolled') };
@@ -33,6 +33,18 @@ export const MISSIONS: Record<string, Mission[]> = {
     { id: 'usual', in: 0, who: 'sheep', img: 'teabook', at: 'teastand', name: 'Serve three more', of: ['served_tea', 6], prize: ['coins', 10], text: 'Mochi is back, and all she says is “the usual”. Do you remember what it was? If not, have a look in the book. Your garden grows meanwhile.', done: did('served_tea:6') },
     { id: 'harvest', in: 0, who: 'bunny', img: 'carrot', at: 'farm', name: 'Harvest three beds', of: ['harvest', 3], prize: ['coins', 5], text: 'The garden was busy while you were pouring. When something is big and wobbles, press Harvest. Then plant again!', done: did('harvest:3') },
     { id: 'sell', in: 0, who: 'bear', img: 'up_stall', at: 'stall', name: 'Sell three carrots', of: ['sold', 3], prize: ['coins', 10], text: 'Your Grandpa\'s stall is yours, too. Press Your stall and tap the carrots to lay them on a tray. Neighbours come by on their own.', done: did('sold:3') },
+    gift,
+  ],
+  baker: [
+    walk,
+    { id: 'cakes', in: 0, who: 'pig', img: 'cake_party', at: 'caketable', name: 'Bake two cakes', of: ['served_cake', 2], prize: ['coins', 5], text: 'My cake table is beside the kitchen, across the square. Press Bake a cake: stir, wait for the oven, and put on what they wished for.', done: did('served_cake:2') },
+    { ...hello, text: 'Flour in your whiskers already! Go and show it to somebody: walk up to them and press Talk.', who: 'pig' },
+    { ...plant, text: 'A carrot cake needs carrots! Stand at an empty bed and press Plant. Keep holding, and you do one after the other.' },
+    water,
+    { id: 'flour', in: 0, who: 'bear', img: 'sugar', at: 'shop', needs: 'kitchen', name: 'Buy sugar and wheat', of: ['got_flour', 1], prize: ['coins', 5], text: 'Baking today? I have sugar and wheat, one of each will do. Stand next to me and press Store.', done: did('got_flour', 'cooked') },
+    { id: 'harvest', in: 0, who: 'bunny', img: 'carrot', at: 'farm', name: 'Harvest two beds', of: ['harvest', 2], prize: ['seed_carrot', 2], text: 'The carrots grew while you were shopping. When one is big and wobbles, press Harvest. Then plant again!', done: did('harvest:2') },
+    { id: 'bake', in: 0, who: 'pig', img: 'cake', at: 'kitchen', name: 'Bake a carrot cake', of: ['cooked_cake', 1], prize: ['coins', 10], text: 'Two carrots, one wheat, one sugar. Press Cook at my stove, and tap when the spoon is over the green. Good stirring makes more pieces.', done: did('cooked_cake', 'cooked:2') },
+    { id: 'sell', in: 0, who: 'bear', img: 'up_stall', at: 'stall', needs: 'kitchen', name: 'Sell a piece of cake', of: ['sold_cooked', 1], prize: ['coins', 10], text: 'Your Grandpa\'s stall is yours, too. Press Your stall and tap the cake to lay it on a tray. Somebody will follow the smell.', done: did('sold_cooked') },
     gift,
   ],
 };

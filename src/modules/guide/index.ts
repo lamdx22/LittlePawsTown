@@ -32,7 +32,7 @@ const isPast = (s: Step): boolean => guide.past.includes(s.id) || chapter() > s.
 const fits = (s: Step): boolean => s.in <= chapter() && (!s.at || !!place(s.at));
 function wave(s: Step): void { guide.past.push(s.id); touch(); }
 
-const missions = (): Mission[] => (MISSIONS[role.id] ?? Object.values(MISSIONS)[0]).filter((m) => !m.at || place(m.at));
+const missions = (): Mission[] => (MISSIONS[role.id] ?? Object.values(MISSIONS)[0]).filter((m) => (!m.at || place(m.at)) && (!m.needs || place(m.needs)));
 const isMission = (s: Step): s is Mission => 'prize' in s;
 /** What has just been done, while everybody is glad about it, and how long that takes. */
 let glad: Mission | null = null, joy = 0;
@@ -205,6 +205,7 @@ export const guideModule: GameModule = {
       if (walked > 2.2) count('strolled');
     }
     if (!stat('got_sugar') && has('sugar')) count('got_sugar');
+    if (!stat('got_flour') && has('sugar') && has('wheat')) count('got_flour');
     if ((look -= dt) <= 0) { look = 0.2; update(); layTrail(lead.at); }
     drawTrail();
   },

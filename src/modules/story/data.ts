@@ -18,7 +18,7 @@ export interface Part {
   /** what Jasper puts in the mailbox during the chapter, and the coins under the seal */
   letter: { title: string; text: string[]; coins: number; /** Grandpa when left out */ by?: 'marigold' };
   /** told differently to whoever has this trade (town/role.ts); scenes with the same id take each other's place */
-  as?: Record<string, Pick<Part, 'scenes' | 'end'>>;
+  as?: Record<string, Partial<Pick<Part, 'scenes' | 'end'>>>;
 }
 
 /** One part for every chapter in modules/chapters/data.ts, in the same order. */
@@ -52,6 +52,20 @@ export const STORY: Part[] = [
         ],
         end: ['sheep', 'Two aprons, and nobody on the hook. All day long people asked me whose paws those are.'],
       },
+      baker: {
+        scenes: [
+          { id: 'hello', lines: [
+            ['raccoon', 'So, this is your Grandpa\'s place: a house, a garden, and a stall by the square. It has all been asleep since he moved to the sea, three autumns ago.'],
+            ['pig', 'I am Truffle, and this is flour, not snow. Your Grandpa used to lick all my spoons. I hear that it runs in the family.'],
+            ['pig', 'My cake table is beside the kitchen, across the square. Somebody always has something to celebrate. Come over, and roll up your sleeves!'],
+          ] },
+          { id: 'cakes', when: ['served_cake', 2], lines: [['pig', 'Two cakes, and not one of them on the floor! That is better than my own first day. Do not ask me about my own first day.']] },
+          { id: 'oven', when: ['cooked', 1], lines: [['bunny', 'Carrots in a cake? I have eaten carrots all my life, and nobody ever told me about cake!']] },
+          { id: 'carrot', when: ['harvest', 1], lines: [['bunny', 'A carrot! The first one from this garden in three years. Smell it before you bake it.']] },
+          { id: 'coin', when: ['sold', 1], lines: [['bear', 'Was that a coin on Grandpa\'s old counter? I know that sound. I had missed it.']] },
+        ],
+        end: ['pig', 'Three years I baked alone. Today I had to ask for my own whisk back. I did not mind at all.'],
+      },
     },
   },
   {
@@ -76,6 +90,17 @@ export const STORY: Part[] = [
       ] },
       { id: 'smell', when: ['cooked', 1], lines: [['bunny', 'Is that yours? I could smell it from my window. So could the bees.']] },
     ],
+    as: {
+      baker: {
+        scenes: [
+          { id: 'stove', lines: [
+            ['pig', 'You know this stove by now. But did you know what it was for? Your Grandpa and I cooked for the Harvest Fair on it, every single year.'],
+            ['pig', 'There has been no fair since he left. No stall, no fair, they said. But a pot of jam needs nobody\'s permission.'],
+          ] },
+          { id: 'smell', when: ['cooked', 1], lines: [['bunny', 'Is that yours? I could smell it from my window. So could the bees.']] },
+        ],
+      },
+    },
     end: ['pig', 'Three people asked me today if there will be a fair again. I stirred and said nothing. Loudly.'],
     letter: {
       title: 'About jam', coins: 20,

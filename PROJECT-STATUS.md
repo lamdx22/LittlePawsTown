@@ -14,11 +14,13 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Vai người pha trà** (đợt mới nhất)
-- Một cách bắt đầu khác: Clover mang ấm tới cổng, người chơi rót trà rồi rót sữa tới vạch, đẩy ly sang và nhận tấm tạp dề thứ hai.
-- Quầy trà mở ngay từ chương 1 cho vai này. Chương 1 có tên, mục tiêu, lời thoại và chín nhiệm vụ khởi đầu riêng: hai ca pha trà, xen với trồng
-  vườn, chào hàng xóm và bán hàng ở quầy. Lợi thế: khách ở mọi quầy để lại tiền tip nhiều gấp rưỡi.
-- Người chơi mới vẫn bắt đầu bằng vai nông dân. Để thử vai pha trà, mở cửa sổ ẩn danh và thêm `?role=tea` vào cuối địa chỉ game.
+**Vai người pha trà và vai thợ bánh** (đợt mới nhất)
+- Người chơi mới vẫn bắt đầu bằng vai nông dân. Để thử hai vai này, mở cửa sổ ẩn danh và thêm `?role=tea` hoặc `?role=baker` vào cuối địa chỉ game.
+- Mỗi vai có buổi sáng đầu tiên, tên chương 1, mục tiêu, lời thoại và danh sách nhiệm vụ khởi đầu riêng. Quầy của vai đó mở ngay từ chương 1.
+- **Pha trà**: Clover mang ấm tới cổng, người chơi rót trà rồi rót sữa tới vạch, đẩy ly sang và nhận tấm tạp dề thứ hai.
+  Chín nhiệm vụ: hai ca pha trà, xen với trồng vườn, chào hàng xóm và bán hàng. Lợi thế: khách ở mọi quầy để lại tiền tip nhiều gấp rưỡi.
+- **Thợ bánh**: phết kem lên bánh mẫu của Truffle, rồi làm hai chiếc bánh cho khách ở bàn bánh. Sau đó là một vòng làm bánh trọn vẹn: trồng cà rốt,
+  mua đường và lúa mì, nướng bánh cà rốt ở bếp Truffle, bày bán ở quầy. Mười nhiệm vụ. Lợi thế: mỗi mẻ nấu thêm một phần.
 - Trong cửa hàng Bruno (từ chương 4), "Tea maker" là nghề thứ tư có thể đổi sang.
 
 **Màn chào mừng, nhiệm vụ khởi đầu, và khuôn viên nhà mèo được lấp đầy**
@@ -191,13 +193,13 @@ Game chưa nộp duyệt trên Falcon.
 
 ## Kết quả kiểm tra
 
-Lần chạy gần nhất, ngày 26/12/2026: cả 105 bài đều đạt, chạy thành hai lượt, tổng cộng khoảng 10 phút (`npm test`). Bài đi tàu nhỏ có một lần phải chạy lại mới đạt vì máy bận. Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
+Lần chạy gần nhất, ngày 26/12/2026: cả 109 bài đều đạt ngay lần đầu, chạy thành hai lượt, tổng cộng khoảng 11 phút (`npm test`). Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, trên nhiều cỡ màn hình hơn.
 
 | Hạng mục | Kết quả |
 |---|---|
 | 12 chương, máy tự chơi (tăng tốc cây lớn, thêm tiền và nguyên liệu) | Đạt, thắng được cả 12 |
 | Buổi sáng đầu tiên: ba nghề đầu, bấm nút và kéo tay, bỏ ngang, tải lại giữa chừng, trên 5 cỡ màn hình | Đạt |
-| Vai người pha trà: buổi sáng đầu tiên bằng nút và bằng tay, chín nhiệm vụ, tới lúc thắng chương 1 | Đạt, màn dọc và màn ngang |
+| Vai pha trà và vai thợ bánh: buổi sáng đầu tiên, mọi nhiệm vụ khởi đầu, tới lúc thắng chương 1 | Đạt |
 | Ca trà, hoa, bánh: ca đầu và ca ở cấp 20, bỏ dở rồi quay lại, tải lại trang giữa ca | Đạt, màn dọc và màn ngang |
 | Chuyến tàu bốn giờ: cả hai cách, có và không có quà tự làm | Đạt ở 4 cỡ màn hình |
 | Nấu ăn, câu cá, nâng cấp, chọn nghề, trang trí, giao đơn, tặng quà | Đạt |

@@ -19,8 +19,7 @@ import { CAKE, ICINGS, ICING_IDS, TOPPINGS, TOPPING_IDS, TOWN_TIME, TRAIN_TIME, 
 import type { Cake, CakeParts, IcingId, ToppingId } from '../../town/made';
 import { NPCS } from '../../town/people';
 import type { NpcId } from '../../town/people';
-import { chapter } from '../../town/progress';
-import { finishShift, newSums, paid, shifts, skill, tip, wage, worked } from '../../town/shifts';
+import { finishShift, isOpen, newSums, paid, shifts, skill, tip, wage, worked } from '../../town/shifts';
 import type { Shift, Sums } from '../../town/shifts';
 import { SPOT, Shop, faceOf, guestOf, need, someGuests } from '../../town/shop';
 import type { Guest } from '../../town/shop';
@@ -30,7 +29,6 @@ import { BAKE, CAKES, CLOCK, CLOCK_THANKS, FIRST, MOST, ORDERS, STIR } from './d
 import type { CakeOrder } from './data';
 
 const ID = 'cake';
-const OPENS = 2;
 type Step = 'stir' | 'bake' | 'dress';
 interface Job { guest: Guest; what: string; step: Step; /** taps so far, and those over the green */ taps: number; good: number; mark: ToppingId | ''; c: Cake; tries: number }
 const cake = slice(ID, () => ({ shift: null as { jobs: Job[]; at: number; sums: Sums; learned: { img: string; name: string; text: string }[] } | null, last: '' }), { keep: true });
@@ -437,7 +435,7 @@ function drawTicket(): void {
 
 const TABLE = new THREE.Vector3(HUB.caketable.x, 0, HUB.caketable.z);
 export const cakeShift: Shift = {
-  id: ID, name: 'Bake a cake', host: 'pig', img: 'cake_party', from: OPENS,
+  id: ID, name: 'Bake a cake', host: 'pig', img: 'cake_party', from: 2, trade: 'baker',
   titles: ['Apprentice', 'Baker', 'Cake expert', 'Cake master'],
   unlocks: [...ICING_IDS.filter((k) => ICINGS[k].from > 1).map((k) => ({ level: ICINGS[k].from, text: `${ICINGS[k].name} cream`, img: 'cake_party' })), ...TOPPING_IDS.filter((t) => TOPPINGS[t].from > 1).map((t) => ({ level: TOPPINGS[t].from, text: TOPPINGS[t].name, img: `tp_${t}` }))],
   news() {
@@ -463,5 +461,5 @@ export const cakeModule: GameModule = {
     setObstacles('caketable', [{ x: TABLE.x, z: TABLE.z, r: 0.72 }]);
     shifts.add(cakeShift, 3);
   },
-  acts: () => [{ key: 'caketable', at: TABLE, r: 1.6, img: 'cake_party', text: chapter() >= OPENS ? 'Bake a cake' : 'Opens in chapter 3', off: chapter() < OPENS, body: [1.6, 0.8], run: () => { if (chapter() >= OPENS) openFromHud(open); } }],
+  acts: () => [{ key: 'caketable', at: TABLE, r: 1.6, img: 'cake_party', text: isOpen(cakeShift) ? 'Bake a cake' : `Opens in chapter ${cakeShift.from + 1}`, off: !isOpen(cakeShift), body: [1.6, 0.8], run: () => { if (isOpen(cakeShift)) openFromHud(open); } }],
 };

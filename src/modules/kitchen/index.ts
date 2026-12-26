@@ -13,13 +13,15 @@ import { row } from '../../town/cells';
 import { ITEMS } from '../../town/items';
 import type { ItemId } from '../../town/items';
 import { chapter } from '../../town/progress';
+import { role } from '../../town/role';
 import { makes, storeGoods } from '../../town/slots';
 import { count } from '../../town/stats';
-import { OPENS, RECIPES } from './data';
+import { HELPER, OPENS, RECIPES } from './data';
 import type { Recipe } from './data';
 import { stirPot } from './stir';
 
-const isOpen = (): boolean => chapter() >= OPENS;
+const helps = (): boolean => role.id === HELPER;
+const isOpen = (): boolean => chapter() >= OPENS || helps();
 const parts = (r: Recipe): [ItemId, number][] => Object.entries(r.need) as [ItemId, number][];
 const hasAll = (r: Recipe): boolean => parts(r).every(([i, n]) => has(i) >= n);
 
@@ -44,7 +46,7 @@ function cook(r: Recipe): void {
 const needs = (r: Recipe): HTMLElement => el('span', { class: 'needs' }, ...parts(r).map(([i, n]) => el('span', { class: has(i) < n ? 'less' : '', title: ITEMS[i].name }, icon(i), has(i) < n ? `${has(i)}/${n}` : `${n}`)));
 function openKitchen(): void {
   openPanel('Truffle\'s stove', (b) => {
-    const list = RECIPES.filter((r) => r.from <= chapter()).sort((x, y) => Number(hasAll(y)) - Number(hasAll(x)));
+    const list = RECIPES.filter((r) => r.from <= chapter() || (r.known && helps())).sort((x, y) => Number(hasAll(y)) - Number(hasAll(x)));
     b.append(el('div', { class: 'list' }, ...list.map((r) => {
       const e = row(r.out, ITEMS[r.out].name, needs(r), button('Cook', () => { closePanel(); cook(r); }, '', !hasAll(r)));
       if (!hasAll(r)) e.classList.add('later');

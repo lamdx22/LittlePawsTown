@@ -22,7 +22,7 @@ export interface Trade {
 const TABLE = {
   farmer: { name: 'Farmer', text: 'Crops grow a third faster', icon: 'carrot', job: 'Water three beds', out: 'To the garden', changes: { growth: (v) => v * 1.34 } },
   tea: { name: 'Tea maker', text: 'Guests at every counter tip half as much again', icon: 'cup_milk', job: 'Pour a milk tea', out: 'To the square', needs: 'teastand', changes: { tips: (v) => v * 1.5 } },
-  baker: { name: 'Baker', text: 'One extra portion from every pot', icon: 'cake', job: 'Put cream on a cake', out: 'To the garden', changes: { portions: (v) => v + 1 } },
+  baker: { name: 'Baker', text: 'One extra portion from every pot', icon: 'cake', job: 'Put cream on a cake', out: 'To the square', changes: { portions: (v) => v + 1 } },
   angler: {
     name: 'Angler', text: 'Fish bite sooner and sell for 40% more', icon: 'trout', job: 'Catch one from the brook', out: 'To the garden',
     changes: { biteWait: (v) => v * 0.6, reelEase: (v) => v * 1.25, price: (v, item) => (ITEMS[item as ItemId].kind === 'fish' ? v * 1.4 : v) },

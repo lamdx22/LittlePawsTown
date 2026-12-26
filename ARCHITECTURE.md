@@ -181,13 +181,13 @@ Module `trade` ghi nghề của người chơi vào `role.id` (`town/role.ts`); 
 |---|---|
 | Tên, lợi thế, quà buổi sáng, câu nói, nút đi tiếp | `TABLE`, `GIFTS`, `HANDOVER`, `SAYS`, `REMEMBER` trong `trade/data.ts` |
 | Màn làm thử | một hàm trong `trade/morning.ts` |
-| Quầy mở ngay từ ngày đầu | `trade: '<nghề>'` trong `Shift` của module có quầy đó |
-| Mục tiêu và tên chương 1 | `as: { <nghề>: … }` của chương đó trong `chapters/data.ts` |
-| Lời thoại chương 1 | `as: { <nghề>: … }` của phần đó trong `story/data.ts` |
+| Quầy mở ngay từ ngày đầu | `trade: '<nghề>'` trong `Shift` của module có quầy đó; bếp của Truffle thì là `HELPER` và `known` trong `kitchen/data.ts` |
+| Tên, lời dẫn, mục tiêu của một chương | `as: { <nghề>: … }` của chương đó trong `chapters/data.ts` |
+| Lời thoại của một chương | `as: { <nghề>: … }` của phần đó trong `story/data.ts` |
 | Nhiệm vụ khởi đầu | một danh sách trong `MISSIONS`, `guide/missions.ts` |
 
 Phần nào không khai thì dùng bản chung. Người chơi mới hiện luôn bắt đầu bằng nghề nông dân. Muốn thử nghề khác thì mở một ván mới (cửa sổ
-ẩn danh) với `?role=tea` ở cuối địa chỉ; `?role=choose` cho hiện các lá bài để chọn. Muốn mọi người chơi mới đều được chọn thì cho `START` trong
+ẩn danh) với `?role=tea` hoặc `?role=baker` ở cuối địa chỉ; `?role=choose` cho hiện các lá bài để chọn. Muốn mọi người chơi mới đều được chọn thì cho `START` trong
 `trade/data.ts` mặc định là `null`.
 
 ### Giao diện của module

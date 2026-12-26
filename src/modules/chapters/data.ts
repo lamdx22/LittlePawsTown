@@ -21,7 +21,7 @@ export interface Chapter {
   /** this many times as many customers */
   crowd?: number;
   /** asked for and told differently, for whoever has this trade (town/role.ts) */
-  as?: Record<string, Pick<Chapter, 'title' | 'intro' | 'goals'>>;
+  as?: Record<string, Partial<Pick<Chapter, 'title' | 'intro' | 'goals'>>>;
 }
 export const CHAPTERS: Chapter[] = [
   {
@@ -37,6 +37,13 @@ export const CHAPTERS: Chapter[] = [
         goals: [
           { stat: 'served_tea', n: 6, text: 'Serve tea to guests', at: 'teastand' },
           { stat: 'harvest', n: 3, text: 'Harvest from your garden', at: 'farm' },
+        ],
+      },
+      baker: {
+        title: 'Cream and crumbs', intro: 'Truffle\'s table is waiting. Somebody has something to celebrate today.',
+        goals: [
+          { stat: 'served_cake', n: 2, text: 'Bake cakes for guests', at: 'caketable' },
+          { stat: 'cooked', n: 2, text: 'Bake at Truffle\'s stove', at: 'kitchen' },
         ],
       },
     },
@@ -56,6 +63,7 @@ export const CHAPTERS: Chapter[] = [
       { stat: 'cooked', n: 3, text: 'Cook at the kitchen', at: 'kitchen' },
       { stat: 'sold_cooked', n: 3, text: 'Sell what you cooked', at: 'stall', needs: 'kitchen' },
     ],
+    as: { baker: { intro: 'You know the stove by now. This time it is jam, and the whole square will smell it.' } },
   },
   {
     title: 'By the pond', intro: 'Biscuit left you a rod on the dock in the old village. The fish there are polite.', coins: 60,
