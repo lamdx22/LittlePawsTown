@@ -49,6 +49,9 @@ Dàn nhân vật hiện tại (12 con vật, mắt và đuôi là phần rời �
 nén bằng `npm run art:pack-folk` thành `src/assets/folk.glb`. Dàn nhân vật đầu tiên vẫn còn nguyên trong
 `build_town.py` và `town.glb`: mở game với `?folk=old` để xem lại.
 
+Trước khi nén, mỗi lệnh `art:pack` chạy `tools/art/lift.mjs`: hai mặt nằm trùng khít nhau sẽ nhấp nháy khi camera di chuyển, nên công cụ nhấc một mặt lên vài mm.
+Xem trước mà không sửa gì: `node tools/art/lift.mjs --look town`.
+
 Năm nhân vật nữa để người chơi chọn (cún, thỏ cụp tai, gấu trúc, gấu trúc đỏ, hamster) nằm ở `tools/art/build_heroes.py`, dùng lại các hàm của `build_folk.py`;
 nén bằng `npm run art:pack-heroes` thành `src/assets/heroes.glb`.
 

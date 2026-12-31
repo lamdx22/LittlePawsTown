@@ -14,7 +14,12 @@ Người thật chưa chơi liền mạch, và game chưa được thử trên �
 
 ## Đã làm xong
 
-**Tưới ba luống đầu tiên, làm lại** (đợt mới nhất)
+**Hết nhấp nháy khi di chuyển** (đợt mới nhất)
+- Khoảng 90 model có hai mặt nằm trùng khít nhau (tường và dầm nhà, mặt cầu, nồi súp, khăn trải bàn…), nên chớp khi camera dịch. Giờ một mặt được nhấc lên vài mm.
+- Công cụ `tools/art/lift.mjs` tự làm việc này mỗi lần nén model, nên model mới không bị lại lỗi cũ.
+- Bóng đổ dịch đúng theo lưới của nó, mép bóng không còn rung khi đi.
+
+**Tưới ba luống đầu tiên, làm lại**
 - Nhân vật cầm bình tưới trên tay và đi theo ngón tay hay chuột tới từng luống; trước đây chiếc bình bay một mình. Giữ ở luống nào thì tưới luống đó.
 - Cảnh diễn ra ở nông trại: giếng, nhà kho, cổng, hàng rào hoa, bù nhìn, đống rơm. Cỏ được vẽ thành từng ngọn, lối đi có đá hai bên. Camera lùi ra, nên cửa sổ lớn không còn trống.
 - Cảnh trước nhà của các nghề khác cũng có cỏ và lối đi mới. Khi cầm ngang, khung lời thoại không che các luống.

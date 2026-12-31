@@ -21,6 +21,8 @@ const first = new THREE.Vector3();
 /** How high the ground is under what the camera follows. */
 let ground = 0;
 const SUN = new THREE.Vector3(-0.7, 0.92, 0.62).normalize();
+/** The shadow map as the sun sees it: to the right, and up. */
+const SUN_X = new THREE.Vector3(0, 1, 0).cross(SUN).normalize(), SUN_Y = new THREE.Vector3().crossVectors(SUN, SUN_X);
 
 export function resize(): void {
   const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
@@ -71,9 +73,10 @@ export function moveCamera(dt: number, t: THREE.Vector3, away = 1): void {
   camera.updateMatrixWorld();
   cullAround(x, z - 8);
   hero.value.set(t.x, ground + 0.75, t.z).applyMatrix4(camera.matrixWorldInverse);
-  // the shadow map moves in whole texels, so edges do not crawl
-  const s = 38 / 2048 * 8;
-  sun.target.position.set(Math.round(look.x / s) * s, 0, Math.round((look.z - 3) / s) * s);
+  // the shadow map moves in whole texels of its own, which lie aslant to the streets, so edges do not crawl
+  const s = (sun.shadow.camera.right - sun.shadow.camera.left) / sun.shadow.mapSize.x, to = sun.target.position.set(look.x, 0, look.z - 3);
+  const right = to.dot(SUN_X), up = to.dot(SUN_Y);
+  to.addScaledVector(SUN_X, Math.round(right / s) * s - right).addScaledVector(SUN_Y, Math.round(up / s) * s - up);
   sun.position.copy(sun.target.position).addScaledVector(SUN, 34);
 }
 
