@@ -24,7 +24,7 @@ export default {
     // the list of all of them, by a touch on the strip
     await p.evaluate(() => document.querySelector('.strip .words').click()); await p.until(() => document.querySelector('.first-days'), 4); same(await p.locator('.first-days .over').count(), 8, 'jobs that are ticked off'); await p.shut();
     const last = await p.save('bag'); await p.press('Today', '.tools'); await p.wait(0.4); await p.press('Open today\'s gift', '.panel'); await p.wait(0.4); await p.shut();
-    await p.until(() => __paws.save.guide.settled, 9); await p.until(() => document.querySelector('.goals')?.offsetParent, 4); const now = await p.save('bag'); ensure(now.coins >= last.coins + 35, `only ${now.coins - last.coins} coins for the last job and for all of them`);
+    await p.until(() => __paws.save.guide.settled, 9); await asks(p, 'Fill neighbours\' orders'); const now = await p.save('bag'); ensure(now.coins >= last.coins + 35, `only ${now.coins - last.coins} coins for the last job and for all of them`);
     same((await p.save('guide')).won.length, 9, 'prizes');
   },
   'a tea maker does all of hers': async (t) => {
@@ -63,7 +63,28 @@ export default {
     await p.evaluate(() => document.querySelector('.strip .words').click()); await p.press('I know all this', '.panel'); await p.wait(0.8);
     same([await shown(p), (await p.save('guide')).won.length, (await p.save('bag')).coins], ['', 0, 12], 'job, prizes and coins afterwards');
   },
+  'later on a tip tells how the goal is reached, and is never a second thing to do': async (t) => {
+    const all = (p) => p.evaluate(() => { const see = (q) => !!document.querySelector(q)?.offsetParent; return { goal: document.querySelector('.goals .lead span')?.textContent, corner: see('.goals .lead'), card: see('.strip.tip') && document.querySelector('.strip .job strong').textContent }; });
+    /** The goal is on a card that tells how, or in the corner. */
+    const told = async (p, goal, card) => {
+      await p.until(([g, c]) => document.querySelector('.goals .lead span')?.textContent === g && !!document.querySelector(c ? '.strip.tip' : '.goals .lead')?.offsetParent, 9, [goal, card]).catch(() => {});
+      same(await all(p), { goal, corner: !card, card: card && goal }, 'what there is to do');
+    };
+    const chapter = async (level, past, steps) => {
+      const p = await t.open({ level, off: ['story'], size: [390, 760], scale: 1, touch: true }); await p.evaluate((ids) => __paws.save.guide.past.push(...ids), past);
+      await p.evaluate(() => { window.__both = 0; (function look() { if (['.goals .lead', '.strip.tip'].every((q) => document.querySelector(q)?.offsetParent)) __both++; requestAnimationFrame(look); })(); });
+      for (const [goal, card, then] of steps) { await told(p, goal, card); if (then === 'Got it') await p.press(then, '.strip'); else if (then) await p.evaluate((o) => { for (const [k, n] of Object.entries(o)) __paws.save.stats[k] = (__paws.save.stats[k] ?? 0) + n; }, then); }
+      same(await p.evaluate(() => __both), 0, `pictures of chapter ${level} with two things to do`);
+    };
+    await Promise.all([
+      // done once, it is known
+      chapter(2, ['walk', 'plant', 'water', 'hello', 'harvest', 'stock', 'sell', 'seeds', 'gift'], [['Fill neighbours\' orders', true, { delivered: 1 }], ['Fill neighbours\' orders', false, { delivered: 1 }], ['Harvest strawberries', false]]),
+      // or waved away; the next goal has a tip of its own
+      chapter(4, [], [['Catch fish', true, 'Got it'], ['Catch fish', false, { caught: 3 }], ['Choose a trade at the store', true]]),
+      chapter(7, [], [['Harvest pumpkins', true, { harvest_pumpkin: 5 }], ['Bake pumpkin pies', false]]),
+    ]);
+  },
   'whoever is further on is left alone': async (t) => {
-    const p = await t.open({ level: 5, off: ['story'] }); await p.wait(4.5); same(await shown(p), '', 'the job on the strip'); same((await p.save('guide')).won, [], 'prizes');
+    const p = await t.open({ level: 5, off: ['story'] }); await p.wait(4.5); same(await p.evaluate(() => /First days/.test(document.querySelector('.strip').textContent)), false, 'a job of the first days on the strip'); same((await p.save('guide')).won, [], 'prizes');
   },
 };

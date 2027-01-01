@@ -18,7 +18,11 @@ Người thật chưa chơi liền mạch, và game chưa được thử trên �
 - Trước đây, ở chương 1, góc trên trái ghi mục tiêu chương ("Harvest carrots 0/4") trong khi khung dưới giao nhiệm vụ khởi đầu ("Plant three beds 0/3"): hai việc khác nhau
   cùng lúc, bấm vào ô trên thì nhân vật đi một nơi còn dấu chân dẫn tới nơi khác.
 - Giờ khi nhiệm vụ khởi đầu còn chạy thì ô mục tiêu chương ẩn đi, mũi tên và dấu chân chỉ theo nhiệm vụ. Chương vẫn đếm ngầm, xem đủ trong menu. Làm xong nhiệm vụ,
-  bấm "I know all this" hoặc tắt Hints thì ô mục tiêu hiện lại.
+  bấm "I know all this" hoặc tắt Hints thì tới lượt mục tiêu chương.
+- Từ chương 2, mẹo không còn là một việc thứ hai. Lần đầu gặp một kiểu mục tiêu, khung dưới ghi chính mục tiêu đó ("Catch fish 0/3") kèm cách làm, và ô góc trái ẩn đi.
+  Làm được một lần hoặc bấm "Got it" thì khung dưới biến mất, mục tiêu thu về ô góc trái. Chạm vào khung hay vào ô thì nhân vật tự đi tới nơi cần đến.
+- Bỏ 8 mẹo không thuộc mục tiêu nào. Hộp thư có phong bì bay phía trên khi có thư mới, nút xe đạp có chấm đỏ; ca làm, bảng tin, cây điều ước và đồ kỷ niệm nằm ở trang
+  "Today"; tàu nhỏ ở Bãi Cúc Trắng có trong "How to play". Mẹo mua đường thì thừa: chương 3 đã tặng sẵn đường.
 
 **Màu sắc dịu và hài hoà hơn**
 - Trước đây mỗi mái nhà một màu cầu vồng, đậm ngang nhau, bóng tối ngả đen, hàng nhà phía xa rõ từng viên ngói, nên không biết nhìn vào đâu. Giờ cả phố chung một
@@ -205,7 +209,7 @@ Người thật chưa chơi liền mạch, và game chưa được thử trên �
 - 28 cảnh thoại ngắn (bỏ qua được), thêm 11 cảnh riêng cho vai pha trà và thợ bánh, 12 bức thư, lời kết cho từng chương. Nhật ký "Story so far" trong menu để đọc lại.
 
 **Hướng dẫn**
-- Chương 1 có danh sách nhiệm vụ khởi đầu. Từ chương 2 có 21 mẹo, mỗi lần một mẹo, đúng lúc cần; việc nào người chơi đã tự làm được thì mẹo đó không hiện.
+- Chương 1 có danh sách nhiệm vụ khởi đầu. Từ chương 2 có 13 mẹo, mỗi mẹo chỉ cách làm một kiểu mục tiêu của chương và hiện ngay trên mục tiêu đó; việc nào người chơi đã tự làm được thì mẹo đó không hiện.
 - Dấu chân phát sáng dẫn tới nơi cần đến, nút liên quan được làm nổi.
 - Trang "How to play" 16 mục trong menu, và nút tắt mẹo.
 
@@ -264,6 +268,7 @@ phòng nắng (5), tầng trên (9), tháp tròn (11). Xây sớm hơn lúc chư
 | `npm run check` | Đạt |
 | Robot chơi thử sau khi đổi màu, đủ mọi nhóm (`npm test`) | Đạt 128 trên 129 bài. Bài còn lại (người pha trà làm hết nhiệm vụ) hỏng vì may rủi: một luống cho 1 hoặc 2 củ, nên có lúc chương xong trước khi robot hái luống thứ ba. Đã sửa bài |
 | Các nhóm dính tới nhiệm vụ, chạy lại sau khi sửa (`npm test -- first scenes story screens days modules chapters words save`) | Đạt cả 87 bài |
+| Sau khi mẹo gộp vào mục tiêu chương, chạy lại mọi nhóm trừ tốc độ (`npm test`) | Đạt cả 130 bài |
 | Tốc độ so với bản trước (`npm test -- speed --base 37db78b`) | Tương đương: 12,1 so với 11,6 ms một khung hình trên máy tính. Dung lượng vẫn 20,05 MB |
 
 **Bản có nông trại và sáu nhân vật (26/12/2026):**

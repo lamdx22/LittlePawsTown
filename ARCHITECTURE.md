@@ -109,7 +109,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Chương, mục tiêu | `chapters/data.ts`, kèm một phần cùng thứ tự trong `story/data.ts` |
 | Lời thoại, thư, câu tán gẫu | `story/data.ts` |
 | Nhiệm vụ khởi đầu | `MISSIONS` trong `guide/missions.ts`: mỗi nghề một danh sách; người chơi đang làm nghề gì thì đọc ở `town/role.ts` |
-| Mẹo hướng dẫn, trang "How to play" | `STEPS` và `PAGES` trong `guide/data.ts` |
+| Mẹo hướng dẫn, trang "How to play" | `STEPS` và `PAGES` trong `guide/data.ts`. Mỗi mẹo có `for`: `stat` của mục tiêu chương mà nó chỉ cách làm. Hoạt động không chương nào đòi thì giới thiệu ở trang "Today" và `PAGES`, không viết thành mẹo |
 | Quà hằng ngày, việc trên bảng tin | `GIFTS` và `JOBS` trong `daily/data.ts` |
 | Lời chúc trên cây điều ước | `WISHES` trong `wishtree/data.ts` |
 | Kỷ vật | một dòng trong `finds/data.ts` và model `find_<id>`; chỗ rơi mới (`spots`) phải qua hai bài `things to find…` của nhóm `town` |
@@ -246,9 +246,9 @@ Ba công cụ nữa mà module nào cũng dùng được:
 - `speak([...])` trong `core/talk.ts`: cho cư dân nói ở dải lời thoại phía dưới; `hint({...})` hiện một mẹo cho tới khi gỡ.
 - `today` trong `town/today.ts`: hôm nay là ngày thứ mấy, người chơi đã ghé bao nhiêu ngày. `dice(ngày)` cho số ngẫu nhiên
   giống nhau suốt cả ngày, nên mở lại game không đổi được quà hay việc.
-- `lead.at` trong `town/lead.ts`: tạm dời mũi tên chỉ đường khỏi mục tiêu của chương.
-- `lead.taken` cũng ở đó: bật khi chính module đang giao việc cho người chơi, như nhiệm vụ khởi đầu của `guide`. Khi đó ô mục tiêu chương ở góc màn hình ẩn đi và mũi tên
-  không chỉ theo chương nữa (chương vẫn đếm). Màn hình không bao giờ giao hai việc cùng lúc.
+- `town/lead.ts` giữ luật "mỗi lúc chỉ một việc cần làm trên màn hình". `lead.goal`: mục tiêu chương đang cần làm, do `chapters` ghi. `lead.at`: tạm dời mũi tên chỉ đường
+  khỏi mục tiêu đó. `lead.taken`: bật khi một module khác đang hiện việc cần làm, là nhiệm vụ khởi đầu hoặc chính mục tiêu chương kèm cách làm (`guide`). Khi đó ô mục tiêu ở
+  góc màn hình ẩn đi, chương vẫn đếm. `goThere(nơi)`: cho nhân vật tự đi tới đó khi người chơi chạm vào việc cần làm.
 
 ### Ví dụ: bụi dâu dại
 

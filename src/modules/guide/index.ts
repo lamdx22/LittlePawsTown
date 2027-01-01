@@ -1,5 +1,5 @@
-// Teaches the game while it is played: one tip at a time, with paw prints on the ground that lead to where it happens.
-// A tip goes away once the thing is done, whoever thought of it.
+// Teaches the game while it is played: first the jobs of the first days, then how the goals of the chapters are reached, with paw prints on
+// the ground that lead there. A tip goes away once the thing is done, whoever thought of it. Only one thing to do is on the screen at any time.
 import * as THREE from 'three';
 import { sfx } from '../../core/audio';
 import { currentMode, flow } from '../../core/flow';
@@ -14,13 +14,13 @@ import { button, closePanel, coin, el, fly, icon, openPanel, root, toast } from 
 import { SPAWN, floor, scene } from '../../core/world';
 import { addCoins, give, has } from '../../town/bag';
 import { row, tick } from '../../town/cells';
-import { lead } from '../../town/lead';
+import { goThere, lead } from '../../town/lead';
 import { chapter } from '../../town/progress';
 import { role } from '../../town/role';
 import { menuParts, prologue } from '../../town/slots';
 import { count, stat } from '../../town/stats';
 import { PAGES, STEPS, nameOf } from './data';
-import type { Step } from './data';
+import type { Step, Tip } from './data';
 import { MISSIONS, SETTLED } from './missions';
 import type { Mission } from './missions';
 import { vi } from './vi';
@@ -29,30 +29,29 @@ import { phrase } from '../../core/words';
 
 const guide = slice('guide', () => ({ on: true, /** steps that are done or were waved away */ past: [] as string[], /** first days that brought a prize */ won: [] as string[], settled: false }), { keep: true });
 
-/** Learned, too old to matter, or impossible right now. */
-const isPast = (s: Step): boolean => guide.past.includes(s.id) || chapter() > s.in + 1;
-const fits = (s: Step): boolean => s.in <= chapter() && (!s.at || !!place(s.at));
 function wave(s: Step): void { guide.past.push(s.id); touch(); }
 
 const missions = (): Mission[] => (MISSIONS[role.id] ?? Object.values(MISSIONS)[0]).filter((m) => (!m.at || place(m.at)) && (!m.needs || place(m.needs)));
-const isMission = (s: Step): s is Mission => 'prize' in s;
+/** Done, waved away, or too old to matter. */
+const isPast = (m: Mission): boolean => guide.past.includes(m.id) || chapter() > 1;
 /** What has just been done, while everybody is glad about it, and how long that takes. */
 let glad: Mission | null = null, joy = 0;
 const JOY = 1.7;
 
-/** The next thing to learn; what was done meanwhile is ticked off on the way. */
-function nextStep(): Step | null {
-  for (const s of [...missions(), ...STEPS]) {
-    // the first days end before the tips of a later chapter begin
-    if (!isMission(s) && !guide.settled) settle();
-    if (isPast(s) || !fits(s)) continue;
-    if (!s.done()) return s;
-    if (s.id === shown) sfx('good');
-    wave(s);
-    if (isMission(s)) { reward(s); if (s.id === shown) { glad = s; joy = JOY; return s; } }
+/** The next of the first days; what was done meanwhile is ticked off on the way. */
+function nextMission(): Mission | null {
+  for (const m of missions()) {
+    if (isPast(m)) continue;
+    if (!m.done()) return m;
+    wave(m);
+    reward(m);
+    if (m.id === shown) { sfx('good'); glad = m; joy = JOY; return m; }
   }
+  if (!guide.settled) settle();
   return null;
 }
+/** How the goal of the chapter is reached, as long as the player has not found out. */
+const tipNow = (): Tip | null => STEPS.find((s) => s.for === lead.goal?.stat && !guide.past.includes(s.id) && (!s.at || place(s.at)) && !s.done()) ?? null;
 function hand(id: string, n: number): void { if (id === 'coins') addCoins(n); else give(id, n); }
 function reward(m: Mission): void {
   const [id, n] = m.prize;
@@ -140,26 +139,32 @@ function drawTrail(): void {
 // ───────── tips ─────────
 let shown = '';
 let look = 0;
+/** what the chapter asked for at the last look */
+let asked = lead.goal;
 let walked = 0;
 let since = 0;
 const was = SPAWN.clone();
 
 function update(): void {
   // the title of the chapter and its opening go first
-  const s = guide.on && flow.playing && since > 3 && !prologue.all().some((f) => f()) && !currentMode()?.ride ? (joy > 0 ? glad : null) ?? nextStep() : null;
+  const free = guide.on && flow.playing && since > 3 && !prologue.all().some((f) => f()) && !currentMode()?.ride;
+  const m = free ? (joy > 0 ? glad : null) ?? nextMission() : null, won = !!m && m === glad && joy > 0;
+  const jobs = guide.on && (won || missions().some((q) => !isPast(q)));
+  const tip = guide.on && !jobs ? tipNow() : null;
+  if (shown !== tip?.id && STEPS.some((q) => q.id === shown && q.done())) sfx('good');
+  const s = m ?? (free ? tip : null);
   shown = s?.id ?? '';
   root.dataset.guide = talking() ? '' : shown;
-  lead.at = (s?.at && place(s.at)) || null;
-  lead.taken = guide.on && (joy > 0 || missions().some((m) => !isPast(m)));
-  if (!s) { hint(null); return; }
-  if (isMission(s)) {
-    const all = missions(), won = s === glad && joy > 0;
-    if (won) lead.at = null;
-    hint({ id: s.id, img: s.img, name: nameOf(s), text: won ? 'Well done!' : s.text, step: [all.indexOf(s) + 1, all.length], job: { title: s.name, have: have(s), prize: s.prize[0], amount: s.prize[1], won, open: openMissions } });
-    return;
-  }
-  const mine = STEPS.filter((q) => q.in === s.in && (!q.at || place(q.at)));
-  hint({ id: s.id, img: s.img, name: nameOf(s), text: s.text, step: [mine.indexOf(s) + 1, mine.length], skip: () => { wave(s); look = 0; } });
+  lead.at = (!won && s?.at && place(s.at)) || null;
+  // also while it waits for its turn: the goal would only flash up in the corner before
+  lead.taken = jobs || !!tip;
+  if (m) {
+    const all = missions();
+    hint({ id: m.id, img: m.img, name: nameOf(m), text: won ? 'Well done!' : m.text, step: [all.indexOf(m) + 1, all.length], job: { title: m.name, have: have(m), prize: m.prize, won, open: openMissions } });
+  } else if (free && tip && lead.goal) {
+    const { text, have } = lead.goal;
+    hint({ id: tip.id, img: tip.img, name: nameOf(tip), text: tip.text, job: { title: text, have, open: () => goThere(lead.at) }, skip: () => { wave(tip); look = 0; } });
+  } else hint(null);
 }
 
 const have = ({ of: [name, n] }: Mission): [number, number] => [Math.min(n, stat(name)), n];
@@ -208,9 +213,8 @@ export const guideModule: GameModule = {
       was.copy(me.pos);
       if (walked > 2.2) count('strolled');
     }
-    if (!stat('got_sugar') && has('sugar')) count('got_sugar');
     if (!stat('got_flour') && has('sugar') && has('wheat')) count('got_flour');
-    if ((look -= dt) <= 0) { look = 0.2; update(); layTrail(lead.at); }
+    if ((look -= dt) <= 0 || asked !== lead.goal) { look = 0.2; asked = lead.goal; update(); layTrail(lead.at); }
     drawTrail();
   },
 };

@@ -9,14 +9,14 @@ import { corner } from '../../core/hud';
 import { miniOpen } from '../../core/mini';
 import { place } from '../../core/module';
 import type { GameModule, Place } from '../../core/module';
-import { isBusy, me, walkTo } from '../../core/player';
+import { isBusy, me } from '../../core/player';
 import { flush, restoreSnapshot, snapshot, touch } from '../../core/save';
 import { talking } from '../../core/talk';
 import { button, closePanel, coin, el, openPanel, panelOpen, title } from '../../core/ui';
 import { floor, scene } from '../../core/world';
 import { createFalconEvents } from '../../falcon-game';
 import { addCoins, give } from '../../town/bag';
-import { lead } from '../../town/lead';
+import { goThere, lead } from '../../town/lead';
 import { portrait } from '../../town/hero';
 import { progress } from '../../town/progress';
 import { role } from '../../town/role';
@@ -58,18 +58,17 @@ const rows = (): HTMLElement[] => {
 };
 const box = el('button', { class: 'goals', 'aria-label': 'Go to the next goal', onclick: () => {
   unlock();
-  const l = goalNow();
-  if (!l || !flow.playing || flow.paused || panelOpen() || miniOpen() || currentMode()?.still) return;
-  const p = l.at.at();
-  walkTo(p.x, p.z + (l.at.front ?? 1));
+  goThere(goalNow()?.at);
 } });
 let sig = '';
 function drawGoals(): void {
-  box.hidden = lead.taken;
-  const all = goals(), l = goalNow()?.goal;
-  const s = `${progress.chapter}|${role.id}|${all.map((g) => `${value(g)}${isDone(g)}`).join()}|${l?.stat}`;
+  const all = goals(), l = goalNow();
+  // another goal waits for one picture: whoever tells how it is reached takes it over before it is seen here
+  box.hidden = lead.taken || l?.goal.stat !== lead.goal?.stat;
+  const s = `${progress.chapter}|${role.id}|${all.map((g) => `${value(g)}${isDone(g)}`).join()}|${l?.goal.stat}`;
   if (s === sig) return;
   sig = s;
+  lead.goal = l && { stat: l.goal.stat, text: l.goal.text, have: [Math.min(value(l.goal), l.goal.n), l.goal.n], at: l.at };
   box.replaceChildren(...rows());
 }
 

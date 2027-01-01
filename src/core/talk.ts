@@ -7,10 +7,10 @@ import { coin, el, hudLayer, icon, panelOpen } from './ui';
 import { onTongue, phrase, tr } from './words';
 
 export interface Line { img: string; name: string; text: string }
-/** What to do next. `step`: this one, of how many. `skip`: the player knows it already. */
-export interface Hint { id: string; img: string; name: string; text: string; step?: [number, number]; skip?(): void; /** it is a job with a prize */ job?: Job }
-/** `have`: so many, of how many. `won`: it is done, and there is a moment to be glad. `open`: a touch shows all of them. */
-export interface Job { title: string; have?: [number, number]; prize: string; amount: number; won: boolean; open(): void }
+/** What to do next. `step`: this one, of how many first days. `skip`: the player knows it already. */
+export interface Hint { id: string; img: string; name: string; text: string; step?: [number, number]; skip?(): void; /** what there is to do, over the words that tell how */ job?: Job }
+/** `have`: so many, of how many. `prize`: what it brings, and how much of it. `won`: it is done, and there is a moment to be glad. `open`: what a touch does. */
+export interface Job { title: string; have?: [number, number]; prize?: [string, number]; won?: boolean; open(): void }
 interface Speech { lines: Line[]; begin?(l: Line): void; done?(): void }
 
 const LETTERS_A_SECOND = 46;
@@ -87,9 +87,9 @@ export function tickTalk(dt: number): void {
       const j = line ? undefined : tip!.job;
       strip.classList.toggle('won', !!j?.won);
       job.hidden = !j;
-      if (j) job.replaceChildren(el('strong', {}, j.title), el('span', { class: 'won-mark' }, j.have && j.have[1] > 1 && !j.won ? `${j.have[0]}/${j.have[1]}` : ''), el('span', { class: 'prize-tag' }, '+', `${j.amount}`, j.prize === 'coins' ? coin() : icon(j.prize)));
+      if (j) job.replaceChildren(el('strong', {}, j.title), el('span', { class: 'won-mark' }, j.have && j.have[1] > 1 && !j.won ? `${j.have[0]}/${j.have[1]}` : ''), ...(j.prize ? [el('span', { class: 'prize-tag' }, '+', `${j.prize[1]}`, j.prize[0] === 'coins' ? coin() : icon(j.prize[0]))] : []));
       face.replaceChildren(icon(q.img));
-      name.textContent = line ? tr(q.name) : j ? phrase`First days · ${tip!.step![0]} of ${tip!.step![1]}` : tip!.step ? phrase`${q.name} · step ${tip!.step[0]} of ${tip!.step[1]}` : tr(q.name);
+      name.textContent = !line && tip!.step ? phrase`First days · ${tip!.step[0]} of ${tip!.step[1]}` : tr(q.name);
       said.textContent = line ? '' : tr(q.text);
       unsaid.textContent = line ? full : '';
       side.textContent = tr(line ? 'Skip' : 'Got it');

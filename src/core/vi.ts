@@ -29,7 +29,6 @@ export const vi = {
   'Duck pond': 'Ao vịt',
   'Tulip field': 'Đồng tulip',
   'First days · {0} of {1}': 'Những ngày đầu · {0}/{1}',
-  '{0} · step {1} of {2}': '{0} · bước {1}/{2}',
   'Skip': 'Bỏ qua',
   'Got it': 'Đã hiểu',
   'Close': 'Đóng',
