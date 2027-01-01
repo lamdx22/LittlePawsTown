@@ -65,6 +65,7 @@ const box = el('button', { class: 'goals', 'aria-label': 'Go to the next goal', 
 } });
 let sig = '';
 function drawGoals(): void {
+  box.hidden = lead.taken;
   const all = goals(), l = goalNow()?.goal;
   const s = `${progress.chapter}|${role.id}|${all.map((g) => `${value(g)}${isDone(g)}`).join()}|${l?.stat}`;
   if (s === sig) return;
@@ -76,7 +77,7 @@ function drawGoals(): void {
 const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.46, 4), new THREE.MeshLambertMaterial({ color: '#f0b83e', emissive: '#8a4b10' }));
 arrow.rotation.x = Math.PI;
 function drawArrow(): void {
-  const l = flow.playing && !currentMode() ? lead.at ?? goalNow()?.at : undefined, p = l?.at();
+  const l = flow.playing && !currentMode() ? lead.at ?? (lead.taken ? undefined : goalNow()?.at) : undefined, p = l?.at();
   lead.now = l ?? null;
   arrow.visible = !!p && Math.hypot(p.x - me.pos.x, p.z - me.pos.z) > 2.6;
   if (!l || !p) return;

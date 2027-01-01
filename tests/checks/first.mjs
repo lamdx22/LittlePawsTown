@@ -11,7 +11,9 @@ export default {
   'a gardener does all nine of them': async (t) => {
     const p = await t.open({ level: 1, off: ['story'], size: [390, 760], scale: 1, touch: true });
     await asks(p, 'Take a few steps'); const before = await purse(p); await p.keyboard.down('ArrowRight'); await p.wait(1); await p.keyboard.up('ArrowRight');
-    await asks(p, 'Plant three beds'); same(await purse(p), before + 2, 'coins after the first'); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Plant');
+    await asks(p, 'Plant three beds'); same(await purse(p), before + 2, 'coins after the first');
+    // one thing at a time: the goal of the chapter waits until the jobs are over
+    same(await p.words('.goals'), [], 'goals beside the job'); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Plant');
     await asks(p, 'Water them'); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Water');
     await asks(p, 'Say hello to a neighbour'); await p.talk('bunny', 'Talk'); await p.wait(0.3); await p.shut();
     await asks(p, 'Pick four carrots'); await p.use('bed3', 'Plant'); await p.use('bed3', 'Water'); await p.wait(0.3);
@@ -22,7 +24,7 @@ export default {
     // the list of all of them, by a touch on the strip
     await p.evaluate(() => document.querySelector('.strip .words').click()); await p.until(() => document.querySelector('.first-days'), 4); same(await p.locator('.first-days .over').count(), 8, 'jobs that are ticked off'); await p.shut();
     const last = await p.save('bag'); await p.press('Today', '.tools'); await p.wait(0.4); await p.press('Open today\'s gift', '.panel'); await p.wait(0.4); await p.shut();
-    await p.until(() => __paws.save.guide.settled, 9); const now = await p.save('bag'); ensure(now.coins >= last.coins + 35, `only ${now.coins - last.coins} coins for the last job and for all of them`);
+    await p.until(() => __paws.save.guide.settled, 9); await p.until(() => document.querySelector('.goals')?.offsetParent, 4); const now = await p.save('bag'); ensure(now.coins >= last.coins + 35, `only ${now.coins - last.coins} coins for the last job and for all of them`);
     same((await p.save('guide')).won.length, 9, 'prizes');
   },
   'a tea maker does all of hers': async (t) => {
@@ -33,7 +35,9 @@ export default {
     await asks(p, 'Plant three beds'); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Plant'); await asks(p, 'Water them'); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Water');
     // the second shift is like the first one (see "shifts")
     await asks(p, 'Serve three more'); await p.evaluate(() => { __paws.save.stats.served_tea = 6; __paws.save.stats.served = 6; });
-    await asks(p, 'Harvest three beds'); await p.evaluate(() => { for (const b of __paws.save.farm.beds) if (b) b.t += 60; }); for (const i of [0, 1, 2]) await p.use(`bed${i}`, 'Harvest');
+    await asks(p, 'Harvest three beds'); await p.evaluate(() => { for (const b of __paws.save.farm.beds) if (b) b.t += 60; });
+    // a bed gives one carrot or more: with some luck the chapter is won before the third
+    for (const i of [0, 1, 2]) if (((await p.save('stats')).harvest ?? 0) < 3) { await p.use(`bed${i}`, 'Harvest'); await p.until((i) => !__paws.save.farm.beds[i], 6, i); }
     // six guests and three beds: that is the first chapter of a tea maker
     await p.won(); await p.next(); await asks(p, 'Sell three carrots'); await p.sell();
     await p.until(() => (__paws.save.stats.sold ?? 0) >= 3, 60); await asks(p, 'Open today\'s gift');

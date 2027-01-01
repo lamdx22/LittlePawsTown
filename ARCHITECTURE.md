@@ -79,6 +79,7 @@ Chiều phụ thuộc chỉ đi một hướng: `modules` → `town` → `core`.
 | Một thứ hiện trên bản đồ nhỏ | thứ đứng yên: ổ `mapPins`; nhà và công trình người chơi xây: ổ `mapHouses` (thứ không có trong bảng `SIZE` thì khai thêm `size`); thứ đang chạy: ổ `mapMovers` (đều trong `town/slots.ts`) |
 | Kiểu nhà nào vừa lô nào | `city/fits.ts` tự tính từ bề rộng trong `SIZE`: không ra đường xe chạy, không đâm vào nhà bên cạnh |
 | Khuôn viên trong phố (của mèo và hàng xóm): chỗ nào, rộng bao nhiêu, cây gì, luống trồng gì | một dòng trong `LOTS` của `core/map.ts` |
+| Màu mái nhà, độ đậm của đồ vật, sắc sáng tối của cả khung hình | `core/palette.ts`; xem "Màu sắc và ánh sáng" |
 | Kiểu bày của mọi khuôn viên: hàng rào, cổng hoa, lối đi, luống, viền hoa, cây hai bên nhà | `core/yards.ts`; sửa một chỗ, mọi khuôn viên đổi theo |
 | Công viên Daisy Green và đường ray quanh nó | `GREEN`, `TOY_RAIL` trong `core/map.ts` |
 | Một đoàn tàu nữa | một đường ray trong `core/lines.ts` và một module dùng `Train` của `core/trains.ts` |
@@ -246,6 +247,8 @@ Ba công cụ nữa mà module nào cũng dùng được:
 - `today` trong `town/today.ts`: hôm nay là ngày thứ mấy, người chơi đã ghé bao nhiêu ngày. `dice(ngày)` cho số ngẫu nhiên
   giống nhau suốt cả ngày, nên mở lại game không đổi được quà hay việc.
 - `lead.at` trong `town/lead.ts`: tạm dời mũi tên chỉ đường khỏi mục tiêu của chương.
+- `lead.taken` cũng ở đó: bật khi chính module đang giao việc cho người chơi, như nhiệm vụ khởi đầu của `guide`. Khi đó ô mục tiêu chương ở góc màn hình ẩn đi và mũi tên
+  không chỉ theo chương nữa (chương vẫn đếm). Màn hình không bao giờ giao hai việc cùng lúc.
 
 ### Ví dụ: bụi dâu dại
 
@@ -371,6 +374,22 @@ Giàn giáo, đếm giờ, trang "My farm", dấu búa trên bản đồ và bà
   `tools/art/build_farm.py`; nhà kính, cối xay gió, tổ ong và cây táo dùng lại model có sẵn.
 - Chỉ người dân ở quanh người chơi mới thật sự có trong cảnh (nhiều nhất 13), nên thêm nhà không làm game chậm vì đông người.
 - Tên lô đất (`m1`, `g2`…) và tên loại nhà được lưu trong save: thêm thì được, đừng đổi tên hay dùng lại tên cũ cho chỗ khác.
+
+### Màu sắc và ánh sáng
+
+Luật chung: **một họ màu phủ gần hết khung hình (cỏ xanh ngả vàng và màu mật ong), mọi thứ khác là khách nhẹ giọng trong đó**. Nhờ vậy mắt tìm
+thấy ngay nhân vật, cây trồng và chỗ cần tới. Ba chỗ giữ luật này:
+
+- `core/palette.ts` là nơi duy nhất quyết định. `hush` nhận màu mái ghi trong số liệu và trả về màu gần nhất trong sáu màu của phố (mật ong, đất nung, mơ,
+  hồng khô, lá xám, xanh đá; tím thì thành tím hồng nhạt), độ sáng gần bằng nhau. `soften` làm dịu màu sơn sẵn trong model: bớt tím, xanh dương và đỏ gắt, nâng nâu đen, hạ trắng loá.
+  Số liệu và save vẫn giữ mã màu gốc, nên thêm một căn nhà cứ ghi màu bình thường.
+- **Ngoại lệ**: thứ người chơi trồng, hái, nấu, nhặt, tặng, quầy hàng của người chơi, mọi con vật và cây cỏ giữ nguyên màu (danh sách `VIVID` trong `core/assets.ts`). Đồ trên quầy ca làm
+  và trong phòng cũng vậy. Nhà của mèo có `bold` trong `Dye`, nên mái cam của nó nổi hơn mái hàng xóm. Ảnh trên nút và trang được chụp không qua lớp sắc của phố.
+- Lớp sắc cuối (bóng ngả xanh ngọc thay vì đen, chỗ sáng ngả kem thay vì trắng) nằm trong `CustomToneMapping` ở `core/palette.ts`. Nó là một phần của việc vẽ từng
+  bề mặt, không phải thêm một lượt vẽ.
+- Sương bắt đầu từ `HAZE_FROM` trong `core/world.ts`, ngay sau lưng nhân vật: mỗi dãy nhà phía sau nhạt hơn dãy trước một chút. Mái ngói và gạch lát cũng ít tương phản
+  (`TILES` trong `core/assets.ts`, hàm `cobbles` trong `core/world.ts`): nền để lướt qua, không phải để nhìn vào.
+- Hoa mọc thành mảng rộng mỗi mảng một màu. Chậu hoa chỉ có trong sân của mèo, sân hàng xóm là bụi xanh sau một hàng hoa.
 
 ### Rải cây và bụi
 

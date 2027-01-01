@@ -150,6 +150,7 @@ function update(): void {
   shown = s?.id ?? '';
   root.dataset.guide = talking() ? '' : shown;
   lead.at = (s?.at && place(s.at)) || null;
+  lead.taken = guide.on && (joy > 0 || missions().some((m) => !isPast(m)));
   if (!s) { hint(null); return; }
   if (isMission(s)) {
     const all = missions(), won = s === glad && joy > 0;

@@ -1,6 +1,6 @@
 # Little Paws Town: tình hình dự án
 
-Cập nhật: 26/12/2026
+Cập nhật: 01/01/2027
 
 ## Tóm tắt
 
@@ -14,7 +14,21 @@ Người thật chưa chơi liền mạch, và game chưa được thử trên �
 
 ## Đã làm xong
 
-**Hết nhấp nháy khi di chuyển** (đợt mới nhất)
+**Mỗi lúc chỉ một nhiệm vụ** (đợt mới nhất)
+- Trước đây, ở chương 1, góc trên trái ghi mục tiêu chương ("Harvest carrots 0/4") trong khi khung dưới giao nhiệm vụ khởi đầu ("Plant three beds 0/3"): hai việc khác nhau
+  cùng lúc, bấm vào ô trên thì nhân vật đi một nơi còn dấu chân dẫn tới nơi khác.
+- Giờ khi nhiệm vụ khởi đầu còn chạy thì ô mục tiêu chương ẩn đi, mũi tên và dấu chân chỉ theo nhiệm vụ. Chương vẫn đếm ngầm, xem đủ trong menu. Làm xong nhiệm vụ,
+  bấm "I know all this" hoặc tắt Hints thì ô mục tiêu hiện lại.
+
+**Màu sắc dịu và hài hoà hơn**
+- Trước đây mỗi mái nhà một màu cầu vồng, đậm ngang nhau, bóng tối ngả đen, hàng nhà phía xa rõ từng viên ngói, nên không biết nhìn vào đâu. Giờ cả phố chung một
+  họ màu, bóng ngả xanh ngọc, nhà càng xa càng chìm vào sương. Nhân vật, rau quả, món ăn và nhà của mèo giữ màu tươi nên nổi lên.
+- So với video tham khảo: video không nhạt hơn game, mà chung họ màu hơn, sáng tối êm hơn và phía xa ít chi tiết hơn. Đo trên chín góc nhìn giống nhau, trước và sau:
+  tương phản sáng tối giảm khoảng một phần tư, chi tiết ở phần trên khung hình giảm khoảng ba phần mười.
+- Sân hàng xóm bớt chậu hoa và bụi hoa; hoa dại mọc thành mảng một màu thay vì rải lẫn lộn. Sân của mèo giữ nguyên đồ đạc.
+- Mọi chỉnh màu nằm trong một file, xem mục "Màu sắc và ánh sáng" trong `ARCHITECTURE.md`.
+
+**Hết nhấp nháy khi di chuyển**
 - Khoảng 90 model có hai mặt nằm trùng khít nhau (tường và dầm nhà, mặt cầu, nồi súp, khăn trải bàn…), nên chớp khi camera dịch. Giờ một mặt được nhấc lên vài mm.
 - Công cụ `tools/art/lift.mjs` tự làm việc này mỗi lần nén model, nên model mới không bị lại lỗi cũ.
 - Bóng đổ dịch đúng theo lưới của nó, mép bóng không còn rung khi đi.
@@ -242,6 +256,15 @@ Công trình ở nông trại mở dần theo chương: chuồng gà (3), tổ o
 phòng nắng (5), tầng trên (9), tháp tròn (11). Xây sớm hơn lúc chương đòi thì vẫn được tính.
 
 ## Kết quả kiểm tra
+
+**Bản dịu màu và mỗi lúc một nhiệm vụ (01/01/2027):**
+
+| Hạng mục | Kết quả |
+|---|---|
+| `npm run check` | Đạt |
+| Robot chơi thử sau khi đổi màu, đủ mọi nhóm (`npm test`) | Đạt 128 trên 129 bài. Bài còn lại (người pha trà làm hết nhiệm vụ) hỏng vì may rủi: một luống cho 1 hoặc 2 củ, nên có lúc chương xong trước khi robot hái luống thứ ba. Đã sửa bài |
+| Các nhóm dính tới nhiệm vụ, chạy lại sau khi sửa (`npm test -- first scenes story screens days modules chapters words save`) | Đạt cả 87 bài |
+| Tốc độ so với bản trước (`npm test -- speed --base 37db78b`) | Tương đương: 12,1 so với 11,6 ms một khung hình trên máy tính. Dung lượng vẫn 20,05 MB |
 
 **Bản có nông trại và sáu nhân vật (26/12/2026):**
 

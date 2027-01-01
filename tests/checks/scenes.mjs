@@ -40,15 +40,17 @@ const pourByHand = async (p) => {
   }
   await p.locator(thing('Cup')).waitFor(); await p.wait(0.4); await drag(p, 'Cup', 0, -14); same(await p.locator(thing('Cup')).count(), 1, 'cups on the table after a small push'); await drag(p, 'Cup', 20, -110);
 };
+/** What the chapter asks for next. It is not on the screen as long as the first days hand out jobs of their own. */
+const asked = (p) => p.evaluate(() => document.querySelector('.goals .lead')?.textContent ?? '');
 /** Clover's stand is open for her second pair of paws at once, and the first chapter is about it. */
 const hired = async (p) => {
   const s = await p.save(); same([s.bag.items.seed_strawberry, s.farm.beds.filter(Boolean).length], [3, 0], 'strawberry seeds, and beds that are sown');
-  ensure((await p.words('.goals')).join().includes('Serve tea to guests'), `the goals are ${await p.words('.goals')}`);
+  ensure((await asked(p)).includes('Serve tea to guests'), `the chapter asks for ${await asked(p)}`);
   ensure(await p.evaluate(() => { const a = __paws.acts().find((q) => q.key === 'teastand'); return a && !a.off && a.text === 'Serve tea'; }), 'the tea stand is closed');
 };
 /** Truffle's helper finds the cake table and the stove open on the first day, and can buy what a carrot cake needs. */
 const helping = async (p) => {
-  same((await p.save('bag')).items.cake, 1, 'half cakes'); ensure((await p.words('.goals')).join().includes('Bake cakes for guests'), `the goals are ${await p.words('.goals')}`);
+  same((await p.save('bag')).items.cake, 1, 'half cakes'); ensure((await asked(p)).includes('Bake cakes for guests'), `the chapter asks for ${await asked(p)}`);
   same(await p.evaluate(() => ['caketable', 'stove'].map((k) => { const a = __paws.acts().find((q) => q.key === k); return a.off ? 'closed' : a.text; })), ['Bake a cake', 'Cook'], 'at the table and at the stove');
 };
 /** What a new player meets: the welcome, who they want to be, the letter, and the farm at once. */
