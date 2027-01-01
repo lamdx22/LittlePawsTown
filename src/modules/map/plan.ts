@@ -5,6 +5,7 @@ import { BRIDGES, BROOK, DISTRICTS, HILL, HOUSES, LANES, PLAZA, RIVER, SIZE, STA
 import { HUB } from '../../core/hub';
 import { RAILWAYS } from '../../core/lines';
 import { BOUNDS, ISLE, LAKE, LOTS, PATHS, ROWS_OF_FLOWERS, TOWN_HOUSES, TOWN_STREETS, WATERS } from '../../core/map';
+import { hush } from '../../core/palette';
 import { ROAD_LINES } from '../../core/roads';
 import { scene, shoreAt } from '../../core/world';
 import { EARTH, houseOf } from '../../core/yards';
@@ -85,7 +86,7 @@ export function paintPlan(canvas: HTMLCanvasElement): void {
   // roofs: lit above the ridge, darker below it
   const house = (x: number, z: number, hw: number, hd: number, colour: string): void => {
     c.fillStyle = '#3b2a2438'; c.fillRect(x - hw + 0.5, z - hd + 0.7, hw * 2, hd * 2);
-    c.fillStyle = colour; c.fillRect(x - hw, z - hd, hw * 2, hd * 2);
+    c.fillStyle = hush(colour); c.fillRect(x - hw, z - hd, hw * 2, hd * 2);
     c.fillStyle = '#ffffff30'; c.fillRect(x - hw, z - hd, hw * 2, hd * 0.9);
   };
   const model = (m: string, x: number, z: number, colour: string): void => house(x, z, SIZE[m][0], SIZE[m][1], colour);

@@ -2,12 +2,14 @@
 import * as THREE from 'three';
 import { hero, make, model } from './assets';
 import { BOUNDS } from './map';
+import './palette';
 import { icons } from './ui';
 import { SPAWN, cullAround, floor, scene, sun, thinMeadow } from './world';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.toneMapping = THREE.NeutralToneMapping;
+// the tones of palette.ts
+renderer.toneMapping = THREE.CustomToneMapping;
 renderer.toneMappingExposure = 1.02;
 export const camera = new THREE.PerspectiveCamera(34, 1, 1, 220);
 
@@ -211,7 +213,11 @@ export function snap(id: string, g: THREE.Object3D, yaw = 0.5, pitch = 0.45): vo
   eye.left = eye.bottom = -r;
   eye.right = eye.top = r;
   eye.updateProjectionMatrix();
+  // on a button or a page a picture is what one looks at: in full colour, without the tones of the town
+  const tones = renderer.toneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.render(studio, eye);
+  renderer.toneMapping = tones;
   icons[id] = canvas.toDataURL('image/png');
   studio.remove(g);
 }

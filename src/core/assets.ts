@@ -11,11 +11,12 @@ import heroesUrl from '../assets/heroes.glb?url&inline';
 import roomUrl from '../assets/room.glb?url&inline';
 import shopUrl from '../assets/shop.glb?url&inline';
 import townUrl from '../assets/town.glb?url&inline';
+import { hush, soften } from './palette';
 
-/** Colours for the grey parts of a model: roofs, leaves and awnings; walls and boxes. */
-export interface Dye { roof?: string; wall?: string }
+/** Colours for the grey parts of a model: roofs, leaves and awnings; walls and boxes. `bold`: may stand out among the other buildings, which `hush` tones down. */
+export interface Dye { roof?: string; wall?: string; bold?: true }
 type Part = 'roof' | 'wall';
-export interface Model { paint?: THREE.BufferGeometry; glow?: THREE.BufferGeometry; pivot: THREE.Vector3; /** which vertices take a colour: first, how many */ grey?: Partial<Record<Part, [number, number]>> }
+export interface Model { paint?: THREE.BufferGeometry; glow?: THREE.BufferGeometry; pivot: THREE.Vector3; /** which vertices take a colour: first, how many */ grey?: Partial<Record<Part, [number, number]>>; /** stands in the town: its colours keep to the palette */ town?: boolean }
 const models = new Map<string, Model>();
 const newFolk = new Map<string, Model>();
 
@@ -81,7 +82,9 @@ paneMat.onBeforeCompile = (s) => {
 paneMat.color = glowMat.color;
 
 const LIFT = 0.8;
-function toFloat(src: THREE.BufferGeometry, m: THREE.Matrix4, pivot: THREE.Vector3): THREE.BufferGeometry {
+/** What keeps the colours it was painted with though it is in the town: what one grows, picks, cooks, finds or gives, the player's stall, whoever lives there, and everything green. */
+const VIVID = /^(stall$|crate|crop|item|find|wish|flower\d|fl_|wild|kite|hen|chick|cow|duck|swan|lily|grass|straw|bush|flowerbush|tree\d|citytree|blossom|poplar|pine|cypress|appletree|maplepile|hydrangea|sunflowers|trellis|border|pots|flowerbed|topiary|hedge|balloons|giftbox|letter|bobber|can|(cat|bunny|fox|bear|pig|mouse|dog)(_|$))/;
+function toFloat(src: THREE.BufferGeometry, m: THREE.Matrix4, pivot: THREE.Vector3, soft: boolean): THREE.BufferGeometry {
   const p = src.getAttribute('position'), n = src.getAttribute('normal'), c = src.getAttribute('color');
   const N = p.count;
   const P = new Float32Array(N * 3), Q = new Float32Array(N * 3), C = new Uint8Array(N * 4);
@@ -95,6 +98,7 @@ function toFloat(src: THREE.BufferGeometry, m: THREE.Matrix4, pivot: THREE.Vecto
     C[i * 4 + 1] = Math.round(c.getY(i) ** LIFT * 255);
     C[i * 4 + 2] = Math.round(c.getZ(i) ** LIFT * 255);
     C[i * 4 + 3] = 255;
+    if (soft) { const k = soften(C[i * 4], C[i * 4 + 1], C[i * 4 + 2]); C[i * 4] = k >> 16; C[i * 4 + 1] = (k >> 8) & 255; C[i * 4 + 2] = k & 255; }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(P, 3));
@@ -108,7 +112,7 @@ function toFloat(src: THREE.BufferGeometry, m: THREE.Matrix4, pivot: THREE.Vecto
 const FIRST_CAST = new URLSearchParams(location.search).get('folk') === 'old';
 
 export async function loadAssets(): Promise<void> {
-  await Promise.all([load(townUrl, models), load(cityUrl, models), load(shopUrl, models), load(roomUrl, models), load(farmUrl, models), load(folkUrl, newFolk), load(heroesUrl, newFolk)]);
+  await Promise.all([load(townUrl, models, true), load(cityUrl, models, true), load(shopUrl, models), load(roomUrl, models), load(farmUrl, models, true), load(folkUrl, newFolk), load(heroesUrl, newFolk)]);
   const old = new Set([...models.keys()].filter((k) => k.endsWith('_body')).map((k) => k.slice(0, -5)));
   for (const [key, m] of newFolk) {
     const name = key.slice(2);      // the second cast is named n_<animal>_<part>
@@ -116,7 +120,8 @@ export async function loadAssets(): Promise<void> {
   }
 }
 
-async function load(url: string, into: Map<string, Model>): Promise<void> {
+/** `town`: these models stand in the town, side by side, and have to get on with each other. */
+async function load(url: string, into: Map<string, Model>, town = false): Promise<void> {
   const bin = atob(url.slice(url.indexOf(',') + 1));
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -136,9 +141,9 @@ async function load(url: string, into: Map<string, Model>): Promise<void> {
     if (node === undefined) return;
     const { name, extras } = nodes[node];
     const pivot = new THREE.Vector3(...((extras?.pivot ?? [0, 0, 0]) as [number, number, number]));
-    const entry = into.get(name) ?? { pivot };
-    const geo = toFloat(o.geometry, o.matrixWorld, pivot);
+    const entry = into.get(name) ?? { pivot, town: town && !VIVID.test(name) };
     const mat = (o.material as THREE.Material).name;
+    const geo = toFloat(o.geometry, o.matrixWorld, pivot, !!entry.town && !/glow|roof|wall/.test(mat));
     if (mat.includes('glow')) entry.glow = geo;
     else (grey.get(name) ?? grey.set(name, {}).get(name)!)[mat.includes('roof') ? 'roof' : mat.includes('wall') ? 'wall' : 'paint'] = geo;
     into.set(name, entry);
@@ -174,20 +179,28 @@ function join(parts: (readonly [string, THREE.BufferGeometry])[], grey: NonNulla
 }
 
 const dyed = new Map<string, THREE.BufferGeometry>();
-const PLAIN: Required<Dye> = { roof: '#dd6a4c', wall: '#fff0d6' };
+const PLAIN = { roof: '#dd6a4c', wall: '#fff0d6' };
+/** How light the grey of a roof is on average, and how much of the play of its tiles is left: a roof is one calm plane, not a hundred tiles. */
+const TILES = { light: 196, play: 0.45 };
 /** The painted part of a model in these colours. Every copy in the same colours shares it. */
 export function paintOf(name: string, dye?: Dye): THREE.BufferGeometry | undefined {
   const m = model(name);
   if (!m.grey || !m.paint) return m.paint;
-  const want = { ...PLAIN, ...dye }, key = `${name} ${want.roof} ${want.wall}`;
+  const want = { ...PLAIN, ...dye }, key = `${name} ${want.roof} ${want.wall} ${want.bold ?? ''}`;
   let g = dyed.get(key);
   if (!g) {
     g = new THREE.BufferGeometry();
-    const was = m.paint.getAttribute('color').array, c = new Uint8Array(was), tone = new THREE.Color();
+    const was = m.paint.getAttribute('color').array, c = new Uint8Array(was), tone = new THREE.Color(), rgb: number[] = [];
     for (const k of ['roof', 'wall'] as const) {
       const [from, n] = m.grey[k] ?? [0, 0];
-      tone.set(want[k]);
-      for (let i = from; i < from + n; i++) { c[i * 4] = was[i * 4] * tone.r; c[i * 4 + 1] = was[i * 4 + 1] * tone.g; c[i * 4 + 2] = was[i * 4 + 2] * tone.b; }
+      tone.set(m.town ? hush(want[k], want.bold) : want[k]).toArray(rgb);
+      let mean = 0;
+      const calm = m.town && k === 'roof' && n > 0;
+      if (calm) for (let i = from; i < from + n; i++) mean += was[i * 4] / n;
+      for (let i = from; i < from + n; i++) for (let q = 0; q < 3; q++) {
+        const grey = was[i * 4 + q];
+        c[i * 4 + q] = (calm ? Math.min(255, TILES.light + ((grey - mean) * TILES.play * TILES.light) / mean) : grey) * rgb[q];
+      }
     }
     g.setAttribute('position', m.paint.getAttribute('position'));
     g.setAttribute('normal', m.paint.getAttribute('normal'));

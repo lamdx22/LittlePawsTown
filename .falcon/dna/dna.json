@@ -5,7 +5,7 @@
   "pitch": "A cozy 3D animal town where you pick your own little animal, wake up Grandpa's old farm and choose what to do each day: plant, keep hens, bees and cows, serve tea, tie bouquets, bake cakes or fish, among neighbours who become friends.",
   "coreLoop": "Tend the beds and collect eggs, honey, apples and milk on your own farm, sell at Grandpa's old market stall, or take a short shift behind the tea stand, the flower cart or the cake table. The coins raise the next thing on the farm, from a chicken coop to a windmill, and make your house grow.",
   "playerAction": "Walk your animal to garden beds, animals, stalls and neighbours and press to plant, water, harvest and collect; tap and drag things on a counter to make what a guest asks for",
-  "theme": "Bright storybook animal town by a river, with a farm of your own behind the green: a barn, a windmill, hens and cows, a fountain square and little trains, warm and unhurried",
-  "palette": ["#9cc45c", "#7e5bb0", "#c65246", "#35aeae", "#ff9fbd", "#fbf0d7"],
+  "theme": "Soft storybook animal town in meadow green and honey light by a river, with a farm of your own behind the green: a barn, a windmill, hens and cows, a fountain square and little trains, warm and unhurried",
+  "palette": ["#a5c65a", "#e6bd6e", "#dd7a3c", "#cf8c80", "#6f9fb0", "#f7ecd2"],
   "icon": { "symbol": "a cat's face in a straw hat", "background": "#9cc45c" }
 }

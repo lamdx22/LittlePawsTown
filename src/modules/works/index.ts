@@ -134,7 +134,7 @@ export const worksModule: GameModule = {
   id: 'works',
   words: { vi },
   icons() {
-    shot('myfarm', ['barn'], 0.5, 0.3);
+    shot('myfarm', ['barn'], 0.5, 0.3, (p) => make(p, undefined, true, { roof: '#c9503e', bold: true }));
     // a hammer on the map, where something can be built
     icons.site = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g transform="rotate(-42 12 12)"><rect x="10.400" y="8" width="3.200" height="14" rx="1.400" fill="#a8683c"/><path d="M5 3h11l3 3v3H5z" fill="#5b6b7c"/></g></svg>')}`;
   },

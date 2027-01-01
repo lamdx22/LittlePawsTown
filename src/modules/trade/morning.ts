@@ -108,7 +108,7 @@ function scenery(s: THREE.Object3D): (dt: number) => void {
   way(s, [[-14, -0.35], [7.2, -0.35]], 1.5);
   way(s, [[0.2, -0.7], [0.2, -3.2], [-0.35, -4.9]], 1.05);
   put('flowerarch', 0.2, -2.15, 0, 0.95, undefined, 0, true);
-  put('cottage2', -1.1, -6.4, 0.12, 1, { roof: HOME_LOT.roof, wall: HOME_LOT.wall });
+  put('cottage2', -1.1, -6.4, 0.12, 1, { roof: HOME_LOT.roof, wall: HOME_LOT.wall, bold: true });
   put('mailbox', 1.35, -1.55, -0.2, 1, undefined, 0, true);
   for (let i = -3; i < 9; i++) if (i !== 4) put('picket', -8 + i * 2.05, -2.15, 0, 1, undefined, 0, true);
   for (const [n, x, z, k] of [['tree0', -7, -5.4, 0.8], ['tree1', 4.6, -5.8, 0.85], ['appletree', 8.0, -5.4, 0.85], ['tree0', 13, -6, 0.9], ['appletree', -11, -5, 0.9], ['cypress', 11, -8, 0.9], ['blossom', -5.2, -7.2, 0.9], ['cypress', -9, -7.6, 1], ['cypress', 3.4, -9, 1.1], ['tree1', 6.6, -8.4, 1], ['tree0', -13, -8.5, 1.1]] as const) put(n, x, z, x, k);

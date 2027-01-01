@@ -36,7 +36,7 @@ const BORDER = { long: 2, off: 0.5 };
 /** How far apart the posts of a string of lamps are, as built. */
 const LAMPS = 3;
 /** What trees wear; the others have colours of their own. */
-const LEAVES: Record<string, string[]> = { blossom: ['#ffb3cc', '#ffd0de', '#ff9fc0'], citytree: ['#a9d95a', '#8ccb52', '#bfe06a'], poplar: ['#a9d95a', '#8ccb52'] };
+const LEAVES: Record<string, string[]> = { blossom: ['#f9bfcb', '#fbd5d8', '#f4adbf'], citytree: ['#9fce58', '#86c052', '#b3d567'], poplar: ['#9fce58', '#86c052'] };
 
 /** Colours for the flowers and the cloth in the player's yard. */
 export const PETAL = { pink: '#f59ac0', blue: '#8fb4f2', violet: '#c39cf0', cream: '#fff0d8', yellow: '#ffd566', red: '#ee7f6d', teal: '#6bb8b4' };
@@ -45,7 +45,7 @@ export const PETAL = { pink: '#f59ac0', blue: '#8fb4f2', violet: '#c39cf0', crea
 const passage = (m: string, { left, right }: Room): number => { const [hw] = SIZE[m]; return left - hw > right - hw ? (-left - hw) / 2 : (right + hw) / 2; };
 
 export function yard(m: string, room: Room): Piece[] {
-  const [hw, hd] = SIZE[m], door = DOOR[m] ?? 0, { left, right, front, back, closed, mine, rear, own = [true, true], grows, trees = ['citytree', 'blossom'], beside, corner = 'flowerbush' } = room, out: Piece[] = [];
+  const [hw, hd] = SIZE[m], door = DOOR[m] ?? 0, { left, right, front, back, closed, mine, rear, own = [true, true], grows, trees = ['citytree', 'blossom'], beside, corner = 'bush' } = room, out: Piece[] = [];
   const add = (name: string, x: number, z: number, r = 0, s = 1, dye = LEAVES[name]?.[out.length % LEAVES[name].length]): void => { out.push({ name, x, z, r, s, dye }); };
   const fence = (ax: number, az: number, bx: number, bz: number): void => { out.push(...fenced('picket', ax, az, bx, bz)); };
   /** flowers from one place to another, as many rows as fit */
@@ -68,7 +68,8 @@ export function yard(m: string, room: Room): Piece[] {
   const bed = door > 0.2 ? -hw * 0.45 : hw * 0.5;
   add('flowerbed', bed, hd + 0.4, 0, 0.8);
   if (rear) add('flowerbed', -hw * 0.56, -hd - 0.45, Math.PI, 0.72);
-  if (deep > 2.6) { const k = bed > door ? -1 : 1, x = door + k * 1.32; if (Math.abs(x) < hw + 0.3) add('pots', x, hd + 0.42, k * 0.2, 0.9); }
+  // pots and blossoming bushes are the player's own: a neighbour's yard is a green one behind a row of flowers
+  if (mine && deep > 2.6) { const k = bed > door ? -1 : 1, x = door + k * 1.32; if (Math.abs(x) < hw + 0.3) add('pots', x, hd + 0.42, k * 0.2, 0.9); }
 
   for (const k of [-1, 1] as const) {
     const edge = k < 0 ? -left : right, reach = Math.abs(edge - door), margin = Math.abs(edge) - hw, free = !way || Math.sign(way) !== k, big = deep > DEEP && reach > 5;
@@ -77,7 +78,7 @@ export function yard(m: string, room: Room): Piece[] {
     if (deep > 1.4) flowers(door + k * (GATE.half + (k === wing ? 0.86 : 0.2)), front - BORDER.off, edge - k * keep, front - BORDER.off, 0);
     if (big) {
       flowers(edge - k * BORDER.off, hd + 1.7, edge - k * BORDER.off, front - 1.4, (-k * Math.PI) / 2);
-      add(k === wing ? 'flowerbush' : corner, edge - k * 0.77, front - 0.77, 0.4 * k, 0.97);
+      add(k === wing ? 'bush' : corner, edge - k * 0.77, front - 0.77, 0.4 * k, 0.97);
     }
     // the player's own garden: flowers along the fence, and a home for the birds in the corner
     if (mine && k < 0) {

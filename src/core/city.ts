@@ -39,7 +39,7 @@ export const SEATS: Seat[] = [];
 /** Too low for a shadow that anybody would miss: it costs as much as drawing them once more. */
 const LOW = ['sleeper', 'maplepile', 'bank0', 'bank1', 'bed', 'border', 'flowerbed', 'pots', 'mailbox'];
 export const PETALS = ['#ff8fb0', '#ffd24f', '#fff6f0', '#b79bf0', '#ff9a6e', '#f2637e'];
-const LEAVES: Record<string, string[]> = { spring: ['#a9d95a', '#8ccb52', '#bfe06a'], blossom: ['#ffb3cc', '#ff9fc0', '#ffd0de'], autumn: ['#f39a4a', '#ec7446', '#f7bd55', '#e2593c'], gold: ['#f6cd5a', '#f2b54a'] };
+const LEAVES: Record<string, string[]> = { spring: ['#9fce58', '#86c052', '#b3d567'], blossom: ['#f9bfcb', '#f4adbf', '#fbd5d8'], autumn: ['#f39a4a', '#ec7446', '#f7bd55', '#e2593c'], gold: ['#f6cd5a', '#f2b54a'] };
 
 // ───────────────────────── water's edge ─────────────────────────
 function crossings(): void {
@@ -119,7 +119,7 @@ function markings(): void {
     const [x, z] = line[i], [ax, az] = line[i - 1], [bx, bz] = line[i + 1];
     if (riverDepth(x, z) < -2.4 && !ZEBRAS.some(([a, b]) => Math.hypot(a - x, b - z) < 1.6)) list.push({ x, z, r: Math.atan2(bx - ax, bz - az), w: 0.1, l: 0.75 });
   }
-  const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#fff7e6', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), list.length), o = new THREE.Object3D();
+  const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#f0e3c9', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), list.length), o = new THREE.Object3D();
   list.forEach((q, i) => { o.position.set(q.x, 0.015, q.z); o.rotation.y = q.r; o.scale.set(q.w, 1, q.l); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
   m.receiveShadow = true;
   m.computeBoundingSphere();
@@ -129,7 +129,7 @@ function markings(): void {
 
 // ───────────────────────── houses ─────────────────────────
 /** What a thing in a yard is painted with: plants move in the wind. */
-export const matOf = (q: Piece): THREE.Material => (q.name.startsWith('crop_') ? cropMat : ['flowerbush', 'hydrangea', 'sunflowers', 'cypress', 'blossom', 'citytree', 'appletree', 'border'].includes(q.name) ? treeMat : paint);
+export const matOf = (q: Piece): THREE.Material => (q.name.startsWith('crop_') ? cropMat : ['flowerbush', 'bush', 'hydrangea', 'sunflowers', 'cypress', 'blossom', 'citytree', 'appletree', 'border'].includes(q.name) ? treeMat : paint);
 /** Every yard has flowers of one colour. */
 export const dyeOf = (q: Piece, petals: string): Dye | undefined => (q.dye ? { roof: q.dye } : ['flowerbed', 'border', 'pots'].includes(q.name) ? { roof: petals } : undefined);
 /** One of them by itself, for modules that put up a yard while the game runs. */
@@ -157,7 +157,7 @@ let own: { m: string; g: THREE.Group } | null = null;
 export function homeAs(m: string): THREE.Group {
   if (own?.m === m) return own.g;
   if (own) { scene.remove(own.g); uncull(own.g); }
-  own = { m, g: put(m, HOME.x, HOME.z, 0, 1, houseMat, 0, { roof: HOME_LOT.roof, wall: HOME_LOT.wall }) };
+  own = { m, g: put(m, HOME.x, HOME.z, 0, 1, houseMat, 0, { roof: HOME_LOT.roof, wall: HOME_LOT.wall, bold: true }) };
   return own.g;
 }
 function houses(): void {

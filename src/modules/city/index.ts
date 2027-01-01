@@ -18,6 +18,7 @@ import { slice, touch } from '../../core/save';
 import { button, closePanel, coin, el, fly, icon, icons, openPanel, panelOpen, price, tag, title, toast, untag } from '../../core/ui';
 import type { Tag } from '../../core/ui';
 import { shot, shotNow, skyline } from '../../core/view';
+import { hush } from '../../core/palette';
 import { HAZE, cull, floor, scene, uncull } from '../../core/world';
 import { roomAt, solid, yard } from '../../core/yards';
 import { addCoins, bag, earn, pay } from '../../town/bag';
@@ -144,7 +145,7 @@ const tenant = (id: string, b: Built): Resident => { const p = plotOf(id); retur
 const last: Dye & { m?: string } = {};
 const picture = (m: string, dye: Dye): string => { const id = `b_${m}`; if (!icons[id]) shotNow(id, [m], 0.5, 0.3, (q) => make(q, houseMat, false, dye)); return id; };
 function swatches(list: string[], now: string, name: string, set: (c: string) => void): HTMLElement {
-  return el('div', { class: 'swatches', role: 'group', 'aria-label': name }, el('small', {}, name), ...list.map((c, i) => el('button', { class: c === now ? 'sel' : '', style: `background:${c}`, 'aria-label': phrase`${name} ${i + 1}`, onclick: () => set(c) })));
+  return el('div', { class: 'swatches', role: 'group', 'aria-label': name }, el('small', {}, name), ...list.map((c, i) => el('button', { class: c === now ? 'sel' : '', style: `background:${hush(c)}`, 'aria-label': phrase`${name} ${i + 1}`, onclick: () => set(c) })));
 }
 /** Stand back, and try on houses and colours right where they will be. `old`: only new paint for what is there. */
 function choose(p: Plot, old?: Built): void {

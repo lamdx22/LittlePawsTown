@@ -208,7 +208,7 @@ function groundTexture(): THREE.Texture {
   const small = document.createElement('canvas');
   small.width = GW; small.height = GD;
   const sc = small.getContext('2d')!, img = sc.createImageData(GW, GD);
-  const cool = [104, 163, 92], warm = [166, 194, 92], fall = [224, 188, 98];
+  const cool = [124, 162, 78], warm = [176, 189, 80], fall = [224, 188, 98];
   for (let i = 0; i < GW * GD; i++) {
     const x = (i % GW) - GW / 2 + GX, z = Math.floor(i / GW) - GD / 2 + GZ, t = warmth(x, z), a = 0.55 * autumn(x, z);
     for (let k = 0; k < 3; k++) img.data[i * 4 + k] = (cool[k] + (warm[k] - cool[k]) * t) * (1 - a) + fall[k] * a;
@@ -217,7 +217,7 @@ function groundTexture(): THREE.Texture {
   sc.putImageData(img, 0, 0);
   c.imageSmoothingQuality = 'high';
   c.drawImage(small, 0, 0, W, H);
-  const greens = ['#b6cf6c', '#7dae5c', '#c8d97c', '#6fa564', '#98bf62', '#adcb66'];
+  const greens = ['#b9cb62', '#88ac54', '#cbd673', '#7ca359', '#a0bb58', '#b2c75c'];
   const golds = ['#e8b04a', '#d9903f', '#e6c45c', '#c9763a'];
   for (let i = 0; i < 14400; i++) {
     const x = span(GX - GW / 2, GX + GW / 2), z = span(GZ - GD / 2, GZ + GD / 2);
@@ -303,8 +303,9 @@ function cobbles(): THREE.Texture {
   const N = 512, rows = 8, cv = document.createElement('canvas');
   cv.width = cv.height = N;
   const c = cv.getContext('2d')!, h = N / rows;
-  c.fillStyle = '#b99f7a'; c.fillRect(0, 0, N, N);
-  const tones = ['#ecdcbc', '#e2cfac', '#dac5a2', '#efe3cb', '#e4c9ae', '#d6cbb8', '#e8d4b4'];
+  // all of them nearly alike: a floor one looks over, not at
+  c.fillStyle = '#cdb793'; c.fillRect(0, 0, N, N);
+  const tones = ['#e8d8b8', '#e3d1af', '#dfcca9', '#ebdec3', '#e5d0b2', '#dfd1b6', '#e7d5b5'];
   for (let r = 0; r < rows; r++) {
     // widths that add up to one tile, so the row runs on without a seam
     const cut = Array.from({ length: 6 }, () => span(0.8, 1.25)), all = cut.reduce((a, b) => a + b);
@@ -312,9 +313,9 @@ function cobbles(): THREE.Texture {
     for (const w0 of cut) {
       const w = (w0 / all) * N, tone = tones[(rand() * 7) | 0], y = r * h;
       for (const ox of [0, -N]) {
-        c.fillStyle = '#00000024'; c.beginPath(); c.roundRect(x + ox + 3, y + 6, w - 6, h - 6, 15); c.fill();
+        c.fillStyle = '#00000012'; c.beginPath(); c.roundRect(x + ox + 3, y + 6, w - 6, h - 6, 15); c.fill();
         c.fillStyle = tone; c.beginPath(); c.roundRect(x + ox + 3, y + 3, w - 6, h - 7, 15); c.fill();
-        c.fillStyle = '#ffffff38'; c.beginPath(); c.roundRect(x + ox + 10, y + 8, w * 0.55, h * 0.24, 8); c.fill();
+        c.fillStyle = '#ffffff1e'; c.beginPath(); c.roundRect(x + ox + 10, y + 8, w * 0.55, h * 0.24, 8); c.fill();
       }
       x += w;
     }
@@ -368,17 +369,17 @@ function ground(): void {
           float r = length(o), ring = floor(r / 1.3);
           // rings of stones on the square, straight rows everywhere else
           vec3 stone = r < whole
-            ? textureGrad(cobbles, vec2(atan(o.y, o.x) / 6.28319 * max(3., floor((ring + .5) * 3.1416)), r / 2.6), dx / 2.6, dy / 2.6).rgb * (mod(ring, 2.) < 1. ? vec3(1.) : vec3(1.03, .93, .86))
+            ? textureGrad(cobbles, vec2(atan(o.y, o.x) / 6.28319 * max(3., floor((ring + .5) * 3.1416)), r / 2.6), dx / 2.6, dy / 2.6).rgb * (mod(ring, 2.) < 1. ? vec3(1.) : vec3(1.02, .965, .92))
             : textureGrad(cobbles, w / 2.6, dx / 2.6, dy / 2.6).rgb;
           float edge = fwidth(inside);
           float kerb = 1. - smoothstep(.24 - edge, .24 + edge, inside);
           stone = mix(stone, vec3(.93, .87, .75) * (.9 + .12 * brush.g), kerb);
           stone *= 1. - .34 * smoothstep(.07, .0, abs(inside - .27));
-          // where vehicles drive: smooth and grey, a step lower than the pavement
+          // where vehicles drive: smooth and a warm grey, a step lower than the pavement
           if (drive > -.3) {
             float rim = fwidth(drive);
             stone = mix(stone, vec3(.97, .91, .8), .75 * smoothstep(.09 + rim, .05, abs(drive + .1)));
-            stone = mix(stone, mix(vec3(.5, .46, .47), stone * .62, .3) * (.86 + .16 * brush.g), smoothstep(-rim, rim, drive));
+            stone = mix(stone, mix(vec3(.52, .465, .42), stone * .66, .16) * (.9 + .1 * brush.g), smoothstep(-rim, rim, drive));
             stone *= 1. - .3 * smoothstep(.16, .0, drive) * step(0., drive);
           }
           diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .3 * smoothstep(-.2, 0., inside)), stone, smoothstep(-edge, edge, inside));
@@ -460,8 +461,10 @@ export function put(name: string, x: number, z: number, rot = 0, s = 1, mat: THR
 export const wall = (x: number, z: number, r: number): void => { block({ x, z, r }); };
 export const box = (x: number, z: number, hx: number, hz: number, a = 0): void => { block({ x, z, hx, hz, a }); };
 
-/** Things too far away to be seen in the haze are not drawn. The haze closes 92 m from the camera, which looks from behind the player. */
-export const HAZE = 77;
+/** Things too far away to be seen in the haze are not drawn. The haze closes 15 m further from the camera, which looks from behind the player. */
+export const HAZE = 65;
+/** How far from the camera it begins. */
+const HAZE_FROM = 19;
 const near: { o: THREE.Object3D; x: number; z: number; far: number }[] = [];
 export function cull(o: THREE.Object3D, x: number, z: number, far: number): void { near.push({ o, x, z, far }); }
 export function uncull(o: THREE.Object3D): void { const i = near.findIndex((n) => n.o === o); if (i >= 0) near.splice(i, 1); }
@@ -660,7 +663,8 @@ function gazebo(x: number, z: number, rot: number): void {
 /** `more` is built after the old town and before anything grows, so that grass and flowers keep off it. */
 export function buildWorld(more: () => void): void {
   scene.background = new THREE.Color('#c2e9fb');
-  scene.fog = new THREE.Fog('#cfe9ee', 34, 92);
+  // from just behind the player on, every row of houses is a little paler than the one before it
+  scene.fog = new THREE.Fog('#cfe9ee', HAZE_FROM, HAZE + 15);
   scene.add(hemi, sun, sun.target);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -790,7 +794,7 @@ export function buildWorld(more: () => void): void {
     return out;
   });
   // thick grass, warm where the ground is warm and cool where it is cool
-  const cool = new THREE.Color(0.8, 0.92, 1.15), warm = new THREE.Color(1.18, 0.98, 1.02), fall = new THREE.Color(1.75, 0.92, 0.72);
+  const cool = new THREE.Color(0.95, 0.92, 0.95), warm = new THREE.Color(1.24, 0.97, 0.9), fall = new THREE.Color(1.75, 0.92, 0.72);
   const grow = (list: Spot[]): Spot[] => list.map((s) => ({ ...s, tint: new THREE.Color().lerpColors(cool, warm, Math.min(1, Math.max(0, warmth(s.x, s.z) + span(-0.16, 0.16)))).lerp(fall, 0.75 * autumn(s.x, s.z)) }));
   scatter('grass', grassMat, grow(pick([6.2, 4.2], -0.12, 0.75, 1.35)));
   scatter('straw', grassMat, pick([0.07, 0.05], 0.3, 1, 1).flatMap((c) => Array.from({ length: 4 }, () => ({ x: c.x + span(-0.8, 0.8), z: c.z + span(-0.6, 0.6), s: span(0.8, 1.2) }))).filter((s) => open(s.x, s.z, 0)));
@@ -799,12 +803,13 @@ export function buildWorld(more: () => void): void {
   for (const [x, z, rx, rz, n, kinds] of [...DRIFTS, ...CITY_DRIFTS]) for (let i = 0; i < n; i++) {
     const a = rand() * 6.283, k = Math.sqrt(rand()) * span(0.75, 1.1);
     const s = { x: x + Math.cos(a) * rx * k, z: z + Math.sin(a) * rz * k, s: span(0.85, 1.25) };
-    // the colours of a drift lie in bands, not mixed evenly
-    const band = Math.floor((0.5 + 0.5 * Math.sin(s.x * 0.8 + s.z * 0.55) + span(-0.22, 0.22)) * kinds.length);
+    // the colours of a drift lie in wide bands side by side: each is a patch of its own, not confetti
+    const band = Math.floor((0.5 + 0.5 * Math.sin(s.x * 0.5 + s.z * 0.34) + span(-0.08, 0.08)) * kinds.length);
     if (open(s.x, s.z, 0) && !indoors(s.x, s.z)) flowers[kinds[Math.min(kinds.length - 1, Math.max(0, band))]].push(s);
   }
   for (const [x0, x1, z, colour] of ROWS_OF_FLOWERS) for (let x = x0; x < x1; x += 0.23) for (const o of [-0.13, 0.13]) flowers[colour].push({ x: x + span(-0.06, 0.06), z: z + o + span(-0.05, 0.05), s: span(1.25, 1.6) });
-  for (const c of pick([0.03, 0.03], 0.1, 0.9, 1.1)) flowers[(rand() * 6) | 0].push(c);
+  // single ones in the grass: white, here and there a yellow one
+  for (const c of pick([0.03, 0.03], 0.1, 0.9, 1.1)) flowers[rand() < 0.8 ? 0 : 1].push(c);
   flowers.forEach((list, i) => scatter(`flower${i}`, grassMat, list));
   // bushes hug the edges and the walls
   scatter('bush', treeMat, BUSHES.map(([x, z]) => ({ x, z, s: span(0.95, 1.4) })), true);
@@ -866,7 +871,8 @@ export function setTime(sec: number): void {
   sun.intensity = n(a.i, b.i);
   hemi.intensity = n(a.h, b.h);
   (scene.background as THREE.Color).lerpColors(a.sky, b.sky, t);
-  (scene.fog as THREE.Fog).color.lerpColors(a.sky, b.sky, t).lerp(tmp.set('#ffffff'), 0.12);
+  // what is far away turns pale and a little green, like woods on a warm day
+  (scene.fog as THREE.Fog).color.lerpColors(a.sky, b.sky, t).lerp(tmp.set('#eef5dd'), 0.3);
   glowMat.color.setScalar(n(a.glow, b.glow));
   waterTint.value.copy(sun.color).lerp(tmp.set('#ffffff'), 0.5).multiplyScalar(0.94);
 }
