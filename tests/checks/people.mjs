@@ -5,7 +5,7 @@ const day = (hour) => async (t) => {
   const p = await t.open({ level: 3, off: ['story', 'guide', 'trade'], size: [390, 700] });
   const LOTS = JSON.parse(process.env.LPT_LOTS);
   // the cat stays where the game begins: whoever finds it standing in their place waits up to 14 s for it to go
-  await p.evaluate((h) => { __paws.day.t = h * 75 + 4; }, hour);
+  await p.evaluate((h) => { __paws.clock.h = [8, 12, 16, 19][h]; }, hour);
   const wrong = new Set(), did = {}; let looks = 0;
   for (const end = Date.now() + 40_000; Date.now() < end; looks++, await p.wait(0.25)) {
     for (const f of await p.evaluate(() => __paws.folk.map((f) => ({ id: f.id, what: f.task ? 'stall' : f.there ? 'work' : f.doing ? 'going' : 'stroll', far: f.there ? Math.hypot(f.a.pos.x - f.doing.x, f.a.pos.z - f.doing.z) : 0, x: f.a.pos.x, z: f.a.pos.z, late: f.t < -14.5 })))) {

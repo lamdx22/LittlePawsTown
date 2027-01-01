@@ -1,0 +1,3 @@
+.eyes-shut { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 46%, #33203acc 0 7em, #2a1a30f7 22em); color: #fffaeb; animation: in .3s ease-out; }
+.eyes-shut b { font: 800 6em/1 Baloo, sans-serif; animation: in .25s ease-out; }
+.eyes-shut.open { opacity: 0; transition: opacity .5s; }

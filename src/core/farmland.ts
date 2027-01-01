@@ -25,6 +25,8 @@ export const bedAt = (col: number, row: number): { x: number; z: number } => ({ 
 export const FIELD = { x: 63.4, z: 76.1, hx: 6.4, hz: 3.2 }, DUG = { x: 68.2, z: 75.3, hx: 1.35, hz: 2.3 };
 /** A board with the name of the farm, painted on the first morning. */
 export const SIGN = { x: 69.85, z: 72.75 };
+/** Where the farm sells and buys, between the tower and the hens, with its back to the fence: the player's second stall, and a stand with seeds. One stands on the way in front of them. */
+export const MARKET = { stall: { x: 64.2, z: 70.35, r: 0 }, seeds: { x: 60.3, z: 70.3, r: 0 } };
 /** Water in the far corner; it is one of the WATERS in map.ts. */
 export const FARM_POND = { x: 38, z: 89.2, rx: 5, rz: 2.9 };
 
@@ -50,8 +52,11 @@ export const SITES = {
 export type SiteId = keyof typeof SITES;
 /** Kept open for what will be done on the farm one day: no building stands there and nothing important grows there. Middle, and half its width and depth. */
 export const OPEN_GROUND: { x: number; z: number; hw: number; hd: number }[] = [
-  { x: 53, z: 92, hw: 4.6, hd: 2.2 }, { x: 33, z: 72.4, hw: 3.2, hd: 2.2 }, { x: 74.3, z: 91.6, hw: 2, hd: 2.4 }, { x: 46.8, z: 71.6, hw: 2.6, hd: 1.8 },
+  { x: 33, z: 72.4, hw: 3.2, hd: 2.2 }, { x: 74.3, z: 91.6, hw: 2, hd: 2.4 }, { x: 46.8, z: 71.6, hw: 2.6, hd: 1.8 },
 ];
+
+/** What one plays on the farm: the meadow with two goals between the way and the pond (its middle, and half its length and width), the fire on the grass, and the rockets at the end of the way to the pond. */
+export const PITCH = { x: 39.9, z: 84, hw: 5.7, hd: 1.7 }, FIRE = { x: 53.2, z: 91.5 }, ROCKETS = { x: 45.9, z: 88.3 };
 
 /** The trees of the orchard; the first one is old and was always there. */
 export const ORCHARD: [number, number, number][] = [[66.6, 85.2, 1.12], [58.4, 85.4, 0.9], [57, 89.8, 0.92], [61, 91.6, 0.88], [65, 91, 0.94], [68.6, 89, 0.86], [54.6, 86.6, 0.84]];
@@ -78,11 +83,13 @@ export const FARM_THINGS: Piece[] = [
   thing('bench', 76.1, 78.4, -Math.PI / 2), thing('hydrangea', 76, 76.8, 0.4, 0.85, '#8fb4f2'), thing('hydrangea', 76, 80, 1.4, 0.85, '#f59ac0'),
   // trees along the back, where they hide nothing
   thing('citytree', 31.2, 70.5, 1, 0.95, '#a9d95a'), thing('blossom', 35.2, 70.3, 2, 0.95, '#ffb3cc'), thing('poplar', 44.4, 70.2, 0, 0.95, '#a9d95a'), thing('citytree', 50.6, 70.3, 3, 0.9, '#8ccb52'),
-  thing('poplar', 57.6, 70, 0, 0.9, '#8ccb52'), thing('border', 60.4, 69.55, 0, 1, '#ffd24f'), thing('border', 62.6, 69.55, 0, 1, '#ff9a6e'), thing('border', 64.8, 69.55, 0, 1, '#b79bf0'),
+  thing('poplar', 57.6, 70, 0, 0.9, '#8ccb52'), 
+  // around the market: flowers between the two stands, and what came on the cart this morning
+  thing('pots', 62.3, 69.8, 0, 0.9, '#ffd24f'), thing('crate1', 66.35, 70.1, 0.25), thing('barrel', 66.55, 69.6, 0, 0.75),
   // by the pond
   thing('bench', 43.9, 91.6, 0.9), thing('blossom', 32.2, 92.6, 1, 0.9, '#ff9fc0'), thing('hydrangea', 44.8, 93.6, 0, 0.9, '#c39cf0'), thing('hydrangea', 31, 90, 1, 0.9, '#8fb4f2'),
   // hay that nobody fetched
-  thing('haybale', 47.4, 84, 0.4), thing('haystack', 55.4, 93.2, 0.3), thing('haybale', 57.6, 93.5, 1.2, 0.95), thing('sunflowers', 74.2, 93.9), thing('sunflowers', 75.8, 93.9), thing('sunflowers', 72.8, 93.9),
+  thing('haybale', 47.4, 84, 0.4), thing('haystack', 59.3, 93.4, 0.3), thing('haybale', 57.6, 93.5, 1.2, 0.95), thing('sunflowers', 74.2, 93.9), thing('sunflowers', 75.8, 93.9), thing('sunflowers', 72.8, 93.9),
   thing('hydrangea', 69.6, 94, 0.4, 0.85, '#8fb4f2'),
 ];
 /** What stands on a site as long as nothing can be built there. */

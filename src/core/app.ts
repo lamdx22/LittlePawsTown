@@ -4,10 +4,12 @@ import { Vector3 } from 'three';
 import { loadAssets, wind } from './assets';
 import { holdSound, tickMusic } from './audio';
 import { buildCity } from './city';
+import { clock, runClock } from './clock';
 import { currentMode, flow, leaveMode } from './flow';
 import { initFx, tickFx } from './fx';
 import { drawActs, drawRing, initHud } from './hud';
 import { releaseKeys } from './input';
+import { dark } from './lamplight';
 import { abortMini, miniSet, tickMini } from './mini';
 import { HOME_LOT } from './map';
 import { initModules, install, modules, safely } from './module';
@@ -18,7 +20,8 @@ import { flush, loadSave } from './save';
 import { hush, stripHeight, tickTalk } from './talk';
 import { clearTitle, closePanel, placeTags } from './ui';
 import { vi } from './vi';
-import { camera, flyIn, keepClear, moveCamera, render, renderSet, resize, useShadows } from './view';
+import { initSparks, tickSparks } from './sparks';
+import { camera, flyIn, keepClear, moveCamera, render, renderSet, renderer, resize, useShadows } from './view';
 import { settle, teach } from './words';
 import { SPAWN, buildWorld, setTime, tickWorld } from './world';
 
@@ -27,7 +30,6 @@ let loaded = false;
 let waiting: (() => void) | null = null;
 let last = 0;
 let saveT = 0;
-export const day = { t: 0 };
 
 type Older = Parameters<typeof loadSave>[0];
 let olderSaves: Older;
@@ -72,9 +74,9 @@ function frame(ms: number): void {
   flow.now += dt;
   wind.value = flow.now;
   if (loaded) {
-    day.t += dt;
+    runClock(dt);
     if (flow.playing) FalconSDK.analytics.turn.tick(dt);
-    setTime(day.t);
+    setTime(clock.h);
     tickPlayer(dt);
     for (const m of modules()) safely(m, 'tick', () => m.tick?.(dt));
     const mode = currentMode();
@@ -83,10 +85,11 @@ function frame(ms: number): void {
     tickTalk(dt);
     drawActs();
     drawRing();
-    tickMusic();
+    tickMusic(dark.value);
     if ((saveT -= dt) <= 0) { saveT = 2; flush(); }
   } else me.update(dt, flow.now);
   tickFx(dt);
+  tickSparks(dt, renderer.domElement.height);
   const set = miniSet();
   if (set) { renderSet(set.scene, set.camera); return; }
   tickWorld(dt, flow.now);
@@ -103,12 +106,13 @@ export async function boot(list: GameModule[], opts: { off?: string[]; olderSave
   await loadAssets();
   buildWorld(buildCity);
   initFx();
+  initSparks();
   initHud();
   initModules();
   useShadows();
   rebuildPaths();
   createPlayer();
-  setTime(0);
+  setTime(clock.h);
   resize();
   ready = true;
   last = performance.now();

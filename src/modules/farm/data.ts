@@ -30,13 +30,14 @@ export const NOOK: (Piece & { from?: number; until: number; wall?: string })[] =
   { name: 'sunflowers', x: 67.4, z: 78.6, r: 0, s: 1, until: 2 },
   { name: 'hydrangea', x: 65.9, z: 78.6, r: 0.4, s: 1, dye: PETAL.blue, until: 2 },
   { name: 'haybale', x: 63.9, z: 77.6, r: 0.4, s: 1, until: 3 },
-  { name: 'sunflowers', x: 64.2, z: 73.6, r: 0, s: 1, until: 3 },
-  { name: 'sunflowers', x: 62.6, z: 73.6, r: 0, s: 1, until: 4 },
+  // nothing tall at the back: the market is behind it
+  { name: 'flowerbush', x: 64.2, z: 73.7, r: 0.4, s: 0.85, until: 3 },
+  { name: 'flowerbush', x: 62.6, z: 73.7, r: 2, s: 0.85, until: 4 },
   { name: 'hydrangea', x: 62.5, z: 78.5, r: 1.2, s: 0.95, dye: PETAL.pink, until: 4 },
   { name: 'sunflowers', x: 61, z: 78.6, r: 0, s: 1, until: 5 },
   { name: 'hydrangea', x: 61, z: 73.7, r: 2, s: 0.95, dye: PETAL.violet, until: 5 },
   { name: 'haybale', x: 59.6, z: 77.8, r: 1.1, s: 0.95, until: 6 },
-  { name: 'sunflowers', x: 59.4, z: 73.6, r: 0, s: 1, until: 6 },
+  { name: 'flowerbush', x: 59.4, z: 73.7, r: 1.2, s: 0.85, until: 6 },
   { name: 'hydrangea', x: 57.8, z: 78.4, r: 0.6, s: 1, dye: PETAL.yellow, until: 7 },
   { name: 'hydrangea', x: 57.8, z: 73.8, r: 1.6, s: 0.95, dye: PETAL.cream, until: 7 },
 ];

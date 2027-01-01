@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { cropMat, houseMat, make, paint, treeMat } from './assets';
 import type { Dye } from './assets';
 import { BALLOONS, BAY, BRIDGES, BROOK, CYCLES, DISTRICTS, HOUSES, LANES, PARK_POND, PLAZA, PLOTS, QUAY, RIVER, SIZE, STATIONS, STREETS, ZEBRAS, riverDepth } from './citymap';
-import { FARM_POND, FARM_THINGS, onFarm } from './farmland';
+import { FARM_POND, FARM_THINGS, MARKET, onFarm } from './farmland';
 import { cycleGap, CROSSINGS, RAILWAYS, kerbside, pathGap, railGap, streetGap } from './lines';
 import { SQUARE_BEDS, SQUARE_BENCHES } from './hub';
 import { DUCK_POND, GREEN, HOME_LOT, LOTS, OLD_GREEN, PROMENADE, TOWN_STREETS, facing, southEnd } from './map';
@@ -26,15 +26,20 @@ function add(name: string, x: number, z: number, r = 0, s = 1, dye?: Dye, mat: T
 function set(name: string, x: number, z: number, r = 0, s = 1, room = 0.4, dye?: Dye): void {
   add(name, x, z, r, s, dye);
   wall(x, z, room);
-  const seat = (lx: number, lz: number, y: number, heading: number): void => { SEATS.push({ x: x + (lx * Math.cos(r) + lz * Math.sin(r)) * s, z: z + (lz * Math.cos(r) - lx * Math.sin(r)) * s, y: y * s, heading, by: name }); };
-  if (name === 'bench') for (const o of [-0.34, 0.34]) seat(o, 0.02, 0.47, r);
-  if (name === 'terrace') for (const a of [0.4, 2.5, 4.6]) seat(0.88 * Math.cos(a), -0.88 * Math.sin(a), 0.47, r + Math.atan2(-Math.cos(a), Math.sin(a)));
+  SEATS.push(...seatsOf(name, x, z, r, s));
+}
+function seatsOf(name: string, x: number, z: number, r: number, s = 1): Seat[] {
+  const seat = (lx: number, lz: number, y: number, heading: number): Seat => ({ x: x + (lx * Math.cos(r) + lz * Math.sin(r)) * s, z: z + (lz * Math.cos(r) - lx * Math.sin(r)) * s, y: y * s, heading, by: name });
+  if (name === 'bench') return [-0.34, 0.34].map((o) => seat(o, 0.02, 0.47, r));
+  return name === 'terrace' ? [0.4, 2.5, 4.6].map((a) => seat(0.88 * Math.cos(a), -0.88 * Math.sin(a), 0.47, r + Math.atan2(-Math.cos(a), Math.sin(a)))) : [];
 }
 /** Where one can sit down in the city: `y` is the height of the seat. Whoever goes there takes it, so that nobody else does. `yard`: it stands in somebody's garden. */
 export interface Seat { x: number; z: number; y: number; heading: number; by: string; taken?: boolean; yard?: true }
 /** Where one stands before sitting down, and gets up again. */
 export const beforeSeat = (s: Seat): [number, number] => { const step = s.by === 'bench' ? 0.72 : -0.55; return [s.x + Math.sin(s.heading) * step, s.z + Math.cos(s.heading) * step]; };
 export const SEATS: Seat[] = [];
+/** The benches in the player's own yard and on the farm: nobody else sits down there. */
+export const MY_SEATS: Seat[] = [];
 
 /** Too low for a shadow that anybody would miss: it costs as much as drawing them once more. */
 const LOW = ['sleeper', 'maplepile', 'bank0', 'bank1', 'bed', 'border', 'flowerbed', 'pots', 'mailbox'];
@@ -146,8 +151,8 @@ function furnish(pieces: Piece[], x: number, z: number, mine = false, k = 1): vo
   const petals = pick(PETALS);
   for (const p of pieces) {
     const q = k > 0 ? p : { ...p, x: -p.x, z: -p.z, r: p.r + Math.PI };
-    // on the bench of the player nobody else sits down
-    if (q.name === 'bench' && !mine) { const n = SEATS.length; set('bench', x + q.x, z + q.z, q.r, q.s, 0.5); for (const s of SEATS.slice(n)) s.yard = true; continue; }
+    if (q.name === 'bench' && mine) MY_SEATS.push(...seatsOf('bench', x + q.x, z + q.z, q.r, q.s));
+    else if (q.name === 'bench') { const n = SEATS.length; set('bench', x + q.x, z + q.z, q.r, q.s, 0.5); for (const s of SEATS.slice(n)) s.yard = true; continue; }
     add(q.name, x + q.x, z + q.z, q.r, q.s, dyeOf(q, petals), matOf(q), undefined, q.wide);
     if (q.wide) box(x + q.x, z + q.z, q.wide, 0.08, q.r); else for (const c of solid(q)) wall(x + c.x, z + c.z, c.r);
   }
@@ -260,6 +265,12 @@ function park(): void {
   pond(PARK_POND, 18, 16, 1.6);
   for (const [lx, lz] of [[108, 27.8], [102.6, 30], [115.6, 22.9], [120.4, 22.6], [131.4, 26.6], [127.5, 28.4], [125, 34.2], [121, 38], [114.6, 38], [107.6, 37.6], [116.6, 41], [119.4, 41], [116.6, 45.4], [119.4, 45.4]]) set('stonelantern', lx, lz, 0, 1.15, 0.32);
   for (const [bx, bz, r] of [[112.6, 38, Math.PI], [122, 22.8, 0], [131.6, 29.4, -1.6]]) set('bench', bx, bz, r, 1, 0.5);
+}
+/** The farm's own market, see MARKET in farmland.ts. */
+function farmMarket(): void {
+  const { stall, seeds } = MARKET;
+  put('stall', stall.x, stall.z, stall.r); box(stall.x, stall.z, 1.55, 0.62, stall.r);
+  put('seedstand', seeds.x, seeds.z, seeds.r, 1, paint, 0, { roof: '#7fb069' }); box(seeds.x, seeds.z, 1.35, 0.6, seeds.r);
 }
 function gardens(): void {
   // a playground and a picnic lawn between the lanes
@@ -378,6 +389,7 @@ export function buildCity(): void {
   // the player's farm: what is always there
   strewFrom(733100929);
   furnish(FARM_THINGS, 0, 0, true);
+  farmMarket();
   pond(FARM_POND, 6, 13);
   // what lies low is lost in the grass long before a house is lost in the haze
   for (const { name, mat, dye, list } of many.values()) { const low = LOW.includes(name) || name.startsWith('crop_'); scatter(name, mat, list, !low, dye, low ? 48 : HAZE); }

@@ -6,7 +6,9 @@ import type { Actor } from '../../core/actors';
 import { glowMat, make, paint } from '../../core/assets';
 import type { Dye } from '../../core/assets';
 import { sfx } from '../../core/audio';
+import { byNight, clock, passUntil, rushing, stopRush } from '../../core/clock';
 import { flow } from '../../core/flow';
+import { dark } from '../../core/lamplight';
 import { burst } from '../../core/fx';
 import type { GameModule } from '../../core/module';
 import { control, setDown } from '../../core/player';
@@ -43,7 +45,8 @@ function enter(): void {
   /** where a paw points while it is down */
   let finger: { id: number; to: [number, number] } | null = null;
   const uses: Use[] = [];
-  const hands: { h: THREE.Object3D; turn(d: Date): number }[] = [];
+  /** they show what time it is in town */
+  const hands: { h: THREE.Object3D; turn(hour: number): number }[] = [];
   let lying = false, steam = 0, z = 0.8;
   /** a key sent them to something: the arrow that is still down does not turn them away from it. `called`: out of bed, and out */
   let sent = false, called = false;
@@ -76,8 +79,11 @@ function enter(): void {
   const sides = make('roomsides', paint, false, WALLPAPER), loft = make('roomloft', ROOF, false);
   loft.traverse((m) => { if (m instanceof THREE.Mesh && m.material === glowMat) m.material = SKYLIGHT; });
   scene.add(sides, loft);
+  /** The ground out there lies in the dark by night, whatever lamps are on in here. */
+  const outside: (() => void)[] = [], NIGHT = new THREE.Color('#2c3c5c');
   const flat = (w: number, d: number, x: number, y: number, zz: number, color: string): void => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color }));
+    outside.push(() => m.material.color.set(color).lerp(NIGHT, dark.value * 0.85));
     m.rotation.x = -Math.PI / 2;
     m.position.set(x, y, zz);
     m.receiveShadow = true;
@@ -96,7 +102,7 @@ function enter(): void {
   const quilt = put('quilt', BED.x, BED.quilt, BED.z);
   const kettle = put('roomkettle', KETTLE.x, KETTLE.y, KETTLE.z);
   put('notebook', ...SPOTS.table.put[0], 0.16);
-  for (const [long, wide, turn] of [[0.72, 1.25, (d: Date) => (d.getHours() % 12) / 12 + d.getMinutes() / 720], [1.12, 0.8, (d: Date) => d.getMinutes() / 60]] as const) {
+  for (const [long, wide, turn] of [[0.72, 1.25, (hour: number) => (hour % 12) / 12], [1.12, 0.8, (hour: number) => hour % 1]] as const) {
     const h = put('clockhand', CLOCK.x, CLOCK.y, CLOCK.z + hands.length * 0.006);
     h.scale.set(wide, long, 1);
     hands.push({ h, turn });
@@ -128,7 +134,7 @@ function enter(): void {
     sfx('pop');
     await play.hop(cat, ...BY_BED, 0.55, 0.5);
     cat.strike('cheer');
-    stage.pop('Good morning!', cat.pos.clone().setY(1.5));
+    stage.pop(clock.h < 11 ? 'Good morning!' : 'That was good', cat.pos.clone().setY(1.5));
     await stage.wait(0.9);
     me.busy = false;
   }
@@ -169,8 +175,11 @@ function enter(): void {
     me.busy = true;
     called = false;
     await lieDown();
-    stage.pop('Five more minutes…', new THREE.Vector3(BED.x, 1.3, BED.z));
-    for (let t = 0; t < 2.8 && !called;) t += await stage.next();
+    // at night until the morning; by day it is only a nap. The clock on the wall goes round meanwhile
+    stage.pop(byNight() ? 'Good night…' : 'Five more minutes…', new THREE.Vector3(BED.x, 1.3, BED.z));
+    passUntil(byNight() ? 7 : (clock.h + 1) % 24, byNight() ? 4 : 2.8);
+    while (rushing() && !called) await stage.next();
+    stopRush();
     await getUp();
     if (called) await goOut();
   });
@@ -238,8 +247,10 @@ function enter(): void {
       else if (finger && Math.hypot(finger.to[0] - cat.pos.x, finger.to[1] - cat.pos.z) > 0.08) void walk(...finger.to);
     }
     if (!lying) stage.frame = FRAME(cat.pos.x);
-    const now = new Date();
-    for (const { h, turn } of hands) h.rotation.z = -turn(now) * Math.PI * 2;
+    for (const { h, turn } of hands) h.rotation.z = -turn(clock.h) * Math.PI * 2;
+    stage.dusk(dark.value);
+    for (const f of outside) f();
+    beam.visible = dark.value < 0.3;
     // one thing at a time asks to be looked at; the rest tell their names to whoever stands next to them
     const next = me.busy ? undefined : uses.find((u) => u.waits()), by = me.busy || steam > 0 ? undefined : close();
     for (const u of uses) { u.p.glow = u === next; u.p.label = u !== door && u !== bed && (u === next || u === by) ? u.name : ''; u.p.shown = !lying && !me.done; }

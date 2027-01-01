@@ -7,7 +7,7 @@
 //   on 3              tap through three things that are said, in a scene or in the town
 //   shot [name]       a picture              read             what is written on the screen, and which buttons there are
 //   acts              everything that can be done, and where
-//   turn 844x390      turn the screen        hour 0…3         morning, noon, afternoon, evening
+//   turn 844x390      turn the screen        hour 21.5        what the town's clock says, 0 to 24
 //   hide              no buttons and panels in the pictures
 //   do <JavaScript>   runs in the page; `__paws` is the game: do __paws.save.bag.coins = 500
 // `--new`: as a new player, with the first morning. `--role`: what that player begins as (`choose` for the cards). `--sources`: play the sources, so that `do` can import('/src/…').
@@ -50,7 +50,7 @@ const DO = {
   async read() { console.log(JSON.stringify(await p.evaluate(() => { const seen = (e) => e.offsetParent && !e.hidden; return { buttons: [...document.querySelectorAll('button')].filter(seen).map((e) => `${(e.ariaLabel ?? e.textContent).trim()}${e.disabled ? ' (off)' : ''}`), panel: document.querySelector('.panel')?.innerText, says: [...document.querySelectorAll('.strip, .toast, .scene-foot, .bubble')].filter(seen).map((e) => e.innerText), cat: [__paws.me.pos.x, __paws.me.pos.z].map((v) => +v.toFixed(1)), mode: __paws.mode }; }), null, 1)); },
   async acts() { console.log(await p.evaluate(() => __paws.acts().map((a) => `${a.key.padEnd(18)} ${a.text.padEnd(26)} ${a.at.x.toFixed(1)}, ${a.at.z.toFixed(1)}`).join('\n'))); },
   async turn(to) { const [width, height] = to.split('x').map(Number); await p.setViewportSize({ width, height }); await p.wait(0.6); },
-  async hour(h) { await p.evaluate((h) => { __paws.day.t = h * 75 + 4; }, +h); await p.wait(0.5); },
+  async hour(h) { await p.evaluate((h) => { __paws.clock.h = h; }, +h); await p.wait(0.5); },
   hide: () => p.evaluate(() => { document.getElementById('ui').style.display = 'none'; }),
   async do(js) { const r = await p.evaluate(`(async () => { const r = await (async () => { ${/^\s*(return|const|let|for|if|\{)/.test(js) || js.includes(';') ? js : `return (${js})`} })(); return r === undefined ? undefined : JSON.stringify(r); })()`); if (r !== undefined) console.log(r); },
 };

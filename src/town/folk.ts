@@ -9,8 +9,9 @@ import type { GameModule } from '../core/module';
 import { findPath, follow, lengthOf } from '../core/path';
 import { awaited, me } from '../core/player';
 import { el, tag, untag } from '../core/ui';
+import { tr } from '../core/words';
 import type { Tag } from '../core/ui';
-import { shot } from '../core/view';
+import { inSight, shot } from '../core/view';
 import { hasModel } from '../core/assets';
 import { NPCS, NPC_IDS } from './people';
 import type { NpcId } from './people';
@@ -74,6 +75,14 @@ export function sendOn(f: Folk, x: number, z: number, task: Task): void {
   f.task = task;
   f.a.strike('none');
 }
+/** Somebody far away who is called for has been on the way for a while already: they come around the nearest of these corners that is out of sight. */
+export function hurry(f: Folk, x: number, z: number, corners: readonly (readonly [number, number])[]): void {
+  const far = (px: number, pz: number): number => Math.hypot(px - x, pz - z), { pos } = f.a;
+  const from = corners.filter(([cx, cz]) => !inSight(cx, cz)).sort((a, b) => far(...a) - far(...b))[0];
+  if (!from || far(pos.x, pos.z) < far(...from) + 8 || inSight(pos.x, pos.z) || awaited() === talkKey(f.id)) return;
+  leaveOff(f);
+  [pos.x, pos.z] = from;
+}
 /** As near as this they come to the player on their way. */
 const ELBOW = 0.85;
 /** One step along their path, around a player who stands in the way. With `wait` they stop for one who is that close. True once they are there. */
@@ -93,12 +102,12 @@ export function step(f: Folk, dt: number, speed: number, wait = 0): boolean {
 }
 
 const over = (f: Folk): THREE.Vector3 => f.a.pos.clone().setY(f.a.pos.y + f.a.top + 0.15);
-/** Words over their head for a moment. */
-export function say(f: Folk, text: string): void {
+/** Words over their head for a moment, or for as long as it takes to read a whole sentence. */
+export function say(f: Folk, text: string, seconds = 1.4): void {
   untag(f.bubble);
   f.sig = 'say';
-  f.said = 1.4;
-  f.bubble = tag(el('div', { class: 'bubble' }, el('p', { style: 'font-size:1em' }, text)), over(f), 1.5);
+  f.said = seconds;
+  f.bubble = tag(tr(text).length > 7 ? el('div', { class: 'bubble hi' }, el('p', {}, text)) : el('div', { class: 'bubble' }, el('p', { style: 'font-size:1em' }, text)), over(f), seconds + 0.1);
 }
 /** A lasting bubble. Call it every frame: it is drawn again only when `sig` changes, and an empty `sig` takes it away. */
 export function showBubble(f: Folk, sig: string, draw: () => HTMLElement): void {

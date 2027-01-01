@@ -1,4 +1,4 @@
-// Loads the models built by tools/art/build_town.py, build_city.py, build_shop.py, build_room.py and build_farm.py, and the animals of build_folk.py and build_heroes.py. Every model is plain geometry with
+// Loads the models built by tools/art/build_town.py, build_city.py, build_shop.py, build_room.py, build_farm.py and build_play.py, and the animals of build_folk.py and build_heroes.py. Every model is plain geometry with
 // painted vertex colours; the parts named "glow" (windows, lamps, embers) are kept apart so they can light up at dusk, and the parts named
 // "roof" and "wall" come in grey and take any colour (`Dye`).
 import * as THREE from 'three';
@@ -8,9 +8,11 @@ import cityUrl from '../assets/city.glb?url&inline';
 import farmUrl from '../assets/farm.glb?url&inline';
 import folkUrl from '../assets/folk.glb?url&inline';
 import heroesUrl from '../assets/heroes.glb?url&inline';
+import playUrl from '../assets/play.glb?url&inline';
 import roomUrl from '../assets/room.glb?url&inline';
 import shopUrl from '../assets/shop.glb?url&inline';
 import townUrl from '../assets/town.glb?url&inline';
+import { LAMPLIGHT, WARM, hero, lampUniforms } from './lamplight';
 import { hush, soften } from './palette';
 
 /** Colours for the grey parts of a model: roofs, leaves and awnings; walls and boxes. `bold`: may stand out among the other buildings, which `hush` tones down. */
@@ -20,20 +22,20 @@ export interface Model { paint?: THREE.BufferGeometry; glow?: THREE.BufferGeomet
 const models = new Map<string, Model>();
 const newFolk = new Map<string, Model>();
 
-/** Where the player is, seen from the camera: trees in front of them turn see-through there. */
-export const hero = { value: new THREE.Vector3(0, 0, -20) };
+/** Trees in front of the player turn see-through there. */
 const PEEK = `
   { vec3 at = -vViewPosition, h = uHero;
     float gap = distance(at.xy / at.z, h.xy / h.z) * -h.z;
     float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     if (at.z > h.z + 0.9 && grain > 0.12 + smoothstep(0.9, 2.1, gap)) discard; }`;
 
+export { hero };
 /** Shared clock of the swaying plants. */
 export const wind = { value: 0 };
 
 const RIM = `
   { float rim = pow(1.0 - saturate(dot(normalize(vViewPosition), normal)), 3.0);
-    outgoingLight += diffuseColor.rgb * rim * vec3(0.55, 0.6, 0.75); }
+    outgoingLight += diffuseColor.rgb * (rim * vec3(0.55, 0.6, 0.75) * (1.0 - 0.72 * uDark) + vLamp * ${WARM}); }
   #include <opaque_fragment>`;
 
 /** `flat`: thin things seen from both sides, lit the same on both. */
@@ -41,9 +43,16 @@ function paintMaterial(sway: number, flat = false, peek = false): THREE.MeshLamb
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: flat ? THREE.DoubleSide : THREE.FrontSide });
   m.onBeforeCompile = (s) => {
     s.uniforms.uWind = wind;
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', RIM);
+    Object.assign(s.uniforms, lampUniforms);
+    s.vertexShader = `varying float vLamp;\n${LAMPLIGHT}\n` + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+        { vec4 lw = vec4(transformed, 1.);
+          #ifdef USE_INSTANCING
+            lw = instanceMatrix * lw;
+          #endif
+          lw = modelMatrix * lw;
+          vLamp = lamplight(lw.xz, lw.y, mvPosition.xyz); }`);
+    s.fragmentShader = 'varying float vLamp;\nuniform float uDark;\n' + s.fragmentShader.replace('#include <opaque_fragment>', RIM);
     if (peek) {
-      s.uniforms.uHero = hero;
       s.fragmentShader = 'uniform vec3 uHero;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${PEEK}`);
     }
     if (flat) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
@@ -83,7 +92,7 @@ paneMat.color = glowMat.color;
 
 const LIFT = 0.8;
 /** What keeps the colours it was painted with though it is in the town: what one grows, picks, cooks, finds or gives, the player's stall, whoever lives there, and everything green. */
-const VIVID = /^(stall$|crate|crop|item|find|wish|flower\d|fl_|wild|kite|hen|chick|cow|duck|swan|lily|grass|straw|bush|flowerbush|tree\d|citytree|blossom|poplar|pine|cypress|appletree|maplepile|hydrangea|sunflowers|trellis|border|pots|flowerbed|topiary|hedge|balloons|giftbox|letter|bobber|can|(cat|bunny|fox|bear|pig|mouse|dog)(_|$))/;
+const VIVID = /^(stall$|crate|crop|item|find|wish|flower\d|fl_|wild|kite|hen|chick|cow|duck|swan|lily|grass|straw|bush|flowerbush|tree\d|citytree|blossom|poplar|pine|cypress|appletree|maplepile|hydrangea|sunflowers|trellis|border|pots|flowerbed|topiary|hedge|balloons|giftbox|letter|bobber|can|ball$|bug_|marsh|flowerhoop|rocket|(cat|bunny|fox|bear|pig|mouse|dog)(_|$))/;
 function toFloat(src: THREE.BufferGeometry, m: THREE.Matrix4, pivot: THREE.Vector3, soft: boolean): THREE.BufferGeometry {
   const p = src.getAttribute('position'), n = src.getAttribute('normal'), c = src.getAttribute('color');
   const N = p.count;
@@ -112,7 +121,7 @@ function toFloat(src: THREE.BufferGeometry, m: THREE.Matrix4, pivot: THREE.Vecto
 const FIRST_CAST = new URLSearchParams(location.search).get('folk') === 'old';
 
 export async function loadAssets(): Promise<void> {
-  await Promise.all([load(townUrl, models, true), load(cityUrl, models, true), load(shopUrl, models), load(roomUrl, models), load(farmUrl, models, true), load(folkUrl, newFolk), load(heroesUrl, newFolk)]);
+  await Promise.all([load(townUrl, models, true), load(cityUrl, models, true), load(shopUrl, models), load(roomUrl, models), load(farmUrl, models, true), load(playUrl, models, true), load(folkUrl, newFolk), load(heroesUrl, newFolk)]);
   const old = new Set([...models.keys()].filter((k) => k.endsWith('_body')).map((k) => k.slice(0, -5)));
   for (const [key, m] of newFolk) {
     const name = key.slice(2);      // the second cast is named n_<animal>_<part>

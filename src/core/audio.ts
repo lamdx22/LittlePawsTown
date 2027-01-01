@@ -58,6 +58,12 @@ const SFX = {
   quack: (t: number) => [0, 0.17].forEach((d) => { pluck(62, t + d, 0.09, 0.05, 'sawtooth'); noise(t + d, 0.08, 0.05, 1200, 700); }),
   cluck: (t: number) => [0, 0.11, 0.24].forEach((d, i) => { pluck(69 + (i % 2) * 5, t + d, 0.06, 0.045, 'sawtooth'); noise(t + d, 0.04, 0.05, 1900, 1100); }),
   moo: (t: number) => { pluck(46, t, 0.55, 0.09, 'sawtooth'); pluck(43, t + 0.28, 0.75, 0.08, 'sawtooth'); },
+  kick: (t: number) => { noise(t, 0.07, 0.22, 380, 140); pluck(43, t, 0.12, 0.22, 'sine'); },
+  fizz: (t: number) => noise(t, 0.8, 0.07, 3200, 5200),
+  whoosh: (t: number) => { noise(t, 0.9, 0.12, 500, 3400); pluck(72, t, 0.5, 0.03, 'sine'); },
+  boom: (t: number) => { noise(t, 0.5, 0.42, 240, 60); pluck(36, t, 0.5, 0.3, 'sine'); for (let i = 0; i < 9; i++) noise(t + 0.22 + Math.random() * 0.7, 0.03, 0.07, 4200, 2600); },
+  giggle: (t: number) => [84, 88, 84, 89].forEach((n, i) => pluck(n + Math.random(), t + i * 0.085, 0.07, 0.07, 'sine')),
+  swish: (t: number) => noise(t, 0.16, 0.12, 900, 2600),
   knock: (t: number) => [0, 0.19, 0.38].forEach((d) => { noise(t + d, 0.06, 0.4, 420, 160); pluck(47, t + d, 0.09, 0.3, 'sine'); }),
   door: (t: number) => { noise(t, 0.05, 0.2, 1400, 700); pluck(55, t + 0.02, 0.1, 0.14, 'sine'); noise(t + 0.09, 0.34, 0.05, 500, 900); },
   hammer: (t: number) => [0, 0.22].forEach((d) => { noise(t + d, 0.05, 0.16, 1800, 900); pluck(70, t + d, 0.06, 0.1, 'square'); }),
@@ -65,17 +71,19 @@ const SFX = {
 };
 export function sfx(k: keyof typeof SFX): void { if (ctx && on && !held) SFX[k](ctx.currentTime + 0.005); }
 
-// A slow music box over four chords; notes are picked from the chord, so it never repeats exactly.
+// A slow music box over four chords; notes are picked from the chord, so it never repeats exactly. After dark it plays lower and slower, and the crickets join in.
 const CHORDS = [[60, 64, 67, 71], [57, 60, 64, 67], [65, 69, 72, 76], [55, 59, 62, 67], [60, 64, 67, 72], [64, 67, 71, 74], [65, 69, 72, 74], [55, 60, 62, 65]];
-export function tickMusic(): void {
+export function tickMusic(night = 0): void {
   if (!ctx || !on || held) return;
+  const late = night > 0.5;
   if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
   while (next < ctx.currentTime + 0.4) {
     const c = CHORDS[Math.floor(step / 8) % CHORDS.length], b = step % 8;
     if (b === 0) { pluck(c[0] - 12, next, 2.4, 0.07, 'sine'); pluck(c[2] - 12, next, 2.2, 0.035, 'sine'); }
     if (b === 4) pluck(c[1] - 12, next, 1.4, 0.04, 'sine');
-    if (b % 2 === 0 || Math.random() < 0.28) if (Math.random() < 0.8) pluck(c[(Math.random() * 4) | 0] + 12, next, 1.1, 0.035 + Math.random() * 0.02);
-    next += 0.29;
+    if (late && b % 4 === 1) { const n = 100 + Math.random() * 3; for (let i = 0; i < 3; i++) pluck(n, next + i * 0.055, 0.045, 0.007, 'sine'); }
+    if (b % 2 === 0 || Math.random() < 0.28) if (Math.random() < (late ? 0.55 : 0.8)) pluck(c[(Math.random() * 4) | 0] + (late ? 0 : 12), next, 1.1, 0.035 + Math.random() * 0.02);
+    next += late ? 0.4 : 0.29;
     step++;
   }
 }

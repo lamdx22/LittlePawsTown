@@ -1,7 +1,7 @@
 # Little Paws Town
 
 Chọn một trong sáu nhân vật (mèo, cún, thỏ, gấu trúc, gấu trúc đỏ, hamster) rồi về sống ở thị trấn của ông: làm nông trại riêng (trồng cây, nuôi gà, ong, bò, dựng chuồng trại và cối xay gió), bán hàng ở quầy, làm ca
-ở quầy trà, xe hoa, bàn bánh, kết thân với hàng xóm. 12 chương, chơi được cả màn dọc lẫn màn ngang. Tình hình hiện tại: [PROJECT-STATUS.md](PROJECT-STATUS.md).
+ở quầy trà, xe hoa, bàn bánh, kết thân với hàng xóm. Thị trấn có ngày và đêm, ngoài trời có đá bóng, bắt bướm, lửa trại, pháo hoa, trốn tìm. 12 chương, chơi được cả màn dọc lẫn màn ngang. Tình hình hiện tại: [PROJECT-STATUS.md](PROJECT-STATUS.md).
 
 Game web của Falcon, khung chuẩn: Vite + TypeScript + `@falcongames/game-client-sdk`.
 
@@ -49,6 +49,9 @@ Dàn nhân vật hiện tại (12 con vật, mắt và đuôi là phần rời �
 nén bằng `npm run art:pack-folk` thành `src/assets/folk.glb`. Dàn nhân vật đầu tiên vẫn còn nguyên trong
 `build_town.py` và `town.glb`: mở game với `?folk=old` để xem lại.
 
+Đồ của các trò chơi ngoài trời (bóng, khung thành, vợt, bướm, vòng hoa, củi, kẹo dẻo, pháo hoa) nằm ở `tools/art/build_play.py`;
+nén bằng `npm run art:pack-play` thành `src/assets/play.glb`.
+
 Trước khi nén, mỗi lệnh `art:pack` chạy `tools/art/lift.mjs`: hai mặt nằm trùng khít nhau sẽ nhấp nháy khi camera di chuyển, nên công cụ nhấc một mặt lên vài mm.
 Xem trước mà không sửa gì: `node tools/art/lift.mjs --look town`.
 
@@ -57,5 +60,5 @@ nén bằng `npm run art:pack-heroes` thành `src/assets/heroes.glb`.
 
 ## Code nằm ở đâu
 
-Mỗi gameplay (trồng trọt, công trình nông trại, xây thêm nhà, quầy hàng, quầy trà, bó hoa, làm bánh, câu cá, tàu hoả, cốt truyện, trang "Today"…)
+Mỗi gameplay (trồng trọt, công trình nông trại, xây thêm nhà, quầy hàng, quầy trà, bó hoa, làm bánh, câu cá, lửa trại, trốn tìm, tàu hoả, cốt truyện, trang "Today"…)
 là một module riêng trong `src/modules/`, chạy trên phần chung `src/core/` và `src/town/`. Cách thêm, sửa, bỏ một phần: xem [ARCHITECTURE.md](ARCHITECTURE.md).

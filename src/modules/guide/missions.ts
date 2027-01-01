@@ -19,9 +19,9 @@ export const MISSIONS: Record<string, Mission[]> = {
   farmer: [
     walk, plant, water, hello,
     { id: 'harvest', who: 'bunny', img: 'carrot', at: 'farm', name: 'Pick four carrots', of: ['harvest', 4], prize: ['coins', 5], text: 'Now the farm works for you. When the carrots are big and wobble, press Harvest. Then plant again!', done: did('harvest:4') },
-    { id: 'stock', who: 'bear', img: 'up_stall', at: 'stall', name: 'Lay out your stall', of: ['stocked', 1], prize: ['coins', 5], text: 'Bring the carrots to your stall on Market Square, right behind your house. Press Your stall, then tap the carrots to lay them on a tray.', done: did('stocked', 'sold') },
+    { id: 'stock', who: 'bear', img: 'up_stall', at: 'stall', name: 'Lay out your stall', of: ['stocked', 1], prize: ['coins', 5], text: 'Your Grandpa sold right behind the beds, and that counter is yours now. Press Your stall, then tap the carrots to lay them on a tray.', done: did('stocked', 'sold') },
     { id: 'sell', who: 'bear', img: 'coins', at: 'stall', name: 'Sell three carrots', of: ['sold', 3], prize: ['coins', 10], text: 'Now let them look. Neighbours come by on their own. A fair price sells well, a high price only now and then.', done: did('sold:3') },
-    { id: 'seeds', who: 'bear', img: 'seed_carrot', at: 'shop', name: 'Buy seeds from Bruno', of: ['bought', 1], prize: ['seed_carrot', 2], text: 'Running out of seeds? I sell them, right in front of the red roof. Stand next to me and press Store.', done: did('bought') },
+    { id: 'seeds', who: 'bear', img: 'seed_carrot', at: 'shop', name: 'Buy seeds from Bruno', of: ['bought', 1], prize: ['seed_carrot', 2], text: 'Running out of seeds? They lie ready on my stand beside your stall, and the coins go into the tin. Stand there and press Store.', done: did('bought') },
     gift,
   ],
   tea: [
@@ -32,7 +32,7 @@ export const MISSIONS: Record<string, Mission[]> = {
     water,
     { id: 'usual', who: 'sheep', img: 'teabook', at: 'teastand', name: 'Serve three more', of: ['served_tea', 6], prize: ['coins', 10], text: 'Mochi is back, and all she says is “the usual”. Do you remember what it was? If not, have a look in the book. Your carrots grow meanwhile.', done: did('served_tea:6') },
     { id: 'harvest', who: 'bunny', img: 'carrot', at: 'farm', name: 'Harvest three beds', of: ['harvest', 3], prize: ['coins', 5], text: 'The farm was busy while you were pouring. When something is big and wobbles, press Harvest. Then plant again!', done: did('harvest:3') },
-    { id: 'sell', who: 'bear', img: 'up_stall', at: 'stall', name: 'Sell three carrots', of: ['sold', 3], prize: ['coins', 10], text: 'Your Grandpa\'s stall is yours, too. Press Your stall and tap the carrots to lay them on a tray. Neighbours come by on their own.', done: did('sold:3') },
+    { id: 'sell', who: 'bear', img: 'up_stall', at: 'stall', name: 'Sell three carrots', of: ['sold', 3], prize: ['coins', 10], text: 'Your Grandpa sold right behind the beds, and that counter is yours now. Press Your stall and tap the carrots to lay them on a tray. Neighbours come by on their own.', done: did('sold:3') },
     gift,
   ],
   baker: [
@@ -41,7 +41,7 @@ export const MISSIONS: Record<string, Mission[]> = {
     { ...hello, text: 'Flour in your whiskers already! Go and show it to somebody: walk up to them and press Talk.', who: 'pig' },
     { ...plant, text: 'A carrot cake needs carrots, and your farm is behind Daisy Green! Stand at an empty bed and press Plant. Keep holding, and you do one after the other.' },
     water,
-    { id: 'flour', who: 'bear', img: 'sugar', at: 'shop', needs: 'kitchen', name: 'Buy sugar and wheat', of: ['got_flour', 1], prize: ['coins', 5], text: 'Baking today? I have sugar and wheat, one of each will do. Stand next to me and press Store.', done: did('got_flour', 'cooked') },
+    { id: 'flour', who: 'bear', img: 'sugar', at: 'shop', needs: 'kitchen', name: 'Buy sugar and wheat', of: ['got_flour', 1], prize: ['coins', 5], text: 'Baking today? There is sugar and wheat at my store, and on the stand at your farm. One of each will do. Press Store.', done: did('got_flour', 'cooked') },
     { id: 'harvest', who: 'bunny', img: 'carrot', at: 'farm', name: 'Harvest two beds', of: ['harvest', 2], prize: ['seed_carrot', 2], text: 'The carrots grew while you were shopping. When one is big and wobbles, press Harvest. Then plant again!', done: did('harvest:2') },
     { id: 'bake', who: 'pig', img: 'cake', at: 'kitchen', name: 'Bake a carrot cake', of: ['cooked_cake', 1], prize: ['coins', 10], text: 'Two carrots, one wheat, one sugar. Press Cook at my stove, and tap when the spoon is over the green. Good stirring makes more pieces.', done: did('cooked_cake', 'cooked:2') },
     { id: 'sell', who: 'bear', img: 'up_stall', at: 'stall', needs: 'kitchen', name: 'Sell a piece of cake', of: ['sold_cooked', 1], prize: ['coins', 10], text: 'Your Grandpa\'s stall is yours, too. Press Your stall and tap the cake to lay it on a tray. Somebody will follow the smell.', done: did('sold_cooked') },

@@ -5,16 +5,41 @@ Cập nhật: 01/01/2027
 ## Tóm tắt
 
 Hướng của game: **một thế giới sống, nơi mỗi ngày người chơi tự chọn mình muốn làm gì.** Dựng nông trại và ngôi nhà của mình là mục tiêu dài hạn;
-các trải nghiệm nhập vai ngắn (pha trà, bó hoa, làm bánh, đón tàu) là lý do để mở game mỗi ngày.
+các trải nghiệm nhập vai ngắn (pha trà, bó hoa, làm bánh, đón tàu) là lý do để mở game mỗi ngày. Thị trấn có sáng, chiều, tối riêng, và ngoài trời lúc nào cũng có trò để chơi, không ai bắt buộc.
 
 Game đã dựng đủ nội dung: 12 chương có cốt truyện xuyên suốt. Người chơi chọn một trong sáu nhân vật (tài liệu này gọi chung là "mèo"), sống ngay giữa thành phố, bên quảng trường chợ, và có một nông trại riêng
 sau công viên bên kia phố. 8 chương đầu gây dựng lại quầy hàng và hội chợ; 4 chương sau làm nông trại và ngôi nhà lớn thêm. Thành phố có tàu hoả, khinh khí cầu,
-xe đạp và người dân sinh hoạt cả ngày. Robot đã chơi thử bản này: cả 12 chương tới lúc thắng, và 129 bài kiểm tra đều đạt.
+xe đạp và người dân sinh hoạt cả ngày. Robot đã chơi thử bản này: cả 12 chương tới lúc thắng, và cả 147 bài kiểm tra chơi thử đều đạt.
 Người thật chưa chơi liền mạch, và game chưa được thử trên điện thoại thật. Game chưa nộp duyệt trên Falcon.
 
 ## Đã làm xong
 
-**Mỗi lúc chỉ một nhiệm vụ** (đợt mới nhất)
+**Thị trấn có ngày và đêm** (đợt mới nhất)
+- Một ngày dài khoảng 14 phút. Nắng đổi từ sáng sớm hồng nhạt tới chiều vàng; 19:30 trời chuyển xanh đậm, đèn đường, cửa sổ, quầy hàng và cổng nông trại sáng lên, đom đóm bay ra.
+  Đêm không bao giờ tối đen: việc gì cũng vẫn nhìn rõ để làm.
+- Chiếc đồng hồ nhỏ dưới bản đồ cho biết mấy giờ. Chạm vào thì mở trang "A day in town": đang có trò gì, lát nữa có gì. Chạm vào trò chưa tới giờ thì nhân vật ngồi nghỉ tới
+  lúc đó rồi được dẫn tới nơi. Có nút nghỉ tới tối, và ban đêm là nút ngủ tới sáng.
+- Hàng xóm và người dân sống theo giờ này. Đêm khuya phố vắng bớt, trẻ con đi ngủ. Ngủ trên giường trong nhà thì trời sáng thật, đồng hồ treo tường chạy đúng giờ thị trấn.
+- Cây trồng, quà và việc mỗi ngày vẫn tính theo giờ thật như trước.
+
+**Bảy trò chơi ngoài trời**
+- Trò nào cũng tự tìm thấy khi đi ngang, hoặc mở từ đồng hồ, hoặc từ dòng "Play outdoors" ở trang "Today". Không trò nào là nhiệm vụ, không đếm ngược, không thua.
+
+| Trò | Ở đâu | Giờ | Có gì |
+|---|---|---|---|
+| Đá bóng | bãi cỏ cạnh ao nông trại | 7 đến 20 giờ | hai khung thành; đá một cú là có hàng xóm tới chơi cùng, chuyền qua lại |
+| Bắt bướm | mọi bãi cỏ | cả ngày | 12 loài, mỗi buổi bốn loài khác nhau; bắt rồi thả, ghi vào sổ "Small wings" trong Menu; đủ một bộ có thưởng |
+| Lửa trại | bên vườn táo | 18 đến 5 giờ | ngồi cùng hàng xóm, nướng kẹo dẻo, nghe họ kể chuyện |
+| Pháo hoa | bờ ao nông trại | 19 giờ 30 đến 2 giờ | tám kiểu, có một quả vẽ dấu chân; hàng xóm chạy tới xem |
+| Chạy qua vòng hoa | nông trại, hồ hoa anh đào, hồ vịt | 6 đến 20 giờ | ba đường chạy, nhớ lần nhanh nhất của mình |
+| Trốn tìm | Bãi Cúc Trắng | 9 đến 19 giờ | bịt mắt đếm, ba bạn nhỏ đi trốn; bấm "Listen" thì nghe tiếng khúc khích |
+| Ngồi ghế | mọi ghế ngoài trời, cả ở nông trại | cả ngày | ngồi nghỉ, ngắm phố |
+
+**Quầy bán hàng ngay ở nông trại**
+- Quầy thứ hai của người chơi và tủ hạt giống của Bruno đứng ngay trước các luống: trồng, hái, bán, mua hạt ở cùng một chỗ, không phải chạy về quảng trường.
+- Hai quầy chung một bộ khay: bày ở đâu thì quầy kia cũng có. Khách tự tìm tới quầy mà người chơi đang đứng gần. Nhiệm vụ khởi đầu về bán hàng giờ dẫn tới quầy nông trại.
+
+**Mỗi lúc chỉ một nhiệm vụ**
 - Trước đây, ở chương 1, góc trên trái ghi mục tiêu chương ("Harvest carrots 0/4") trong khi khung dưới giao nhiệm vụ khởi đầu ("Plant three beds 0/3"): hai việc khác nhau
   cùng lúc, bấm vào ô trên thì nhân vật đi một nơi còn dấu chân dẫn tới nơi khác.
 - Giờ khi nhiệm vụ khởi đầu còn chạy thì ô mục tiêu chương ẩn đi, mũi tên và dấu chân chỉ theo nhiệm vụ. Chương vẫn đếm ngầm, xem đủ trong menu. Làm xong nhiệm vụ,
@@ -63,11 +88,11 @@ Người thật chưa chơi liền mạch, và game chưa được thử trên �
 - Hai món nấu mới: bánh tart táo và bánh kếp.
 - Lời thoại và mục tiêu của các chương 5, 9, 10, 11, 12 viết lại theo nông trại. Xây nhà cho thành phố giờ là việc thêm, ai thích thì làm (xem "Xây thành phố").
 - Góc vườn cạnh nhà, nơi trước đây là luống, thành chỗ nghỉ chân: chòi, ao sen, xích đu, giàn hồng, cẩm tú cầu.
-- Bốn khoảng đất trên nông trại được để trống, dành cho hoạt động sau này.
+- Ba khoảng đất trên nông trại còn để trống, dành cho hoạt động sau này.
 
 **Tiếng Việt**
 - Toàn bộ game có hai ngôn ngữ, tiếng Anh và tiếng Việt: giao diện, lời thoại của cả 12 chương, thư của ông và bà, lời khách ở các quầy, tên đồ vật
-  và địa danh. Tổng cộng gần 1.600 câu.
+  và địa danh. Tổng cộng hơn 1.700 câu.
 - Máy dùng tiếng Việt thì game tự nói tiếng Việt. Người chơi đổi ngôn ngữ ở màn chào mừng hoặc trong Menu, đổi lúc nào cũng được, không phải tải lại.
 - Tên nhân vật và tên game giữ nguyên. Mỗi nhân vật có cách xưng hô riêng.
 - Mỗi lần build đều tự kiểm tra: thêm câu mới mà quên dịch thì build báo ngay.
@@ -211,7 +236,7 @@ Người thật chưa chơi liền mạch, và game chưa được thử trên �
 **Hướng dẫn**
 - Chương 1 có danh sách nhiệm vụ khởi đầu. Từ chương 2 có 13 mẹo, mỗi mẹo chỉ cách làm một kiểu mục tiêu của chương và hiện ngay trên mục tiêu đó; việc nào người chơi đã tự làm được thì mẹo đó không hiện.
 - Dấu chân phát sáng dẫn tới nơi cần đến, nút liên quan được làm nổi.
-- Trang "How to play" 16 mục trong menu, và nút tắt mẹo.
+- Trang "How to play" 17 mục trong menu, và nút tắt mẹo.
 
 **Mỗi ngày một lần ghé**
 - Quà mỗi ngày, vòng 7 món. Bỏ lỡ một ngày không mất quà, chỉ mất phần thưởng ghé liên tiếp.
@@ -228,7 +253,7 @@ Người thật chưa chơi liền mạch, và game chưa được thử trên �
 - Cầm dọc thì bảng trượt lên từ dưới, nút xếp thành cột. Cầm ngang thì bảng ở giữa, nút xếp thành hàng. Có màn hình chờ lúc mở game.
 
 **Hình ảnh**
-- Thế giới 3D dựng bằng Blender, rộng 179 × 163 m (phía nam chỉ kéo dài ở chỗ nông trại), ánh sáng ban ngày, tông tươi sáng kiểu đồng cỏ.
+- Thế giới 3D dựng bằng Blender, rộng 179 × 163 m (phía nam chỉ kéo dài ở chỗ nông trại), có ngày và đêm, tông tươi sáng kiểu đồng cỏ.
 - Xe đạp, tàu hoả, đồ đạc trên phố và quanh làng được dựng lại kỹ hơn; đồ dùng trên quầy có chi tiết nhìn gần được.
 - Cỏ dày, hoa mọc thành mảng màu, phố lát đá, hai con sông có cầu, mặt nước kiểu tranh vẽ.
 - Mèo và 10 cư dân chính, mỗi con có dáng, màu mắt và trang phục riêng, biết chớp mắt. Người dân thành phố dùng cùng dáng với màu áo khác.
@@ -236,7 +261,7 @@ Người thật chưa chơi liền mạch, và game chưa được thử trên �
 
 **Kỹ thuật**
 - Đã nối Falcon SDK: lưu game và ghi nhận chơi / thắng / thua từng chương.
-- Mã nguồn chia thành 38 module gameplay độc lập (xem `ARCHITECTURE.md`). Mỗi lần build đều tự kiểm tra ranh giới giữa các module và
+- Mã nguồn chia thành 46 module gameplay độc lập (xem `ARCHITECTURE.md`). Mỗi lần build đều tự kiểm tra ranh giới giữa các module và
   cho xe chạy thử nửa giờ.
 
 ## 12 chương
@@ -260,6 +285,17 @@ Công trình ở nông trại mở dần theo chương: chuồng gà (3), tổ o
 phòng nắng (5), tầng trên (9), tháp tròn (11). Xây sớm hơn lúc chương đòi thì vẫn được tính.
 
 ## Kết quả kiểm tra
+
+**Bản có ngày đêm, quầy ở nông trại và các trò chơi ngoài trời (01/01/2027):**
+
+| Hạng mục | Kết quả |
+|---|---|
+| `npm run check` | Đạt; 1.711 câu đều có tiếng Việt |
+| Robot chơi thử, đủ mọi nhóm, gồm nhóm mới `play` (`npm test`) | Đạt cả 147 bài, chạy thành nhiều lượt. Lượt đầu tìm ra một lỗi nặng: mở bản đồ lớn thì game hỏng. Đã sửa, rồi chạy lại các nhóm `screens`, `rides`, `people`, `words`, `play`. Các nhóm còn lại đạt trước lần sửa cuối |
+| Nhìn bằng mắt | Trang đang mở không còn bị đồng hồ nổi đè lên; pháo hoa màn dọc nằm gọn trong khung hình |
+| Dung lượng bản build | 20,76 MB, 10,05 MB khi nén gzip (bản trước: 20,05 MB và 9,73 MB). Mức trần tự đặt là 21 MB, nên đợt tới cần giảm trước khi thêm model |
+| Tốc độ so với bản trước (`npm test -- speed --base 37db78b`) | Tương đương. Đo hai lần đổi thứ tự, trên máy tính: 7,3 so với 5,7 ms một khung hình, rồi 7,1 so với 7,4 ms (bản đo sau luôn thiệt hơn) |
+| Ban đêm so với ban ngày, ở năm chỗ nhiều đèn nhất | 7,3 so với 5,9 ms một khung hình |
 
 **Bản dịu màu và mỗi lúc một nhiệm vụ (01/01/2027):**
 
@@ -323,12 +359,12 @@ Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, t
 
 ## Việc còn lại
 
-1. Thử trên điện thoại thật: tốc độ, độ nóng máy, thao tác chạm, cả màn dọc lẫn màn ngang. Thành phố làm cảnh nặng hơn trước
+1. Thử trên điện thoại thật: tốc độ (cả ban đêm, lúc có lửa trại và pháo hoa), độ nóng máy, thao tác chạm, cả màn dọc lẫn màn ngang. Thành phố làm cảnh nặng hơn trước
    (góc nặng nhất là bến đoàn tàu nhỏ cạnh nông trại: khoảng 1,4 triệu tam giác một khung hình, tính cả bóng đổ), nên đây là việc cần làm trước nhất.
 2. Cho người thật chơi liền mạch 12 chương để chỉnh giá công trình, tiền công mỗi ca, thời gian chờ và nhịp của lời thoại.
 3. Làm tiếp các kịch bản còn lại trong `GAMEPLAY-SCENARIOS.md`: chuyến phà gặp mưa (06), chợ đêm (07), hai chiếc va li (08), bức ảnh trong cửa tiệm (10).
-4. Thêm hoạt động ở nông trại, trên bốn khoảng đất đang để trống. Đây là việc dài hạn, làm từng hoạt động một; cách thêm: mục "Nông trại" trong `ARCHITECTURE.md`.
-5. Nghĩ hoạt động riêng cho phố cũ và các vùng ngoài (câu cá ở hồ sen, hái oải hương). Hồ câu cá cách nhà mèo khoảng 65 m,
+4. Thêm trò chơi và hoạt động: nông trại còn ba khoảng đất trống, và ban đêm ở quảng trường mới chỉ có đèn. Làm từng trò một; cách thêm: mục "Giờ trong ngày và các trò chơi ngoài trời" trong `ARCHITECTURE.md`.
+5. Nghĩ hoạt động riêng cho phố cũ (câu cá ở hồ sen, hái oải hương). Hồ câu cá cách nhà mèo khoảng 65 m,
    nên phố cũ cần thêm lý do để ghé.
 6. Dùng khay kéo của quầy trà cho quầy hoa và quầy bánh, nếu kiểu bày này được ưng.
 7. Chạy bước chuẩn bị nộp trong Falcon IDE, rồi bấm Submit.
@@ -366,7 +402,10 @@ Vài dòng dưới đây ghi cả những lần thử kỹ hơn trước đó, t
 | Công trình ở nông trại: giá, thời gian, cho gì | `src/modules/barnyard/data.ts` |
 | Các bước xây thêm cho nhà mèo | `src/modules/house/data.ts` |
 | Số luống, giá mỗi lần thêm luống, cây trồng | `src/modules/farm/data.ts` |
-| Nông trại: hàng rào, lối đi, chỗ dựng, đất trống | `src/core/farmland.ts` |
+| Nông trại: hàng rào, lối đi, quầy bán hàng, chỗ dựng, đất trống | `src/core/farmland.ts` |
+| Một ngày dài bao lâu, mấy giờ lên đèn | `src/core/clock.ts` |
+| Các trò chơi ngoài trời | `src/modules/ball/`, `critters/`, `campfire/`, `rockets/`, `hoops/`, `seek/`, `bench/` |
+| Đồ của các trò chơi đó | `tools/art/build_play.py`, `src/assets/play.glb` |
 | Giá nhà, tiền thuê, cấp thành phố | `src/modules/city/data.ts` |
 | Cửa hàng, các quầy, bếp, chỗ hàng xóm đi dạo | `src/core/hub.ts` |
 | Việc hằng ngày của hàng xóm và câu họ nói | `src/modules/routines/data.ts` |

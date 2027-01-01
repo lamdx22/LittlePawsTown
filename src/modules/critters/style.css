@@ -1,0 +1,5 @@
+.wings { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5em; }
+#ui .wings .shade { background: #3b2a2408; }
+.wings .shade img { filter: brightness(0); opacity: .13; }
+.panel h3.hours { display: flex; justify-content: space-between; gap: 1em; color: var(--ink); }
+.hours span { color: var(--soft); font-weight: 600; text-align: right; }

@@ -12,6 +12,7 @@ import { BOUNDS, BUSHES, DRIFTS, GREEN, GROUND, HOME_LOT, ISLE, LAKE, OLD_GREEN,
 import type { Water } from './map';
 import { onTongue, tr } from './words';
 import { SITES } from './farmland';
+import { LAMPLIGHT, WARM, bulb, dark, halos, lampUniforms, lit } from './lamplight';
 import { EARTH, PATCHES, houseOf, mailboxOf } from './yards';
 
 /** The player's house, between Market Square and a street of its kind; its garden lies between the door and the gate. */
@@ -350,10 +351,11 @@ function ground(): void {
   const mat = new THREE.MeshLambertMaterial({ map: groundTexture() });
   const more = { strokes: { value: grassStrokes() }, cobbles: { value: cobbles() }, streets: { value: streetMap() } };
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, more);
-    s.fragmentShader = 'uniform sampler2D strokes, cobbles, streets;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    Object.assign(s.uniforms, more, lampUniforms);
+    s.fragmentShader = `uniform sampler2D strokes, cobbles, streets;\nfloat warm;\n${LAMPLIGHT}\n` + s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * warm * ${WARM};\n#include <opaque_fragment>`).replace('#include <map_fragment>', `#include <map_fragment>
       { vec2 at = vMapUv * vec2(${GW}., ${GD}.);
         vec2 w = vec2(${(GX - GW / 2).toFixed(1)} + at.x, ${(GZ + GD / 2).toFixed(1)} - at.y);
+        warm = lamplight(w, 0., -vViewPosition);
         vec2 dx = dFdx(w), dy = dFdy(w);
         // painted blades only where the ground is green: sand and earth stay plain
         float green = smoothstep(.02, .12, diffuseColor.g - diffuseColor.r);
@@ -454,6 +456,8 @@ export function put(name: string, x: number, z: number, rot = 0, s = 1, mat: THR
   g.rotation.y = rot;
   g.scale.setScalar(s);
   g.traverse((o) => { o.updateMatrix(); });
+  const { glow } = model(name);
+  if (glow) lit(name, glow, x, y, z, rot, s); else bulb(name, x, y, z, rot);
   scene.add(g);
   cull(g, x, z, HAZE);
   return g;
@@ -500,6 +504,7 @@ export interface Spot { x: number; z: number; s: number; r?: number; y?: number;
 /** Many of the same, drawn together. `far`: from how far away they can still be told from the grass. */
 export function scatter(name: string, mat: THREE.Material, spots: Spot[], shadow = false, dye?: Dye, far = mat === grassMat ? 58 : HAZE): void {
   const g = paintOf(name, dye)!, { glow } = model(name);
+  if (glow) for (const s of spots) lit(name, glow, s.x, height(s.x, s.z) + (s.y ?? 0), s.z, s.r ?? 0, s.s);
   // grass and flowers take the light of the ground they grow on
   if (mat === grassMat) { const n = g.getAttribute('normal'); for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); }
   // one draw per region, so what is off screen is skipped
@@ -845,36 +850,54 @@ export function buildWorld(more: () => void): void {
   petals = new THREE.InstancedMesh(leaf, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), PETALS);
   for (let i = 0; i < PETALS; i++) petals.setColorAt(i, tmp.set(['#ffffff', '#ffd3e0', '#fff3c9'][i % 3]));
   petals.frustumCulled = false;
-  scene.add(petals);
+  scene.add(petals, halos);
 }
 
 // ───────────────────────── time of day ─────────────────────────
-interface Mood { sun: THREE.Color; sky: THREE.Color; amb: THREE.Color; i: number; h: number; glow: number }
-const mood = (s: string, k: string, a: string, i: number, h: number, glow: number): Mood => ({ sun: new THREE.Color(s), sky: new THREE.Color(k), amb: new THREE.Color(a), i, h, glow });
+/** The light of an hour: the sun (at night the moon), the sky, what the sky throws into the shadows, how strong the two are, how bright windows and lamps shine, and how dark it is. */
+interface Mood { at: number; sun: THREE.Color; sky: THREE.Color; amb: THREE.Color; i: number; h: number; glow: number; dark: number }
+const mood = (at: number, s: string, k: string, a: string, i: number, h: number, glow: number, night = 0): Mood => ({ at, sun: new THREE.Color(s), sky: new THREE.Color(k), amb: new THREE.Color(a), i, h, glow, dark: night });
+/** By day always fine weather. The night is blue and never black: whatever there is to do can still be seen. */
 const DAY: Mood[] = [
-  // always a bright day: morning, noon, golden afternoon, pink evening; never night
+  mood(4.6, '#9db4ff', '#37477c', '#7c92e6', 1.25, 1.25, 1.6, 1),
+  mood(5.8, '#ffc4b0', '#e8b9c4', '#a9a8f0', 2.3, 1.7, 1.35, 0.32),
+  mood(6.8, '#ffdcae', '#f6dcc8', '#9fc0ff', 3.3, 1.95, 1.1),
   // a warm sun against a blue sky light: what the sun does not reach turns cool, not brown
-  mood('#ffe8b8', '#bfe5f7', '#94c6ff', 3.5, 2.0, 1),
-  mood('#ffeec8', '#b4e0f8', '#9acbff', 3.6, 2.05, 1),
-  mood('#ffd79a', '#fbe3c4', '#a4c2ff', 3.5, 1.95, 1.15),
-  mood('#ffc6a4', '#f6d2dd', '#b6bfff', 3.2, 2.0, 1.3),
+  mood(8.5, '#ffe8b8', '#bfe5f7', '#94c6ff', 3.5, 2.0, 1),
+  mood(12, '#ffeec8', '#b4e0f8', '#9acbff', 3.6, 2.05, 1),
+  mood(14.5, '#ffeabd', '#bfe1f2', '#9cc8ff', 3.55, 2.0, 1.05),
+  mood(16.5, '#ffd79a', '#fbe3c4', '#a4c2ff', 3.5, 1.95, 1.15),
+  mood(18.2, '#ffc6a4', '#f6d2dd', '#b6bfff', 3.1, 1.95, 1.3),
+  mood(19.4, '#ffa98c', '#c99ac4', '#9a9cf0', 2.1, 1.65, 1.45, 0.42),
+  mood(20.6, '#a9b6ff', '#4a5691', '#8496ea', 1.35, 1.35, 1.6, 0.94),
+  mood(21.6, '#9db4ff', '#37477c', '#7c92e6', 1.25, 1.25, 1.6, 1),
 ];
-export const DAY_LENGTH = 300;
-const tmp = new THREE.Color();
-export function setTime(sec: number): void {
-  const f = ((sec % DAY_LENGTH) / DAY_LENGTH) * DAY.length;
-  const a = DAY[Math.floor(f) % DAY.length], b = DAY[(Math.floor(f) + 1) % DAY.length];
-  const t = smooth(0.35, 1, f % 1);
+const WHITE = new THREE.Color(1, 1, 1), FIREFLY = new THREE.Color('#dcff6e').multiplyScalar(2.2);
+const tmp = new THREE.Color(), MOONLIT = new THREE.Color('#5b70ad');
+let shown = 10;
+/** The light at `h` o'clock. */
+export function setTime(h: number): void {
+  shown = h;
+  const last = DAY.length - 1, k = DAY.findIndex((m) => m.at > h), b = DAY[k < 0 ? 0 : k], a = DAY[k > 0 ? k - 1 : last];
+  const gap = (b.at - a.at + 24) % 24, t = smooth(0, 1, ((h - a.at + 24) % 24) / gap);
   const n = (p: number, q: number): number => p + (q - p) * t;
   sun.color.lerpColors(a.sun, b.sun, t);
   hemi.color.lerpColors(a.amb, b.amb, t);
   sun.intensity = n(a.i, b.i);
   hemi.intensity = n(a.h, b.h);
+  dark.value = n(a.dark, b.dark);
+  halos.visible = dark.value > 0.02;
   (scene.background as THREE.Color).lerpColors(a.sky, b.sky, t);
   // what is far away turns pale and a little green, like woods on a warm day
-  (scene.fog as THREE.Fog).color.lerpColors(a.sky, b.sky, t).lerp(tmp.set('#eef5dd'), 0.3);
+  (scene.fog as THREE.Fog).color.lerpColors(a.sky, b.sky, t).lerp(tmp.set('#eef5dd'), 0.3 * (1 - dark.value));
   glowMat.color.setScalar(n(a.glow, b.glow));
-  waterTint.value.copy(sun.color).lerp(tmp.set('#ffffff'), 0.5).multiplyScalar(0.94);
+  waterTint.value.copy(sun.color).lerp(tmp.set('#ffffff'), 0.5).multiplyScalar(0.94).lerp(MOONLIT, dark.value);
+}
+/** Draws something as it looks by day, whatever the hour: a room, a map, a picture for a page. */
+export function byDaylight<T>(draw: () => T): T {
+  const was = shown;
+  setTime(10);
+  try { return draw(); } finally { setTime(was); }
 }
 
 export function tickWorld(dt: number, now: number): void {
@@ -882,7 +905,9 @@ export function tickWorld(dt: number, now: number): void {
   for (const b of blades) b.rotation.z -= dt * 0.45;
   boat.position.y = -0.32 + Math.sin(now * 1.1) * 0.035;
   boat.rotation.z = Math.sin(now * 0.8) * 0.04;
+  const day = dark.value < 0.4;
   for (const k of kites) {
+    if (!(k.g.visible = k.line.visible = day)) continue;
     const t = now * 0.5 + k.p;
     k.g.position.set(k.a.x + 2.3 + Math.sin(t) * 0.7, 5 + Math.sin(t * 1.7) * 0.35, k.a.z - 1.6 + Math.cos(t * 0.8) * 0.5);
     k.g.rotation.set(-0.45, 0.15 * Math.sin(t * 0.9), -0.3 + 0.16 * Math.sin(t * 1.3));
@@ -893,16 +918,23 @@ export function tickWorld(dt: number, now: number): void {
     }
     p.needsUpdate = true;
   }
-  // the petals fill a box that follows the view: what blows out on one side comes in on the other
+  // the petals fill a box that follows the view: what blows out on one side comes in on the other. After dark every other one is a firefly
   const wrap = (v: number, c: number, w: number): number => c + ((((v - c) / w + 0.5) % 1) + 1) % 1 * w - w / 2;
   for (let i = 0; i < PETALS; i++) {
-    const q = i * 7.31;
-    petal.position.set(wrap(q * 5.3 + now * (0.5 + (i % 5) * 0.09), sun.target.position.x, 30), 0.25 + 3.4 * ((((q - now * 0.045) % 1) + 1) % 1) + 0.2 * Math.sin(now + q), wrap(q * 3.7 + now * 0.16 + Math.sin(now * 0.6 + q) * 0.4, sun.target.position.z + 3, 24));
-    petal.rotation.set(now * 0.9 + q, q, now * 0.7 + q);
+    const q = i * 7.31, late = dark.value * (PETALS + 1) > i + 1;
+    if (late) {
+      const t = now * 0.45 + q;
+      petal.position.set(wrap(q * 5.3 + Math.sin(t) * 1.1, sun.target.position.x, 30), 0.55 + 1.5 * ((q * 0.37) % 1) + 0.3 * Math.sin(t * 1.7), wrap(q * 3.7 + Math.cos(t * 0.8) * 0.9, sun.target.position.z + 3, 24));
+      petal.rotation.set(-0.6, 0, 0);
+      petal.scale.setScalar(i % 2 ? 0 : 0.95 * Math.max(0, Math.sin(now * 1.3 + q * 3)) ** 2);
+    } else petal.scale.setScalar(1);
+    if (!late) petal.position.set(wrap(q * 5.3 + now * (0.5 + (i % 5) * 0.09), sun.target.position.x, 30), 0.25 + 3.4 * ((((q - now * 0.045) % 1) + 1) % 1) + 0.2 * Math.sin(now + q), wrap(q * 3.7 + now * 0.16 + Math.sin(now * 0.6 + q) * 0.4, sun.target.position.z + 3, 24));
+    if (!late) petal.rotation.set(now * 0.9 + q, q, now * 0.7 + q);
     petal.updateMatrix();
     petals.setMatrixAt(i, petal.matrix);
   }
   petals.instanceMatrix.needsUpdate = true;
+  (petals.material as THREE.MeshBasicMaterial).color.copy(WHITE).lerp(FIREFLY, dark.value);
   for (const s of smokes) {
     s.t = (s.t + dt * 0.16) % 1;
     s.m.position.set(s.o.x + Math.sin(now * 0.5 + s.t * 4) * 0.2 * s.t + s.t * 0.7, s.o.y + s.t * 2.3, s.o.z);
@@ -910,6 +942,7 @@ export function tickWorld(dt: number, now: number): void {
     (s.m.material as THREE.MeshLambertMaterial).opacity = 0.75 * Math.sin(Math.PI * Math.min(1, s.t * 1.02));
   }
   for (const f of flies) {
+    if (!(f.g.visible = day)) continue;
     const t = now * 0.35 + f.p;
     f.g.position.set(f.c.x + Math.sin(t) * 1.8, 0.9 + Math.sin(t * 2.7) * 0.35, f.c.z + Math.sin(t * 1.6) * 1.2);
     f.g.rotation.y = Math.atan2(Math.cos(t) * 1.8, Math.cos(t * 1.6) * 1.9);

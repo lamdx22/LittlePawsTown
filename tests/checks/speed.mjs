@@ -8,8 +8,10 @@ const MOST = { triangles: 1.9e6, megabytes: 21 };
 /** This much slower than the earlier commit is a failure. Whichever is measured second comes out up to 1 ms slower: when it is close, swap the two in the check below and look again. */
 const SLOWER = { times: 1.25, ms: 1.5 };
 const PLACES = ['bed0', 'indoors', 'stall', 'wish', 'toystop', 'station_market', 'station_blossom', 'station_harbour', 'station_maple', 'balloon1', 'balloon5', 'balloon6', 'fish'];
+/** Where most lamps are, and the fire. */
+const LAMPS = ['stall', 'wish', 'station_market', 'campfire', 'toystop'];
 
-async function measure(t, page) {
+async function measure(t, page, hour = 0) {
   const p = await t.open({
     level: 12, off: ['story', 'guide', 'trade'], size: [960, 540], scale: 1, url: `${process.env.LPT_PAGES}${page}`,
     before: [() => {
@@ -27,7 +29,8 @@ async function measure(t, page) {
   // the most there can be to draw: everything on the farm is built (commits before the farm have none)
   if (await p.evaluate(() => !!__paws.save.works)) { await p.stands({ coop: 2, hives: 2, orchard: 1, tower: 1, barn: 2, greenhouse: 1, windmill: 1, house: 3 }); await p.evaluate(() => { __paws.save.upgrades.beds = 7; }); await p.wait(2.4); }
   const r = {};
-  for (const key of PLACES) {
+  for (const key of hour ? LAMPS : PLACES) {
+    if (hour) await p.evaluate((h) => { __paws.clock.h = h; }, hour);
     await p.near(key); await p.wait(0.9);
     r[key] = await p.evaluate(async () => { __ms = []; __tri = 0; await new Promise((ok) => setTimeout(ok, 1300)); const m = __ms.sort((a, b) => a - b); return { ms: m[m.length >> 1], slow: m[Math.floor(m.length * 0.95)], tri: __tri }; });
   }
@@ -48,5 +51,10 @@ export default {
     const most = PLACES.reduce((a, b) => (now[a].tri > now[b].tri ? a : b)); ensure(now[most].tri <= MOST.triangles, `${(now[most].tri / 1e6).toFixed(2)} million triangles at ${most}, more than ${MOST.triangles / 1e6}`);
     const ms = middle(PLACES.map((k) => now[k].ms)); if (!was) return `${ms.toFixed(1)} ms in the middle; compare with --base to judge it`;
     const old = middle(PLACES.map((k) => was[k].ms)); ensure(ms <= Math.max(old * SLOWER.times, old + SLOWER.ms), `${ms.toFixed(1)} ms in the middle, ${base} takes ${old.toFixed(1)}`); return `${ms.toFixed(1)} ms in the middle, ${base} takes ${old.toFixed(1)}`;
+  },
+  'after dark the lamps cost next to nothing': async (t) => {
+    const day = await measure(t, 'game', 10), night = await measure(t, 'game', 22), of = (r) => middle(LAMPS.map((k) => r[k].ms));
+    for (const k of LAMPS) console.log(`     ${k.padEnd(16)} by day ${day[k].ms.toFixed(1)} ms, at night ${night[k].ms.toFixed(1)} ms`);
+    ensure(of(night) <= Math.max(of(day) * SLOWER.times, of(day) + SLOWER.ms), `${of(night).toFixed(1)} ms at night, ${of(day).toFixed(1)} by day`); return `${of(night).toFixed(1)} ms at night, ${of(day).toFixed(1)} by day`;
   },
 };

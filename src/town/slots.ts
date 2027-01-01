@@ -83,6 +83,21 @@ export interface TodayCard {
 }
 export const todayCards = slot<() => TodayCard | null>();
 
+/** Something that goes on in town at certain hours, for the page behind the clock. */
+export interface Happening {
+  name: string;
+  /** what one does there */
+  text: string;
+  img: string;
+  /** from this hour to that one; left out: at any time */
+  hours?: [from: number, to: number];
+  /** the place it is at, as some module's `places` has it */
+  at: string;
+  /** left out: always */
+  shown?(): boolean;
+}
+export const happenings = slot<Happening>();
+
 /** What a neighbour does next, when nobody needs them; null when they would rather have a stroll. */
 export const pastimes = slot<(f: Folk) => Pastime | null>();
 

@@ -1,9 +1,13 @@
-// The player's own stall: put goods on trays, set a price, and neighbours come to buy.
+// The player's own stall: put goods on trays, set a price, and neighbours come to buy. It has two counters, on Market Square and at the farm,
+// and one set of trays: whatever was laid out is on the counter that the player is nearer to.
 import * as THREE from 'three';
 import { make } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { bonus } from '../../core/bonus';
+import { MARKET } from '../../core/farmland';
 import { burst } from '../../core/fx';
+import { by } from '../../core/hub';
+import type { Stand } from '../../core/hub';
 import type { GameModule } from '../../core/module';
 import { me } from '../../core/player';
 import { slice, touch } from '../../core/save';
@@ -12,7 +16,7 @@ import { shot } from '../../core/view';
 import { STALL, scene } from '../../core/world';
 import { earn, give, goods, has, take, worth } from '../../town/bag';
 import { cell } from '../../town/cells';
-import { beside, folk, idlers, say, sendOn, step, talkKey } from '../../town/folk';
+import { beside, folk, hurry, idlers, say, sendOn, step, talkKey } from '../../town/folk';
 import type { Folk, Task } from '../../town/folk';
 import { hearts } from '../../town/friends';
 import { ITEMS } from '../../town/items';
@@ -31,12 +35,31 @@ interface Tray { item: ItemId; n: number; price: number }
 const stall = slice('stall', () => ({ trays: [] as Tray[] }));
 const trayCount = (): number => TRAYS[level('stall')];
 
-const local = (lx: number, lz: number): THREE.Vector3 => {
-  const c = Math.cos(STALL.r), s = Math.sin(STALL.r);
-  return new THREE.Vector3(STALL.x + lx * c + lz * s, 0, STALL.z - lx * s + lz * c);
+interface Counter {
+  at: THREE.Vector3; r: number;
+  /** The player keeps shop at the end of the counter: the goods and the customers can be seen from there. */
+  front: THREE.Vector3;
+  /** along the counter, so that there is room for customers wherever the player stands */
+  queue: THREE.Vector3[];
+  /** around these corners somebody comes who was far away when they were called */
+  corners: [number, number][];
+}
+const counter = (s: Stand, corners: [number, number][]): Counter => {
+  const spot = (right: number, front: number): THREE.Vector3 => { const [x, z] = by(s, right, front); return new THREE.Vector3(x, 0, z); };
+  return { at: new THREE.Vector3(s.x, 0, s.z), r: s.r, front: spot(1.75, 1.1), queue: [spot(-1.75, 1.15), spot(-1, 1.35), spot(-0.2, 1.4), spot(0.62, 1.4), spot(1.45, 1.3)], corners };
 };
-/** The player keeps shop at the end of the counter: the goods and the customers can be seen from there. */
-const FRONT = local(1.75, 1.1);
+const COUNTERS = [counter(STALL, []), counter(MARKET.stall, [[71, 57], [79.8, 51], [62, 50], [84, 61], [79.8, 38]])];
+let here = COUNTERS[0];
+/** Somebody halfway between the two does not make the goods jump to and fro. */
+const LOYAL = 6;
+function nearer(): boolean {
+  const far = (c: Counter): number => c.at.distanceTo(me.pos) - (c === here ? LOYAL : 0), to = COUNTERS.reduce((a, b) => (far(b) < far(a) ? b : a));
+  if (to === here) return false;
+  here = to;
+  shelf.position.set(here.at.x, 0.92, here.at.z);
+  shelf.rotation.y = here.r;
+  return true;
+}
 
 /** The goods on the counter: from the middle outwards, and as wide apart as there is room, so that one kind alone looks like something, too. */
 const shelf = new THREE.Group();
@@ -57,10 +80,9 @@ function drawShelf(): void {
 }
 
 // ───────── customers ─────────
-/** Along the counter, so that there is room for them wherever the player stands; so many come at a time. */
-const QUEUE = [local(-1.75, 1.15), local(-1, 1.35), local(-0.2, 1.4), local(0.62, 1.4), local(1.45, 1.3)], AT_ONCE = 3;
+const PLACES = COUNTERS[0].queue.length, AT_ONCE = 3;
 /** The visit that each place is meant for. It is free again once nobody is on that visit, however it ended. */
-const visits: (Task | null)[] = QUEUE.map(() => null);
+const visits: (Task | null)[] = Array.from({ length: PLACES }, () => null);
 const taken = (slot: number): boolean => folk.some((f) => !!f.task && f.task === visits[slot]);
 let next = 2;
 
@@ -90,18 +112,21 @@ function buy(f: Folk): void {
 }
 /** Walk up, look, buy or not, leave. */
 function visit(slot: number): Task {
+  const to = here;
   let stage: 'come' | 'look' | 'leave' = 'come', t = 35;
   return (f, dt) => {
     t -= dt;
+    // the goods are at the other counter now
+    if (to !== here) return true;
     if (stage === 'come') {
       // with the player standing at the counter, being almost there is enough
-      const inTheWay = f.a.pos.distanceTo(me.pos) < 0.8 && f.a.pos.distanceTo(QUEUE[slot]) < 1.6;
+      const inTheWay = f.a.pos.distanceTo(me.pos) < 0.8 && f.a.pos.distanceTo(to.queue[slot]) < 1.6;
       if (!step(f, dt, 2.3) && !inTheWay && t > 0) return false;
       stage = 'look';
       t = 0.9;
       f.a.strike('none');
     }
-    f.a.face(STALL.x, STALL.z);
+    f.a.face(to.at.x, to.at.z);
     if (t > 0) return false;
     if (stage === 'look') {
       stage = 'leave';
@@ -116,15 +141,17 @@ function visit(slot: number): Task {
 }
 /** Where the next one may stand: not on somebody else's paws, and least of all on the player's. */
 function freeSpot(): number {
-  const free = QUEUE.map((q, i) => ({ i, d: q.distanceTo(me.pos) })).filter(({ i }) => !taken(i));
-  return QUEUE.length - free.length >= AT_ONCE ? -1 : free.filter(({ d }) => d > 0.95).sort((a, b) => b.d - a.d)[0]?.i ?? -1;
+  const free = here.queue.map((q, i) => ({ i, d: q.distanceTo(me.pos) })).filter(({ i }) => !taken(i));
+  return PLACES - free.length >= AT_ONCE ? -1 : free.filter(({ d }) => d > 0.95).sort((a, b) => b.d - a.d)[0]?.i ?? -1;
 }
 function callCustomer(): void {
   const slot = freeSpot(), free = idlers();
   if (!stall.trays.length || slot < 0 || !free.length) return;
   // the nearest one, or somebody from the nearer half: from the other side of the houses it is a long way around
-  free.sort((a, b) => a.a.pos.distanceTo(FRONT) - b.a.pos.distanceTo(FRONT));
-  sendOn(free[Math.random() < 0.6 ? 0 : (Math.random() * Math.ceil(free.length / 2)) | 0], QUEUE[slot].x, QUEUE[slot].z, visits[slot] = visit(slot));
+  free.sort((a, b) => a.a.pos.distanceTo(here.front) - b.a.pos.distanceTo(here.front));
+  const f = free[Math.random() < 0.6 ? 0 : (Math.random() * Math.ceil(free.length / 2)) | 0], { x, z } = here.queue[slot];
+  hurry(f, x, z, here.corners);
+  sendOn(f, x, z, visits[slot] = visit(slot));
 }
 
 // ───────── the panel ─────────
@@ -174,21 +201,23 @@ function openStall(): void {
 export const stallModule: GameModule = {
   id: 'stall',
   words: { vi },
-  places: { stall: { at: () => FRONT, front: 0, arrow: 2.6 } },
+  places: { stall: { at: () => here.front, front: 0, arrow: 2.6 } },
   icons() { shot('up_stall', ['stall'], 0.4, 0.35); },
   init() {
-    shelf.position.set(STALL.x, 0.92, STALL.z);
-    shelf.rotation.y = STALL.r;
+    shelf.position.set(here.at.x, 0.92, here.at.z);
+    shelf.rotation.y = here.r;
     scene.add(shelf);
     means.add(() => stall.trays.length > 0);
     upgrades.add({ id: 'stall', name: 'Bigger stall', text: TRAYS.slice(1).map((n) => phrase`${n} trays`), cost: [70, 180, 360], bought: drawShelf }, 10);
   },
   reset() {
     visits.fill(null);
+    nearer();
     next = 2;
     drawShelf();
   },
   tick(dt) {
+    if (nearer()) next = 2;
     if ((next -= dt) > 0) return;
     next = (CUSTOMER_EVERY / bonus('customers', 1)) * (0.75 + Math.random() * 0.5);
     callCustomer();
@@ -196,6 +225,6 @@ export const stallModule: GameModule = {
   acts() {
     // whoever comes to buy does not take the button away from the one who sells
     const guest = beside();
-    return [{ key: 'stall', at: new THREE.Vector3(STALL.x, 0, STALL.z), r: 2.4, img: 'up_stall', text: 'Your stall', pair: guest && talkKey(guest.id), body: [2.2, 1.2], run: openStall }];
+    return [{ key: 'stall', at: here.at, r: 2.4, img: 'up_stall', text: 'Your stall', pair: guest && talkKey(guest.id), body: [2.2, 1.2], run: openStall }];
   },
 };

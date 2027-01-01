@@ -35,7 +35,7 @@ export interface Prop {
 }
 interface Placed extends Prop { b: HTMLButtonElement; tag: HTMLElement; sig: string; let: (() => void) | null }
 
-const SUN = new THREE.Vector3(-1.6, 3.4, 2.4);
+const SUN = new THREE.Vector3(-1.6, 3.4, 2.4), tone = new THREE.Color();
 
 export class Stage {
   readonly scene = new THREE.Scene();
@@ -55,13 +55,15 @@ export class Stage {
   private shut: (() => boolean) | null = null;
   private readonly sheet = el('div', { class: 'things' });
   private readonly sun = new THREE.DirectionalLight('#fff1d4', 2.7);
+  private readonly air = new THREE.HemisphereLight('#e2efff', '#dccfae', 2.15);
+  private skies: [THREE.Texture, THREE.Texture] | null = null;
 
   /** `haze`: from how far away things fade, and where they are gone; a counter needs little, a street more. */
   constructor(o: { frame: { tall: Frame; wide: Frame }; sky?: [string, string]; haze?: [number, number]; tick?(dt: number): void; end?(): void }) {
     // the set that is still up is struck first: what it puts back must not undo this one
     abortMini();
     this.frame = o.frame;
-    this.scene.add(new THREE.HemisphereLight('#e2efff', '#dccfae', 2.15));
+    this.scene.add(this.air);
     const { sun } = this;
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
@@ -86,7 +88,7 @@ export class Stage {
         root.classList.remove('staged');
         fxIn();
         this.scene.traverse((q) => { if (q instanceof THREE.DirectionalLight) q.shadow.dispose(); });
-        (this.scene.background as THREE.Texture).dispose();
+        for (const t of this.skies ?? [this.scene.background as THREE.Texture]) t.dispose();
         o.end?.();
       },
     });
@@ -103,6 +105,16 @@ export class Stage {
     sun.position.copy(SUN).multiplyScalar(2 + r * 0.5).add(sun.target.position);
     Object.assign(c, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 14 + r * 5 });
     c.updateProjectionMatrix();
+  }
+  /** How late it is outside, 0 to 1: the sky behind the window goes dark, and in here somebody has lit the lamps. */
+  dusk(k: number): void {
+    this.skies ??= [this.scene.background as THREE.Texture, sky('#27356b', '#6f7fc4')];
+    this.scene.background = this.skies[k > 0.5 ? 1 : 0];
+    this.scene.fog!.color.set(k > 0.5 ? '#6f7fc4' : '#fdf0cf');
+    this.sun.color.set('#fff1d4').lerp(tone.set('#b9c4ff'), k);
+    this.sun.intensity = 2.7 - 1.7 * k;
+    this.air.color.set('#e2efff').lerp(tone.set('#ffd9a0'), k);
+    this.air.intensity = 2.15 - 0.45 * k;
   }
   /** Be at the frame at once, instead of gliding there. */
   cut(): void { this.aim(1); }

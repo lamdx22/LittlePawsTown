@@ -4,7 +4,7 @@ import { hero, make, model } from './assets';
 import { BOUNDS } from './map';
 import './palette';
 import { icons } from './ui';
-import { SPAWN, cullAround, floor, scene, sun, thinMeadow } from './world';
+import { SPAWN, byDaylight, cullAround, floor, scene, sun, thinMeadow } from './world';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -54,6 +54,14 @@ function makeWay(dt: number): void {
   if (now === lifted) return;
   lifted = now;
   camera.setViewOffset(w, h, 0, lift, w, h);
+}
+const seen = new THREE.Frustum(), eyes = new THREE.Matrix4(), ball = new THREE.Sphere();
+/** Is somebody on this spot in the picture, or within `room` metres of it? Further off than `FAINT` nobody makes out who it is. */
+const FAINT = 42;
+export function inSight(x: number, z: number, room = 2): boolean {
+  if (Math.hypot(x - look.x, z - look.z) > FAINT) return false;
+  seen.setFromProjectionMatrix(eyes.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  return seen.intersectsSphere(ball.set(new THREE.Vector3(x, 0.8, z), room));
 }
 /** Start above the player, or first look at `from`, and glide down. */
 export function flyIn(seconds = 1.8, from: THREE.Vector3 = SPAWN): void { look.copy(SPAWN); first.subVectors(from, SPAWN); glide = seconds; intro = 1; }
@@ -125,7 +133,7 @@ export function render(raw: number): void {
 /** Something else instead of the town: a small scene that takes no such care. */
 export function renderSet(set: THREE.Scene, eyes: THREE.Camera): void {
   renderer.shadowMap.needsUpdate = true;
-  renderer.render(set, eyes);
+  byDaylight(() => renderer.render(set, eyes));
 }
 
 /** What `eyes` see of a set inside a part of the screen, as a photograph `w` pixels wide. */
@@ -163,8 +171,7 @@ export function aerial(w: number, hide: THREE.Object3D[]): string {
   cam.position.set(cx, 60, cz);
   cam.up.set(0, 0, -1);
   cam.lookAt(cx, 0, cz);
-  const fog = scene.fog, seen = hide.map((o) => o.visible);
-  scene.fog = null;
+  const seen = hide.map((o) => o.visible);
   cullAround(0, 0, true);
   for (const o of hide) o.visible = false;
   const shadows = renderer.shadowMap.enabled, h = hero.value.clone();
@@ -172,12 +179,12 @@ export function aerial(w: number, hide: THREE.Object3D[]): string {
   renderer.setPixelRatio(1);
   renderer.setSize(w, Math.round((w * bd) / bw), false);
   renderer.shadowMap.enabled = false;
-  renderer.render(scene, cam);
+  // from so high up the haze would hide everything; only the picture goes without, for the light of an hour colours it
+  byDaylight(() => { const fog = scene.fog; scene.fog = null; renderer.render(scene, cam); scene.fog = fog; });
   const url = canvas.toDataURL('image/jpeg', 0.86);
   renderer.shadowMap.enabled = shadows;
   hero.value.copy(h);
   hide.forEach((o, i) => { o.visible = seen[i]; });
-  scene.fog = fog;
   resize();
   return url;
 }
@@ -216,7 +223,7 @@ export function snap(id: string, g: THREE.Object3D, yaw = 0.5, pitch = 0.45): vo
   // on a button or a page a picture is what one looks at: in full colour, without the tones of the town
   const tones = renderer.toneMapping;
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.render(studio, eye);
+  byDaylight(() => renderer.render(studio, eye));
   renderer.toneMapping = tones;
   icons[id] = canvas.toDataURL('image/png');
   studio.remove(g);

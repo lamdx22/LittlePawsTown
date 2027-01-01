@@ -3,11 +3,11 @@ import * as THREE from 'three';
 import { clothed, hasModel, make, model } from './assets';
 import { collide, floor, scene } from './world';
 
-export type Pose = 'none' | 'dig' | 'water' | 'fish' | 'cheer' | 'talk' | 'stir' | 'sit' | 'ride' | 'sweep' | 'hammer' | 'paint' | 'knit' | 'skim' | 'post' | 'gaze' | 'carry';
+export type Pose = 'none' | 'dig' | 'water' | 'fish' | 'cheer' | 'talk' | 'stir' | 'sit' | 'ride' | 'sweep' | 'hammer' | 'paint' | 'knit' | 'skim' | 'post' | 'gaze' | 'carry' | 'kick' | 'net' | 'toast' | 'hide';
 /** Hammer blows in a second: four of them, then two beats to look at it. */
 export const BLOWS = { rate: 1.7, of: 6, hit: 4 };
 /** Tools that point the same way whatever the arm does: how far each is tipped, how large it is for a paw, how far in front of it, and whether it is held by its other end. */
-const STEADY: Record<string, { tip?: number; size?: number; reach?: number; turned?: true }> = { broom: { reach: 0.11 }, hammer: {}, brush: { tip: -0.25 }, knitting: { tip: -0.12 }, landingnet: { tip: -0.46, size: 0.9, reach: 0.72, turned: true }, letter: { tip: -0.2, size: 0.55 } };
+const STEADY: Record<string, { tip?: number; size?: number; reach?: number; turned?: true }> = { broom: { reach: 0.11 }, hammer: {}, brush: { tip: -0.25 }, knitting: { tip: -0.12 }, landingnet: { tip: -0.46, size: 0.9, reach: 0.72, turned: true }, letter: { tip: -0.2, size: 0.55 }, bugnet: { reach: 0.06 }, marshstick: { tip: -0.28, size: 1.3, reach: 0.05 } };
 const GRIP = new THREE.Vector3(-0.06, -0.26, 0.05), hand = new THREE.Euler(), arm = new THREE.Quaternion(), out = new THREE.Vector3();
 
 export class Actor {
@@ -139,7 +139,7 @@ export class Actor {
     const breathe = Math.sin(now * 2.1 + this.seed) * 0.012;
 
     let armL = -s * 0.85 * go, armR = s * 0.85 * go, spreadL = 0.1, spreadR = 0.1;
-    let swing = 0, tip = 0;
+    let swing = 0, tip = 0, leg = 0;
     let bow = 0.07 * go, lift = hop, nod = Math.sin(now * 0.9 + this.seed) * 0.04, tilt = Math.sin(now * 0.63 + this.seed * 2) * 0.05;
     const q = this.t;
     switch (this.pose) {
@@ -163,6 +163,12 @@ export class Actor {
       case 'skim': { armR = -1.25; armL = -1.35; spreadR = -0.2; spreadL = -0.45; swing = Math.sin(q * 1.2) * 0.45; bow = 0.14; nod = 0.12; break; }
       case 'post': { const k = Math.sin(Math.min(1, q / 1.5) * Math.PI); armR = -1.5 * k; spreadR = 0; bow = 0.16 * k; nod = 0.06 * k; break; }
       case 'gaze': { armL = armR = 0.28; nod = -0.3 + Math.sin(now * 0.8 + this.seed) * 0.04; tilt = Math.sin(now * 0.5 + this.seed) * 0.1; break; }
+      case 'kick': { const k = Math.sin(Math.min(1, q / 0.36) * Math.PI); leg = -1.25 * k; bow = -0.12 * k; armL = -0.7 * k; armR = 0.6 * k; break; }
+      // the net comes down from over the shoulder
+      case 'net': { const k = Math.min(1, q / 0.24) ** 2; armR = -2.3 + 1.35 * k; tip = -1.25 + 1.6 * k; spreadR = 0; bow = 0.3 * k; nod = 0.14 * k; break; }
+      case 'toast': { armR = -1.1 + Math.sin(now * 1.1 + this.seed) * 0.03; armL = -0.5; spreadR = 0; nod = 0.08 + Math.sin(now * 0.7 + this.seed) * 0.05; break; }
+      // both paws over the eyes
+      case 'hide': { armL = armR = -2.1; spreadL = spreadR = -0.55; bow = 0.16; nod = 0.16; break; }
       case 'stir': { armR = -1.25 + Math.sin(q * 7) * 0.2; spreadR = Math.cos(q * 7) * 0.3; bow = 0.12; break; }
     }
     p.body.position.y = r.body.y + lift;
@@ -199,7 +205,7 @@ export class Actor {
     }
     const kick = this.pose === 'ride' ? Math.sin(this.pedal) * 0.5 : Math.sin(now * 1.7 + this.seed) * 0.08;
     p.legL.rotation.x = seated ? (this.pose === 'ride' ? -0.75 : -1.35) + kick : s * 0.75 * go;
-    p.legR.rotation.x = seated ? (this.pose === 'ride' ? -0.75 : -1.35) - kick : -s * 0.75 * go;
+    p.legR.rotation.x = seated ? (this.pose === 'ride' ? -0.75 : -1.35) - kick : -s * 0.75 * go + leg;
     p.legL.position.y = r.legL.y + Math.max(0, -s) * 0.05 * go + (this.pose === 'cheer' ? lift : 0);
     p.legR.position.y = r.legR.y + Math.max(0, s) * 0.05 * go + (this.pose === 'cheer' ? lift : 0);
   }

@@ -1,0 +1,13 @@
+/* the time, on the rim of the little map */
+#ui .hour { position: relative; z-index: 1; display: flex; align-items: center; gap: .3em; margin-top: -1.15em; height: 1.95em; padding: 0 .7em 0 .4em; border-radius: 1em; background: var(--card); box-shadow: var(--lift); font-weight: 800; font-size: .92em; font-variant-numeric: tabular-nums; transition: transform .12s; }
+#ui .hour:active { transform: scale(.94); }
+.hour i { width: 1.15em; height: 1.15em; border-radius: 50%; flex: none; }
+.hour .sun { background: #ffc94f; box-shadow: 0 0 0 .18em #ffe6a4; }
+.hour .moon { box-shadow: inset -.34em -.1em 0 .02em #7f8fd6; transform: rotate(-24deg); }
+/* the page: one day from dawn to dawn */
+.daybar { position: relative; height: 3.5em; margin: .9em .6em .2em; }
+.daybar .strip-of-day { position: absolute; left: 0; right: 0; top: .55em; height: 1em; border-radius: .5em; background: linear-gradient(90deg, #f3b7b4 0%, #ffe0a6 9%, #a9dcf2 20%, #a9dcf2 42%, #ffd88f 50%, #f3a98f 59%, #7c83c6 66%, #39477f 74%, #39477f 94%, #a58fc4 100%); }
+.daybar small { position: absolute; top: 1.95em; transform: translateX(-50%); color: var(--soft); font-variant-numeric: tabular-nums; }
+.daybar span { position: absolute; top: 0; transform: translateX(-50%); width: 2.1em; height: 2.1em; border-radius: 50%; background: #fff; box-shadow: var(--lift); display: grid; place-items: center; }
+.daybar span img { width: 1.7em; height: 1.7em; }
+.at-hour { padding: .1em .65em; border-radius: 1em; background: #e6e8f8; color: #48529a; font-weight: 800; white-space: nowrap; }

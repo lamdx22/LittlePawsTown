@@ -17,6 +17,7 @@
     "art:pack-shop": "node tools/art/lift.mjs shop && npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/shop.raw.glb src/assets/shop.glb --level medium",
     "art:pack-room": "node tools/art/lift.mjs room && npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/room.raw.glb src/assets/room.glb --level medium",
     "art:pack-farm": "node tools/art/lift.mjs farm && npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/farm.raw.glb src/assets/farm.glb --level medium",
+    "art:pack-play": "node tools/art/lift.mjs play && npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/play.raw.glb src/assets/play.glb --level medium",
     "art:pack-heroes": "node tools/art/lift.mjs heroes && npx --yes @gltf-transform/cli@4.5.1 meshopt tools/art/heroes.raw.glb src/assets/heroes.glb --level medium"
   },
   "dependencies": {

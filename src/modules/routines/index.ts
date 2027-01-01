@@ -2,7 +2,7 @@
 // Without this module they only stroll. It fills the slot `pastimes`; town/folk.ts walks them there and back.
 import * as THREE from 'three';
 import { BLOWS } from '../../core/actors';
-import { day } from '../../core/app';
+import { quarter } from '../../core/clock';
 import { make } from '../../core/assets';
 import { SEATS, beforeSeat } from '../../core/city';
 import type { Seat } from '../../core/city';
@@ -12,7 +12,7 @@ import { LOTS, facing } from '../../core/map';
 import type { GameModule } from '../../core/module';
 import { setObstacles } from '../../core/path';
 import { me } from '../../core/player';
-import { DAY_LENGTH, scene } from '../../core/world';
+import { scene } from '../../core/world';
 import { mailboxOf } from '../../core/yards';
 import type { Folk, Pastime } from '../../town/folk';
 import { NPCS } from '../../town/people';
@@ -97,7 +97,7 @@ function placeFor(f: Folk, h: Habit): (Pick<Pastime, 'x' | 'z' | 'heading'> & { 
   return { x: w[0], z: w[1], heading: w[2] };
 }
 function next(f: Folk): Pastime | null {
-  const hour = Math.floor(((day.t % DAY_LENGTH) / DAY_LENGTH) * 4), own = HABITS[f.id], all = NPCS[f.id].home ? own : [...own, ...RESTS];
+  const hour = quarter(), own = HABITS[f.id], all = NPCS[f.id].home ? own : [...own, ...RESTS];
   // not twice the same, except for the post; and now and then nothing at all
   const h = draw<Habit | null>([...all, null], (q) => (!q ? STROLL : q === last.get(f.id) && q.where !== 'doors' ? 0 : q.hours[hour]));
   if (h) last.set(f.id, h); else last.delete(f.id);

@@ -1,7 +1,7 @@
 // The little map in the corner of the screen: the plan slides along under the player, the trains crawl over it, and what lies
 // further away waits at the rim. North is up, as on the screen. A touch opens the large map.
 import { flow } from '../../core/flow';
-import { openFromHud, side } from '../../core/hud';
+import { dial, openFromHud } from '../../core/hud';
 import { HOME_LOT } from '../../core/map';
 import { me } from '../../core/player';
 import { el } from '../../core/ui';
@@ -16,7 +16,7 @@ const plan = document.createElement('canvas'), view = document.createElement('ca
 let painted = -1, wait = 0;
 
 export function addMini(open: () => void): void {
-  side.prepend(el('button', { class: 'mini', 'aria-label': 'Map', onclick: () => openFromHud(open) }, view));
+  dial.prepend(el('button', { class: 'mini', 'aria-label': 'Map', onclick: () => openFromHud(open) }, view));
 }
 
 /** A drop with a white rim; its point shows the way to what is off the map. */

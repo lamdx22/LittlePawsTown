@@ -2,12 +2,12 @@
 // Only those around the player are really there; the rest wait behind their doors.
 import * as THREE from 'three';
 import { Actor } from '../../core/actors';
-import { day } from '../../core/app';
 import { hasModel, inOtherClothes } from '../../core/assets';
 import { sfx } from '../../core/audio';
 import { SEATS, beforeSeat } from '../../core/city';
 import { DOOR, HOUSES, LANES, PLAZA, SIZE, STREETS } from '../../core/citymap';
 import { HOME_LOT, LOTS, TOWN_STREETS, facing, type Lot } from '../../core/map';
+import { byNight, quarter } from '../../core/clock';
 import { flow } from '../../core/flow';
 import { roadGap } from '../../core/lines';
 import type { GameModule } from '../../core/module';
@@ -18,7 +18,7 @@ import { speak, talking } from '../../core/talk';
 import { coin, el, fly, icons, tag, untag } from '../../core/ui';
 import type { Tag } from '../../core/ui';
 import { shotNow } from '../../core/view';
-import { DAY_LENGTH, dodge, isFree } from '../../core/world';
+import { dodge, isFree } from '../../core/world';
 import { addCoins } from '../../town/bag';
 import { everyone, person, residents } from '../../town/residents';
 import type { Resident } from '../../town/residents';
@@ -72,7 +72,7 @@ function findSpots(): void {
 }
 
 function choose(who: Resident, x: number, z: number, reach: number, fits: (s: Spot) => boolean = () => true): Spot | null {
-  const hour = Math.floor(((day.t % DAY_LENGTH) / DAY_LENGTH) * 4), at = new THREE.Vector3(x, 0, z);
+  const hour = quarter(), at = new THREE.Vector3(x, 0, z);
   let sum = 0;
   const all = spots.flatMap((s) => {
     if (taken.has(s) || s.on?.taken || (who.child ? !CHILDISH.includes(s.doing) : s.doing === 'play')) return [];
@@ -125,7 +125,7 @@ function plan(b: Body): void {
 }
 
 function appear(first: boolean): void {
-  const here = new Set(bodies.map((b) => b.who.id)), all = everyone().filter((r) => !here.has(r.id));
+  const here = new Set(bodies.map((b) => b.who.id)), all = everyone().filter((r) => !here.has(r.id) && !(r.child && byNight()));
   if (!all.length) return;
   // whoever lives nearby, and a few visitors
   const who = all.map((r) => ({ r, w: Math.random() * (near(r.door[0], r.door[1], me.pos) < 45 ? 3 : 1) })).sort((p, q) => q.w - p.w)[0].r;
@@ -211,9 +211,10 @@ export const citizensModule: GameModule = {
     if ((look -= dt) <= 0) {
       look = 0.4;
       for (const b of [...bodies]) if (near(b.a.pos.x, b.a.pos.z, me.pos) > GONE) vanish(b);
-      const want = amongFriends() ? AMONG_FRIENDS : MOST;
+      // after dark most of them are at home, and the children are in bed
+      const want = Math.round((amongFriends() ? AMONG_FRIENDS : MOST) * (byNight() ? 0.5 : 1));
       if (!bodies.length) first = true;
-      for (let i = 0; i < (first ? MOST : 1) && bodies.length < want; i++) appear(first);
+      for (let i = 0; i < (first ? want : 1) && bodies.length < want; i++) appear(first);
       first = false;
     }
     for (const b of [...bodies]) {

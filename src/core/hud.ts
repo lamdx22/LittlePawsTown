@@ -11,8 +11,9 @@ import { floor, scene } from './world';
 /** Top left: modules append their own boxes. */
 export const corner = el('div', { class: 'hud' });
 const tools = el('div', { class: 'tools' });
-/** Top right: the tools, and whatever a module puts before them. */
-export const side = el('div', { class: 'side' }, tools);
+/** Top right: where one is and what time it is, and the tools. */
+export const dial = el('div', { class: 'dial' });
+export const side = el('div', { class: 'side' }, dial, tools);
 const actBox = el('div', { class: 'act' });
 hudLayer.append(corner, side, actBox);
 document.body.append(root);

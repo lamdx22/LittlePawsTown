@@ -10,19 +10,22 @@ const clashes = (p, sels) => p.evaluate((sels) => {
   });
   return bad;
 }, sels);
-const HUD = ['.hud > *', '.side .tool', '.mini', '.act button'], PAGES = ['Basket', 'Map', 'Decorate', 'Today', 'My farm', 'Menu'];
+// the clock sits on the rim of the little map: the two are one thing, the dial
+const HUD = ['.hud > *', '.side .tool', '.dial', '.act button'], PAGES = ['Basket', 'Map', 'Decorate', 'Today', 'My farm', 'Menu'];
 const screen = (w, h) => async (t) => {
   const p = await t.open({ level: 6, off: ['story', 'guide', 'trade'], size: [w, h], scale: 1, touch: true }); await p.wait(4.5);
   await p.near('shop'); const bad = await clashes(p, HUD);
   for (const page of PAGES) {
     await p.press(page); await p.wait(0.5);
     for (const b of await clashes(p, ['.panel'])) bad.push(`on the page ${page}: ${b}`);
+    // what belongs to the town stays behind the page
+    for (const s of await p.evaluate(() => ['.mini', '.hour', '.side .tool'].filter((s) => { const e = document.querySelector(s), r = e.getBoundingClientRect(), on = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e.contains(on); }))) bad.push(`${s} lies over the page ${page}`);
     if (await p.evaluate(() => document.querySelector('.panel') && document.querySelector('.panel').scrollWidth > document.querySelector('.panel').clientWidth + 2)) bad.push(`the page ${page} is wider than it can show`);
     if (!(await p.click('Close', '.panel'))) bad.push(`the page ${page} cannot be closed`);
     await p.wait(0.35);
   }
   // a few words from above leave the pages along the side alone
-  await p.use('toystop', 'Ring the bell'); await p.wait(0.4); ensure((await p.words('.toast')).length, 'no words were shown'); bad.push(...await clashes(p, ['.toast', '.side .tool', '.mini', '.act button']));
+  await p.use('toystop', 'Ring the bell'); await p.wait(0.4); ensure((await p.words('.toast')).length, 'no words were shown'); bad.push(...await clashes(p, ['.toast', '.side .tool', '.dial', '.act button']));
   // a page with a picture of its own above it
   await p.press('Menu'); await p.press('Your character', '.panel'); await p.wait(0.8);
   for (const b of await clashes(p, ['.who > h1', '.who .card', '.stage .x'])) bad.push(`choosing a character: ${b}`);

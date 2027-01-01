@@ -1,0 +1,4 @@
+.toasting { display: grid; justify-items: center; gap: .5em; }
+.heat { position: relative; width: 11em; height: 1.15em; border-radius: 1em; border: .2em solid var(--card); background: linear-gradient(90deg, #fffaf0 0 18%, #ffe9ba 40%, #f2b850 56% 72%, #b06a34 82%, #3a2a26 97%); box-shadow: 0 2px 7px #2f3a4a4d; }
+.heat::before { content: ''; position: absolute; left: 48.7%; width: 20.9%; top: -.42em; bottom: -.42em; border: .18em solid var(--card); border-radius: .5em; }
+.heat i { position: absolute; top: -.35em; bottom: -.35em; left: calc(var(--p) * 1%); width: .42em; margin-left: -.21em; border-radius: .3em; background: var(--red); border: .1em solid #fff; }
